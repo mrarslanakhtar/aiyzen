@@ -37,8 +37,9 @@ Minified code is not a barrier; it is a **sorting problem**. Recover module boun
 
 ```bash
 D=target.tld; O=~/recon/$D; mkdir -p $O/deob
-# 1 hunt the map
-curl -s https://D/app.js | tail -c 200 | grep -o 'sourceMappingURL=.*'
+# 1 hunt the map (0) keep a local copy of the bundle first
+curl -sL https://D/app.js -o $O/deob/app.js
+tail -c 200 $O/deob/app.js | grep -o 'sourceMappingURL=.*'
 for m in app.js.map app.js.map?x main.js.map; do
   code=$(curl -sk -o $O/deob/map.json -w '%{http_code}' https://D/$m); echo "$m $code"
   [ "$code" = 200 ] && break

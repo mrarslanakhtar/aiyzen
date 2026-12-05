@@ -56,6 +56,7 @@ done
 jq -r '.findings[]?.value' $O/mine/*.json | sort -u >> $O/mine/urls.raw
 sort -u $O/mine/urls.raw | grep -E '^(/|https?://)' > $O/mine/urls.txt
 # 3 secrets on the corpus, twice with different engines
+cat $O/mine/*.js > $O/mine/all.js
 noseyparker scan $O/mine && noseyparker report
 SecretFinder -i $O/mine/all.js -o cli 2>/dev/null
 # 4 repo artefacts
