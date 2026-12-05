@@ -1,78 +1,72 @@
 ---
 name: url-normalization
-description: "Canonicalize and dedupe harvested URL sets with the installed 4-tool set (uro, anew, qsreplace, unfurl) before fuzzing, parameter discovery or reporting. Use when URL lists contain duplicates, pagination noise, tracked ids, static assets, or when you must stamp a param value across a corpus for injection testing. 中文触发词：URL去重、去参、URL规范化、参数替换、噪声过滤"
-version: 1.0.0
+description: "Dedupe and canonicalize harvested URL sets with 4 tools (uro anew qsreplace unfurl) at every recursion round, with coverage accounting: duplicates are multiplied request budget and fake findings. Use before any fuzzing, parameter discovery, param-stamping for injection, or reporting, and after each new crawl/archive pass. 中文触发词：URL去重、去参、URL规范化、参数替换、覆盖率"
+version: 2.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# url-normalization
+# url-normalization (v2 — canonicalize at every round)
 
-Duplicate URLs are not a cosmetic problem: they multiply every downstream fuzzer's request count, corrupt hit-rate math, and make a single finding look like five. This skill is 4 tools and one ordering.
+## MISSION
+Keep one canonical URL corpus whose size is honest, so depth work is measured in real requests, not duplicates. Produce the parameter surface map that deeper skills mine.
 
 ## IRON RULES
+1. **`uro` after every harvest pass**, not once at the end.
+2. **`anew` preserves first-seen order**; `sort -u` destroys scan-time correlation.
+3. **Never overwrite the pristine list** with `qsreplace`.
+4. **Reduction is a signal:** >90% collapse means the crawl saw one template — go back and crawl deeper.
+5. **No stop:** re-run after every new host batch; track `urls.total` growth per round.
 
-1. **`uro` before anything that sends requests.** It is offline, lossless enough, and removes pagination/tracking/static noise.
-2. **`anew` for accumulation, never `sort -u`.** `anew` preserves chronological order (first-seen matters when correlating with scan time) and short-circuits memory on huge lists.
-3. **Never `qsreplace` your only copy.** It rewrites parameter values; keep the pristine list.
-4. **`unfurl` to reason, not to hunt.** Extract keys/domains/paths to build the picture; test against the original URLs.
-5. **Kill rule:** a URL list that `uro` collapses by >90% is a crawl that only saw one template — go back to `url-js-harvest`, do not fuzz the remainder.
+## DEPTH CONTRACT
+- Canonicalization is per **role** of URL: navigation, API, asset, websocket (`ws://`/`wss://` must be split out and kept).
+- Keep separate corpora: `clean.txt` (test), `js.txt` (mine), `api.txt` (fuzz deep), `ws.txt` (socket testing).
+- Exit: two consecutive rounds where `|clean(n+1)| - |clean(n)| < 1%`.
 
-## TOOL MAP (verified flags on this host)
-
-| Tool | Verified invocation | Effect |
-|---|---|---|
-| uro | `cat urls.txt \| uro` | drops dups, static assets, pagination, param-value variants |
-| uro (file) | `uro -i urls.txt -o clean.txt` | same, file mode |
-| anew | `cat new.txt \| anew all.txt` | append unseen lines only |
-| anew (count) | `cat new.txt \| anew -c all.txt` | reports how many were new |
-| qsreplace | `cat urls.txt \| qsreplace 'FUZZ'` | replace every param value with one payload |
-| qsreplace (keep) | `cat urls.txt \| qsreplace -a` | append a new param instead of replacing |
-| unfurl | `cat urls.txt \| unfurl keys` | unique parameter names |
-| unfurl | `cat urls.txt \| unfurl domains` | hostnames |
-| unfurl | `cat urls.txt \| unfurl paths` | path set |
-| unfurl | `cat urls.txt \| unfurl 'format %d%p'` | custom output template |
+## TOOL MAP (verified)
+| Tool | Command |
+|---|---|
+| uro | `uro -i all.txt -o clean.txt` / `cat u \| uro` |
+| anew | `cat new.txt \| anew all.txt` / `-c` counts |
+| qsreplace | `cat u \| qsreplace 'FUZZ'` / `-a` appends |
+| unfurl | `cat u \| unfurl keys\|values\|domains\|paths\|'format %d%p'` |
 
 ## PIPELINE
-
 ```bash
 O=~/recon/target.tld
-# 1 accumulate across passes, order preserved
-cat $O/urls/gau.txt $O/urls/katana.txt | anew $O/urls/all.txt
-# 2 canonicalize
+cat $O/urls/*.crawl $O/urls/*.arch | anew $O/urls/all.txt
 uro -i $O/urls/all.txt -o $O/urls/clean.txt
-# 3 parameter surface
-unfurl keys < $O/urls/clean.txt | sort -u > $O/urls/params.txt
-unfurl domains < $O/urls/clean.txt | sort -u > $O/urls/hosts.txt
-# 4 injection-ready corpus (work on a copy)
-grep '=' $O/urls/clean.txt | qsreplace 'FUZZ' > $O/urls/fuzz.txt   # e.g. for XSS/SSRF payload staging
-# 5 verify the reduction is sane
-printf 'before=%s after=%s\n' "$(wc -l < $O/urls/all.txt)" "$(wc -l < $O/urls/clean.txt)"
+# split by role (do not lose sockets)
+grep -Ei '\.js(\?|$)' $O/urls/clean.txt | sort -u > $O/urls/js.txt
+grep -Ei '/api/|/v[0-9]+/|/graphql|/rest/' $O/urls/clean.txt | sort -u > $O/urls/api.txt
+grep -Ei '^wss?://' $O/urls/clean.txt | sort -u > $O/urls/ws.txt
+unfurl keys < $O/urls/clean.txt | sort -u > $O/state/params.txt
+# coverage accounting
+printf '%s total=%s clean=%s js=%s api=%s ws=%s\n' "$(date -Is)" \
+  "$(wc -l < $O/urls/all.txt)" "$(wc -l < $O/urls/clean.txt)" \
+  "$(wc -l < $O/urls/js.txt)" "$(wc -l < $O/urls/api.txt)" "$(wc -l < $O/urls/ws.txt)" \
+  | tee -a $O/state/coverage.tsv
 ```
 
-## DECISION GATES
+## GATES
+- **A:** reduction <5% → already canonical; skip.
+- **B:** reduction >90% → template crawl; return to `url-js-harvest` with `-jc`.
+- **C:** `params.txt` = 3 params on every URL → single-endpoint app; parameter mining pointless, go to auth/logic.
+- **D:** `ws.txt` non-empty → sockets are untested by every other skill; queue `hunt-websocket` style checks (Origin, per-message auth).
 
-- **Gate A:** `uro` reduction <5% → your crawl already deduped; do not spend another pass.
-- **Gate B:** reduction >90% → template-only crawl. Re-run `url-js-harvest` with `-jc` and archive providers instead of fuzzing 50 URLs.
-- **Gate C:** `unfurl keys` shows the same 3 params on every URL → single-endpoint app; parameter fuzzing is pointless, go to auth/logic testing.
-- **Gate D:** `qsreplace` output contains `%3D` or doubled `?` → the URL had an encoded query; re-encode before use or the payload never lands.
+## PITFALLS (measured)
+- `uro` is offline and idempotent — safe in loops, will never invent URLs.
+- `qsreplace` mangles already-encoded values; diff 5 lines before mass use.
+- `unfurl` stdin only.
+- Sorting after `anew` loses first-seen ordering — choose deliberately.
 
-## PITFALLS (measured here)
-
-- `uro` is offline and idempotent; running it twice changes nothing — safe to leave in a loop.
-- `anew` needs the target file to exist (or it creates it); piping into a path you also read from truncates.
-- `qsreplace` mangles URLs whose params are already URL-encoded (`%2F`-style values) — check a diff of 5 lines before mass use.
-- `unfurl` reads stdin only; no file flag.
-- Sorting after `anew` discards first-seen ordering — decide deliberately which you need.
-
-## OUTPUT CONTRACT
-
+## OUTPUT
 ```
-$O/urls/all.txt      accumulated, original order
-$O/urls/clean.txt    canonical unique set
-$O/urls/params.txt   unique parameter names
-$O/urls/fuzz.txt     payload-stamped corpus
+$O/urls/clean.txt   canonical test corpus
+$O/urls/api.txt     API-only corpus (deep fuzz target)
+$O/urls/js.txt      bundle corpus
+$O/urls/ws.txt      socket corpus
+$O/state/params.txt parameter surface
+$O/state/coverage.tsv per-round growth
 ```
-
-`clean.txt` is the only list downstream fuzzers should consume.

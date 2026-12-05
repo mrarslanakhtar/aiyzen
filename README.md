@@ -2,13 +2,18 @@
 
 Five aggressive, tool-grounded recon skills built from the installed local arsenal (56 binaries, all globally callable). One skill per harvest bucket. Each skill names the **verified** invocation for every tool it recommends — flags in these files were captured from `-h` on this machine, not guessed.
 
-| Skill | Bucket | Tools |
-|---|---|---|
-| `asset-harvest` | subdomain / asset / network surface | 18 |
-| `url-js-harvest` | URL + JavaScript discovery | 14 |
-| `js-endpoint-mining` | endpoints, params, secrets | 14 |
-| `js-deobfuscation` | sourcemaps, bundlers, obfuscators | 6 |
-| `url-normalization` | dedupe, canonicalize, param stamping | 4 |
+| Skill | Bucket | Tools | Depth |
+|---|---|---|---|
+| `asset-harvest` | host/asset acquisition, CT+ASN+OSINT, recursive | 18 | L0-L4 |
+| `host-coverage` | completeness audit, per-host CT, gaps ledger | 8 | L0-L4 |
+| `url-js-harvest` | URL/JS discovery per host, archives+crawl+fuzz | 14 | L1-L5 |
+| `js-endpoint-mining` | endpoints, params, secrets, repos, APK | 14 | L2-L5 |
+| `js-deobfuscation` | sourcemap ladder, unpack, deobfuscate, deps | 6 | L2-L6 |
+| `url-normalization` | dedupe, canonicalize, param surface | 4 | per-round |
+| `expansion-loop` | campaign orchestrator: breadth x depth matrix | — | L0-L5 |
+| `osint-footprint` | company/person/breach/darkweb intel | 8 | L1-L6 |
+| `info-disclosure` | .git, maps, backups, debug, buckets, tickets | 12 | L2-L6 |
+| `identity-impersonation` | typosquat, spoof proof, SSO/helpdesk confusion | 8 | L1-L6 |
 
 ## Design rules
 
@@ -37,9 +42,18 @@ Manual equivalent: `ln -sfn ~/arsenal-skills/skills/<name> ~/.agents/skills/<nam
 ## Chain order
 
 ```
-asset-harvest -> url-js-harvest -> js-endpoint-mining -> (js-deobfuscation on any bundle)
-                                        |
-                                        +-> url-normalization before fuzzing/param work
+expansion-loop  (drives everything; refuses surface-level)
+   |
+   +-> asset-harvest -> host-coverage -> (gap = not done)
+   |        |                |
+   |        v                v
+   |   url-js-harvest -> js-endpoint-mining -> js-deobfuscation (recurse into source)
+   |        |                                   |
+   |        +-> url-normalization (each round)  +-> back to mining
+   |
+   +-> osint-footprint (emails/users/breach -> hosts + auth)
+   +-> info-disclosure (per host, chains into access)
+   +-> identity-impersonation (spoof + ticket/SSO confusion)
 ```
 
 Never run `js-endpoint-mining` on raw hostnames; it wants JS URLs. Never fuzz before `url-normalization`; duplicate URLs burn request budget and produce duplicate findings.
