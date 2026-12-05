@@ -83,7 +83,8 @@ cat ~/recon/$D/urls/js.txt 2>/dev/null | unfurl domains | grep ".$D$" >> $O/stat
 ```bash
 # every new host that is itself a namespace (api.x.tld, admin.x.tld) becomes a new root
 awk -F. 'NF>=4' $O/state/known.txt | sed -E 's/^[^.]+\.//' | sort -u > $O/state/subroots.txt
-while read -r R; do bash -lc "asset-harvest-run $R" ; done < $O/state/subroots.txt   # or re-enter this skill per root
+# then re-run the PIPELINE block above with D="$R" for each root
+# loop until hosts.raw grows <1% in a full pass
 ```
 Track progress: `printf '%s %s\n' "$(date -Is)" "$(wc -l < $O/state/known.txt)" >> $O/state/expansion.jsonl`
 
