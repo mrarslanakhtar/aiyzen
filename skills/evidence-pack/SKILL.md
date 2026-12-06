@@ -77,11 +77,11 @@ SHA256SUMS.txt
 
 Build and lint:
 ```bash
-python3 ~/arsenal-skills/scripts/report_pack.py pack \
+python3 ~/.aiyz/scripts/report_pack.py pack \
   --report REPORT.md --platform hackerone --out dist/idor-001 \
   --poc "$F/poc" --logs "$F/logs" --evidence "$F/evidence" --screenshots "$F/screenshots"
 
-python3 ~/arsenal-skills/scripts/report_pack.py lint \
+python3 ~/.aiyz/scripts/report_pack.py lint \
   --report REPORT.md --platform hackerone --package dist/idor-001
 ```
 

@@ -1,8 +1,8 @@
-# AIYZ 
+# AIYZ
 
-AIYS is an offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, chaining, audit, evidence and reporting, with the scope enforced before every request.
+AIYZ is an offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, chaining, audit, evidence and reporting, with the scope enforced before every request.
 
-AIYS ships as a CLI. Install it once, then drive the whole engine with `aiys init`, `aiys run`, `aiys status` and `aiys gate`.
+AIYZ ships as a CLI. Install it once, then drive the whole engine with `aiyz init`, `aiyz run`, `aiyz status` and `aiyz gate`.
 
 The repository ships **121 skills** with one clear entry point for each part of the work:
 
@@ -12,7 +12,7 @@ The repository ships **121 skills** with one clear entry point for each part of 
 
 The skills are grounded in **97 local tools** and written to be safe for public use. Native content is anonymized: no client names, private report ids, personal data, passwords or local paths. Imported skills keep public upstream references with provenance.
 
-Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) · [Report standards](#report-engine) · [Install AIYS](#install-aiys). Deeper references: [`docs/AIYS.md`](docs/AIYS.md), [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/ENGINE-LANDSCAPE.md`](docs/ENGINE-LANDSCAPE.md), [`docs/imported-skills.md`](docs/imported-skills.md), [`docs/imported-extras.md`](docs/imported-extras.md), [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
+Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) · [Report standards](#report-engine) · [Install AIYZ](#install-aiyz). Deeper references: [`docs/AIYZ.md`](docs/AIYZ.md), [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/ENGINE-LANDSCAPE.md`](docs/ENGINE-LANDSCAPE.md), [`docs/imported-skills.md`](docs/imported-skills.md), [`docs/imported-extras.md`](docs/imported-extras.md), [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
 
 ## Why use this engine
 
@@ -86,11 +86,11 @@ Create a scope file:
 Then run:
 
 ```bash
-aiys doctor
-aiys init --scope scope.md --target acme --platform hackerone
-aiys run --target acme
-aiys status --target acme
-aiys gate --target acme
+aiyz doctor
+aiyz init --scope scope.md --target acme --platform hackerone
+aiyz run --target acme
+aiyz status --target acme
+aiyz gate --target acme
 ```
 
 The scripts remain available for manual control; the command reference is in [`docs/ENGINE.md`](docs/ENGINE.md).
@@ -259,7 +259,7 @@ Vault/Targets/<target>/Decisions.md
 Run it after every audit:
 
 ```bash
-python3 ~/arsenal-skills/scripts/obsidian_sync.py --target acme
+python3 ~/.aiyz/scripts/obsidian_sync.py --target acme
 ```
 
 The machine state in `~/recon/acme/` remains authoritative. The vault is the readable mirror for a new session, a handoff, or a human reviewer. Obsidian is local Markdown, so it survives session resets, compaction and vendor changes. NotebookLM or another research tool can summarize external sources, but it is not the operational memory.
@@ -283,44 +283,46 @@ dist/                      packaged reports
 
 Resume from state, never from zero. A new session reads `state/campaign.json`, `audit/followups.jsonl` and the vault overview, then continues.
 
-## Install AIYS
+## Install AIYZ
 
 ```bash
-git clone https://github.com/mrarslanakhtar/arsenal-skills.git
-cd arsenal-skills
+git clone https://github.com/mrarslanakhtar/aiyz.git
+cd aiyz
 ./install.sh
 ```
 
 Or:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/arsenal-skills/master/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyz/master/install.sh | bash
 ```
 
 Then:
 
 ```bash
-aiys doctor
-aiys init --scope scope.md --target acme
-aiys run --target acme
+aiyz doctor
+aiyz init --scope scope.md --target acme
+aiyz run --target acme
 ```
+
+The installer checks the core dependencies, creates the Obsidian vault, wires the Obsidian MCP server into OpenCode when available, and links the skills into every harness root.
 
 ## Install the skills only
 
 ```bash
-git clone https://github.com/mrarslanakhtar/arsenal-skills.git ~/arsenal-skills
-~/arsenal-skills/scripts/link.sh
-~/arsenal-skills/scripts/opencode-commands.sh
-python3 ~/arsenal-skills/scripts/validate-skills.py
+git clone https://github.com/mrarslanakhtar/aiyz.git ~/aiyz
+~/aiyz/scripts/link.sh
+~/aiyz/scripts/opencode-commands.sh
+python3 ~/aiyz/scripts/validate-skills.py
 ```
 
-`link.sh` is idempotent. It replaces symlinks. If a harness already has a real directory for a skill, it moves that directory to `~/.arsenal-backup/<harness>/<name>.<timestamp>` and links the arsenal copy. Set `ARSENAL_BACKUP` to change the backup root.
+`link.sh` is idempotent. It replaces symlinks. If a harness already has a real directory for a skill, it moves that directory to `~/.aiyz-backup/<harness>/<name>.<timestamp>` and links the AIYZ copy. Set `AIYZ_BACKUP` to change the backup root.
 
 Build a distributable archive:
 
 ```bash
-~/arsenal-skills/scripts/package.sh
-# dist/arsenal-skills.tar.gz and .sha256
+~/.aiyz/scripts/package.sh
+# dist/aiyz.tar.gz and .sha256
 ```
 
 | Harness | Skill root |
@@ -337,26 +339,26 @@ Restart the harness after install so it rescans skill roots and commands.
 
 ```bash
 git -C /path/to/Claude-BugHunter pull
-python3 ~/arsenal-skills/scripts/import_claude_bughunter.py --src /path/to/Claude-BugHunter
-python3 ~/arsenal-skills/scripts/import_recon_skills.py --src /path/to/recon-skills
-~/arsenal-skills/scripts/link.sh
-~/arsenal-skills/scripts/opencode-commands.sh
+python3 ~/.aiyz/scripts/import_claude_bughunter.py --src /path/to/Claude-BugHunter
+python3 ~/.aiyz/scripts/import_recon_skills.py --src /path/to/recon-skills
+~/.aiyz/scripts/link.sh
+~/.aiyz/scripts/opencode-commands.sh
 ```
 
 The importer keeps the upstream body intact, refreshes the hardening overlay, and records provenance. Maintenance details are in [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md).
 
 ## Usage
 
-### AIYS CLI
+### AIYZ CLI
 
 ```bash
-aiys init --scope scope.md --target acme
-aiys run --target acme
-aiys status --target acme
-aiys audit --target acme
-aiys chain --target acme
-aiys advise --target acme
-aiys gate --target acme
+aiyz init --scope scope.md --target acme
+aiyz run --target acme
+aiyz status --target acme
+aiyz audit --target acme
+aiyz chain --target acme
+aiyz advise --target acme
+aiyz gate --target acme
 ```
 
 ### OpenCode

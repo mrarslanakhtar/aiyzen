@@ -3,16 +3,16 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aiys"
+name = "aiyz"
 version = "0.1.0"
-description = "AIYS: autonomous offensive security engine"
+description = "AIYZ: autonomous offensive security engine"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "Muhammad Arslan Akhtar" }]
 
 [project.scripts]
-aiys = "aiys.cli:main"
+aiyz = "aiyz.cli:main"
 
 [tool.setuptools]
-packages = ["aiys"]
+packages = ["aiyz"]

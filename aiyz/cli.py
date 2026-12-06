@@ -1,4 +1,4 @@
-"""AIYS command line."""
+"""AIYZ command line."""
 import argparse
 import json
 import os
@@ -17,7 +17,7 @@ def cmd_init(args):
     print(f"initialized {args.target}")
     print(f"scope: {meta['scope']}")
     print(f"campaign: {config.target_dir(args.target, base)}")
-    print(f"next: aiys run --target {args.target}")
+    print(f"next: aiyz run --target {args.target}")
     return 0
 
 
@@ -27,7 +27,8 @@ def cmd_run(args):
     agent = args.agent_cmd or cfg.get("agent_cmd")
     rounds = args.max_rounds if args.max_rounds is not None else cfg.get("max_rounds")
     minutes = args.max_minutes if args.max_minutes is not None else cfg.get("max_minutes")
-    return engine.run_campaign(args.target, agent, rounds, minutes,
+    phase_timeout = args.phase_timeout if args.phase_timeout is not None else cfg.get("phase_timeout")
+    return engine.run_campaign(args.target, agent, rounds, minutes, phase_timeout,
                                args.dry_run, args.once, base)
 
 
@@ -111,7 +112,7 @@ def cmd_config(args):
 
 
 def build_parser():
-    ap = argparse.ArgumentParser(prog="aiys", description="AIYS autonomous offensive security engine")
+    ap = argparse.ArgumentParser(prog="aiyz", description="AIYZ autonomous offensive security engine")
     ap.add_argument("--base", help="recon base directory (default ~/recon)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -128,6 +129,7 @@ def build_parser():
     p.add_argument("--agent-cmd")
     p.add_argument("--max-rounds", type=int)
     p.add_argument("--max-minutes", type=int)
+    p.add_argument("--phase-timeout", type=int)
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--once", action="store_true")
     p.set_defaults(func=cmd_run)
@@ -183,7 +185,7 @@ def main(argv=None):
         print("\nstopped")
         return 130
     except Exception as exc:
-        print(f"aiys: {exc}", file=sys.stderr)
+        print(f"aiyz: {exc}", file=sys.stderr)
         return 1
 
 

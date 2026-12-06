@@ -1,22 +1,28 @@
 #!/usr/bin/env bash
-# AIYS installer. Works from a clone or from curl | bash.
+# AIYZ installer. Works from a clone or from curl | bash.
 #
-#   git clone https://github.com/mrarslanakhtar/arsenal-skills.git
-#   cd arsenal-skills && ./install.sh
+#   git clone https://github.com/mrarslanakhtar/aiyz.git
+#   cd aiyz && ./install.sh
 #
-#   curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/arsenal-skills/master/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyz/master/install.sh | bash
 #
 # Options:
-#   --home DIR      install root (default ~/.aiys)
+#   --home DIR      install root (default ~/.aiyz)
 #   --bin DIR       binary directory (default ~/.local/bin)
+#   --vault DIR     Obsidian vault (default ~/Documents/Obsidian/Main)
 #   --no-skills     do not link skills into harness roots
-#   --uninstall     remove the launcher and AIYS-owned skill links
+#   --no-deps       skip automatic system dependency installation
+#   --no-obsidian   skip Obsidian vault and MCP configuration
+#   --uninstall     remove the launcher and AIYZ-owned skill links
 set -euo pipefail
 
-REPO_URL="https://github.com/mrarslanakhtar/arsenal-skills.git"
-HOME_DIR="${AIYS_HOME:-$HOME/.aiys}"
-BIN_DIR="${AIYS_BIN:-$HOME/.local/bin}"
+REPO_URL="https://github.com/mrarslanakhtar/aiyz.git"
+HOME_DIR="${AIYZ_HOME:-$HOME/.aiyz}"
+BIN_DIR="${AIYZ_BIN:-$HOME/.local/bin}"
+VAULT="${AIYZ_VAULT:-$HOME/Documents/Obsidian/Main}"
 DO_SKILLS=1
+DO_DEPS=1
+DO_OBSIDIAN=1
 UNINSTALL=0
 SOURCE_DIR=""
 
@@ -24,16 +30,20 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --home) HOME_DIR="$2"; shift 2 ;;
     --bin) BIN_DIR="$2"; shift 2 ;;
+    --vault) VAULT="$2"; shift 2 ;;
     --no-skills) DO_SKILLS=0; shift ;;
+    --no-deps) DO_DEPS=0; shift ;;
+    --no-obsidian) DO_OBSIDIAN=0; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
     --source) SOURCE_DIR="$2"; shift 2 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
 HOME_DIR="${HOME_DIR/#\~/$HOME}"
 BIN_DIR="${BIN_DIR/#\~/$HOME}"
+VAULT="${VAULT/#\~/$HOME}"
 
 remove_links() {
   for root in "$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.codex/skills" \
@@ -43,23 +53,93 @@ remove_links() {
   done
 }
 
+ensure_cmd() {
+  cmd="$1"; pkg="$2"
+  command -v "$cmd" >/dev/null 2>&1 && return 0
+  [ "$DO_DEPS" = "1" ] || return 0
+  if command -v apt-get >/dev/null 2>&1; then
+    echo "installing dependency: $pkg"
+    if command -v sudo >/dev/null 2>&1; then
+      sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq || true
+      sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$pkg" || true
+    else
+      DEBIAN_FRONTEND=noninteractive apt-get update -qq || true
+      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$pkg" || true
+    fi
+  fi
+}
+
+install_deps() {
+  ensure_cmd python3 python3
+  ensure_cmd git git
+  ensure_cmd curl curl
+  ensure_cmd jq jq
+  ensure_cmd dig dnsutils
+  ensure_cmd openssl openssl
+  if ! command -v obsidian-mcp >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 && [ "$DO_DEPS" = "1" ]; then
+    echo "installing Obsidian MCP"
+    npm install -g obsidian-mcp >/dev/null 2>&1 || true
+  fi
+  if ! command -v opencode >/dev/null 2>&1; then
+    echo "warning: opencode CLI not found; set the agent command with: aiyz config agent_cmd '...'"
+  fi
+}
+
+configure_obsidian() {
+  [ "$DO_OBSIDIAN" = "1" ] || return 0
+  mkdir -p "$VAULT/Inbox" "$VAULT/Targets"
+  if [ ! -f "$VAULT/Targets/README.md" ]; then
+    printf '%s\n' \
+      "# AIYZ targets" \
+      "" \
+      "One folder per target. AIYZ writes Overview.md and Sessions/YYYY-MM-DD.md here." \
+      "The machine state under ~/recon/<target>/ remains authoritative." \
+      > "$VAULT/Targets/README.md"
+  fi
+  if command -v obsidian-mcp >/dev/null 2>&1; then
+    mkdir -p "$HOME/.config/opencode"
+    python3 - "$HOME/.config/opencode/opencode.json" <<'PY'
+import json, os, shutil, sys
+path = sys.argv[1]
+data = {}
+if os.path.exists(path):
+    shutil.copy2(path, path + ".bak-aiyz")
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except Exception:
+        data = {}
+data.setdefault("mcp", {})["obsidian"] = {
+    "type": "local",
+    "command": ["obsidian-mcp"],
+    "enabled": True,
+}
+with open(path, "w", encoding="utf-8") as fh:
+    json.dump(data, fh, indent=2, sort_keys=True)
+    fh.write("\n")
+PY
+  fi
+  AIYZ_HOME="$HOME_DIR" PYTHONPATH="$HOME_DIR" python3 -m aiyz config vault "$VAULT" >/dev/null 2>&1 || true
+}
+
 if [ "$UNINSTALL" = "1" ]; then
-  rm -f "$BIN_DIR/aiys"
+  rm -f "$BIN_DIR/aiyz"
   remove_links
-  echo "removed AIYS launcher and skill links"
+  echo "removed AIYZ launcher and skill links"
   echo "data kept at $HOME_DIR"
   exit 0
 fi
 
 if [ -z "$SOURCE_DIR" ]; then
-  if [ -f "$(dirname "$0")/aiys/cli.py" ]; then
+  if [ -f "$(dirname "$0")/aiyz/cli.py" ]; then
     SOURCE_DIR="$(cd "$(dirname "$0")" && pwd)"
   else
     tmp="$(mktemp -d)"
-    git clone --depth 1 "$REPO_URL" "$tmp/arsenal-skills" >/dev/null 2>&1
-    SOURCE_DIR="$tmp/arsenal-skills"
+    git clone --depth 1 "$REPO_URL" "$tmp/aiyz" >/dev/null 2>&1
+    SOURCE_DIR="$tmp/aiyz"
   fi
 fi
+
+install_deps
 
 if [ "$SOURCE_DIR" != "$HOME_DIR" ]; then
   mkdir -p "$HOME_DIR"
@@ -70,14 +150,16 @@ if [ "$SOURCE_DIR" != "$HOME_DIR" ]; then
 fi
 
 mkdir -p "$BIN_DIR"
-cat > "$BIN_DIR/aiys" <<EOF
+cat > "$BIN_DIR/aiyz" <<EOF
 #!/usr/bin/env bash
 set -e
-export AIYS_HOME="\${AIYS_HOME:-$HOME_DIR}"
-export PYTHONPATH="\$AIYS_HOME\${PYTHONPATH:+:\$PYTHONPATH}"
-exec python3 -m aiys "\$@"
+export AIYZ_HOME="\${AIYZ_HOME:-$HOME_DIR}"
+export PYTHONPATH="\$AIYZ_HOME\${PYTHONPATH:+:\$PYTHONPATH}"
+exec python3 -m aiyz "\$@"
 EOF
-chmod +x "$BIN_DIR/aiys"
+chmod +x "$BIN_DIR/aiyz"
+
+configure_obsidian
 
 if [ "$DO_SKILLS" = "1" ] && [ -x "$HOME_DIR/scripts/link.sh" ]; then
   "$HOME_DIR/scripts/link.sh" >/dev/null 2>&1 || true
@@ -86,9 +168,10 @@ if [ -x "$HOME_DIR/scripts/opencode-commands.sh" ]; then
   "$HOME_DIR/scripts/opencode-commands.sh" >/dev/null 2>&1 || true
 fi
 
-echo "AIYS installed"
+echo "AIYZ installed"
 echo "  home: $HOME_DIR"
-echo "  bin:  $BIN_DIR/aiys"
-echo "  next: aiys doctor"
-echo "        aiys init --scope scope.md --target example"
-echo "        aiys run --target example"
+echo "  bin:  $BIN_DIR/aiyz"
+echo "  vault: $VAULT"
+echo "  next: aiyz doctor"
+echo "        aiyz init --scope scope.md --target example"
+echo "        aiyz run --target example"

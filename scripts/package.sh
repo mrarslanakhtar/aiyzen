@@ -4,7 +4,7 @@ set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 out="$repo/dist"
 mkdir -p "$out"
-name="arsenal-skills"
+name="aiyz"
 tmp="$(mktemp -d)"
 mkdir -p "$tmp/$name"
 tar -C "$repo" \

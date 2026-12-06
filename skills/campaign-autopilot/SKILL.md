@@ -46,34 +46,34 @@ recon -> rank -> surface -> hunt -> validate -> chain -> audit
 ## COMMANDS
 ```bash
 # 1 scope contract
-python3 ~/arsenal-skills/scripts/scope_check.py init \
+python3 ~/.aiyz/scripts/scope_check.py init \
   --input scope.md --name target.tld \
   --out ~/recon/target.tld/state/scope.json
 
 # 2 initialize the campaign
-python3 ~/arsenal-skills/scripts/campaign_loop.py init \
+python3 ~/.aiyz/scripts/campaign_loop.py init \
   --scope ~/recon/target.tld/state/scope.json --target target.tld --max-rounds 6
 
 # 3 inspect and step
-python3 ~/arsenal-skills/scripts/campaign_loop.py status --target target.tld
-python3 ~/arsenal-skills/scripts/campaign_loop.py next   --target target.tld
+python3 ~/.aiyz/scripts/campaign_loop.py status --target target.tld
+python3 ~/.aiyz/scripts/campaign_loop.py next   --target target.tld
 
 # 4 run with a real agent, one phase at a time or continuously
-python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld --max-rounds 6
-python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld --dry-run
-python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld --once
+python3 ~/.aiyz/scripts/campaign_loop.py run --target target.tld --max-rounds 6
+python3 ~/.aiyz/scripts/campaign_loop.py run --target target.tld --dry-run
+python3 ~/.aiyz/scripts/campaign_loop.py run --target target.tld --once
 
 # 5 manual round and audit
-python3 ~/arsenal-skills/scripts/campaign_loop.py round --target target.tld
-python3 ~/arsenal-skills/scripts/chain_log.py summary --target target.tld
-python3 ~/arsenal-skills/scripts/deep_check.py --target target.tld
-python3 ~/arsenal-skills/scripts/round_audit.py --target target.tld --round 1
+python3 ~/.aiyz/scripts/campaign_loop.py round --target target.tld
+python3 ~/.aiyz/scripts/chain_log.py summary --target target.tld
+python3 ~/.aiyz/scripts/deep_check.py --target target.tld
+python3 ~/.aiyz/scripts/round_audit.py --target target.tld --round 1
 ```
 
 Agent command defaults to `opencode run --agent build`. Override:
 
 ```bash
-python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld \
+python3 ~/.aiyz/scripts/campaign_loop.py run --target target.tld \
   --agent-cmd 'opencode run --agent build'
 ```
 
@@ -125,8 +125,8 @@ Budget exhaustion is a checkpoint, not a completed engagement. Resume with the s
 
 ## RESUME
 ```bash
-python3 ~/arsenal-skills/scripts/campaign_loop.py status --target target.tld
-python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld
+python3 ~/.aiyz/scripts/campaign_loop.py status --target target.tld
+python3 ~/.aiyz/scripts/campaign_loop.py run --target target.tld
 ```
 If `state/campaign.json` is missing but `state/loop.jsonl` exists, rebuild the campaign with `scope_check.py init` and `campaign_loop.py init`, then continue. Never delete evidence to restart clean.
 

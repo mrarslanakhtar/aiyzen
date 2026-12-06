@@ -1,10 +1,10 @@
 # AI engine landscape
 
-A working comparison of open AI penetration-testing engines reviewed while building AIYS. The table records the strengths worth copying and the weaknesses worth avoiding. It is a design record, not a scoreboard.
+A working comparison of open AI penetration-testing engines reviewed while building AIYZ. The table records the strengths worth copying and the weaknesses worth avoiding. It is a design record, not a scoreboard.
 
 ## Engines reviewed
 
-| Engine | Reported strength | Reported weakness | What AIYS adopts |
+| Engine | Reported strength | Reported weakness | What AIYZ adopts |
 |---|---|---|---|
 | [ARTEX](https://github.com/BaaRai/ARTEX) | planner/worker split, asset graph plus exploration graph, recorded HTTP evidence, approval gates, isolation | heavy self-hosted stack, web-first, setup cost | two-graph thinking, evidence binding, approval gates |
 | [Strix](https://github.com/usestrix/strix) | multi-agent orchestration, dynamic validation, Docker sandbox, root agent delegates all testing | cloud/commercial gravity, token-heavy, less deterministic | root/worker separation, threat model, coverage reconciliation |
@@ -21,18 +21,18 @@ A working comparison of open AI penetration-testing engines reviewed while build
 | [Dark-Moon](https://github.com/ASCIT31/Dark-Moon) | 50 specialists, evidence-checked attack-path graph | resource-heavy | specialist routing, evidence graph |
 | [PentestAgent](https://github.com/GH05TCREW/pentestagent) | black-box, bug-bounty and red-team workflows | less deterministic proof | black-box workflow |
 | [Zen AI Pentest](https://github.com/marketplace/actions/zen-ai-pentest) | multi-agent scanning and compliance reporting | scanner gravity | compliance framing |
-| **AIYS** | scope contract, campaign controller, same-root-cause chains, advisor subagent, hostile zero-context gate, self-contained package, CLI install | new, smaller ecosystem | the combination above |
+| **AIYZ** | scope contract, campaign controller, same-root-cause chains, advisor subagent, hostile zero-context gate, self-contained package, CLI install | new, smaller ecosystem | the combination above |
 
-## The gap AIYS closes
+## The gap AIYZ closes
 
 Most engines are strong in one layer: orchestration, tool breadth, memory, or reporting. The common gaps are:
 
-1. **Scope is prose, not code.** AIYS makes the contract machine-checked.
-2. **Findings are collected, not composed.** AIYS requires the output of one finding to be the input of the next, under the same root cause.
-3. **The model grades itself.** AIYS separates the author from the critic, the critic from the hostile gate, and the gate from the operator.
-4. **Reports are not reproducible.** AIYS builds a hashed, self-contained package and reproduces it from the package alone.
-5. **State is in the chat.** AIYS keeps the campaign in `~/recon` and mirrors it to notes.
-6. **The engine is not installable.** AIYS installs with one command and exposes a real CLI.
+1. **Scope is prose, not code.** AIYZ makes the contract machine-checked.
+2. **Findings are collected, not composed.** AIYZ requires the output of one finding to be the input of the next, under the same root cause.
+3. **The model grades itself.** AIYZ separates the author from the critic, the critic from the hostile gate, and the gate from the operator.
+4. **Reports are not reproducible.** AIYZ builds a hashed, self-contained package and reproduces it from the package alone.
+5. **State is in the chat.** AIYZ keeps the campaign in `~/recon` and mirrors it to notes.
+6. **The engine is not installable.** AIYZ installs with one command and exposes a real CLI.
 
 ## Design rules taken from the field
 

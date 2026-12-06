@@ -1,4 +1,4 @@
-"""Process orchestration for AIYS."""
+"""Process orchestration for AIYZ."""
 import json
 import os
 import shutil
@@ -53,7 +53,8 @@ def init_target(scope_file: str, target: str, platform: str,
 
 
 def run_campaign(target: str, agent_cmd: str | None, max_rounds: int | None,
-                 max_minutes: int | None, dry_run: bool, once: bool, base: str) -> int:
+                 max_minutes: int | None, phase_timeout: int | None,
+                 dry_run: bool, once: bool, base: str) -> int:
     args = [str(script("campaign_loop.py")), "--base", base, "run", "--target", target]
     if agent_cmd:
         args += ["--agent-cmd", agent_cmd]
@@ -61,6 +62,8 @@ def run_campaign(target: str, agent_cmd: str | None, max_rounds: int | None,
         args += ["--max-rounds", str(max_rounds)]
     if max_minutes:
         args += ["--max-minutes", str(max_minutes)]
+    if phase_timeout:
+        args += ["--phase-timeout", str(phase_timeout)]
     if dry_run:
         args.append("--dry-run")
     if once:
@@ -155,11 +158,14 @@ def doctor(base: str | None = None) -> int:
     checks.append(("agent command", bool(agent_bin), cfg.get("agent_cmd", "")))
     for tool in ("curl", "jq", "git", "dig", "openssl"):
         checks.append((f"tool {tool}", bool(shutil.which(tool)), shutil.which(tool) or "missing"))
-    print(f"AIYS_HOME={config.home()}")
+    vault = Path(cfg.get("vault", "")).expanduser()
+    checks.append(("obsidian vault", vault.exists(), str(vault)))
+    checks.append(("obsidian-mcp", bool(shutil.which("obsidian-mcp")), shutil.which("obsidian-mcp") or "optional"))
+    print(f"AIYZ_HOME={config.home()}")
     print(f"recon base={Path(base).expanduser()}")
     failed = 0
     for name, ok, detail in checks:
         print(("PASS" if ok else "FAIL"), name, detail)
-        if not ok and name in ("python>=3.9", "agent command", "skills"):
+        if not ok and name in ("python>=3.9", "agent command", "skills", "obsidian vault"):
             failed += 1
     return 0 if failed == 0 else 1

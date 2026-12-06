@@ -310,7 +310,7 @@ def main():
     with open(os.path.join(docs, "imported-skills.md"), "w", encoding="utf-8") as fh:
         fh.write("# Imported skills\n\n")
         fh.write("Source: [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter), ")
-        fh.write(f"commit `{commit}`. Content licensed CC BY 4.0; overlay by arsenal-skills.\n\n")
+        fh.write(f"commit `{commit}`. Content licensed CC BY 4.0; overlay by aiyz.\n\n")
         fh.write("| Skill | Category | Upstream lines | Aggressive contract |\n|---|---|---|---|\n")
         for name, cat, lines in rows:
             fh.write(f"| `{name}` | {cat} | {lines} | identity + version ladders, forced pivots, evidence gate |\n")

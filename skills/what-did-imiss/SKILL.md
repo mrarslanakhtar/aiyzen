@@ -61,7 +61,7 @@ After a hunt is declared finished, independently answer one question with eviden
 After every hunt round, `campaign-autopilot` calls this skill in per-round mode. The deterministic script runs first, then the model audits its output.
 
 ```bash
-python3 ~/arsenal-skills/scripts/round_audit.py --target target.tld --round 2
+python3 ~/.aiyz/scripts/round_audit.py --target target.tld --round 2
 ```
 
 Read `audit/round-2.md` and `audit/round-2.json`. Verify each count against the named artifact, add judgment rows to `audit/followups.jsonl` only where the script cannot see context, and hand every open row to its owner. The round is closed only when the ledger is fully owned.

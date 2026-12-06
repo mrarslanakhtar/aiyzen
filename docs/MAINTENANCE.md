@@ -4,7 +4,7 @@ Internal notes for maintainers. The public guide is `README.md`; this file recor
 
 ## Versioning
 
-Public files do not carry version numbers. Skills use frontmatter with name, description, author, license and platforms only. The validator does not require a version. The package archive is `arsenal-skills.tar.gz` without a version suffix. Release history lives in git, not in the files.
+Public files do not carry version numbers. Skills use frontmatter with name, description, author, license and platforms only. The validator does not require a version. The package archive is `aiyz.tar.gz` without a version suffix. Release history lives in git, not in the files.
 
 When a change affects users, update the README and the relevant skill. Do not add release numbers to headings or prose.
 
@@ -99,7 +99,7 @@ scripts/package.sh
 
 ## Packaging
 
-`scripts/package.sh` builds `dist/arsenal-skills.tar.gz` plus a SHA256 file. The archive excludes `.git`, `dist`, `recon`, caches and bytecode.
+`scripts/package.sh` builds `dist/aiyz.tar.gz` plus a SHA256 file. The archive excludes `.git`, `dist`, `recon`, caches and bytecode.
 
 ## Adding an engine skill
 

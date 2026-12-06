@@ -1,4 +1,4 @@
-"""Configuration and paths for AIYS."""
+"""Configuration and paths for AIYZ."""
 import json
 import os
 from pathlib import Path
@@ -7,11 +7,11 @@ DEFAULT_AGENT = "opencode run --agent build"
 
 
 def home() -> Path:
-    return Path(os.environ.get("AIYS_HOME", Path.home() / ".aiys")).expanduser()
+    return Path(os.environ.get("AIYZ_HOME", Path.home() / ".aiyz")).expanduser()
 
 
 def recon_base() -> Path:
-    return Path(os.environ.get("AIYS_RECON", Path.home() / "recon")).expanduser()
+    return Path(os.environ.get("AIYZ_RECON", Path.home() / "recon")).expanduser()
 
 
 def config_path() -> Path:
@@ -20,9 +20,10 @@ def config_path() -> Path:
 
 def defaults() -> dict:
     return {
-        "agent_cmd": os.environ.get("AIYS_AGENT_CMD", DEFAULT_AGENT),
+        "agent_cmd": os.environ.get("AIYZ_AGENT_CMD", DEFAULT_AGENT),
         "max_rounds": 6,
         "max_minutes": 240,
+        "phase_timeout": 3600,
         "platform": "hackerone",
         "vault": str(Path.home() / "Documents" / "Obsidian" / "Main"),
         "checkpoint": "normal",
@@ -51,7 +52,7 @@ def target_dir(target: str, base: str | None = None) -> Path:
 
 
 def target_state(target: str, base: str | None = None) -> Path:
-    return target_dir(target, base) / "state" / "aiys.json"
+    return target_dir(target, base) / "state" / "aiyz.json"
 
 
 def load_target(target: str, base: str | None = None) -> dict:

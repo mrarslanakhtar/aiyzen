@@ -152,10 +152,10 @@ T=target.tld
 O="$HOME/recon/$T"
 
 # 1 initialize the ledger
-python3 ~/arsenal-skills/scripts/chain_log.py init --target "$T"
+python3 ~/.aiyz/scripts/chain_log.py init --target "$T"
 
 # 2 add a candidate chain
-python3 ~/arsenal-skills/scripts/chain_log.py add \
+python3 ~/.aiyz/scripts/chain_log.py add \
   --target "$T" --id C1 --name "source leak to hidden API access" \
   --nodes F1,F2 --edges "F1>F2" --status candidate --score 9 \
   --impact "authenticated data read" --root-cause-family "unverified identity" \
@@ -163,13 +163,13 @@ python3 ~/arsenal-skills/scripts/chain_log.py add \
   --evidence "findings/F1.md,findings/F2.md"
 
 # 3 test the transition and record it
-python3 ~/arsenal-skills/scripts/chain_log.py update \
+python3 ~/.aiyz/scripts/chain_log.py update \
   --target "$T" --id C1 --status confirmed \
   --transition "the token from F1 is accepted by the F2 endpoint" \
   --evidence "findings/F2.md"
 
 # 4 inspect the ledger
-python3 ~/arsenal-skills/scripts/chain_log.py summary --target "$T"
+python3 ~/.aiyz/scripts/chain_log.py summary --target "$T"
 ```
 
 ## TRANSITION TEST
