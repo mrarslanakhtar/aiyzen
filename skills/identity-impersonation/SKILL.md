@@ -1,7 +1,7 @@
 ---
 name: identity-impersonation
 description: "Identity impersonation and helpdesk/SSO identity-trust abuse, built from 7 years and 93 filed reports (61 H1 + 32 Bugcrowd, 40+ programs): Ticket Trick (unverified signup -> org-wide support tickets), SSO/IdP domain trust, email alias/parser confusion, password-reset rerouting, dangling-CNAME brand takeover, typosquat/homograph and SPF/DMARC spoof proof. Tools: dnstwist, sherlock, blackbird, social-analyzer, maigret, ghunt, holehe, dig, curl, whois. Use when a target runs Zendesk/Freshdesk/ServiceNow/Jira SM, SSO signups, or brand protection. 中文触发词：身份冒用、工单泄露、Ticket Trick、SSO绕过、邮箱伪造、仿冒域名、品牌保护"
-version: 3.1.1
+version: 3.2.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -185,6 +185,41 @@ At each stage record the issued identifiers, role claims, accepted domains, and 
 7. **Stop rule.** Privilege delta + cross-host replay = the finding. Two redacted tickets max, one working cross-host session max, then write it up.
 
 **Report line that paid before:** "Authentication Bypass using Ticket Trick — signup with `x@company.com`, no email verification, organization-wide Zendesk requests exposed; session replayable on `support.`, `help.` and `api.` subdomains."
+
+---
+
+## FIELD PATTERNS — anonymized distillations (NDA-safe)
+
+Two real engagements (call them **Case A**, **Case B**) produced these. Names, domains, counts and credentials are stripped; the mechanics are what you reuse.
+
+**P1 — Staff-identity self-registration → JIT federation.**
+Public signup accepts an arbitrary `@corp.tld` address with no mailbox proof; first login federates it into the production IdP as a just-in-time identity, and the role is derived from the **email domain pattern**, not from an admin grant. Test: register a role alias (`security@`, `sales@`, `press@`, `media@`), complete login, read the token's role claim, then hit an internal API with it. Success = staff-grade role on a mailbox you do not own.
+
+**P2 — Login / email-factor swap without victim interaction.**
+Profile "change email" accepts a new primary address (and, in the same flow, the **sole MFA factor is email**) without current-password re-auth and **without control of the old address**. The old login may keep working alongside the new one. Test: change primary → verify new mailbox → re-login through the new address → old password still valid. Check the `+alias` variant too (one mailbox, two identities). Success = account takeover with zero victim action.
+
+**P3 — Role from token, identity from email string.**
+Some services trust a legacy token type that **resolves any staff-shaped address** to a profile (e.g. an HS256 token carrying a bare email), so the identity is the string, not the session. Test on every service the same token reaches; compare role claims and data scope per host. Success = staff data resolved for an address you never verified.
+
+**P4 — Ownership claim keyed by bare identifier.**
+A claim/registration endpoint binds an object ID (`causeId`, tenant id, account id) to the caller with **no ownership proof and no approval step**, and that binding is what flips an authorization check from `403` to `200`. Test with a low-privilege identity against an orphaned ID; compare body before/after. Then test cleanup: does `DELETE` on the claim work? If not, the claim is permanent. Success = owner-grade reads from a low-priv identity.
+
+**P5 — Multi-realm SSO: one door open, one welded shut.**
+Same product exposes a **customer realm** (self-service, free mailboxes accepted) and an **employee realm** (locked at several layers, corporate domain explicitly excluded). Enumerate realms from discovery docs (`/realms/<name>/.well-known/openid-configuration`), then test registration separately per realm and per domain. A `300s` bearer minted by the customer realm may still carry an `aud` the **production API** accepts. Success = self-service identity → production API/dashboard.
+
+**P6 — TOTP enrollment that is not bound.**
+Signup emits a TOTP QR from the IdP itself and accepts **any** authenticator secret; "MFA enabled" therefore proves nothing about identity. Test: enroll your own secret, log in, read the session scope. Combine with P5 for a full bearer.
+
+**P7 — Partial provisioning states.**
+Account rows can exist in one store while IdP provisioning **fails** (created in the app DB, absent in the IdP). Those rows often keep tokens or roles. Test both stores after signup: directory lookup, token issuance, role assignment. Success = a usable identity the IdP thinks does not exist.
+
+**P8 — Differential registration matrix.**
+Not all role addresses behave the same: some are accepted, some refused, some create a row and then fail. Build the matrix per alias, record `accepted | row-only | refused | idp-failed`, and retest after remediation — a fix that blocks one alias often misses the row-only path.
+
+**P9 — Evidence and cleanup discipline (this is part of the finding).**
+Log every account created (`address, uid, idp uid, role, token path, claim`), use one shared lab password, pace requests (≈1/s, small concurrency), and write the cleanup obligation into the report. When the engagement ends, stop access and say so explicitly: last request timestamp, corpus location, what was deleted, what was retained.
+
+**Replay rule from Case A:** the same token reached a dozen services — API, BFF, user service, reports, content, media, CDN origin. Replay **every** token against **every** host and note the role and data scope at each. Identity bugs hide in the service that trusts the token, not in the one that issued it.
 
 ## RECURSION
 - Every lookalike domain that resolves → run Playbook A against it (helpdesk identity of the impersonator is also abuse).
