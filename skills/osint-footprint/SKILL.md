@@ -1,7 +1,7 @@
 ---
 name: osint-footprint
-description: "Company, personnel and breach/darkweb footprint: domains, emails, usernames, employees, leaked credentials, social accounts. Tools: theHarvester, spiderfoot, maigret, ghunt, holehe, h8mail, social-analyzer, blackbird (+ breach APIs). Use to expand scope (hosts derived from OSINT), find valid usernames/emails for auth testing, and locate leaked credentials tied to the target. 中文触发词：OSINT、情报收集、员工信息、邮箱枚举、泄露密码、暗网、社交媒体"
-version: 2.0.0
+description: "Company, personnel and breach/darkweb footprint: domains, emails, usernames, employees, leaked credentials, social accounts. Tools: theHarvester, spiderfoot, maigret, ghunt, holehe, h8mail, social-analyzer, blackbird, sherlock, socialscan, nexfil, instaloader, censys, photon, metagoofil, recon-ng, exiftool, usufy/mailfy/searchfy/phonefy (+ breach APIs). Use to expand scope (hosts derived from OSINT), find valid usernames/emails for auth testing, and locate leaked credentials tied to the target. 中文触发词：OSINT、情报收集、员工信息、邮箱枚举、泄露密码、暗网、社交媒体"
+version: 2.1.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -35,6 +35,19 @@ Convert a company name into: hosts, employee identities, valid login identifiers
 | social-analyzer | `social-analyzer --username U --metadata --output json` | 900+ sites |
 | blackbird | `blackbird -u USER --csv` / `-e EMAIL --pdf` | accounts + reports |
 | breach APIs | `curl -s -H "hibp-api-key: $KEY" https://haveibeenpwned.com/api/v3/breachedaccount/$EMAIL` | breach names |
+
+| socialscan | `socialscan user@mail.com` / `socialscan USER` | email/username availability (uses API checks) |
+| nexfil | `nexfil -u USER -f out.txt` | username across ~350 sites |
+| instaloader | `instaloader PROFILE --no-pictures` | Instagram public profile metadata |
+| censys | `censys config` then `censys search 'services.http.response.headers: ...'` | Censys host/cert intel (needs API key) |
+| photon | `photon -u https://D -l 2 -o out/` | OSINT crawler: emails, keys, endpoints, DNS |
+| metagoofil | `metagoofil -d D -f links.txt -l 50` | public documents + metadata |
+| recon-ng | `recon-ng -w proj -r script.rc` | module framework (API-key driven) |
+| exiftool | `exiftool FILE` | document/image metadata (author, GPS, software) |
+| usufy | `usufy.py -n USER` | username -> profiles (OSRFramework) |
+| mailfy | `mailfy.py -n USER` | email-shape guessing from username |
+| searchfy | `searchfy.py -q "query"` | dork-style search across engines |
+| phonefy | `phonefy.py -n +91XXXXXXXXXX` | phone number footprint |
 
 ## PIPELINE
 ```bash
