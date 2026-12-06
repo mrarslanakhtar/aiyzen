@@ -1,0 +1,194 @@
+---
+name: chain-hunt
+description: "Build, test and score attack chains from confirmed findings. A chain exists only when the output of one finding is accepted as the input of the next. Maintains state/chains.jsonl, proves transitions with request and response, separates confirmed from inferred steps, scores compound impact, and feeds the campaign loop and report engine. Use after validation and before the audit, and whenever two findings may combine into a stronger path. 中文触发词：攻击链、组合漏洞、chain、升级、impact、前置条件"
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# chain-hunt: verified compound paths
+
+## MISSION
+
+Turn confirmed findings into verified compound paths. A chain is not a list of findings on the same host. A chain is a sequence in which the output of one finding becomes the input of the next, and every arrow has a request, a response and a negative control.
+
+The output is a chain ledger that the engine can act on: candidate chains, tested transitions, confirmed compound impact, and honestly labeled inferred steps.
+
+## CHAIN MODEL
+
+```text
+node   = one confirmed finding with evidence
+edge   = one proven transition: output A is accepted as input B
+chain  = ordered nodes plus edges
+status = candidate | testing | confirmed | inferred | blocked | dead
+score  = impact delta x transition strength x reachability / effort
+```
+
+Record every chain in `state/chains.jsonl` through `scripts/chain_log.py`.
+
+## IRON RULES
+
+1. **Co-location is not dependency.** Two findings on one host are separate until an output is reused.
+2. **Every arrow needs evidence.** The exact value, token, id, route or capability from node A must be accepted by node B.
+3. **A negative control is mandatory.** Show that the transition fails when the prerequisite is removed.
+4. **Confirmed, inferred and not tested are different.** Never let an inferred final step raise the severity of a confirmed prefix.
+5. **Test the cheapest edge first.** The best next test is the one that can kill or confirm the chain fastest.
+6. **One chain, one dependency path.** If two chains share a node but diverge, record them separately.
+7. **The chain cannot exceed its weakest evidence.** Label the ceiling.
+8. **No forced escalation.** If a prerequisite fails, the chain stops there; record the stopping edge.
+9. **Synthetic state only.** Use disposable objects, accounts, tokens and callbacks, and clean them up.
+10. **The report separates standalone from compound impact.** A chain adds a section, not a replacement for the component findings.
+
+## DEPTH CONTRACT
+
+- **C0 inventory:** collect every confirmed finding, every verified secret, every exposed identity and every reachable route.
+- **C1 candidate:** propose chains whose edges are plausible from the evidence.
+- **C2 transition:** test the cheapest edge for each candidate.
+- **C3 score:** compute impact delta and confidence.
+- **C4 expand:** for every confirmed edge, ask what it enables next.
+- **C5 report:** write the chain narrative and the compound impact.
+- **C6 audit:** re-open when a new finding, identity, token or host appears.
+
+A chain is closed when every edge is `confirmed`, `inferred` with a reason, or `dead` with the killing request. A chain is never closed because the first edge worked.
+
+## CHAIN TEMPLATES
+
+| Template | Edge that must be proven |
+|---|---|
+| Info leak to API access | leaked key, token or endpoint is accepted by the API |
+| Enumeration to IDOR | enumerated identifier addresses another approved object |
+| IDOR read to write to ATO | read permission plus a write field flips the account state |
+| Auth bypass to tickets to admin | session carries into the support portal, then an admin identity exposes the panel |
+| SSRF to metadata to cloud | internal fetch reaches metadata, credentials are usable |
+| Upload to execution to RCE | accepted file is stored in an executable path and a benign marker runs |
+| Open redirect to OAuth to ATO | redirect_uri accepts the hop and the code is redeemed by the attacker client |
+| CORS to cross-origin read | credentialed browser reads a non-public response |
+| XSS to CSRF to action | script executes and a state-changing request is accepted without a token |
+| Source map to hidden API | recovered route resolves and returns non-public data |
+| Subdomain takeover to cookie or OAuth | dangling host serves content and receives the scoped cookie or redirect |
+| Race to double spend | two parallel requests both commit one unit of value |
+| Cache poison to XSS | poisoned response is served to a second identity |
+| MFA bypass to ATO | a sensitive action completes without the second factor |
+| WordPress plugin to upload to RCE | plugin path gives write, write gives execution |
+| MCP tool to prompt injection to exfil | tool output reaches the model and an outbound channel leaves the trust boundary |
+| Supabase anon to RLS gap to tenant data | anon key reads another tenant's row |
+| Firebase key to Firestore read to PII | client key reads a collection that should be private |
+| Metrics to internal host to SSRF | metrics disclose a host the fetcher can reach |
+| Write gap to role or tier | a writable field changes privilege or plan |
+| JWT claim to admin | a forged or accepted claim reaches an admin-only action |
+
+Add a template only when the edge can be tested with a concrete request.
+
+## PIPELINE
+
+```bash
+T=target.tld
+O="$HOME/recon/$T"
+
+# 1 initialize the ledger
+python3 ~/arsenal-skills/scripts/chain_log.py init --target "$T"
+
+# 2 add a candidate chain
+python3 ~/arsenal-skills/scripts/chain_log.py add \
+  --target "$T" --id C1 --name "source leak to hidden API access" \
+  --nodes F1,F2 --edges "F1>F2" --status candidate --score 9 \
+  --impact "authenticated data read" \
+  --evidence "findings/F1.md,findings/F2.md"
+
+# 3 test the transition and record it
+python3 ~/arsenal-skills/scripts/chain_log.py update \
+  --target "$T" --id C1 --status confirmed \
+  --transition "the token from F1 is accepted by the F2 endpoint" \
+  --evidence "findings/F2.md"
+
+# 4 inspect the ledger
+python3 ~/arsenal-skills/scripts/chain_log.py summary --target "$T"
+```
+
+## TRANSITION TEST
+
+For every edge, record:
+
+```text
+from:  F1
+to:    F2
+output: the exact value, token, id, route or capability F1 produces
+input:  the exact field, header, cookie or path F2 consumes
+request: the request that carries the output into F2
+response: the response that proves F2 accepted it
+control: the same request without the output
+result: confirmed | inferred | blocked | dead
+```
+
+Examples:
+
+- F1 leaks a bearer token. F2 returns data only when that token is present; without it the response is 401.
+- F1 enumerates a user id. F2 returns that user's object; a random id returns 404.
+- F1 accepts an upload. F2 requests the stored path and the marker executes; a text file at the same path does not.
+- F1 exposes an internal host. F2 fetches it through SSRF; a bogus host times out.
+
+An arrow without a control is a hypothesis.
+
+## SCORING
+
+```text
+chain_score = impact_delta(1-5) x transition_strength(1-3) x reachability(1-3) / effort(1-3)
+```
+
+- `impact_delta`: how much stronger the compound outcome is than the best component alone.
+- `transition_strength`: 3 = exact value accepted, 2 = accepted with transformation, 1 = inferred.
+- `reachability`: anon > user > staff > admin-only.
+- `effort`: one request, a small matrix, or new setup.
+
+Priority:
+- P1: score >= 18 and at least one confirmed edge.
+- P2: 9 to 17.
+- P3: below 9.
+
+A chain with a confirmed prefix and an inferred final step is scored on the confirmed prefix, with the inferred extension named separately.
+
+## ENGINE INTEGRATION
+
+- `campaign-autopilot` runs the `chain` phase after `validate` and before `audit`.
+- `round-audit` reads `state/chains.jsonl` and emits `chain_orphan` for confirmed findings that enable nothing, and `chain_unverified` for candidate chains without a proven transition.
+- `expansion-loop` includes chain potential in surface scoring.
+- `what-did-imiss` lists chain gaps in the final audit.
+- `report-director` adds a compound impact section for confirmed chains and a separate inferred note for the rest.
+
+## GATES (routing, never decorative)
+
+| Gate | Signal | Action |
+|---|---|---|
+| A | Two findings share a host but no output is reused | keep them separate |
+| B | Edge lacks a control | mark inferred and test the control |
+| C | Transition needs a new identity or tenant | add the identity before claiming the edge |
+| D | Transition needs a state change | use a synthetic object and clean up |
+| E | First edge fails | stop the chain there; record the killing request |
+| F | Edge works but final impact is inferred | score the confirmed prefix only |
+| G | New finding arrives | re-open every chain that could consume its output |
+| H | Chain confirmed | feed compound impact to the report and the audit |
+| I | Chain dead | keep it in the ledger with the reason; do not delete |
+
+## OUTPUT
+
+```text
+$O/state/chains.jsonl       chain ledger
+$O/chains/C1.md             optional narrative per confirmed chain
+$O/audit/followups.jsonl    chain gaps from round-audit
+```
+
+## HANDOFF
+
+- Component findings -> owning `hunt-*` skill.
+- Identity and token edges -> `identity-impersonation`.
+- Secret and endpoint edges -> `js-endpoint-mining`, `info-disclosure`.
+- Evidence -> `evidence-pack`.
+- Report -> `report-director` with a compound impact section.
+- Coverage -> `what-did-imiss`.
+
+## FILING RULE (hard)
+
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- Test actions defined by the skill, such as creating a synthetic object or requesting a callback, are not filing.

@@ -2,15 +2,15 @@
 
 An offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, audit, evidence and reporting, with the scope enforced before every request.
 
-The repository ships **94 skills** with one clear entry point for each part of the work:
+The repository ships **109 skills** with one clear entry point for each part of the work:
 
-- **20 engine skills** for scope, campaign control, recon, surface mining, identity, audit, memory, evidence and reporting.
-- **74 vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and hardened for exhaustive testing. They cover 54 vulnerability classes, 9 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
+- **21 engine skills** for scope, campaign control, recon, surface mining, identity, chaining, audit, memory, evidence and reporting.
+- **88 vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and [recon-skills](https://github.com/uphiago/recon-skills), and hardened for exhaustive testing. They cover 66 vulnerability classes, 11 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
 - **Two report standards**, HackerOne and Bugcrowd, built around a fixed Summary and Impact backbone.
 
 The skills are grounded in **97 local tools** and written to be safe for public use. Native content is anonymized: no client names, private report ids, personal data, passwords or local paths. Imported skills keep public upstream references with provenance.
 
-Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) · [Report standards](#report-engine) · [Install](#install). Deeper references: [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/imported-skills.md`](docs/imported-skills.md), [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
+Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) · [Report standards](#report-engine) · [Install](#install). Deeper references: [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/imported-skills.md`](docs/imported-skills.md), [`docs/imported-extras.md`](docs/imported-extras.md), [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
 
 ## Why use this engine
 
@@ -18,6 +18,7 @@ Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) �
 - **The hunt keeps moving.** A campaign controller sequences the phases, tracks rounds and budgets, checkpoints when needed, and resumes from state instead of from memory.
 - **Coverage is measured.** Each round ends with a deterministic audit that turns state files into a coverage report and an owned worklist. The next round works from that ledger, not from a summary.
 - **Findings arrive with proof.** Every test is recorded in one shared ledger, and every finding is packaged with the request, response, redaction, hashes and a reproduction that runs without your machine.
+- **Findings compose into paths.** `chain-hunt` tests whether one finding's output is another's input, scores the compound impact, and keeps inferred steps separate from confirmed ones.
 - **Reports are written for the people who decide.** Summary and Impact follow a fixed three-part shape: a plain business explanation, a technical explanation, and a navigable chain from root cause to consequence. The voice stays neutral and evidence-led.
 - **The agent drafts. The operator files.** No report, email, message, comment or link is sent by the harness. Every skill stops at READY_FOR_OPERATOR_REVIEW and hands the package to the operator.
 - **Nothing is lost between sessions.** Campaign state remains authoritative in `~/recon`, and a readable mirror is written to Obsidian so a new session or a different operator can continue.
@@ -39,6 +40,7 @@ scope.md / policy.md
         +--> surface    url-normalization -> js-endpoint-mining -> js-deobfuscation
         +--> hunt       matching hunt-* skills, identity and version ladders
         +--> validate   triage-validation -> evidence-hygiene
+        +--> chain      chain-hunt -> state/chains.jsonl
         +--> audit      what-did-imiss (per-round mode) -> followups.jsonl
         |                    |
         |                    +--> next round worklist
@@ -114,6 +116,7 @@ the audit is covered and no P1 gap is open. Then draft the reports and package t
 | surface | endpoint, parameter, GraphQL, socket and secret mining, source recovery | artifacts and proofs written |
 | hunt | class skills with identity and version ladders | every ranked item has a state row |
 | validate | 7-Question Gate and evidence contract | candidates pass or die with a request |
+| chain | verified transitions between findings | every edge has evidence or is labeled inferred |
 | audit | per-round coverage and gap ledger | every follow-up has an owner |
 | report | platform standard, lint, package | package reproduces and lints |
 
@@ -138,7 +141,8 @@ Every audit writes `audit/round-N.md`, `audit/round-N.json` and `audit/followups
 | `osint-footprint` | company, people, documents, breach, credentials |
 | `identity-impersonation` | helpdesk, SSO, mail, token, brand identity |
 | `zendesk-hunt` | identity trust and ticket exposure in Zendesk portals |
-| `expansion-loop` | 20-cell matrix, priority scoring, forced pivots |
+| `chain-hunt` | verified compound paths and chain scoring |
+| `expansion-loop` | 21-cell matrix, priority scoring, forced pivots |
 | `what-did-imiss` | per-round and final adversarial audit |
 | `evidence-pack` | capture, redact, hash, clean-sandbox package |
 | `report-director` | route, enforce backbone, lint, package |
@@ -146,7 +150,7 @@ Every audit writes `audit/round-N.md`, `audit/round-N.json` and `audit/followups
 | `bugcrowd-report` | Bugcrowd VRT and P-level report standard |
 | `obsidian-memory` | durable target notes and session mirror |
 
-Imported skills are catalogued in [`docs/imported-skills.md`](docs/imported-skills.md). Each carries an ARSENAL AGGRESSION OVERLAY with identity and version ladders, an exhaustion contract, forced pivots and an evidence contract.
+Imported skills are catalogued in [`docs/imported-skills.md`](docs/imported-skills.md) and [`docs/imported-extras.md`](docs/imported-extras.md). Each carries an ARSENAL AGGRESSION OVERLAY with identity and version ladders, an exhaustion contract, forced pivots and an evidence contract.
 
 ### Entry points
 
@@ -167,6 +171,7 @@ Each part of the work has one owner. Load the owner, not a duplicate.
 | People and breach intelligence | `osint-footprint` |
 | Identity and SSO abuse | `identity-impersonation` |
 | Zendesk ticket exposure | `zendesk-hunt` |
+| Compound paths | `chain-hunt` |
 | Depth matrix and pivots | `expansion-loop` |
 | Per-round and final audit | `what-did-imiss` |
 | Evidence and packaging | `evidence-pack` |
@@ -228,6 +233,8 @@ SHA256SUMS.txt
 ```
 
 `report_pack.py pack` builds the bundle and hashes every file. `report_pack.py lint` runs the platform checker. A report is ready for operator review when the claim fits one sentence, every claim has a level and an artifact, the package reproduces in a clean sandbox, severity has a vector and a floor, the nearest duplicate is addressed, and the linter passes.
+
+**Compound impact.** When two or more findings combine, `chain-hunt` records the ordered nodes and the verified transition. The report shows standalone impact first, then the confirmed compound path, and labels any inferred step separately.
 
 **Filing rule.** The agent drafts. The operator files. The agent never submits a report, sends an email or message, posts a comment, or shares a link. It prepares the package and the exact submission fields, then stops at READY_FOR_OPERATOR_REVIEW.
 
@@ -303,6 +310,7 @@ Restart the harness after install so it rescans skill roots and commands.
 ```bash
 git -C /path/to/Claude-BugHunter pull
 python3 ~/arsenal-skills/scripts/import_claude_bughunter.py --src /path/to/Claude-BugHunter
+python3 ~/arsenal-skills/scripts/import_recon_skills.py --src /path/to/recon-skills
 ~/arsenal-skills/scripts/link.sh
 ~/arsenal-skills/scripts/opencode-commands.sh
 ```
@@ -376,6 +384,15 @@ Record every Guide view, capture twenty real screenshots, dump the tickets,
 then hand the evidence to report-director.
 If there is no public program, run the disclosure outreach section, log every
 recipient and follow-up in outreach.tsv, and replace bounced addresses.
+```
+
+### Chain a lead
+
+```text
+Use chain-hunt after validation.
+Record every confirmed finding as a node. Propose edges where one output is the input of another.
+Test the cheapest edge with a request and a negative control. Update state/chains.jsonl.
+Score the compound impact and hand confirmed chains to report-director.
 ```
 
 ### Report rewrite

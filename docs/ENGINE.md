@@ -45,7 +45,7 @@ Default is deny. A matching out-of-scope rule wins over an in-scope rule.
 ## 2. Campaign state machine
 
 ```text
-recon -> rank -> surface -> hunt -> validate -> audit
+recon -> rank -> surface -> hunt -> validate -> chain -> audit
                                   ^              |
                                   +---- gaps ----+
                                            |
@@ -90,8 +90,15 @@ A round is:
 1. Read `audit/followups.jsonl` from the previous round, or `state/rank.tsv` in round one.
 2. Hunt the highest-score worklist in the identity ladder.
 3. Validate candidates with `triage-validation`.
-4. Run `round_audit.py`.
-5. Route the new follow-ups to their owners.
+4. Prove transitions with `chain-hunt`.
+5. Run `round_audit.py`.
+6. Route the new follow-ups to their owners.
+
+Chain ledger:
+
+```bash
+python3 ~/arsenal-skills/scripts/chain_log.py summary --target example
+```
 
 Manual audit:
 
@@ -105,6 +112,7 @@ Outputs:
 audit/round-3.md
 audit/round-3.json
 audit/followups.jsonl
+state/chains.jsonl
 ```
 
 The audit is deterministic. The model can add judgment, but it cannot change the counts.
@@ -219,6 +227,8 @@ A checkpoint is not a completed engagement. Resume from `state/campaign.json`; n
 | scope_check | 0 | in scope |
 | scope_check | 2 | out of scope |
 | scope_check | 3 | invalid input |
+| chain_log | 0 | added or updated |
+| chain_log | 3 | invalid chain or missing id |
 | round_audit | 0 | covered |
 | round_audit | 1 | incomplete |
 | campaign_loop | 0 | ran or reported |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """campaign_loop.py - end-to-end campaign state machine for arsenal.
 
-Phases: recon -> rank -> surface -> hunt -> validate -> audit -> report -> done.
+Phases: recon -> rank -> surface -> hunt -> validate -> chain -> audit -> report -> done.
 Each round runs hunt, then a deterministic audit; audit gaps become the next
 round's hunt input. The controller never files or submits anything.
 
@@ -25,7 +25,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
-PHASES = ["recon", "rank", "surface", "hunt", "validate", "audit", "report", "done"]
+PHASES = ["recon", "rank", "surface", "hunt", "validate", "chain", "audit", "report", "done"]
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -164,6 +164,15 @@ def build_prompt(state, d):
             "Apply the 7-Question Gate and the evidence contract to every candidate in state/findings.jsonl.\n"
             "Kill weak claims, reproduce the survivors, and write a clean evidence package per finding."
         )
+    if phase == "chain":
+        return common + (
+            "\nPhase CHAIN. Load chain-hunt.\n"
+            "Read state/findings.jsonl, state/loop.jsonl, mine/verified.tsv and disclosure/classified.tsv.\n"
+            "Create candidate chains in state/chains.jsonl with chain_log.py add: id, name, nodes, edges.\n"
+            "For each candidate, test the cheapest transition: show the output of one finding is accepted as the input of the next.\n"
+            "Update the chain with chain_log.py update: status, transition, evidence, score.\n"
+            "Report confirmed chains, inferred chains and confirmed findings that enable nothing."
+        )
     if phase == "audit":
         return common + (
             "\nPhase AUDIT. Load what-did-imiss and round-audit.\n"
@@ -254,6 +263,8 @@ def cmd_run(args):
         elif phase == "hunt":
             state["phase"] = "validate"
         elif phase == "validate":
+            state["phase"] = "chain"
+        elif phase == "chain":
             state["phase"] = "audit"
         elif phase == "audit":
             state["round"] += 1

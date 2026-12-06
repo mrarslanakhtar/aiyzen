@@ -1,6 +1,6 @@
 ---
 name: expansion-loop
-description: "Aggressive campaign orchestrator that refuses surface-level testing: breadth x depth frontier state machine, 20-cell per-host matrix, mandatory vertical (anon-user-admin-tenant) and horizontal (A->B, tenant A->B) passes, priority scoring, forced pivots and re-entry triggers. Growth below 1% mutates the frontier instead of ending the hunt. 中文触发词：递归测试、深度测试、横向纵向、覆盖率、不停止、漏洞链"
+description: "Aggressive campaign orchestrator that refuses surface-level testing: breadth x depth frontier state machine, 21-cell per-host matrix, mandatory vertical (anon-user-admin-tenant) and horizontal (A->B, tenant A->B) passes, priority scoring, forced pivots and re-entry triggers. Growth below 1% mutates the frontier instead of ending the hunt. 中文触发词：递归测试、深度测试、横向纵向、覆盖率、不停止、漏洞链"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -51,7 +51,7 @@ IDOR and authorization bugs live only here; skipping this pass is why hunts retu
 
 **Levels:** L0 apex → L1 host → L2 path family → L3 endpoint → L4 param/role → L5 second-order (stored→rendered, upload→parsed, webhook→fetched, invite→accepted) → L6 cross-component (mobile→web, partner→core, admin→tenant).
 
-## PER-HOST MATRIX (20 cells, all must be marked)
+## PER-HOST MATRIX (21 cells, all must be marked)
 | Cell | Test | Evidence required |
 |---|---|---|
 | auth | login bypass, default creds, SSO path, signup trust | session that should not exist |
@@ -74,6 +74,7 @@ IDOR and authorization bugs live only here; skipping this pass is why hunts retu
 | search | autocomplete, filters, sort, pagination | PII or hidden objects |
 | admin | privilege boundaries, exports, impersonation | admin action from lower role |
 | limits | rate limit, OTP brute, lockout, quota | threshold crossed with proof |
+| chain | output of one finding enables another | verified transition, confirmed or inferred label |
 
 A cell is `pass`, `fail`, `n/a` **with a written reason and the request that decided it**. An untested cell blocks reporting; an `n/a` without evidence is untested.
 

@@ -1,0 +1,196 @@
+---
+name: hunt-metrics-exposure
+description: "Hunt public /metrics, /health, and actuator endpoints leaking AI usage, DB pools, and operational intelligence."
+author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (arsenal overlay)
+license: MIT
+platforms: [linux]
+upstream: uphiago/recon-skills
+upstream_commit: fd7e2e8
+arsenal: imported
+---
+
+<!-- arsenal-aggressive-overlay:start -->
+## ARSENAL AGGRESSION OVERLAY (precedence: this section wins)
+
+**Upstream:** `uphiago/recon-skills` · **Arsenal wrapper:** exhaustion edition · **Change notice:** an overlay was added; the upstream body is preserved.
+
+Read this file as an attack surface to exhaust, not a checklist to finish.
+
+### Semantic override
+- **"STOP"** in the upstream text kills a **claim**, not the **class**. Kill the claim, keep the surface open.
+- **"move on"** moves to the next payload, identity, host or version variant, not to the next skill.
+- **"quick", "timebox", "diminishing returns"** are hints, never exit conditions.
+- **A block** (WAF, 401/403, captcha, rate limit, lockout) is data. Record it, change one dimension, resend.
+- **A zero result** is a tool, input or filter failure until each is ruled out.
+
+### Identity and version ladders
+`anon -> user A -> user B -> staff/admin -> tenant B`
+`current web -> legacy web -> mobile/API -> alternate host/port`
+
+An endpoint tested in one state is untested.
+
+### Exhaustion contract
+Mark this skill done only when:
+1. every discovered surface that matches the class has a request/response row;
+2. every bypass row and variant in this file was attempted once in context;
+3. the identity and version ladders were replayed;
+4. every chain this class suggests was walked one level;
+5. every dead end stores the exact request that killed it.
+
+### Forced pivots when thin
+- second-order sink: stored value rendered elsewhere, upload parsed, webhook fetched, token reused;
+- parameter and method variants: duplicate keys, arrays, nested objects, GET/POST/PUT/PATCH/OPTIONS;
+- identity and tenant replay: anon, user A, user B, staff, admin, tenant B;
+- version and host drift: legacy path, mobile API, sibling host, alternate port;
+- encoding and parser differentials: case, dots, unicode, double-encode, content-type;
+- race and state ordering: parallel requests, repeat after expiry, replay after revocation.
+
+### Evidence contract
+- No finding without request + response + reproduction step; blind classes require OOB.
+- A status code or pattern match is a lead, not a finding.
+- Record capability, not suspicion: what can this identity read, write or spend?
+
+### FILING RULE (hard)
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If this file says submit, send or share, read it as prepare for the operator.
+<!-- arsenal-aggressive-overlay:end -->
+
+<!-- upstream-body:start -->
+## When to Use
+
+The target uses modern observability tooling (Go, .NET, Java, Node.js). These frameworks often expose `/metrics`, `/health`, and `/status` endpoints that are forgotten behind auth. Unlike application data leaks, metrics leaks reveal the ENTIRE operational profile: which AI models are used, how many users are active, database connection exhaustion, and third-party service dependencies.
+
+---
+
+## Prerequisites
+
+- Explicit authorization, target boundaries, and rate limits for the target.
+- Tooling: `curl`, `python3`.
+- A writable evidence directory: `export OUTPUT_DIR="${OUTPUT_DIR:-./output}" && mkdir -p "$OUTPUT_DIR"`.
+- For any state-changing step (writes, uploads, credential attempts), obtain explicit confirmation immediately before the command.
+
+## How to Run
+
+```bash
+TARGET="https://target.com"
+
+# Common observability paths
+for ep in metrics health status ready live readyz healthz \
+  actuator/health actuator/metrics actuator/prometheus \
+  Telescope telescope horizon debug; do
+  code=$(curl --max-time 30 --connect-timeout 10 -sk -o /tmp/metrics_${ep}.txt -w "%{http_code}" \
+    "${TARGET}/${ep}" 2>/dev/null)
+  if [ "$code" = "200" ]; then
+    size=$(wc -c < /tmp/metrics_${ep}.txt)
+    echo "  /${ep}: HTTP 200 (${size} bytes)"
+  fi
+done
+```
+
+## Procedure
+
+The phases below are the procedure. Keep each probe bounded (`--max-time`), record evidence beneath `OUTPUT_DIR`, and stop at the stop-conditions listed in Pitfalls.
+
+## Phase 1 — Discover Metrics Endpoints
+
+```bash
+TARGET="https://target.com"
+
+# Common observability paths
+for ep in metrics health status ready live readyz healthz \
+  actuator/health actuator/metrics actuator/prometheus \
+  Telescope telescope horizon debug; do
+  code=$(curl --max-time 30 --connect-timeout 10 -sk -o /tmp/metrics_${ep}.txt -w "%{http_code}" \
+    "${TARGET}/${ep}" 2>/dev/null)
+  if [ "$code" = "200" ]; then
+    size=$(wc -c < /tmp/metrics_${ep}.txt)
+    echo "  /${ep}: HTTP 200 (${size} bytes)"
+  fi
+done
+```
+
+---
+
+## Phase 2 — Analyze Prometheus Metrics
+
+```bash
+# Count unique metric families (each reveals a subsystem)
+grep -c '^# HELP' /tmp/metrics_metrics.txt
+
+# Extract AI/ML model usage
+grep -i 'ai_\|model\|llm\|openai\|gemini\|copilot' /tmp/metrics_metrics.txt
+
+# Extract database pool states
+grep -i 'db_pool\|database\|connection' /tmp/metrics_metrics.txt
+
+# Extract third-party dependencies
+grep -i 'stripe\|openai\|sendgrid\|twilio\|email' /tmp/metrics_metrics.txt
+
+# Extract request volumes (user activity)
+grep -i 'http_request\|api_request\|grpc_request' /tmp/metrics_metrics.txt
+
+# Extract circuit breaker states (service health)
+grep -i 'circuit_breaker' /tmp/metrics_metrics.txt
+```
+
+---
+
+## Phase 3 — Analyze Health/Status Endpoints
+
+```bash
+# Spring Boot Actuator
+curl --max-time 30 --connect-timeout 10 -sk "${TARGET}/actuator/health" | python3 -m json.tool
+curl --max-time 30 --connect-timeout 10 -sk "${TARGET}/actuator/metrics" | python3 -m json.tool
+curl --max-time 30 --connect-timeout 10 -sk "${TARGET}/actuator/env" | python3 -m json.tool  # May leak env vars
+
+# Custom health endpoints
+curl --max-time 30 --connect-timeout 10 -sk "${TARGET}/health" | python3 -m json.tool
+curl --max-time 30 --connect-timeout 10 -sk "${TARGET}/api/health" | python3 -m json.tool
+
+# Laravel Telescope (if exposed)
+curl --max-time 30 --connect-timeout 10 -sk "${TARGET}/telescope/requests" | head -c 500
+```
+
+---
+
+## What Metrics Reveal
+
+| Metric | Intelligence Gained |
+|--------|-------------------|
+| `ai_analyzer_output_total{model="gpt-5-mini"}` | Which AI models are used, usage volume |
+| `db_pool_idle_connections{pool="api"}` | Database pool sizing, connection exhaustion risk |
+| `circuit_breaker_state{client="stripe"}` | Third-party dependencies and their health |
+| `clinical_copilot_sse_active` | Real-time user count for specific features |
+| `http_requests_total` | Request volume, peak hours, user activity |
+| `app_version` / `build_info` | Deployed version, build timestamps |
+
+---
+
+## Pitfalls
+- **Prometheus /metrics without secrets** — metrics endpoints exposing request counts are informational. Need labels containing PII, internal hostnames, or credentials.
+- **Spring Boot Actuator /actuator/metrics** — metrics are intentionally exposed for monitoring. Only report if they leak sensitive data (usernames in labels, internal IPs).
+- **JMX without auth** — JMX exposure without authentication is critical only if write operations (MBean invocation) are possible. Read-only JMX is informational.
+- **Health endpoint without sensitive data** — `/health`, `/status`, `/ready` endpoints are designed to be public. Need leaked internal data.
+
+---
+
+## Verification
+
+- **Confirmed exposure**: `/metrics` returns Prometheus text format (lines starting with `# HELP` or `# TYPE`)
+- **Actuator exposure**: `/actuator/health` returns JSON with component statuses
+- **False positive**: Endpoint returns `{"status":"ok"}` only (minimal health check, not a metrics leak)
+- **Severity upgrade**: `/actuator/env` or `/actuator/configprops` exposed → HIGH/CRITICAL only if the response contains unredacted secrets (Spring Boot 2.2+ redacts `password`/`secret`/`key` values by default — check the body before scoring)
+
+---
+
+## What Next
+
+- AI model usage metrics → pivot to `hunt-llm-ai` (prompt injection on discovered models)
+- DB pool metrics showing overload → DoS attack surface identified
+- Circuit breaker states for Stripe/email → infrastructure dependency map for chained attacks
+- Combine with `hunt-schema-enumeration` for full target profile
+
+---
+<!-- upstream-body:end -->

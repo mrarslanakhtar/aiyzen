@@ -1,6 +1,6 @@
 ---
 name: campaign-autopilot
-description: "End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, audit and report, run a fresh audit after every round, route gaps back to their owner skills, checkpoint on budget, and resume from state. This is the skill that makes the rest of the arsenal work as one engine. 中文触发词：自动化、端到端、总控、campaign、round、复盘、停止条件"
+description: "End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, chain, audit and report, run a fresh audit after every round, route gaps back to their owner skills, checkpoint on budget, and resume from state. This is the skill that makes the rest of the arsenal work as one engine. 中文触发词：自动化、端到端、总控、campaign、round、复盘、停止条件"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -23,7 +23,7 @@ Run the whole engagement as one controlled loop instead of a sequence of unconne
 
 ## DEPTH CONTRACT
 ```
-recon -> rank -> surface -> hunt -> validate -> audit
+recon -> rank -> surface -> hunt -> validate -> chain -> audit
                                   ^              |
                                   |              v
                                   +---- gaps ----+
@@ -38,6 +38,7 @@ recon -> rank -> surface -> hunt -> validate -> audit
 | surface | `url-normalization`, `js-endpoint-mining`, `js-deobfuscation` | endpoints, params, bundles and secrets processed |
 | hunt | matching `hunt-*` skills | every ranked item has a row in `state/loop.jsonl` |
 | validate | `triage-validation`, `evidence-hygiene` | candidates pass or are killed with a request |
+| chain | `chain-hunt` | every edge has evidence or is labeled inferred |
 | audit | `what-did-imiss` (per-round mode) | `audit/followups.jsonl` fully owned |
 | report | `report-director` plus platform standard | package lints and reproduces |
 
@@ -63,6 +64,7 @@ python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld --once
 
 # 5 manual round and audit
 python3 ~/arsenal-skills/scripts/campaign_loop.py round --target target.tld
+python3 ~/arsenal-skills/scripts/chain_log.py summary --target target.tld
 python3 ~/arsenal-skills/scripts/round_audit.py --target target.tld --round 1
 ```
 
@@ -74,14 +76,15 @@ python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld \
 ```
 
 ## ROUND DEFINITION
-A round is one `hunt` pass over the current worklist, followed by `validate`, then `audit`.
+A round is one `hunt` pass over the current worklist, followed by `validate`, `chain`, then `audit`.
 
 1. Read `audit/followups.jsonl` from the previous round, or `state/rank.tsv` in round one.
 2. Group by owner skill: `expansion-loop`, `url-normalization`, `js-deobfuscation`, `identity-impersonation`, `report-director`, `asset-harvest`.
 3. Run the highest-score group first. The score is `impact x reachability x weakness / effort`.
 4. Every test writes one row with `state_log.py append`.
 5. Every candidate finding writes one row with `state_log.py finding`.
-6. Close the round by running `what-did-imiss` in per-round mode (`scripts/round_audit.py`), not with a summary sentence.
+6. Every chain writes a row in `state/chains.jsonl` with `chain_log.py`.
+7. Close the round by running `what-did-imiss` in per-round mode (`scripts/round_audit.py`), not with a summary sentence.
 
 ## CHECKPOINTS
 Stop and report to the operator when any of these is true:
@@ -135,6 +138,7 @@ If `state/campaign.json` is missing but `state/loop.jsonl` exists, rebuild the c
 | E | Two rounds add nothing | checkpoint; do not invent work |
 | F | Budget reached | checkpoint and resume from state |
 | G | P1 candidate is unvalidated | run `triage-validation` before report |
+| H | Confirmed finding is not a chain node | run `chain-hunt` before the audit |
 
 ## OUTPUT
 ```
@@ -142,6 +146,7 @@ state/campaign.json       phase, round, history, stop reason
 state/scope.json          scope contract
 state/loop.jsonl          every test row
 state/findings.jsonl      every candidate
+state/chains.jsonl        every chain and transition
 audit/round-N.md          human audit
 audit/round-N.json        machine audit
 audit/followups.jsonl     owned next actions
@@ -149,7 +154,7 @@ findings/                 evidence per finding
 ```
 
 ## HANDOFF
-`campaign-autopilot` drives; `what-did-imiss` provides the per-round audit and the final adversarial audit; `report-director` produces the package. The operator reviews the checkpoint and decides whether to continue, change scope, or file.
+`campaign-autopilot` drives; `chain-hunt` proves compound paths; `what-did-imiss` provides the per-round audit and the final adversarial audit; `report-director` produces the package. The operator reviews the checkpoint and decides whether to continue, change scope, or file.
 
 ## FILING RULE (hard)
 

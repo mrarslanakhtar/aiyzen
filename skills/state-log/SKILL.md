@@ -67,6 +67,18 @@ python3 ~/arsenal-skills/scripts/state_log.py summary --target "$T"
 
 `state/findings.jsonl` is one JSON object per finding: id, class, host, endpoint, identity, severity, status, evidence, ts.
 
+## CHAIN ROWS
+
+Chains live in `state/chains.jsonl` and are written by `scripts/chain_log.py`:
+
+```bash
+python3 ~/arsenal-skills/scripts/chain_log.py add --target "$T" --id C1   --name "leak to access" --nodes F1,F2 --edges "F1>F2" --status candidate
+python3 ~/arsenal-skills/scripts/chain_log.py update --target "$T" --id C1   --status confirmed --transition "F1 token is accepted by F2"
+python3 ~/arsenal-skills/scripts/chain_log.py summary --target "$T"
+```
+
+A chain row is a test row for a transition, not a replacement for the component rows.
+
 ## IDENTITY LADDER
 Always replay in this order where accounts exist:
 ```
@@ -90,6 +102,7 @@ state/loop.jsonl        test rows
 state/findings.jsonl    finding rows
 state/gaps.tsv          pending cells
 state/rounds.tsv        round counters
+state/chains.jsonl      chain and transition rows
 ```
 
 ## HANDOFF

@@ -40,7 +40,12 @@ python3 scripts/validate-skills.py
 python3 scripts/check_public.py
 ```
 
-The importer:
+Two importers exist:
+
+- `scripts/import_claude_bughunter.py` for the main bundle;
+- `scripts/import_recon_skills.py` for the selected chain, framework and stack classes from `uphiago/recon-skills`.
+
+The main importer:
 
 1. reads each upstream `SKILL.md`;
 2. skips names in `EXCLUDE`;
@@ -50,6 +55,10 @@ The importer:
 6. regenerates `docs/imported-skills.md`.
 
 Do not hand-edit an imported `SKILL.md` body. Change the overlay template or the upstream source.
+
+## Attack chains
+
+`chain-hunt` owns compound-path reasoning. It writes `state/chains.jsonl` through `scripts/chain_log.py`, runs after validation in the campaign loop, and is audited by `round_audit.py` for orphan findings and unverified transitions.
 
 ## Validation
 

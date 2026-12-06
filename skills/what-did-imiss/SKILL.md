@@ -263,7 +263,7 @@ Each follow-up names one owner:
 - bundles without maps → `js-deobfuscation`
 - unclassified artifacts → `info-disclosure`
 - pending identities → `osint-footprint` / `identity-impersonation`
-- unexplored chains → `bug-chaining` or the relevant skill
+- unexplored chains → `chain-hunt`
 
 The audit is complete when `MISSED.md`, `gaps_audit.tsv` and the handoff list exist, and the verdict is explicit. If nothing meaningful was missed, say so directly and show the coverage numbers that justify it.
 

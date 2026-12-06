@@ -42,6 +42,18 @@ def read_tsv(path):
     return rows
 
 
+def read_jsonl(path):
+    rows = []
+    if not os.path.exists(path):
+        return rows
+    for line in open(path, encoding="utf-8", errors="replace"):
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            pass
+    return rows
+
+
 def norm_url(value):
     value = value.strip()
     value = re.sub(r"^https?://[^/]+", "", value)
@@ -116,6 +128,19 @@ def main():
         if "fetch=fail" in joined or "map=invalid" in joined:
             tool_fail.append({"kind": "bundle", "anchor": r[0]})
 
+    chains = read_jsonl(os.path.join(d, "state", "chains.jsonl"))
+    chain_nodes = set()
+    for c in chains:
+        chain_nodes.update(c.get("nodes") or [])
+    chain_unverified = [
+        c for c in chains
+        if c.get("status") in ("candidate", "testing", "inferred")
+        or (c.get("edges") and not c.get("transition"))
+    ]
+    findings_log = read_jsonl(os.path.join(d, "state", "findings.jsonl"))
+    confirmed_findings = [f.get("id") for f in findings_log if f.get("status") == "confirmed" and f.get("id")]
+    chain_orphans = [fid for fid in confirmed_findings if fid not in chain_nodes]
+
     followups = []
 
     def add(ftype, anchor, action, owner, priority=2, effort=1):
@@ -127,7 +152,7 @@ def main():
         })
 
     for h in hosts_untested[:200]:
-        add("host_untested", h, "resolve, fingerprint and run the 20-cell matrix", "expansion-loop", 3)
+        add("host_untested", h, "resolve, fingerprint and run the 21-cell matrix", "expansion-loop", 3)
     for e in endpoints_unproved[:200]:
         add("endpoint_unproved", e, "probe method x host, then replay in two identities", "url-normalization", 2)
     for p in params_unqueued[:200]:
@@ -142,6 +167,10 @@ def main():
         add("evidence_gap", w, "reproduce and capture request/response, or demote the claim", "report-director", 3, 2)
     for f in tool_fail[:100]:
         add("tool_gap", f["anchor"], "rerun with parity check before accepting a zero", "asset-harvest", 2)
+    for fid in chain_orphans[:100]:
+        add("chain_orphan", fid, "test whether this finding enables another confirmed finding", "chain-hunt", 2)
+    for c in chain_unverified[:100]:
+        add("chain_unverified", c.get("id", "?"), "prove the transition or mark it inferred", "chain-hunt", 2)
 
     followups.sort(key=lambda x: (-x["score"], x["owner"], x["anchor"]))
     counts = {
@@ -152,6 +181,8 @@ def main():
         "js_total": len(js), "js_undone": len(js_undone),
         "cells_pending": len(gaps), "identities_pending": len(identities_pending),
         "findings_weak": len(weak), "tool_failures": len(tool_fail),
+        "chains_total": len(chains), "chains_confirmed": len([c for c in chains if c.get("status") == "confirmed"]),
+        "chain_unverified": len(chain_unverified), "chain_orphans": len(chain_orphans),
     }
     verdict = "incomplete" if any([hosts_untested, endpoints_unproved, params_unqueued, gaps, js_undone]) else "covered"
 
@@ -188,6 +219,8 @@ def main():
         f"- Identities pending: {counts['identities_pending']}",
         f"- Findings without request/response: {counts['findings_weak']}",
         f"- Tool failures: {counts['tool_failures']}",
+        f"- Chains: {counts['chains_total']} total, {counts['chains_confirmed']} confirmed, {counts['chain_unverified']} unverified",
+        f"- Confirmed findings not in a chain: {counts['chain_orphans']}",
         "",
         "## Follow-ups by owner",
         "",

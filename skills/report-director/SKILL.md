@@ -62,6 +62,17 @@ Both reports must contain these sections in this shape.
 - No emoji, em dash, en dash, arrow, ellipsis, section sign, or decorative symbol.
 - Banned filler: comprehensive, robust, leverage, seamless, holistic, crucial, utilize.
 
+## CHAIN IMPACT
+
+When `chain-hunt` has a confirmed chain, the Impact section gets a second layer.
+
+1. **Standalone impact first.** What each component finding proves on its own.
+2. **Compound path.** The ordered nodes, the verified transition between them, and the additional capability the chain creates.
+3. **Confirmed versus inferred.** Only the confirmed prefix raises the score. Inferred steps are named separately and never folded into the headline.
+4. **One chain per section.** If the report contains two independent chains, use two subsections.
+
+If the chain is not confirmed, do not add a compound impact section. Mention the inferred path in "What is not claimed".
+
 ## DECISION-MAKER CHECK
 Before packaging, answer in the report itself:
 1. What is broken?
@@ -103,6 +114,7 @@ python3 scripts/report_pack.py lint --report REPORT.md --platform hackerone --pa
 |---|---|---|
 | A | Summary is one paragraph | rewrite in the three-part shape |
 | B | Impact has no actor or number | return to evidence and quantify |
+| B2 | Confirmed chain is not reflected in Impact | add the compound path section |
 | C | Mechanism needs a precondition not stated | add the precondition and the floor |
 | D | Nearest duplicate not addressed | add the comparison paragraph |
 | E | Reproduction references an external path | embed it in the package |
