@@ -120,6 +120,30 @@ jq -r '.[] | select(.dns_a!="" or .dns_mx!="") | [.domain,.dns_a,.dns_mx] | @tsv
 4. **Spoof proof:** `dig TXT _dmarc.D` = `p=none`/missing + SPF `~all`/missing + DKIM absent → send a test to **your own** mailbox from `ceo@D` via an open relay/legit SMTP, save `Received` headers + inbox screenshot. `p=reject` + aligned DKIM = do not report spoof.
 5. **Lookalike accounts:** `sherlock BRAND`, `blackbird -u BRAND --csv`, `social-analyzer --username BRAND --metadata`. Require 2+ signals (brand name in bio, logo, post history) or it is a false positive.
 
+## PLAYBOOK F — enrollment attachment (employee impersonation without mailbox proof)
+
+The highest-yield identity bug in the field work: public enrollment accepts an existing employee address, attaches to the existing identity, and mints its roles at token exchange. No mailbox access, no password reset, no invitation.
+
+**Mechanism (generic):**
+1. The app offers public enrollment (self-registration, IdP signup, social login, invite link).
+2. Registration submits a staff address, sourced from OSINT or an email-to-identity resolver, with an attacker password.
+3. The server accepts it, returns an empty or default role set, and sends no verification mail, or the unverified state is enough to proceed.
+4. At authorize/token exchange the authorization server mints role claims from the **login domain**, not from the registration response.
+5. A sibling authorization server on the same platform may refuse the same external domain, so the mint is server-specific.
+
+**Tests:**
+1. **Address reuse.** Register with an existing staff address; classify the response: `USER_EXISTS`, `ATTACHED`, new user, or silent 200. Attachment is the bug.
+2. **Verification requirement.** Did any mail arrive? Can the flow complete without it (verify-email, finish-registration, token)?
+3. **Claims at exchange.** Decode the access token for `email`, `sub`, `roles`, `groups`, `org`, `tenant`; compare with the roles the victim should have.
+4. **Privilege delta.** Replay the same request as anon, as a free-mail identity, and as the staff-shaped identity; record what only the staff shape unlocks.
+5. **Sibling AS diff.** Repeat the exchange on every authorization-server and client pair; one may mint, another may refuse.
+6. **Case and alias forms.** `user@`, `User@`, `user+tag@`, `u.ser@` where normalisation applies; the exact form attaches, the plus form is the safe repeat.
+7. **Reset independence.** After attachment, does "forgot password" to the staff address land in the attacker mailbox, the victim mailbox, or nowhere? That defines whether the identity persists.
+
+**Impact ladder:** staff login only (P2), staff role set (P1), staff write or approval (P1). One redacted staff record proves it; no census needed.
+
+**Title formulas:** "Public enrollment and identity attachment permitted employee impersonation without mailbox verification"; "Authentication bypass via unverified signup on an existing staff address".
+
 ---
 
 ---
@@ -207,6 +231,7 @@ At each stage record the issued identifiers, role claims, accepted domains, and 
 ## SEVERITY (corpus-calibrated)
 | Evidence | VRT | Priority |
 |---|---|---|
+| enrollment attaches to an existing staff identity, roles minted at token exchange | Broken Authentication > Authentication Bypass | **P1** (staff role) / P2 (staff login only) |
 | unverified signup → org-wide tickets / internal comms | Broken Authentication & Session Management | **P1** |
 | unverified signup → own-domain tickets only | Broken Authentication | P2 |
 | SSO JIT into target workspace | Broken Authentication > SSO | P1-P2 |
@@ -229,6 +254,8 @@ At each stage record the issued identifiers, role claims, accepted domains, and 
 - Social tools false-positive on generic handles; confirm brand content.
 - Do not send spoof test mail to the program's own users; your inbox only.
 - A portal that shows only the attacker's own tickets is not a finding — prove another identity's data.
+- An empty `<roles/>` in the registration response does not mean no roles: decode the token issued at exchange.
+- Attachment can look like a plain 200; compare the user id and the profile with a fresh registration on a new address.
 
 ## OUTPUT
 ```
