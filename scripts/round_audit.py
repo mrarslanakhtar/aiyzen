@@ -26,14 +26,14 @@ REQ = re.compile(r"^(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b|HTTP/[0-9]|curl\s
 
 
 def read_lines(path):
-    if not os.path.exists(path):
+    if not os.path.isfile(path):
         return []
     return [line.rstrip("\n") for line in open(path, encoding="utf-8", errors="replace") if line.strip()]
 
 
 def read_tsv(path):
     rows = []
-    if not os.path.exists(path):
+    if not os.path.isfile(path):
         return rows
     for line in open(path, encoding="utf-8", errors="replace"):
         parts = line.rstrip("\n").split("\t")
@@ -44,7 +44,7 @@ def read_tsv(path):
 
 def read_jsonl(path):
     rows = []
-    if not os.path.exists(path):
+    if not os.path.isfile(path):
         return rows
     for line in open(path, encoding="utf-8", errors="replace"):
         try:
