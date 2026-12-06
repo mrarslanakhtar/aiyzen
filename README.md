@@ -1,27 +1,26 @@
 # arsenal-skills
 
-A complete offensive security engine for AI coding agents. One scope contract, one campaign loop, one audit trail, one evidence standard, and two report standards built for triagers and bounty decision makers.
+An offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, audit, evidence and reporting, with the scope enforced before every request.
 
-The repository contains **93 skills**, organized by one job per skill:
+The repository ships **93 skills** with one clear entry point for each part of the work:
 
 - **19 engine skills** for scope, campaign control, recon, surface mining, identity, audit, memory, evidence and reporting.
-- **74 hardened vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and wrapped in an exhaustion overlay. They cover 54 vulnerability classes, 9 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
-- **Two report standards**, HackerOne and Bugcrowd, merged from their dedicated repositories and rewritten around a fixed Summary and Impact backbone.
+- **74 vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and hardened for exhaustive testing. They cover 54 vulnerability classes, 9 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
+- **Two report standards**, HackerOne and Bugcrowd, built around a fixed Summary and Impact backbone.
 
-The engine is built from **97 verified local tools**. Every native command block passes `bash -n`. The native corpus is anonymized: no client names, private report ids, personal data, passwords or local paths. Imported skills keep public upstream references with provenance in frontmatter and notice files.
+The skills are grounded in **97 local tools** and written to be safe for public use. Native content is anonymized: no client names, private report ids, personal data, passwords or local paths. Imported skills keep public upstream references with provenance.
 
-Operator runbook: [`docs/ENGINE.md`](docs/ENGINE.md). Imported skill catalogue: [`docs/imported-skills.md`](docs/imported-skills.md). Public-content policy: [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
+Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) · [Report standards](#report-engine) · [Install](#install). Deeper references: [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/imported-skills.md`](docs/imported-skills.md), [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
 
-## Design principles
+## Why use this engine
 
-1. **One job, one skill.** If two skills do the same job, one is removed or merged. The engine skills own execution; the imported classes own knowledge.
-2. **Scope is code.** A scope or policy file becomes `engagement.json` with default-deny matching. Every request can be checked before it is sent.
-3. **The campaign has a controller.** `campaign-autopilot` sequences recon, ranking, surface mining, hunting, validation, audit and reporting. It owns rounds, budgets, checkpoints and resume.
-4. **Every round ends with an audit.** `what-did-imiss` runs in per-round mode, computes coverage from state files and emits owned follow-ups. Gaps become the next round's worklist.
-5. **Every test is recorded.** `state-log` gives all native and imported skills one shared row format, so coverage and resume do not depend on memory.
-6. **Every finding is evidenced.** `evidence-pack` captures request, response, redaction, hashes and a clean-sandbox reproduction.
-7. **Every report has a backbone.** Summary and Impact follow a fixed three-part shape, written in neutral language for both the triager and the business reader.
-8. **Context survives the session.** `obsidian-memory` mirrors state into an Obsidian vault while machine state remains authoritative.
+- **You start with a scope file, not a blank prompt.** The scope becomes an explicit contract with default-deny matching, so an out-of-scope host is rejected before a request is sent.
+- **The hunt keeps moving.** A campaign controller sequences the phases, tracks rounds and budgets, checkpoints when needed, and resumes from state instead of from memory.
+- **Coverage is measured.** Each round ends with a deterministic audit that turns state files into a coverage report and an owned worklist. The next round works from that ledger, not from a summary.
+- **Findings arrive with proof.** Every test is recorded in one shared ledger, and every finding is packaged with the request, response, redaction, hashes and a reproduction that runs without your machine.
+- **Reports are written for the people who decide.** Summary and Impact follow a fixed three-part shape: a plain business explanation, a technical explanation, and a navigable chain from root cause to consequence. The voice stays neutral and evidence-led.
+- **Nothing is lost between sessions.** Campaign state remains authoritative in `~/recon`, and a readable mirror is written to Obsidian so a new session or a different operator can continue.
+- **There is one clear skill per job.** No duplicate choices, no overlapping owners, no guessing which skill to load.
 
 ## Architecture
 
@@ -48,7 +47,7 @@ scope.md / policy.md
         +--> memory     obsidian-memory (mirror, not source of truth)
 ```
 
-The loop is deliberately narrow at the top and wide at the bottom: one controller, many specialists.
+One controller, many specialists: the phases stay consistent while the class skills do the deep work.
 
 ## Quick start
 
@@ -147,23 +146,33 @@ Every audit writes `audit/round-N.md`, `audit/round-N.json` and `audit/followups
 
 Imported skills are catalogued in [`docs/imported-skills.md`](docs/imported-skills.md). Each carries an ARSENAL AGGRESSION OVERLAY with identity and version ladders, an exhaustion contract, forced pivots and an evidence contract.
 
-### Deduplication
+### Entry points
 
-Overlapping upstream skills were removed when a native engine skill already does the job:
+Each part of the work has one owner. Load the owner, not a duplicate.
 
-| Removed | Superseded by |
+| Job | Entry point |
 |---|---|
-| `bug-bounty` | `campaign-autopilot` plus `bb-local-toolkit` |
-| `bb-methodology` | `campaign-autopilot` |
-| `hunt-dispatch` | `campaign-autopilot` |
-| `web2-recon` | `asset-harvest` plus `url-js-harvest` |
-| `offensive-osint` | `osint-footprint` |
-| `osint-methodology` | `osint-footprint` |
-| `report-writing` | `report-director` plus the platform standards |
-| `bugcrowd-reporting` | `bugcrowd-report` |
-| `hunt-source-leak` | `info-disclosure` |
-| `hunt-spa-api` | `js-endpoint-mining` |
-| `hunt-misc` | the class skills |
+| Scope and policy | `scope-policy` |
+| Campaign control | `campaign-autopilot` |
+| Test and finding ledger | `state-log` |
+| Estate discovery | `asset-harvest` |
+| Coverage audit | `host-coverage` |
+| URL and JS discovery | `url-js-harvest` |
+| Canonicalization and parameters | `url-normalization` |
+| Endpoint and secret mining | `js-endpoint-mining` |
+| Source recovery | `js-deobfuscation` |
+| Data exposure | `info-disclosure` |
+| People and breach intelligence | `osint-footprint` |
+| Identity and SSO abuse | `identity-impersonation` |
+| Depth matrix and pivots | `expansion-loop` |
+| Per-round and final audit | `what-did-imiss` |
+| Evidence and packaging | `evidence-pack` |
+| Report routing | `report-director` |
+| HackerOne report | `hackerone-report` |
+| Bugcrowd report | `bugcrowd-report` |
+| Durable notes | `obsidian-memory` |
+
+Upstream skills that duplicated an owner are not shipped. The maintenance record is in [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md).
 
 ## Report engine
 
@@ -293,7 +302,7 @@ python3 ~/arsenal-skills/scripts/import_claude_bughunter.py --src /path/to/Claud
 ~/arsenal-skills/scripts/opencode-commands.sh
 ```
 
-The importer preserves the upstream body between stable markers, regenerates the overlay, skips the deduplicated names, and keeps `upstream` and `upstream_commit` in every frontmatter.
+The importer keeps the upstream body intact, refreshes the hardening overlay, and records provenance. Maintenance details are in [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md).
 
 ## Usage
 
