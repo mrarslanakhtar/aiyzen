@@ -1,4 +1,4 @@
-# arsenal-skills
+# AIYZ 
 
 AIYS is an offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, chaining, audit, evidence and reporting, with the scope enforced before every request.
 
