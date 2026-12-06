@@ -22,6 +22,13 @@ Ten aggressive, tool-grounded recon skills built from the installed local arsena
 3. **Timeboxed.** Each skill carries a wall-clock budget and a "stop expanding" rule.
 4. **Output contract.** Every skill emits files in one shape: `urls.txt`, `js.txt`, `findings.jsonl`, so skills compose left-to-right.
 
+## Validate
+
+```bash
+python3 scripts/validate-skills.py   # frontmatter, sections, tool refs, bash syntax
+```
+CI runs the same script on every push (`.github/workflows/validate.yml`).
+
 ## Install (all harnesses)
 
 ```bash
