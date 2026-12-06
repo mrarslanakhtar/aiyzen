@@ -1,0 +1,122 @@
+---
+name: hunt-clickjacking
+description: "Hunt Clickjacking — missing X-Frame-Options / CSP frame-ancestors lets an attacker embed the target page in an invisible iframe and trick victims into clicking buttons they cannot see (UI redressing). Targets: login flows, money transfers, account settings, OAuth confirmation pages. Confirm by fetching the page, then PROVE it frames in a real browser and a sensitive state-changing action survives the cross-site context (SameSite cookies / framebusting JS can defeat it) — header-absence alone is not a finding."
+sources: hackerone_public, public_research
+report_count: 6
+version: 2.0.0-arsenal
+author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
+license: CC-BY-4.0
+platforms: [linux]
+upstream: elementalsouls/Claude-BugHunter
+upstream_commit: 3174adf
+arsenal: imported
+---
+
+<!-- arsenal-aggressive-overlay:start -->
+## ARSENAL AGGRESSION OVERLAY (precedence: this section wins)
+
+**Upstream:** `elementalsouls/Claude-BugHunter` · **Arsenal wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.
+
+Read this file as an attack surface to exhaust, not a checklist to finish.
+
+### Semantic override
+- **"STOP"** in the upstream text kills a **claim**, not the **class**. Kill the claim, keep the surface open.
+- **"move on"** moves to the next payload, identity, host or version variant, not to the next skill.
+- **"quick", "5-minute", "diminishing returns", "good enough"** and any timebox are diagnostic hints, never exit conditions.
+- **A block** (WAF, 401/403, captcha, rate limit, lockout) is data. Record it, change one dimension, resend.
+- **A zero result** is a tool, input or filter failure until each is ruled out.
+
+### Identity and version ladders (always)
+`anon -> user A -> user B -> staff/admin -> tenant B`
+`current web -> legacy web -> mobile/API -> alternate host/port`
+
+An endpoint tested in one state is untested. A finding proven in one state is unproven in the others.
+
+### Class exhaustion contract
+Mark this skill done only when:
+1. every discovered endpoint that matches the class has at least one request/response row;
+2. every bypass row in this file was attempted once with a context-adapted payload;
+3. the identity ladder was replayed: `anon -> user A -> user B -> staff/admin -> tenant B`;
+4. the version ladder was checked: current web, legacy web, mobile/API, alternate host/port;
+5. every chain this file names was walked one level deeper;
+6. every dead end stores the exact request that killed it.
+
+### Forced pivots when the class looks thin
+1. second-order sink: stored value rendered in admin/PDF/email, upload parsed by a worker, webhook fetched later;
+2. parameter pollution: duplicate keys, array syntax, nested objects, `__proto__`;
+3. encoding and WAF: double-encode, unicode, case, chunked, multipart vs JSON;
+4. method/content-type swap: GET/POST/PUT/PATCH/OPTIONS, form vs JSON vs text/plain;
+5. sibling host/port and legacy path for the same feature;
+6. race: parallel identical requests on redeem, transfer, invite, OTP;
+7. chain the class with an auth, info-leak or IDOR primitive.
+
+### Handoff
+Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-imiss` for the post-hunt audit, and `report-writing` only after the evidence gate.
+### Evidence contract
+- No finding without request + response + reproduction step; blind classes require OOB.
+- A pattern match, a status code or a single observation is a lead, not a finding.
+- Record capability, not suspicion: what can this identity read, write or spend?
+- A dead end without the killing request is an unfinished test.
+<!-- arsenal-aggressive-overlay:end -->
+
+<!-- upstream-body:start -->
+## What is Clickjacking
+
+Clickjacking (UI Redressing) lets an attacker load a target page inside a transparent iframe on a malicious site. The victim sees the attacker's decoy UI but clicks the hidden target UI beneath it. No JavaScript on the target is required.
+
+**Highest-value targets:**
+- Login / authentication pages — force login with attacker credentials
+- Money transfer / checkout / "confirm payment" buttons
+- Account settings (email change, password change, 2FA disable)
+- OAuth / social-login "Authorize app" confirmation dialogs
+- Admin actions (delete, promote user, change role)
+
+## Protection Headers
+
+Two mechanisms prevent framing:
+
+```
+X-Frame-Options: DENY              # strongest — blocks all framing
+X-Frame-Options: SAMEORIGIN        # allows same-origin frames only
+Content-Security-Policy: frame-ancestors 'none'     # CSP equivalent of DENY
+Content-Security-Policy: frame-ancestors 'self'     # CSP equivalent of SAMEORIGIN
+```
+
+If NEITHER is present, the page is frameable from any origin.
+
+## How to Test
+
+Header-absence is the **trigger for investigation, not the finding**. Two steps:
+
+**Step 1 — Header check (screening).** Fetch the target page and inspect the response headers:
+
+```
+curl -sI https://target.example/account/transfer | grep -iE 'x-frame-options|content-security-policy'
+```
+If BOTH `X-Frame-Options` and CSP `frame-ancestors` are absent, the page is a *candidate*. If either is present and restrictive (`DENY`/`SAMEORIGIN`/`frame-ancestors 'none'|'self'`), stop — it's protected.
+
+**Step 2 — Prove it actually frames and clicks (required for a real finding).** Build a minimal PoC and load it in a real browser:
+
+```html
+<!doctype html>
+<h1>Win a prize — click below</h1>
+<iframe src="https://target.example/account/transfer"
+        style="opacity:0.1;position:absolute;top:0;left:0;width:1000px;height:800px"></iframe>
+```
+Confirm ALL of the following, or it is not exploitable:
+- The page **actually renders inside the iframe** (no framebusting JS that blanks/redirects it — e.g. `if(top!==self)` breakout, or a `Sec-Fetch-Dest`/JS frame check).
+- The **sensitive action still works while framed** — critically, the action must succeed *cross-site*. If it relies on a session cookie set `SameSite=Lax` or `SameSite=Strict` (the modern default), the cookie is **not** sent on the cross-site framed request, and the clickjack fails. Verify the victim's authenticated state carries into the frame.
+- The target is a **state-changing action** (transfer, settings/email/password change, 2FA disable, OAuth authorize, admin action), not a read-only page.
+
+**Strategy:** target the most sensitive action pages first — severity scales directly with what the victim is tricked into doing.
+
+## False Positives
+
+- Public, read-only pages (home/marketing) lacking frame protection are low/informational — no sensitive action to redress.
+- APIs and non-HTML endpoints (JSON, images) are not clickjacking targets.
+- **Header-absence alone is NOT a finding.** SameSite cookies, framebusting JS, or the lack of any sensitive framed action can each fully defeat it — which is why Step 2 is mandatory.
+
+## Proof Requirements
+
+A valid clickjacking report shows: (1) the target page rendered inside an attacker-controlled iframe in a real browser, (2) a sensitive state-changing action reachable by a framed click while the victim is authenticated (cookies survive the cross-site context), and (3) a screenshot/recording of the overlay. Reporting missing headers with no working frame PoC is a documentation-quality issue, not a vulnerability.
+<!-- upstream-body:end -->

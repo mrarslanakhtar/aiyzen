@@ -1,0 +1,25 @@
+ADDITIONAL NOTES — imported layer
+
+Source repository: https://github.com/elementalsouls/Claude-BugHunter
+Upstream author: Sachin Sharma
+Upstream license: dual — code MIT (LICENSE-CLAUDE-BUGHUNTER), documentation and
+skill content CC BY 4.0 (LICENSE-CONTENT-CLAUDE-BUGHUNTER).
+
+The files under skills/<name>/ for the 85 imported skills are derivative works:
+the upstream SKILL.md body is preserved verbatim between
+`<!-- upstream-body:start -->` and `<!-- upstream-body:end -->`, and an
+ARSENAL AGGRESSION OVERLAY was added above it. The overlay adds an exhaustion
+contract, identity and version ladders, forced pivots and an evidence contract.
+
+Changes made by this repository:
+1. Added YAML frontmatter fields: version, author, license, platforms, upstream,
+   upstream_commit, arsenal.
+2. Prepended the ARSENAL AGGRESSION OVERLAY section to each imported skill.
+3. Added stable body markers for idempotent re-import.
+4. Generated docs/imported-skills.md.
+
+The upstream body is otherwise unmodified. Attribution is retained in every file
+through the `upstream`, `upstream_commit` and `author` frontmatter fields.
+
+Arsenal-native skills (11) are original work by Muhammad Arslan Akhtar and are
+licensed MIT (see LICENSE).

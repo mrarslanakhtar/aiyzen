@@ -1,0 +1,148 @@
+---
+name: hunt-captcha-bypass
+description: "Hunt CAPTCHA Bypass — 6 distinct patterns: (1) CAPTCHA field simply omitted from the request (server-side validation absent), (2) CAPTCHA token replayed from a solved challenge (no single-use enforcement), (3) CAPTCHA response accepted on a different endpoint than it was solved on (no binding to action/session), (4) static or predictable CAPTCHA values accepted (e.g. '0', 'null', empty string), (5) audio/accessibility CAPTCHA trivially solvable programmatically, (6) CAPTCHA only enforced after N failures (first N requests bypass it). Detection: intercept a successful form submission, remove the CAPTCHA field entirely, replay — if it still succeeds, server-side validation is absent. Medium severity standalone; High when it removes the only rate-limit gate protecting a login, registration, or payment endpoint."
+sources: public_research, operator_experience
+report_count: 6
+version: 2.0.0-arsenal
+author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
+license: CC-BY-4.0
+platforms: [linux]
+upstream: elementalsouls/Claude-BugHunter
+upstream_commit: 3174adf
+arsenal: imported
+---
+
+<!-- arsenal-aggressive-overlay:start -->
+## ARSENAL AGGRESSION OVERLAY (precedence: this section wins)
+
+**Upstream:** `elementalsouls/Claude-BugHunter` · **Arsenal wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.
+
+Read this file as an attack surface to exhaust, not a checklist to finish.
+
+### Semantic override
+- **"STOP"** in the upstream text kills a **claim**, not the **class**. Kill the claim, keep the surface open.
+- **"move on"** moves to the next payload, identity, host or version variant, not to the next skill.
+- **"quick", "5-minute", "diminishing returns", "good enough"** and any timebox are diagnostic hints, never exit conditions.
+- **A block** (WAF, 401/403, captcha, rate limit, lockout) is data. Record it, change one dimension, resend.
+- **A zero result** is a tool, input or filter failure until each is ruled out.
+
+### Identity and version ladders (always)
+`anon -> user A -> user B -> staff/admin -> tenant B`
+`current web -> legacy web -> mobile/API -> alternate host/port`
+
+An endpoint tested in one state is untested. A finding proven in one state is unproven in the others.
+
+### Class exhaustion contract
+Mark this skill done only when:
+1. every discovered endpoint that matches the class has at least one request/response row;
+2. every bypass row in this file was attempted once with a context-adapted payload;
+3. the identity ladder was replayed: `anon -> user A -> user B -> staff/admin -> tenant B`;
+4. the version ladder was checked: current web, legacy web, mobile/API, alternate host/port;
+5. every chain this file names was walked one level deeper;
+6. every dead end stores the exact request that killed it.
+
+### Forced pivots when the class looks thin
+1. second-order sink: stored value rendered in admin/PDF/email, upload parsed by a worker, webhook fetched later;
+2. parameter pollution: duplicate keys, array syntax, nested objects, `__proto__`;
+3. encoding and WAF: double-encode, unicode, case, chunked, multipart vs JSON;
+4. method/content-type swap: GET/POST/PUT/PATCH/OPTIONS, form vs JSON vs text/plain;
+5. sibling host/port and legacy path for the same feature;
+6. race: parallel identical requests on redeem, transfer, invite, OTP;
+7. chain the class with an auth, info-leak or IDOR primitive.
+
+### Handoff
+Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-imiss` for the post-hunt audit, and `report-writing` only after the evidence gate.
+### Evidence contract
+- No finding without request + response + reproduction step; blind classes require OOB.
+- A pattern match, a status code or a single observation is a lead, not a finding.
+- Record capability, not suspicion: what can this identity read, write or spend?
+- A dead end without the killing request is an unfinished test.
+<!-- arsenal-aggressive-overlay:end -->
+
+<!-- upstream-body:start -->
+## Autonomous Testing Priority
+
+**The fastest test: just omit the CAPTCHA field entirely. Most CAPTCHA bypass bugs are client-side-only validation.**
+
+**Pattern 1 — Omit the CAPTCHA field (most common, most automatable):**
+1. GET the form/endpoint that shows a CAPTCHA to understand its field name (usually `g-recaptcha-response`, `captcha`, `captcha_token`, `captcha_answer`, `h-captcha-response`)
+2. POST the form with ALL fields EXCEPT the CAPTCHA field
+3. If the action succeeds (200, redirect, or "success" message) → no server-side CAPTCHA validation
+4. Proof: the state-changing action completes without a valid CAPTCHA field (compare against a baseline request that includes it)
+
+**Pattern 2 — Empty or null CAPTCHA value:**
+Instead of omitting the field entirely, include it with an empty string, `null`, `0`, or `undefined`:
+```
+captcha=&email=test@example.com&password=test123
+```
+Some apps validate field presence but not content.
+
+**Pattern 3 — Replay a previously solved CAPTCHA token:**
+1. Complete one legitimate CAPTCHA challenge and capture the `g-recaptcha-response` token
+2. Submit a second request immediately with the SAME token value
+3. If the second submission also succeeds → token is not single-use (replay attack)
+4. A replayed token can be shared across automated requests
+
+**Pattern 4 — Test without CAPTCHA on similar endpoints:**
+Some apps add CAPTCHA to the registration form but forget the password reset, API endpoint, or mobile API path (`/api/register` vs `/register`). Try the same action via the API path without any CAPTCHA field.
+
+**Pattern 5 — Rate/throughput-gated "prove you're automated" challenges:**
+Some apps define CAPTCHA "bypass" as simply exceeding the rate a human could plausibly sustain —
+e.g. "N submissions within T seconds" — checked by a middleware that counts REQUESTS REACHING the
+route, not successful outcomes. Garbage/placeholder payloads satisfy this exactly as well as valid
+ones, since the counter increments regardless of whether the request's own validation passes.
+
+**Timing note (sliding-window counters):** don't solve this one request at a time — a sequential
+pace (seconds between each request) structurally cannot land N requests inside a short sliding
+window, and issuing more requests serially does not fix it. A typical failing pattern is 12
+requests spread across ~250 seconds when the check requires ~10 requests within 20 seconds.
+Instead fire the requests **concurrently** (e.g. `"concurrency": N` on a single request call, or
+any parallel-request primitive your tooling offers, with N >= the required count) so they arrive
+simultaneously and satisfy the sliding window trivially. Check the endpoint's own
+required-field validation first (e.g. a `rating` field that can't be null) so the concurrent
+payload is at least well-formed enough to reach the counting middleware, even if other fields
+(like the CAPTCHA answer itself) are wrong or reused.
+
+**What to skip in automated testing:** Solving real reCAPTCHA/hCaptcha programmatically (OCR, audio bypass) requires external services. Only attempt if patterns 1-4 fail and the test budget allows.
+
+**Proof:** Any successful state-changing action (account created, login succeeded, form submitted) that completed without a valid CAPTCHA token confirms the bypass.
+
+---
+
+## Vulnerability Classes in This Skill
+
+### 1. Client-Side-Only CAPTCHA Validation
+JavaScript hides/disables the submit button until CAPTCHA is solved, but the server never checks the CAPTCHA token. Direct API calls bypass the UI gate entirely.
+
+### 2. CAPTCHA Not Tied to Session or Action
+A token solved for login is accepted on the registration endpoint (or any other). The server validates "is this a real CAPTCHA solution?" but not "is this the right solution for THIS action?".
+
+### 3. Single-Use Not Enforced
+CAPTCHA tokens (especially reCAPTCHA v2) are meant to be consumed after one use. If the server doesn't revoke them after verification, a single human-solved token becomes reusable for many requests.
+
+### 4. CAPTCHA Added Reactively (Only After N Failures)
+Some apps only show CAPTCHA after 3-5 failed login attempts. Before that threshold, no CAPTCHA is required → an attacker can make N-1 attempts per account indefinitely by resetting state between attempts.
+
+### 5. Static or Predictable CAPTCHA
+Math CAPTCHAs (`3 + 4 = ?`), simple image CAPTCHAs, or text CAPTCHAs with a finite answer set can be automated. These are custom CAPTCHA implementations, not Google/hCaptcha.
+
+---
+
+## Impact Chain
+
+CAPTCHA bypass alone: **Medium** (enables automation of rate-limited actions)
+
+CAPTCHA bypass + login endpoint = **brute force gate removed** → chain with `hunt-brute-force` → High/Critical
+
+CAPTCHA bypass + registration endpoint = **account farming** → abuse, spam, resource exhaustion
+
+CAPTCHA bypass + password reset = **token flooding** → chain with `hunt-forgot-password`
+
+---
+
+## Related Skills
+
+- **`hunt-brute-force`** — CAPTCHA is often the only rate-limit gate; bypass unlocks brute force
+- **`hunt-forgot-password`** — reset endpoints sometimes protected by CAPTCHA only
+- **`hunt-race-condition`** — race the CAPTCHA validation window (submit before the token is revoked)
+<!-- upstream-body:end -->
