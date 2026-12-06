@@ -1,0 +1,17 @@
+ADDITIONAL NOTES - report standards
+
+The hackerone-report and bugcrowd-report skills are merged and extended from:
+
+- https://github.com/mrarslanakhtar/hackerone-report-template (MIT)
+- https://github.com/mrarslanakhtar/bugcrowd-report-template (MIT)
+
+Changes made in this repository:
+1. Merged both standards into the arsenal skill layout.
+2. Added the MISSION, IRON RULES, DEPTH CONTRACT, GATES and OUTPUT anchors.
+3. Strengthened the Summary and Impact backbone with the three-part shape,
+   decision-maker questions, framework consequences and neutral-tone rules.
+4. Added references/frameworks.md and linked it from the report skill.
+5. Connected the standards to report-director, evidence-pack and report_pack.py.
+
+The reference, template, example and lint files are retained from the upstream
+repositories. Attribution remains in the per-skill LICENSE files.

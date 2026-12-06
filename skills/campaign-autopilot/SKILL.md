@@ -1,0 +1,153 @@
+---
+name: campaign-autopilot
+description: "End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, audit and report, run a fresh audit after every round, route gaps back to their owner skills, checkpoint on budget, and resume from state. This is the skill that makes the rest of the arsenal work as one engine. 中文触发词：自动化、端到端、总控、campaign、round、复盘、停止条件"
+version: 3.0.0
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# campaign-autopilot
+
+## MISSION
+Run the whole engagement as one controlled loop instead of a sequence of unconnected prompts. The controller owns phase order, round count, budget, checkpoints, audit cadence and resume. Skills own their tests. The operator owns filing and external communication.
+
+## IRON RULES
+1. **Scope first.** No phase starts without `state/scope.json` and a passing scope check.
+2. **One phase at a time.** Each phase produces artifacts before the next begins.
+3. **Every hunt round ends with an audit.** No round is closed on a feeling.
+4. **Audit gaps become the next round's worklist.** A gap without an owner is not closed.
+5. **Checkpoint on budget or risk.** Stop at the configured round, minute, request or token budget.
+6. **Resume from state, never from zero.** `state/campaign.json` is the source of truth.
+7. **The controller never files.** Reports stop at ready for operator review.
+8. **No silent scope drift.** A new asset, exclusion or rule re-enters `scope-policy`.
+
+## DEPTH CONTRACT
+```
+recon -> rank -> surface -> hunt -> validate -> audit
+                                  ^              |
+                                  |              v
+                                  +---- gaps ----+
+                                           |
+                                           v
+                                         report -> done
+```
+| Phase | Owner skills | Exit condition |
+|---|---|---|
+| recon | `asset-harvest`, `host-coverage`, `url-js-harvest` | sources saturated, coverage algebra closes |
+| rank | `expansion-loop` scoring model | top surface ranked with a class per row |
+| surface | `url-normalization`, `js-endpoint-mining`, `js-deobfuscation` | endpoints, params, bundles and secrets processed |
+| hunt | matching `hunt-*` skills | every ranked item has a row in `state/loop.jsonl` |
+| validate | `triage-validation`, `evidence-hygiene` | candidates pass or are killed with a request |
+| audit | `round-audit`, `what-did-imiss` | `audit/followups.jsonl` fully owned |
+| report | `report-director` plus platform standard | package lints and reproduces |
+
+## COMMANDS
+```bash
+# 1 scope contract
+python3 ~/arsenal-skills/scripts/scope_check.py init \
+  --input scope.md --name target.tld \
+  --out ~/recon/target.tld/state/scope.json
+
+# 2 initialize the campaign
+python3 ~/arsenal-skills/scripts/campaign_loop.py init \
+  --scope ~/recon/target.tld/state/scope.json --target target.tld --max-rounds 6
+
+# 3 inspect and step
+python3 ~/arsenal-skills/scripts/campaign_loop.py status --target target.tld
+python3 ~/arsenal-skills/scripts/campaign_loop.py next   --target target.tld
+
+# 4 run with a real agent, one phase at a time or continuously
+python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld --max-rounds 6
+python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld --dry-run
+python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld --once
+
+# 5 manual round and audit
+python3 ~/arsenal-skills/scripts/campaign_loop.py round --target target.tld
+python3 ~/arsenal-skills/scripts/round_audit.py --target target.tld --round 1
+```
+
+Agent command defaults to `opencode run --agent build`. Override:
+
+```bash
+python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld \
+  --agent-cmd 'opencode run --agent build'
+```
+
+## ROUND DEFINITION
+A round is one `hunt` pass over the current worklist, followed by `validate`, then `audit`.
+
+1. Read `audit/followups.jsonl` from the previous round, or `state/rank.tsv` in round one.
+2. Group by owner skill: `expansion-loop`, `url-normalization`, `js-deobfuscation`, `identity-impersonation`, `report-director`, `asset-harvest`.
+3. Run the highest-score group first. The score is `impact x reachability x weakness / effort`.
+4. Every test writes one row with `state_log.py append`.
+5. Every candidate finding writes one row with `state_log.py finding`.
+6. Close the round with `round_audit.py`, not with a summary sentence.
+
+## CHECKPOINTS
+Stop and report to the operator when any of these is true:
+- the configured `--max-rounds` is reached;
+- the configured `--max-minutes` is reached;
+- a P1 candidate needs a state-changing confirmation;
+- a new asset or rule changes scope;
+- the audit returns `covered` and no P1 follow-up is open;
+- two consecutive rounds add no new host, endpoint, parameter, identity or finding.
+
+Checkpoint output: phase, round, coverage counts, top five follow-ups, open P1 candidates, budget used, next action.
+
+## CORRECTIVE PATH
+| Audit signal | Corrective action |
+|---|---|
+| `host_untested` | `asset-harvest` then `expansion-loop` matrix |
+| `endpoint_unproved` | `url-normalization`, then method and identity replay |
+| `param_unqueued` | stamp the parameter and run the class skill |
+| `bundle_undone` | `js-deobfuscation` map and unpack ladder |
+| `cell_pending` | mark the cell with a request or a reasoned `n/a` |
+| `identity_pending` | `osint-footprint` then `identity-impersonation` |
+| `evidence_gap` | reproduce or demote through `report-director` |
+| `tool_gap` | rerun with a parity check before accepting zero |
+
+The controller applies the table mechanically. The model only chooses within a row.
+
+## BUDGET
+Track and enforce:
+- rounds and wall-clock minutes;
+- requests per second and concurrency from `state/scope.json`;
+- maximum hunts per round and per skill;
+- token budget if the harness exposes it;
+- a circuit breaker: five consecutive 403, 429 or timeouts on one host pauses that host and logs it.
+
+Budget exhaustion is a checkpoint, not a completed engagement. Resume with the same state file.
+
+## RESUME
+```bash
+python3 ~/arsenal-skills/scripts/campaign_loop.py status --target target.tld
+python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld
+```
+If `state/campaign.json` is missing but `state/loop.jsonl` exists, rebuild the campaign with `scope_check.py init` and `campaign_loop.py init`, then continue. Never delete evidence to restart clean.
+
+## GATES (routing, never decorative)
+| Gate | Signal | Action |
+|---|---|---|
+| A | No scope contract | run `scope-policy` before anything else |
+| B | Phase artifact missing | repeat the phase; do not advance |
+| C | Round ends without an audit | run `round_audit.py` before the next round |
+| D | Follow-up has no owner | assign one from the corrective table |
+| E | Two rounds add nothing | checkpoint; do not invent work |
+| F | Budget reached | checkpoint and resume from state |
+| G | P1 candidate is unvalidated | run `triage-validation` before report |
+
+## OUTPUT
+```
+state/campaign.json       phase, round, history, stop reason
+state/scope.json          scope contract
+state/loop.jsonl          every test row
+state/findings.jsonl      every candidate
+audit/round-N.md          human audit
+audit/round-N.json        machine audit
+audit/followups.jsonl     owned next actions
+findings/                 evidence per finding
+```
+
+## HANDOFF
+`campaign-autopilot` drives; `what-did-imiss` provides the final adversarial audit; `report-director` produces the package. The operator reviews the checkpoint and decides whether to continue, change scope, or file.

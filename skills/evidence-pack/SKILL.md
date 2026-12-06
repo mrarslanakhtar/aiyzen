@@ -1,0 +1,121 @@
+---
+name: evidence-pack
+description: "Capture, redact and package evidence for a finding: request and response pairs, screenshots, HAR, logs, hashes, chain of custody, and a self-contained zip that reproduces without the author's machine. Use before report-director and before any submission. 中文触发词：证据、截图、HAR、打包、脱敏、复现、哈希"
+version: 3.0.0
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# evidence-pack
+
+## MISSION
+Make the finding provable from the package alone. Capture the minimum that proves the claim, redact what must not leave the engagement, and build a deterministic bundle with hashes. A triager should be able to run the proof, see the same result, and find every cited artifact without asking a question.
+
+## IRON RULES
+1. **Capture at test time.** A reconstructed screenshot is weaker than a recorded one.
+2. **Request and response together.** A response without the request is not evidence.
+3. **One finding, one folder.** No shared screenshots across findings.
+4. **Redact before sharing.** Cookies, tokens, emails, names, phone numbers and account ids.
+5. **Screenshots include the input.** Crop to the relevant response but keep the request or URL visible.
+6. **HAR is sanitized.** Remove `Cookie`, `Set-Cookie` and `Authorization` values, then verify.
+7. **Hash the package.** `SHA256SUMS.txt` covers every file.
+8. **The steps run from the package.** No author-machine paths, no missing dependency.
+9. **A negative control is included.** Show that the check fails when the condition is removed.
+10. **Evidence is not the report.** The report cites it; the package contains it.
+
+## DEPTH CONTRACT
+- **E1** define the claim and the exact observation that proves it.
+- **E2** capture the request, response, status, headers and body.
+- **E3** capture the second observation: identity B, tenant B, version B, or the negative control.
+- **E4** redact and verify redaction.
+- **E5** write the finding note with reproduction steps and `Proves:` lines.
+- **E6** build the package, hash it and run it in a clean directory.
+
+## CAPTURE
+```bash
+O="$HOME/recon/target.tld"; F="$O/findings/idor-001"; mkdir -p "$F/poc" "$F/logs" "$F/evidence" "$F/screenshots"
+
+# reproducible request and response
+curl -sS -D "$F/logs/response.headers" -o "$F/logs/response.body" \
+  -H 'Authorization: Bearer <token>' \
+  'https://api.target.tld/api/v2/users/1234' | tee "$F/logs/curl.txt"
+
+# save the exact request for the package
+printf '%s\n' \
+  'GET /api/v2/users/1234 HTTP/1.1' \
+  'Host: api.target.tld' \
+  'Authorization: Bearer <redacted>' \
+  > "$F/evidence/request.txt"
+
+# hash every artifact
+find "$F" -type f ! -name SHA256SUMS.txt -exec sha256sum {} \; > "$F/SHA256SUMS.txt"
+```
+
+## REDACTION
+| Artifact | Redact | Keep |
+|---|---|---|
+| Cookie header | value | name and scope |
+| Authorization | token | scheme and expiry shape |
+| User object | email, phone, address | id, role, tenant |
+| Screenshot | unrelated sidebar and PII | URL, request, response marker |
+| HAR | cookie and auth values | request method, URL, status, body shape |
+| Logs | tokens and paths under home | status, timing, error class |
+
+Verification: search the package for `eyJ`, `Bearer `, `@`, `session=`, `token=` and the user's email before zipping. A hit is not automatically a failure, but it must be intentional.
+
+## PACKAGE LAYOUT
+```text
+REPORT.md
+README.md
+poc/            scripts and sources used by the steps
+logs/           raw command output
+evidence/       request, response, headers, notes
+screenshots/    rendered excerpts
+attachments/    HAR, video, zip if needed
+SHA256SUMS.txt
+```
+
+Build and lint:
+```bash
+python3 ~/arsenal-skills/scripts/report_pack.py pack \
+  --report REPORT.md --platform hackerone --out dist/idor-001 \
+  --poc "$F/poc" --logs "$F/logs" --evidence "$F/evidence" --screenshots "$F/screenshots"
+
+python3 ~/arsenal-skills/scripts/report_pack.py lint \
+  --report REPORT.md --platform hackerone --package dist/idor-001
+```
+
+## CLEAN-SANDBOX RUN
+```bash
+tmp=$(mktemp -d)
+cp -r dist/idor-001 "$tmp/package"
+cd "$tmp/package"
+sha256sum -c SHA256SUMS.txt
+# run the steps from REPORT.md only; do not use anything outside the package
+```
+
+## GATES (routing, never decorative)
+| Gate | Signal | Action |
+|---|---|---|
+| A | Response without request | recapture both together |
+| B | Single identity | capture the second identity or tenant |
+| C | No negative control | add the control observation |
+| D | Unredacted secret | redact and rehash |
+| E | Step references an external path | embed it in the package |
+| F | Clean-sandbox run fails | fix the package, not the report wording |
+| G | Missing hash | rebuild `SHA256SUMS.txt` |
+
+## OUTPUT
+```
+findings/<id>/poc/
+findings/<id>/logs/
+findings/<id>/evidence/
+findings/<id>/screenshots/
+findings/<id>/SHA256SUMS.txt
+dist/<id>/REPORT.md
+dist/<id>/SHA256SUMS.txt
+```
+
+## HANDOFF
+`report-director` reads the package to write the evidence index and the "what is not claimed" section. `triage-validation` reads the request and response to pass the 7-Question Gate. The operator receives the package and the lint result.

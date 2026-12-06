@@ -1,0 +1,117 @@
+---
+name: scope-policy
+description: "Ingest a scope or policy file and turn it into a deterministic engagement contract: in-scope assets, out-of-scope assets and paths, seeds, excluded bug classes, method and rate rules. Default deny, deny wins, and a checker every skill uses before sending a request. Use at the start of every engagement and whenever scope changes. 中文触发词：范围、策略、授权、scope、policy、默认拒绝、规则"
+version: 3.0.0
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# scope-policy
+
+## MISSION
+Convert a human scope or policy document into machine-enforced rules before the first request. Every later skill checks the rule set. An asset that does not match an in-scope pattern is out of scope by default, and any matching out-of-scope rule wins.
+
+## IRON RULES
+1. **Read the policy, do not infer it.** Program page, statement of work, or engagement letter is the source.
+2. **Default deny.** No matching allow rule means no request.
+3. **Deny wins.** If both lists match, the out-of-scope rule wins.
+4. **Paths and methods are part of scope.** A host can be in scope while a path or verb is excluded.
+5. **Excluded bug classes are respected.** A valid bug in an excluded class is not submitted.
+6. **Wildcards have exact semantics.** `*.example.com` covers subdomains, `example.com` covers the apex, and `**.example.com` covers both.
+7. **Every request is checked.** The checker is deterministic code, not a model judgment.
+8. **Scope changes re-open the contract.** New asset, new exclusion, or new rule means a new `engagement.json` and a re-audit.
+
+## DEPTH CONTRACT
+- **S0** read the source document and list every asset, exclusion and rule.
+- **S1** normalize names: lower case, IDNA, ports, trailing dots, wildcard semantics, CIDR.
+- **S2** emit `engagement.json` with `name`, `in_scope`, `out_of_scope`, `seeds`, `excluded_classes`, `rules`.
+- **S3** verify with positive and negative checks, including a third-party host and an excluded path.
+- **S4** wire the contract into `campaign_loop` and every skill prompt.
+- **S5** re-audit when scope changes or a new asset is discovered.
+
+## PIPELINE
+```bash
+T=target.tld
+mkdir -p "$HOME/recon/$T/state"
+
+# 1 ingest: Markdown, JSON or simple YAML
+python3 scripts/scope_check.py init \
+  --input scope.md --name "$T" --out "$HOME/recon/$T/state/scope.json"
+
+# 2 review what was parsed before trusting it
+python3 scripts/scope_check.py show --scope "$HOME/recon/$T/state/scope.json"
+
+# 3 positive and negative checks
+python3 scripts/scope_check.py check "https://$T/" --scope "$HOME/recon/$T/state/scope.json"
+python3 scripts/scope_check.py check "https://staging.$T/" --scope "$HOME/recon/$T/state/scope.json"
+python3 scripts/scope_check.py check "https://$T/admin/" --scope "$HOME/recon/$T/state/scope.json"
+
+# 4 filter every discovered URL list before testing
+python3 scripts/scope_check.py filter \
+  --scope "$HOME/recon/$T/state/scope.json" \
+  --input "$HOME/recon/$T/urls/all.txt" \
+  --out "$HOME/recon/$T/urls/in_scope.txt" \
+  --dropped "$HOME/recon/$T/urls/out_of_scope.txt"
+```
+
+## CONTRACT FORMAT
+```json
+{
+  "name": "acme",
+  "in_scope": ["acme.com", "*.acme.com", "10.0.0.0/24", "/^https:\\/\\/api\\.acme\\.com\\/v2\\//"],
+  "out_of_scope": ["staging.acme.com", "acme.com/admin/*", "partners.acme.com"],
+  "seeds": ["https://acme.com", "https://api.acme.com"],
+  "excluded_classes": ["clickjacking", "self-xss"],
+  "rules": {
+    "max_rps": 5,
+    "max_concurrency": 4,
+    "intrusive_allowed": false,
+    "allowed_methods": ["GET", "POST"]
+  }
+}
+```
+
+Rule types:
+| Type | Example | Meaning |
+|---|---|---|
+| exact host | `acme.com` | apex only |
+| subdomain wildcard | `*.acme.com` | any subdomain, not the apex |
+| both | `**.acme.com` | apex and subdomains |
+| CIDR | `10.0.0.0/24` | IP range |
+| path | `acme.com/admin/*` | path prefix on that host |
+| regex | `/^https:\/\/api\./` | full URL pattern |
+
+## POLICY QUESTIONS
+Answer these before testing:
+1. Which platform and program, and which asset identifier is exact?
+2. Which assets are explicitly out of scope, including paths and third parties?
+3. Which bug classes are excluded or low priority?
+4. Which methods are allowed, and which change state?
+5. What are the rate and concurrency limits?
+6. Are credentials, test accounts, or a test tenant provided?
+7. What is the disclosure and safe-harbor rule?
+8. What is the reporting language and severity scale?
+
+An unanswered question becomes a written assumption in `state/scope.json` under `rules`, not a silent default.
+
+## GATES (routing, never decorative)
+| Gate | Signal | Action |
+|---|---|---|
+| A | No in-scope asset parsed | stop and re-read the source; never guess |
+| B | Wildcard and apex both needed | use `**.domain` or list both explicitly |
+| C | Excluded path or method | filter before the request, not after the finding |
+| D | Third-party host under a wildcard | mark out of scope unless the program says otherwise |
+| E | Scope changed during the engagement | regenerate the contract and rerun the audit |
+| F | Request lacks a scope check | log it as a tool gap and recheck before testing |
+
+## OUTPUT
+```
+state/scope.json          machine contract
+state/scope.md            normalized human copy
+urls/in_scope.txt         filtered URL list
+urls/out_of_scope.txt     dropped URLs with the rule that dropped them
+```
+
+## HANDOFF
+`campaign_loop` reads `state/scope.json` in every phase prompt. `asset-harvest`, `url-js-harvest`, `js-endpoint-mining`, `info-disclosure`, `identity-impersonation` and every `hunt-*` skill check the contract before a request. The final audit counts out-of-scope drops as evidence of enforcement, not as lost coverage.

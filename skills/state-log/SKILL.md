@@ -1,0 +1,97 @@
+---
+name: state-log
+description: "Shared state contract for every skill: one row per test, one row per finding, consistent fields, identity labels and evidence paths. Makes coverage, audit and resume possible across native and imported hunt skills. 中文触发词：状态、日志、测试记录、覆盖、证据、resume"
+version: 3.0.0
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# state-log
+
+## MISSION
+Give every skill one place to record what it tested and what it found, in a shape that `round-audit`, `what-did-imiss`, `campaign-autopilot` and a future session can read without asking the model to remember. No test is counted unless it has a row.
+
+## IRON RULES
+1. **One test, one row.** Repeat the row for each identity, method and version.
+2. **Identity is explicit.** Use `anon`, `user_a`, `user_b`, `admin`, `staff`, `tenant_b`, or a named role.
+3. **Result includes the status code or a short outcome.** `200`, `403`, `timeout`, `oob`.
+4. **Evidence is a path.** A finding row points to a file with request, response and impact.
+5. **Class is a skill class.** `idor`, `ssrf`, `auth`, `logic`, `disclosure`, and so on.
+6. **Do not overwrite rows.** Append only.
+7. **Do not store secrets in the ledger.** Reference the evidence file.
+8. **A finding without a row is invisible.** Log before you celebrate.
+
+## DEPTH CONTRACT
+- **D1** initialize the target state.
+- **D2** append a row for every endpoint, identity and class tested.
+- **D3** append a finding row for every candidate and confirmed finding.
+- **D4** summarize and reconcile with the audit counts.
+- **D5** keep the ledger append-only; rotate only with `state/ledger.<n>.jsonl` and a note.
+
+## COMMANDS
+```bash
+T=target.tld
+
+# initialize directories and empty ledgers
+python3 ~/arsenal-skills/scripts/state_log.py init --target "$T"
+
+# one test row
+python3 ~/arsenal-skills/scripts/state_log.py append \
+  --target "$T" --host api.target.tld --endpoint /api/v2/users \
+  --class idor --identity user_b --result 200 --level L3 --score 12 \
+  --evidence findings/idor-001.md
+
+# one finding row
+python3 ~/arsenal-skills/scripts/state_log.py finding \
+  --target "$T" --id idor-001 --class idor --host api.target.tld \
+  --endpoint /api/v2/users --identity user_b --severity high \
+  --status candidate --evidence findings/idor-001.md
+
+# coverage summary
+python3 ~/arsenal-skills/scripts/state_log.py summary --target "$T"
+```
+
+## ROW FORMAT
+`state/loop.jsonl` is tab separated:
+
+| Field | Example | Meaning |
+|---|---|---|
+| ts | 2026-12-06T10:00:00+00:00 | UTC timestamp |
+| level | L3 | depth level |
+| host | api.target.tld | asset |
+| family | idor | class or path family |
+| endpoint | /api/v2/users | path with query stripped for counting |
+| identity | user_b | role used |
+| result | 200 | status or outcome |
+| score | 12 | priority score |
+
+`state/findings.jsonl` is one JSON object per finding: id, class, host, endpoint, identity, severity, status, evidence, ts.
+
+## IDENTITY LADDER
+Always replay in this order where accounts exist:
+```
+anon -> user_a -> user_b -> staff -> admin -> tenant_b
+```
+A row for one identity is one test. The audit counts the missing identities as gaps.
+
+## GATES (routing, never decorative)
+| Gate | Signal | Action |
+|---|---|---|
+| A | A test happened but no row | append it immediately |
+| B | Identity missing | replay in the next identity before closing the endpoint |
+| C | Evidence path empty on a finding | create the file or demote the finding |
+| D | Duplicate row | merge, keep the stronger evidence |
+| E | Ledger grows but audit does not | reconcile fields and paths |
+| F | Secret in the ledger | move it to evidence and redact the row |
+
+## OUTPUT
+```
+state/loop.jsonl        test rows
+state/findings.jsonl    finding rows
+state/gaps.tsv          pending cells
+state/rounds.tsv        round counters
+```
+
+## HANDOFF
+Every native and imported `hunt-*` skill writes here. `round-audit` reads it. `campaign-autopilot` uses it to decide the next round. `report-director` reads the finding rows to build the evidence index.

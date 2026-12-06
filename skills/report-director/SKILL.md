@@ -1,0 +1,133 @@
+---
+name: report-director
+description: "Orchestrate the final report from validated findings: choose HackerOne or Bugcrowd, enforce the three-part Summary and Impact backbone, route to the platform standard, run the evidence and duplicate checks, lint, and build a self-contained package. Use after triage-validation and before operator review. 中文触发词：报告总控、报告写作、Summary、Impact、打包、提交准备"
+version: 3.0.0
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# report-director
+
+## MISSION
+Turn validated findings into submission-ready reports that a triager can verify in one pass and a decision maker can fund without a second meeting. The director does not invent findings; it selects the platform standard, enforces the backbone, and refuses to package a report that fails the gates.
+
+## IRON RULES
+1. **One report per root cause.** Two fixes means two reports with a cross-reference.
+2. **Summary and Impact are written first and revised last.** Every other section supports them.
+3. **Neutral voice.** No aggressive framing, no defensive justification, no marketing language, no emojis, no em dashes, no decorative symbols.
+4. **Platform choice is explicit.** HackerOne uses `hackerone-report`; Bugcrowd uses `bugcrowd-report`.
+5. **Evidence before prose.** A claim without a request, response, or labeled inference does not enter the report.
+6. **No pre-submission inflation.** Severity follows demonstrated impact, not the reward band.
+7. **The package must reproduce from itself.** No author-machine paths, no missing files.
+8. **The operator files.** The director stops at ready for operator review.
+
+## DEPTH CONTRACT
+| Phase | Work | Exit condition |
+|---|---|---|
+| 1 Route | Platform, asset, weakness class, report tier | Standard file loaded, tier chosen |
+| 2 Claim | One-sentence claim, actor, precondition, worst case | One root cause |
+| 3 Backbone | Summary three parts, Impact three parts | Shape gates pass |
+| 4 Mechanics | Root cause, reproduction, severity, fix, what is not claimed | Every section present |
+| 5 Falsify | Defender, cold-reader, duplicate, OOS | Surviving objections recorded |
+| 6 Package | PoC, evidence, hashes, README | Clean-sandbox run |
+| 7 Lint | `scripts/report_pack.py lint` | No errors, warnings justified |
+
+## PLATFORM ROUTING
+| Signal | Standard |
+|---|---|
+| HackerOne submission, CWE weakness, CVSS severity | `hackerone-report` |
+| Bugcrowd submission, VRT category, P1 to P5 | `bugcrowd-report` |
+| Both platforms | Write the finding once, map fields twice, keep the root cause identical |
+| Internal or client deliverable | Use the same backbone, then adapt the header and confidentiality block |
+
+Load the full standard before drafting. Do not summarize the standard back to the user; execute it.
+
+## BACKBONE ENFORCEMENT
+Both reports must contain these sections in this shape.
+
+### Summary
+1. **Plain explanation, 2 or 3 lines.** What is broken, who is affected, what they lose, worst realistic case. C-level language, no function names.
+2. **Technical explanation, 3 or 4 lines or a short paragraph.** The missing control, where it fails, what the system does instead, what was executed, one or two numbers.
+3. **Navigation layer.** Bullets, numbers, or a table showing root cause to impact to consequence to worst case. Close with the fix and the cost of leaving it.
+
+### Impact
+1. **C-level impact, 3 or 4 lines.** Who loses what, how much, how often, worst case, in plain language.
+2. **Technical mechanism.** Reachable state, precondition, why the control fails, what was executed, the numbers that make it real.
+3. **Consequence sections.** One subheading or numbered item per consequence, each with actor, amount or scope, repeatability, and precondition. Add only the frameworks the finding touches: privacy, PCI DSS, business continuity, regulatory, technical blast radius.
+
+### Shape gates
+- Summary Part 1 is 2 or 3 lines; Impact Part 1 is 3 or 4 lines.
+- No paragraph longer than 6 sentences.
+- Part 3 is navigable, not another wall of text.
+- No emoji, em dash, en dash, arrow, ellipsis, section sign, or decorative symbol.
+- Banned filler: comprehensive, robust, leverage, seamless, holistic, crucial, utilize.
+
+## DECISION-MAKER CHECK
+Before packaging, answer in the report itself:
+1. What is broken?
+2. Who can reach it, with what prerequisite?
+3. What does the attacker gain, measured in data, money, control, or trust?
+4. How far and how often does it scale?
+5. What is the cost of leaving it unfixed?
+
+If any answer requires the reproduction section, rewrite the Impact section.
+
+## CORPUS-CALIBRATED STRUCTURE
+The strongest reports in the seven-year corpus share five traits:
+1. An executive summary with the verdict and the number in the first paragraph.
+2. An impact section split into technical, financial, and compliance consequences.
+3. A short escalation ladder showing what the first success enables next.
+4. A reproduction path that runs without the author's machine.
+5. A "what is not claimed" paragraph that pre-empts the skeptical reviewer.
+
+Use those traits without copying the corpus voice. Keep the language plain, specific, and neutral.
+
+## EVIDENCE AND PACKAGE
+1. Every claim has a level: theoretical, source-supported, environment-confirmed, controlled reproduction, end-to-end, independently cross-checked.
+2. Every reproduction step has an expected observation and a `Proves:` line.
+3. Build the package with:
+
+```bash
+python3 scripts/report_pack.py pack --report REPORT.md --platform hackerone \
+  --out dist/finding-id --poc poc --evidence evidence --logs logs --screenshots screenshots
+```
+
+4. Lint before handoff:
+
+```bash
+python3 scripts/report_pack.py lint --report REPORT.md --platform hackerone --package dist/finding-id
+```
+
+## GATES (routing, never decorative)
+| Gate | Signal | Action |
+|---|---|---|
+| A | Summary is one paragraph | rewrite in the three-part shape |
+| B | Impact has no actor or number | return to evidence and quantify |
+| C | Mechanism needs a precondition not stated | add the precondition and the floor |
+| D | Nearest duplicate not addressed | add the comparison paragraph |
+| E | Reproduction references an external path | embed it in the package |
+| F | Lint errors | fix and rerun; justify warnings in the handoff |
+| G | Platform standard not loaded | load it before writing another sentence |
+
+## OUTPUT
+```
+REPORT.md
+README.md
+poc/
+logs/
+evidence/
+screenshots/
+SHA256SUMS.txt
+audit/report_gate.tsv   # one row per gate: pass, fail, reason
+```
+
+## HANDOFF
+Hand the package to the operator with: title, platform, CVSS or P-level, one-line claim, evidence level, duplicate statement, lint result, and the exact files in the package. The operator decides submission timing and visibility.
+
+## RELATED
+- `hackerone-report`
+- `bugcrowd-report`
+- `triage-validation`
+- `evidence-hygiene`
+- `report-writing`

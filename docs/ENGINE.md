@@ -1,0 +1,218 @@
+# Engine runbook
+
+This is the operator view of the arsenal engine. The README explains what it is; this file explains how to run it, what each state file means, and where to resume.
+
+## 1. Contract
+
+Create `scope.md` from the program page or statement of work. Minimum fields:
+
+```markdown
+## In scope
+- example.com
+- *.example.com
+
+## Out of scope
+- staging.example.com
+- example.com/admin/*
+
+## Seeds
+- https://example.com
+
+## Excluded classes
+- clickjacking
+```
+
+Build the contract:
+
+```bash
+python3 ~/arsenal-skills/scripts/scope_check.py init \
+  --input scope.md --name example --out ~/recon/example/state/scope.json
+```
+
+Matching semantics:
+
+| Rule | Matches | Does not match |
+|---|---|---|
+| `example.com` | apex | `api.example.com` |
+| `*.example.com` | subdomains | apex |
+| `**.example.com` | apex and subdomains | other domains |
+| `10.0.0.0/24` | IP range | public IPs |
+| `example.com/admin/*` | path prefix | other paths |
+| `/^https:\/\/api\./` | full URL regex | non-matching URLs |
+
+Default is deny. A matching out-of-scope rule wins over an in-scope rule.
+
+## 2. Campaign state machine
+
+```text
+recon -> rank -> surface -> hunt -> validate -> audit
+                                  ^              |
+                                  +---- gaps ----+
+                                           |
+                                           v
+                                         report -> done
+```
+
+Initialize:
+
+```bash
+python3 ~/arsenal-skills/scripts/campaign_loop.py init \
+  --scope ~/recon/example/state/scope.json --target example --max-rounds 6
+```
+
+Run a phase, then inspect:
+
+```bash
+python3 ~/arsenal-skills/scripts/campaign_loop.py next --target example
+python3 ~/arsenal-skills/scripts/campaign_loop.py run  --target example --once
+python3 ~/arsenal-skills/scripts/campaign_loop.py status --target example
+```
+
+Run continuously:
+
+```bash
+python3 ~/arsenal-skills/scripts/campaign_loop.py run \
+  --target example --max-rounds 6 --max-minutes 240
+```
+
+Dry run, no model calls:
+
+```bash
+python3 ~/arsenal-skills/scripts/campaign_loop.py run --target example --dry-run
+```
+
+The default agent command is `opencode run --agent build`. Override with `--agent-cmd` or `ARSENAL_AGENT_CMD`.
+
+## 3. Rounds and audit
+
+A round is:
+
+1. Read `audit/followups.jsonl` from the previous round, or `state/rank.tsv` in round one.
+2. Hunt the highest-score worklist in the identity ladder.
+3. Validate candidates with `triage-validation`.
+4. Run `round_audit.py`.
+5. Route the new follow-ups to their owners.
+
+Manual audit:
+
+```bash
+python3 ~/arsenal-skills/scripts/round_audit.py --target example --round 3
+```
+
+Outputs:
+
+```text
+audit/round-3.md
+audit/round-3.json
+audit/followups.jsonl
+```
+
+The audit is deterministic. The model can add judgment, but it cannot change the counts.
+
+## 4. State logging
+
+Every test writes one row:
+
+```bash
+python3 ~/arsenal-skills/scripts/state_log.py append \
+  --target example --host api.example.com --endpoint /api/v2/users \
+  --class idor --identity user_b --result 200 --level L3 --score 12 \
+  --evidence findings/idor-001.md
+```
+
+Every finding writes one row:
+
+```bash
+python3 ~/arsenal-skills/scripts/state_log.py finding \
+  --target example --id idor-001 --class idor --host api.example.com \
+  --endpoint /api/v2/users --severity high --status candidate \
+  --evidence findings/idor-001.md
+```
+
+Summary:
+
+```bash
+python3 ~/arsenal-skills/scripts/state_log.py summary --target example
+```
+
+Identity ladder: `anon -> user_a -> user_b -> staff -> admin -> tenant_b`.
+
+## 5. Memory
+
+```bash
+python3 ~/arsenal-skills/scripts/obsidian_sync.py --target example
+```
+
+Writes:
+
+```text
+Vault/Targets/example/Overview.md
+Vault/Targets/example/Sessions/YYYY-MM-DD.md
+```
+
+The machine state under `~/recon/example/` remains authoritative. The vault is the readable mirror for a new session, handoff, or human review.
+
+## 6. Evidence and reporting
+
+Capture into `findings/<id>/`:
+
+```text
+poc/
+logs/
+evidence/
+screenshots/
+SHA256SUMS.txt
+```
+
+Build and lint:
+
+```bash
+python3 ~/arsenal-skills/scripts/report_pack.py pack \
+  --report REPORT.md --platform hackerone --out dist/example-idor-001 \
+  --poc poc --logs logs --evidence evidence --screenshots screenshots
+
+python3 ~/arsenal-skills/scripts/report_pack.py lint \
+  --report REPORT.md --platform hackerone --package dist/example-idor-001
+```
+
+Report standards:
+
+- `hackerone-report`
+- `bugcrowd-report`
+- `report-director`
+
+Summary and Impact are the backbone. Both follow the three-part shape:
+
+1. C-level paragraph.
+2. Technical paragraph.
+3. Navigation layer with root cause to impact to consequence.
+
+Impact Part 3 adds only the framework consequences the finding supports: privacy, PCI DSS, business continuity, regulatory, technical blast radius.
+
+Voice: neutral, humanized, active, concrete. No emojis, no em dashes, no arrows, no decorative symbols. No paragraph over six sentences in the backbone sections.
+
+## 7. Checkpoints and stop conditions
+
+Checkpoint when:
+
+- the round budget or minute budget is reached;
+- a P1 candidate needs a state-changing confirmation;
+- scope changes;
+- the audit is covered and no P1 follow-up is open;
+- two rounds add no new evidence.
+
+A checkpoint is not a completed engagement. Resume from `state/campaign.json`; never restart from zero unless the state is corrupt, and never delete evidence to restart clean.
+
+## 8. Exit codes
+
+| Script | Code | Meaning |
+|---|---|---|
+| scope_check | 0 | in scope |
+| scope_check | 2 | out of scope |
+| scope_check | 3 | invalid input |
+| round_audit | 0 | covered |
+| round_audit | 1 | incomplete |
+| campaign_loop | 0 | ran or reported |
+| campaign_loop | 3 | agent command missing |
+| report_pack | 0 | packed or lint passed |
+| report_pack | 3 | missing report or checker |

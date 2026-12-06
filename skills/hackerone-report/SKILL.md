@@ -1,0 +1,183 @@
+---
+name: hackerone-report
+description: "Write, rewrite, audit and package HackerOne reports to a neutral, decision-maker grade standard. Enforces the three-part Summary and Impact backbone, humanized prose with no emojis or em dashes, evidence and reproduction discipline, title and severity rules, duplicate differentiation, and a self-contained package. Use for any HackerOne submission, report rewrite, severity justification, or pre-submission audit. 中文触发词：HackerOne报告、漏洞报告、报告模板、严重性、复现、报告审计"
+version: 3.0.0
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# HackerOne Report Standard
+
+## MISSION
+Produce one report that a busy triager can validate in one pass and a business decision maker can fund without asking a second question. One root cause per report. A neutral voice. A Summary and Impact section strong enough to carry the submission on their own.
+
+## REPORT PHILOSOPHY
+1. **The report is the argument.** The title states the claim, the Summary proves it is worth reading, and the Impact proves it is worth paying for.
+2. **Neutral, not aggressive and not defensive.** State what happens, where, and what it costs. Do not argue with an imagined reviewer, do not apologize, and do not oversell.
+3. **Decision makers read two sections.** Summary and Impact must stand alone for a C-level reader while remaining technically exact for an engineer.
+4. **Every claim is anchored.** A request, a response, a file, or a labeled inference. No unlabelled certainty.
+5. **The package is the proof.** A triager who never opens the zip must still be convinced; a triager who opens it must be able to run it.
+6. **One root cause, one report.** Two fixes means two reports and a cross-reference.
+
+## IRON RULES
+1. One root cause per report. Split mechanisms that need separate fixes.
+2. Title: root cause first, affected surface second, impact third, worst case last, 150 characters or fewer.
+3. The first 200 words carry the verdict. Summary starts with the consequence, not the background.
+4. Summary and Impact follow the mandatory three-part shape below. No wall of text.
+5. Humanized voice. No emojis, no em dashes, no arrows, no section signs, no decorative symbols.
+6. Every claim carries an evidence level and an artifact.
+7. Impact is actor-specific and numeric: who loses what, how much, how often, under which precondition.
+8. Reproduction runs from the package alone, with a negative control and expected output.
+9. Severity states the demonstrated vector and the unconditional floor when impact is conditional.
+10. Name the nearest duplicate and the root-cause difference in the report itself.
+11. State what is not claimed: latent, lab-only, unreachable, out of scope.
+12. Stop at ready for operator review. Filing belongs to the operator.
+
+## DEPTH CONTRACT
+| Phase | Produce | Exit condition |
+|---|---|---|
+| 0 Claim contract | One sentence: because X is missing at Y, actor Z can cause W. Scope and policy check. | One root cause, one sentence |
+| 1 Evidence plan | Claim, subclaim, evidence, procedure table with a level per row | Every claim anchored or labeled |
+| 2 Draft | Summary and Impact first, then mechanics | Backbone passes the shape gate |
+| 3 Falsify | Defender, cold-reader and duplicate passes | Surviving objections recorded |
+| 4 Package | Self-contained PoC, hashes, clean-sandbox run | Package reproduces alone |
+| 5 Lint | `scripts/check_report.py` | No errors, warnings justified |
+
+Choose the tier:
+- **Quick:** Low or Medium severity, clear mechanism, no contested precondition.
+- **Full:** High or Critical, conditional impact, latent precondition, multi-component chain, or duplicate risk.
+
+## THE BACKBONE: SUMMARY AND IMPACT
+These two sections decide the submission. Write them first, revise them last, and never let another section carry their weight.
+
+### Summary: three parts, fixed shape
+
+**Part 1. Plain explanation, 2 or 3 lines.**
+State the whole issue in C-level language: what is broken, who is affected, what they lose, and the worst realistic case. No file names, no function names, no CWE, no severity adjectives. A non-technical reader must understand the business risk from these lines alone.
+
+**Part 2. Technical explanation, 3 or 4 lines or a short paragraph.**
+Name the exact control that is missing, where it is missing, what the system does instead, and what was executed to prove it. Use the system's own nouns and one or two numbers. This paragraph must make the mechanism undeniable without repeating Part 1.
+
+**Part 3. Navigation layer.**
+A short bullet list, numbered chain, or compact table that walks the causal transition so a triager can skim:
+
+- **Root cause:** the missing or incorrect control.
+- **Impact:** the capability the attacker gains.
+- **Consequence:** the data, money, state, or trust that moves.
+- **Worst case:** the largest realistic outcome under stated preconditions.
+
+Close with one sentence on the fix and one sentence on the cost of leaving it unfixed. The transition must read root cause to impact to consequence, not background to detail to conclusion.
+
+### Impact: three parts, fixed shape
+
+**Part 1. C-level impact, 3 or 4 lines.**
+Who loses what, how much, how often, and the worst case, in plain language. No code names. This is the paragraph a manager reads before a budget decision.
+
+**Part 2. Technical mechanism.**
+The reachable state and the precondition. Why the control fails, what was executed, and the numbers that make the loss real. State the scale: maximum controllable value, attacker capital required, repeatability, and whether the effect compounds.
+
+**Part 3. Consequence sections.**
+Subheadings or a numbered list, one consequence per item. Each item names the actor, the amount or scope, the repeatability, and the precondition. Add only the frameworks the finding actually touches, for example:
+
+- **Privacy and data protection:** personal data classes, volume, retention, GDPR or DPDPA exposure.
+- **Payment and financial:** PCI DSS scope, transaction value, settlement or refund exposure.
+- **Business continuity:** revenue at risk, customer trust, contractual or SLA exposure.
+- **Regulatory and compliance:** sector rules, notification duties, audit findings.
+- **Technical blast radius:** systems, tenants, environments, and downstream services reachable next.
+
+### Shape gates for both sections
+- Summary Part 1 is 2 or 3 lines; Impact Part 1 is 3 or 4 lines.
+- No paragraph longer than 6 sentences.
+- Every claim in Part 2 has a request, a file, or a labeled inference behind it.
+- Part 3 is navigable: bullets, numbers, or subheadings, never another wall of text.
+- No emojis, no em dashes, no en dashes, no arrows, no ellipses, no section signs, no decorative symbols.
+- Do not use the words comprehensive, robust, leverage, seamless, holistic, crucial, or utilize in these sections.
+
+## DECISION-MAKER LAYER
+The Summary and Impact must answer five questions without requiring another section:
+1. What exactly is broken?
+2. Who can reach it, with what prerequisite?
+3. What does the attacker gain, measured in data, money, control, or trust?
+4. How often and how far can it scale?
+5. What is the cost of leaving it unfixed?
+
+If a decision maker needs the reproduction section to answer question 3, the Impact section is not finished.
+
+## VOICE
+Engineer to engineer, neutral throughout. Short sentences. Active voice. Concrete nouns and numbers. First person for executed work ("We ran", "The test returns"). One idea per paragraph. Vary sentence length. No rhetorical questions, no exclamation marks, no "imagine", no "in today's landscape".
+
+Build an anchor lexicon: four to eight nouns specific to this finding (a token type, a batch job, a tenant id, a header, a table). Use them naturally so the report cannot be confused with a sibling.
+
+## EVIDENCE CONTRACT
+| Level | Meaning |
+|---|---|
+| 0 | Theoretical |
+| 1 | Source-supported |
+| 2 | Environment-confirmed |
+| 3 | Controlled reproduction |
+| 4 | End-to-end demonstrated |
+| 5 | Independently cross-checked |
+
+Every claim carries a level. Reproduction includes pinned version or commit, deterministic inputs, expected output with markers, a negative control, and a clean-sandbox run from the package. Detail: `references/evidence-and-repro.md`.
+
+## REPRODUCTION
+Number every step. Each step states the action, the expected observation, and a `Proves:` line. The steps must not reference `evidence/`, `logs/`, `poc/`, or `screenshots/`; they embed or create what they need. Everything else may reference artifacts.
+
+## TITLE
+Two patterns:
+- Root cause in surface: impact, worst case.
+- Surface fails to X, letting actor impact.
+
+No severity adjectives, no could or may, no internal ids, no CVE numbers. Detail: `references/title-and-severity.md`.
+
+## SEVERITY
+Use CVSS 3.1 and justify each metric in one line. Give the vector, the score, the unconditional floor if the main path depends on an assumption, the program tier in the program's own wording, and a sensitivity table: assumption, score if true, score if false. Do not inflate to reach a tier.
+
+## FALSIFICATION AND DUPLICATE
+Run three passes:
+1. **Defender:** hidden authorization, upstream validation, compensating control, impossible state, deployment difference, policy exclusion.
+2. **Cold reader:** in scope, evidenced, overstated, coherent, triageable. Name the weakest sentence and fix it.
+3. **Duplicate:** compare root cause, vulnerable transition, prerequisites, asset, and fix against the nearest sibling. State the difference in the report.
+
+## GATES (routing, never decorative)
+| Gate | Signal | Action |
+|---|---|---|
+| A | Summary is one paragraph or generic | rewrite in the three-part shape before drafting anything else |
+| B | Impact has no numbers or actors | return to evidence and quantify, do not soften language |
+| C | A claim has no artifact | label it inferred or remove it |
+| D | Reproduction needs an external path | embed it in the package |
+| E | Severity assumes an unstated precondition | add the floor and the sensitivity table |
+| F | Nearest duplicate not named | add the duplicate paragraph |
+| G | Lint fails | fix the error; justify every warning in the handoff |
+
+## OUTPUT
+```
+REPORT.md
+README.md
+poc/
+logs/
+evidence/
+screenshots/
+SHA256SUMS.txt
+```
+Plus `references/` detail files and `templates/` used to produce the report.
+
+## HANDOFF
+The report is ready when the claim fits one sentence, the Summary and Impact pass the shape gates, every claim has a level and an artifact, the package reproduces in a clean sandbox, severity has a vector and a floor, the nearest duplicate is addressed, and the linter passes. Then it goes to the operator. Filing and external communication remain with the operator.
+
+## REFERENCES
+- `references/spine.md`
+- `references/summary-impact.md`
+- `references/title-and-severity.md`
+- `references/evidence-and-repro.md`
+- `references/voice-and-ai-triage.md`
+- `references/duplicate-and-falsify.md`
+- `references/h1-fields.md`
+- `references/frameworks.md`
+- `references/modules/{web2,web3,mobile,llm-ai,cloud-infra,crypto-protocol}.md`
+- `templates/full-report.md`
+- `templates/quick-report.md`
+- `templates/metadata-block.md`
+- `examples/worked-critical.md`
+- `scripts/check_report.py`
