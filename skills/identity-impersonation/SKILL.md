@@ -1,7 +1,7 @@
 ---
 name: identity-impersonation
 description: "Identity impersonation and helpdesk/SSO identity-trust abuse, built from 7 years and 93 filed reports (61 H1 + 32 Bugcrowd, 40+ programs): Ticket Trick (unverified signup -> org-wide support tickets), SSO/IdP domain trust, email alias/parser confusion, password-reset rerouting, dangling-CNAME brand takeover, typosquat/homograph and SPF/DMARC spoof proof. Tools: dnstwist, sherlock, blackbird, social-analyzer, maigret, ghunt, holehe, dig, curl, whois. Use when a target runs Zendesk/Freshdesk/ServiceNow/Jira SM, SSO signups, or brand protection. 中文触发词：身份冒用、工单泄露、Ticket Trick、SSO绕过、邮箱伪造、仿冒域名、品牌保护"
-version: 3.1.0
+version: 3.1.1
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -139,15 +139,20 @@ jq -r '.[] | select(.dns_a!="" or .dns_mx!="") | [.domain,.dns_a,.dns_mx] | @tsv
    support tickets (`/hc/en-us/requests`, `/requests/ccd`, `/requests/organization`), org members/CSV export, internal dashboards, higher API scopes, hidden nav items, invite/admin surfaces, SSO-linked workspaces.
 6. **Replay the session on every host.** Cookies/JWTs are often scoped wider than the app that issued them.
    ```bash
-   # same cookie jar against every harvested host
+   # same cookie jar against every harvested host, then the identity routes on each hit
    while read -r H; do
-     printf '%s %s\n' "$H" "$(curl -sk -b "$O/identity/jar.txt" -c "$O/identity/jar.txt" \
-       -o /dev/null -w '%{http_code}' "https://$H/")"
+     [ -z "$H" ] && continue
+     code=$(curl -sk -b "$O/identity/jar.txt" -c "$O/identity/jar.txt" \
+       -o /dev/null -w '%{http_code}' "https://$H/")
+     printf '%s %s\n' "$H" "$code"
+     case "$code" in 2*|301|302|307|308)
+       for p in /api/me /account /dashboard /settings /admin \
+                /hc/en-us/requests /hc/en-us/requests/ccd; do
+         printf '  %s %s\n' "$p" "$(curl -sk -b "$O/identity/jar.txt" \
+           -o /dev/null -w '%{http_code} %{size_download}' "https://$H$p")"
+       done ;;
+     esac
    done < "$O/hosts.txt" | tee "$O/identity/session_replay.tsv"
-   # then the identity-bearing routes on each host that answered 200/302
-   for p in /api/me /account /dashboard /settings /admin /hc/en-us/requests /hc/en-us/requests/ccd; do
-     printf '%s %s\n' "$p" "$(curl -sk -b "$O/identity/jar.txt" -o /dev/null -w '%{http_code} %{size_download}' "https://$H$p")"
-   done
    ```
    Also test: cookie `Domain=` scope, JWT `aud`/`iss` acceptance on sibling hosts, SSO cookie replay (`*.D`), local/sessionStorage token copied across origins.
 7. **Stop rule.** Privilege delta + cross-host replay = the finding. Two redacted tickets max, one working cross-host session max, then write it up.
