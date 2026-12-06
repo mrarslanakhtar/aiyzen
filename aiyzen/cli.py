@@ -1,4 +1,4 @@
-"""AIYZ command line."""
+"""AIYZEN command line."""
 import argparse
 import json
 import os
@@ -17,7 +17,7 @@ def cmd_init(args):
     print(f"initialized {args.target}")
     print(f"scope: {meta['scope']}")
     print(f"campaign: {config.target_dir(args.target, base)}")
-    print(f"next: aiyz run --target {args.target}")
+    print(f"next: aiyzen run --target {args.target}")
     return 0
 
 
@@ -45,6 +45,11 @@ def cmd_audit(args):
 def cmd_chain(args):
     cfg = config.load()
     return engine.chain(args.target, args.base or cfg["base"])
+
+
+def cmd_reality(args):
+    cfg = config.load()
+    return engine.reality(args.target, args.base or cfg["base"])
 
 
 def cmd_advise(args):
@@ -112,7 +117,7 @@ def cmd_config(args):
 
 
 def build_parser():
-    ap = argparse.ArgumentParser(prog="aiyz", description="AIYZ autonomous offensive security engine")
+    ap = argparse.ArgumentParser(prog="aiyzen", description="AIYZEN autonomous offensive security engine")
     ap.add_argument("--base", help="recon base directory (default ~/recon)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -146,6 +151,10 @@ def build_parser():
     p = sub.add_parser("chain", help="show the attack-chain ledger")
     p.add_argument("--target", required=True)
     p.set_defaults(func=cmd_chain)
+
+    p = sub.add_parser("reality", help="detect agreement bias and unproven claims")
+    p.add_argument("--target", required=True)
+    p.set_defaults(func=cmd_reality)
 
     p = sub.add_parser("advise", help="show the advisor checkpoint decision")
     p.add_argument("--target", required=True)
@@ -185,7 +194,7 @@ def main(argv=None):
         print("\nstopped")
         return 130
     except Exception as exc:
-        print(f"aiyz: {exc}", file=sys.stderr)
+        print(f"aiyzen: {exc}", file=sys.stderr)
         return 1
 
 

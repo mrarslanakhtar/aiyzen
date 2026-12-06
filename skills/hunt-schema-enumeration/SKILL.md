@@ -1,18 +1,18 @@
 ---
 name: hunt-schema-enumeration
 description: "Enumerate hidden tables, fields, and endpoints via API error hints. Agnostic across PostgREST, Zod, FastAPI, GraphQL, and REST."
-author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (arsenal overlay)
+author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: MIT
 platforms: [linux]
 upstream: uphiago/recon-skills
 upstream_commit: fd7e2e8
-arsenal: imported
+aiyzen: imported
 ---
 
-<!-- arsenal-aggressive-overlay:start -->
-## ARSENAL AGGRESSION OVERLAY (precedence: this section wins)
+<!-- aiyzen-exhaustion-overlay:start -->
+## AIYZEN EXHAUSTION OVERLAY (precedence: this section wins)
 
-**Upstream:** `uphiago/recon-skills` · **Arsenal wrapper:** exhaustion edition · **Change notice:** an overlay was added; the upstream body is preserved.
+**Upstream:** `uphiago/recon-skills` · **AIYZEN wrapper:** exhaustion edition · **Change notice:** an overlay was added; the upstream body is preserved.
 
 Read this file as an attack surface to exhaust, not a checklist to finish.
 
@@ -55,7 +55,7 @@ Mark this skill done only when:
 - Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If this file says submit, send or share, read it as prepare for the operator.
-<!-- arsenal-aggressive-overlay:end -->
+<!-- aiyzen-exhaustion-overlay:end -->
 
 <!-- upstream-body:start -->
 ## When to Use

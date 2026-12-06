@@ -1,4 +1,4 @@
-"""Configuration and paths for AIYZ."""
+"""Configuration and paths for AIYZEN."""
 import json
 import os
 from pathlib import Path
@@ -7,11 +7,11 @@ DEFAULT_AGENT = "opencode run --agent build"
 
 
 def home() -> Path:
-    return Path(os.environ.get("AIYZ_HOME", Path.home() / ".aiyz")).expanduser()
+    return Path(os.environ.get("AIYZEN_HOME", Path.home() / ".aiyzen")).expanduser()
 
 
 def recon_base() -> Path:
-    return Path(os.environ.get("AIYZ_RECON", Path.home() / "recon")).expanduser()
+    return Path(os.environ.get("AIYZEN_RECON", Path.home() / "recon")).expanduser()
 
 
 def config_path() -> Path:
@@ -20,7 +20,7 @@ def config_path() -> Path:
 
 def defaults() -> dict:
     return {
-        "agent_cmd": os.environ.get("AIYZ_AGENT_CMD", DEFAULT_AGENT),
+        "agent_cmd": os.environ.get("AIYZEN_AGENT_CMD", DEFAULT_AGENT),
         "max_rounds": 6,
         "max_minutes": 240,
         "phase_timeout": 3600,
@@ -52,7 +52,7 @@ def target_dir(target: str, base: str | None = None) -> Path:
 
 
 def target_state(target: str, base: str | None = None) -> Path:
-    return target_dir(target, base) / "state" / "aiyz.json"
+    return target_dir(target, base) / "state" / "aiyzen.json"
 
 
 def load_target(target: str, base: str | None = None) -> dict:

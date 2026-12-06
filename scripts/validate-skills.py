@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate arsenal skills: frontmatter, required sections, tool references, bash syntax.
+"""Validate AIYZEN skills: frontmatter, required sections, tool references, bash syntax.
 
 Exit code 0 = all good. Run from repo root or anywhere.
 """
@@ -51,13 +51,13 @@ def check_frontmatter(text, path, errors):
 
 
 def is_imported(text):
-    return "arsenal-aggressive-overlay:start" in text or "arsenal: imported" in text
+    return "aiyzen-exhaustion-overlay:start" in text or "aiyzen: imported" in text
 
 
 def check_sections(text, path, errors):
     if is_imported(text):
         checks = (
-            ("## ARSENAL AGGRESSION OVERLAY", text),
+            ("## AIYZEN EXHAUSTION OVERLAY", text),
             ("### Evidence contract", text),
             ("<!-- upstream-body:start -->", text),
             ("exhaustion contract", text.lower()),

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""campaign_loop.py - end-to-end campaign state machine for arsenal.
+"""campaign_loop.py - end-to-end campaign state machine for AIYZEN.
 
 Phases: recon -> rank -> surface -> hunt -> validate -> chain -> audit -> advisor? -> report -> hostile -> done.
 Each round runs hunt, then a deterministic audit; audit gaps become the next
@@ -14,7 +14,7 @@ Usage:
   python3 scripts/campaign_loop.py run --target acme --dry-run
 
 Agent command defaults to: opencode run --agent build
-Override with --agent-cmd 'opencode run --agent build' or ARSENAL_AGENT_CMD.
+Override with --agent-cmd 'opencode run --agent build' or AIYZEN_AGENT_CMD.
 """
 import argparse
 import json
@@ -119,7 +119,7 @@ def build_prompt(state, d):
         f"In scope: {', '.join(scope.get('in_scope', [])[:20])}.\n"
         f"Out of scope: {', '.join(scope.get('out_of_scope', [])[:20])}.\n"
         f"Excluded classes: {', '.join(scope.get('excluded_classes', []))}.\n"
-        "Use the arsenal skills. Every test must write one row with:\n"
+        "Use the AIYZEN skills. Every test must write one row with:\n"
         f"  python3 {SCRIPT_DIR}/state_log.py append --target {target} --host H --endpoint E "
         "--class C --identity anon|user_a|user_b|admin|tenant_b --result CODE --level L3 --score N --evidence PATH\n"
         "Before any request, verify the URL:\n"
@@ -256,7 +256,7 @@ def cmd_round(args):
 def cmd_run(args):
     d = tdir(args.base, args.target)
     state = load_state(d)
-    agent_cmd = args.agent_cmd or os.environ.get("ARSENAL_AGENT_CMD") or "opencode run --agent build"
+    agent_cmd = args.agent_cmd or os.environ.get("AIYZEN_AGENT_CMD") or "opencode run --agent build"
     cmdv = shlex.split(agent_cmd)
     start = time.time()
     max_rounds = args.max_rounds or state.get("max_rounds", 6)

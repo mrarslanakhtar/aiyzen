@@ -2,18 +2,18 @@
 name: evidence-hygiene
 description: "Evidence-capture and PoC-redaction discipline for bug-bounty submissions: cookie redaction protocol (which fields to mask, Preview annotation / Burp panel hiding / DevTools workflow), PII black-bar discipline (what to mask in other-user data — names, emails, phones, faces — vs what is safe to leave — usernames, trace IDs, request bodies), HAR file sanitization (jq filters for Cookie/Set-Cookie/Authorization headers), Burp Repeater/Intruder screenshot hygiene (hide request body, show only Results table for rate-limit attacks), Chrome DevTools Console PoC patterns (credentials include so cookies are not echoed, labeled console.log), screenshot capture order, filename conventions, post-submission rotation hygiene. Use BEFORE any PoC screenshot, BEFORE attaching a HAR, or whenever preparing evidence with session cookies or other-user PII. Pairs with bugcrowd-reporting and report-writing."
 sources: community, operator_experience
-author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
+author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: CC-BY-4.0
 platforms: [linux]
 upstream: elementalsouls/Claude-BugHunter
 upstream_commit: 3174adf
-arsenal: imported
+aiyzen: imported
 ---
 
-<!-- arsenal-aggressive-overlay:start -->
-## ARSENAL AGGRESSION OVERLAY (precedence: this section wins)
+<!-- aiyzen-exhaustion-overlay:start -->
+## AIYZEN EXHAUSTION OVERLAY (precedence: this section wins)
 
-**Upstream:** `elementalsouls/Claude-BugHunter` · **Arsenal wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.
+**Upstream:** `elementalsouls/Claude-BugHunter` · **AIYZEN wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.
 
 Read this file as an attack surface to exhaust, not a checklist to finish.
 
@@ -60,7 +60,7 @@ Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidenc
 - Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
-<!-- arsenal-aggressive-overlay:end -->
+<!-- aiyzen-exhaustion-overlay:end -->
 
 <!-- upstream-body:start -->
 # EVIDENCE HYGIENE — PoC Capture & Redaction Discipline

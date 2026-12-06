@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scope_check.py - deterministic scope and policy gate for arsenal campaigns.
+"""scope_check.py - deterministic scope and policy gate for AIYZEN campaigns.
 
 Default deny. Deny wins. Supports Markdown scope files, JSON and a small YAML subset.
 

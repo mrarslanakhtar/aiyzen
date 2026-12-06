@@ -3,18 +3,18 @@ name: hunt-file-upload
 description: "Hunt file upload bugs — RCE via webshell, XSS via SVG/HTML, SSRF via XXE in DOCX, path traversal via filename. Bypass tables (10 techniques): double extension (shell.php.jpg if server checks last ext only), magic bytes spoofing (PNG header on PHP), null byte (shell.php\0.jpg), case (PHP, .Php, .pHP), .htaccess upload to enable execution, SVG with <script>, HTML/SVG XSS, DOCX with embedded XXE, ZIP slip (../../../etc/passwd in archive), polyglot files. Detection: any /upload, /avatar, /profile-picture, /attachment, /import endpoint. Test: upload PHP/JSP/ASPX shells, request via direct URL, check response. Validate: actual code execution (whoami output) for RCE; reflected XSS in profile-photo URL. Use when testing file upload features, avatar/attachment endpoints, import/export functions, XML/DOCX/ZIP processors. Real paid examples."
 sources: hackerone_public, cve_database, owasp, public_research
 report_count: 5
-author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
+author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: CC-BY-4.0
 platforms: [linux]
 upstream: elementalsouls/Claude-BugHunter
 upstream_commit: 3174adf
-arsenal: imported
+aiyzen: imported
 ---
 
-<!-- arsenal-aggressive-overlay:start -->
-## ARSENAL AGGRESSION OVERLAY (precedence: this section wins)
+<!-- aiyzen-exhaustion-overlay:start -->
+## AIYZEN EXHAUSTION OVERLAY (precedence: this section wins)
 
-**Upstream:** `elementalsouls/Claude-BugHunter` · **Arsenal wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.
+**Upstream:** `elementalsouls/Claude-BugHunter` · **AIYZEN wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.
 
 Read this file as an attack surface to exhaust, not a checklist to finish.
 
@@ -62,7 +62,7 @@ Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-i
 - Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
-<!-- arsenal-aggressive-overlay:end -->
+<!-- aiyzen-exhaustion-overlay:end -->
 
 <!-- upstream-body:start -->
 ## 9. FILE UPLOAD

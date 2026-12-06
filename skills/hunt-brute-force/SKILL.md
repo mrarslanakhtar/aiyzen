@@ -3,18 +3,18 @@ name: hunt-brute-force
 description: "Hunt Missing/Weak Rate Limiting — login brute force, OTP/2FA brute force (10^6 keyspace), password-reset-token brute, credential stuffing, username/email enumeration via error-string / status-code / timing differences, weak password policy, missing CAPTCHA (CAPTCHA token replay / single-use / concurrency-window bypass specifics → hunt-captcha-bypass), IP-based rate-limit bypass via X-Forwarded-For and friends, ReDoS. Distinguishes hard lockout vs soft IP-throttle vs CAPTCHA-injection vs silent shadow-throttling (avoids false-negative 'no rate limit' conclusions). Medium to Critical depending on what the brute reaches (OTP→ATO = Critical)."
 sources: public_research
 report_count: 6
-author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
+author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: CC-BY-4.0
 platforms: [linux]
 upstream: elementalsouls/Claude-BugHunter
 upstream_commit: 3174adf
-arsenal: imported
+aiyzen: imported
 ---
 
-<!-- arsenal-aggressive-overlay:start -->
-## ARSENAL AGGRESSION OVERLAY (precedence: this section wins)
+<!-- aiyzen-exhaustion-overlay:start -->
+## AIYZEN EXHAUSTION OVERLAY (precedence: this section wins)
 
-**Upstream:** `elementalsouls/Claude-BugHunter` · **Arsenal wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.
+**Upstream:** `elementalsouls/Claude-BugHunter` · **AIYZEN wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.
 
 Read this file as an attack surface to exhaust, not a checklist to finish.
 
@@ -62,7 +62,7 @@ Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-i
 - Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
-<!-- arsenal-aggressive-overlay:end -->
+<!-- aiyzen-exhaustion-overlay:end -->
 
 <!-- upstream-body:start -->
 # HUNT-BRUTE-FORCE — Rate Limiting / Brute Force / Enumeration

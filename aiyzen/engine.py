@@ -1,4 +1,4 @@
-"""Process orchestration for AIYZ."""
+"""Process orchestration for AIYZEN."""
 import json
 import os
 import shutil
@@ -77,6 +77,8 @@ def status(target: str, base: str) -> int:
     py([str(script("deep_check.py")), "--target", target, "--base", base], capture=False)
     print()
     py([str(script("chain_log.py")), "--base", base, "summary", "--target", target], capture=False)
+    print()
+    py([str(script("reality_check.py")), "--target", target, "--base", base], capture=False)
     return r1.returncode
 
 
@@ -94,6 +96,11 @@ def audit(target: str, base: str, round_no: int | None = None) -> int:
 def chain(target: str, base: str) -> int:
     return subprocess.call([sys.executable, str(script("chain_log.py")),
                             "--base", base, "summary", "--target", target])
+
+
+def reality(target: str, base: str) -> int:
+    return subprocess.call([sys.executable, str(script("reality_check.py")),
+                            "--target", target, "--base", base])
 
 
 def advise(target: str, base: str) -> int:
@@ -161,7 +168,7 @@ def doctor(base: str | None = None) -> int:
     vault = Path(cfg.get("vault", "")).expanduser()
     checks.append(("obsidian vault", vault.exists(), str(vault)))
     checks.append(("obsidian-mcp", bool(shutil.which("obsidian-mcp")), shutil.which("obsidian-mcp") or "optional"))
-    print(f"AIYZ_HOME={config.home()}")
+    print(f"AIYZEN_HOME={config.home()}")
     print(f"recon base={Path(base).expanduser()}")
     failed = 0
     for name, ok, detail in checks:

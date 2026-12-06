@@ -1,25 +1,25 @@
 #!/usr/bin/env bash
-# AIYZ installer. Works from a clone or from curl | bash.
+# AIYZEN installer. Works from a clone or from curl | bash.
 #
-#   git clone https://github.com/mrarslanakhtar/aiyz.git
-#   cd aiyz && ./install.sh
+#   git clone https://github.com/mrarslanakhtar/aiyzen.git
+#   cd aiyzen && ./install.sh
 #
-#   curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyz/master/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
 #
 # Options:
-#   --home DIR      install root (default ~/.aiyz)
+#   --home DIR      install root (default ~/.aiyzen)
 #   --bin DIR       binary directory (default ~/.local/bin)
 #   --vault DIR     Obsidian vault (default ~/Documents/Obsidian/Main)
 #   --no-skills     do not link skills into harness roots
 #   --no-deps       skip automatic system dependency installation
 #   --no-obsidian   skip Obsidian vault and MCP configuration
-#   --uninstall     remove the launcher and AIYZ-owned skill links
+#   --uninstall     remove the launcher and AIYZEN-owned skill links
 set -euo pipefail
 
-REPO_URL="https://github.com/mrarslanakhtar/aiyz.git"
-HOME_DIR="${AIYZ_HOME:-$HOME/.aiyz}"
-BIN_DIR="${AIYZ_BIN:-$HOME/.local/bin}"
-VAULT="${AIYZ_VAULT:-$HOME/Documents/Obsidian/Main}"
+REPO_URL="https://github.com/mrarslanakhtar/aiyzen.git"
+HOME_DIR="${AIYZEN_HOME:-$HOME/.aiyzen}"
+BIN_DIR="${AIYZEN_BIN:-$HOME/.local/bin}"
+VAULT="${AIYZEN_VAULT:-$HOME/Documents/Obsidian/Main}"
 DO_SKILLS=1
 DO_DEPS=1
 DO_OBSIDIAN=1
@@ -81,7 +81,7 @@ install_deps() {
     npm install -g obsidian-mcp >/dev/null 2>&1 || true
   fi
   if ! command -v opencode >/dev/null 2>&1; then
-    echo "warning: opencode CLI not found; set the agent command with: aiyz config agent_cmd '...'"
+    echo "warning: opencode CLI not found; set the agent command with: aiyzen config agent_cmd '...'"
   fi
 }
 
@@ -90,9 +90,9 @@ configure_obsidian() {
   mkdir -p "$VAULT/Inbox" "$VAULT/Targets"
   if [ ! -f "$VAULT/Targets/README.md" ]; then
     printf '%s\n' \
-      "# AIYZ targets" \
+      "# AIYZEN targets" \
       "" \
-      "One folder per target. AIYZ writes Overview.md and Sessions/YYYY-MM-DD.md here." \
+      "One folder per target. AIYZEN writes Overview.md and Sessions/YYYY-MM-DD.md here." \
       "The machine state under ~/recon/<target>/ remains authoritative." \
       > "$VAULT/Targets/README.md"
   fi
@@ -103,7 +103,7 @@ import json, os, shutil, sys
 path = sys.argv[1]
 data = {}
 if os.path.exists(path):
-    shutil.copy2(path, path + ".bak-aiyz")
+    shutil.copy2(path, path + ".bak-aiyzen")
     try:
         data = json.load(open(path, encoding="utf-8"))
     except Exception:
@@ -118,24 +118,24 @@ with open(path, "w", encoding="utf-8") as fh:
     fh.write("\n")
 PY
   fi
-  AIYZ_HOME="$HOME_DIR" PYTHONPATH="$HOME_DIR" python3 -m aiyz config vault "$VAULT" >/dev/null 2>&1 || true
+  AIYZEN_HOME="$HOME_DIR" PYTHONPATH="$HOME_DIR" python3 -m aiyzen config vault "$VAULT" >/dev/null 2>&1 || true
 }
 
 if [ "$UNINSTALL" = "1" ]; then
-  rm -f "$BIN_DIR/aiyz"
+  rm -f "$BIN_DIR/aiyzen"
   remove_links
-  echo "removed AIYZ launcher and skill links"
+  echo "removed AIYZEN launcher and skill links"
   echo "data kept at $HOME_DIR"
   exit 0
 fi
 
 if [ -z "$SOURCE_DIR" ]; then
-  if [ -f "$(dirname "$0")/aiyz/cli.py" ]; then
+  if [ -f "$(dirname "$0")/aiyzen/cli.py" ]; then
     SOURCE_DIR="$(cd "$(dirname "$0")" && pwd)"
   else
     tmp="$(mktemp -d)"
-    git clone --depth 1 "$REPO_URL" "$tmp/aiyz" >/dev/null 2>&1
-    SOURCE_DIR="$tmp/aiyz"
+    git clone --depth 1 "$REPO_URL" "$tmp/aiyzen" >/dev/null 2>&1
+    SOURCE_DIR="$tmp/aiyzen"
   fi
 fi
 
@@ -150,14 +150,14 @@ if [ "$SOURCE_DIR" != "$HOME_DIR" ]; then
 fi
 
 mkdir -p "$BIN_DIR"
-cat > "$BIN_DIR/aiyz" <<EOF
+cat > "$BIN_DIR/aiyzen" <<EOF
 #!/usr/bin/env bash
 set -e
-export AIYZ_HOME="\${AIYZ_HOME:-$HOME_DIR}"
-export PYTHONPATH="\$AIYZ_HOME\${PYTHONPATH:+:\$PYTHONPATH}"
-exec python3 -m aiyz "\$@"
+export AIYZEN_HOME="\${AIYZEN_HOME:-$HOME_DIR}"
+export PYTHONPATH="\$AIYZEN_HOME\${PYTHONPATH:+:\$PYTHONPATH}"
+exec python3 -m aiyzen "\$@"
 EOF
-chmod +x "$BIN_DIR/aiyz"
+chmod +x "$BIN_DIR/aiyzen"
 
 configure_obsidian
 
@@ -168,10 +168,10 @@ if [ -x "$HOME_DIR/scripts/opencode-commands.sh" ]; then
   "$HOME_DIR/scripts/opencode-commands.sh" >/dev/null 2>&1 || true
 fi
 
-echo "AIYZ installed"
+echo "AIYZEN installed"
 echo "  home: $HOME_DIR"
-echo "  bin:  $BIN_DIR/aiyz"
+echo "  bin:  $BIN_DIR/aiyzen"
 echo "  vault: $VAULT"
-echo "  next: aiyz doctor"
-echo "        aiyz init --scope scope.md --target example"
-echo "        aiyz run --target example"
+echo "  next: aiyzen doctor"
+echo "        aiyzen init --scope scope.md --target example"
+echo "        aiyzen run --target example"

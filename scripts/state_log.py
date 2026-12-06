@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""state_log.py - shared state logger for arsenal skills.
+"""state_log.py - shared state logger for AIYZEN skills.
 
 Every test, from any hunt-* skill, writes one row here so coverage and the
 post-hunt audit can see it.
@@ -12,6 +12,7 @@ Usage:
   python3 scripts/state_log.py finding --target acme --id idor-001 \
       --class idor --host api.acme.com --endpoint /api/v2/users \
       --severity high --status candidate --evidence findings/idor-001.md
+  python3 scripts/state_log.py challenge --target acme --claim "..." --counter "..." --test "..."
   python3 scripts/state_log.py summary --target acme
 
 Rows are tab separated and match what expansion-loop and what-did-imiss read:
@@ -90,6 +91,24 @@ def cmd_finding(args):
     return 0
 
 
+def cmd_challenge(args):
+    d = target_dir(args.base, args.target)
+    ensure(d)
+    row = {
+        "claim": args.claim,
+        "counter_hypothesis": args.counter,
+        "test": args.test,
+        "result": args.result,
+        "status": args.status,
+        "evidence": args.evidence,
+        "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    with open(os.path.join(d, "state", "challenges.jsonl"), "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, sort_keys=True) + "\n")
+    print(json.dumps(row, sort_keys=True))
+    return 0
+
+
 def cmd_summary(args):
     d = target_dir(args.base, args.target)
     loop = os.path.join(d, "state", "loop.jsonl")
@@ -112,7 +131,7 @@ def cmd_summary(args):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="arsenal shared state logger")
+    ap = argparse.ArgumentParser(description="AIYZEN shared state logger")
     ap.add_argument("--base", default="~/recon", help="campaign base (default ~/recon)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -144,6 +163,16 @@ def main():
     p.add_argument("--status", default="candidate")
     p.add_argument("--evidence", default="")
     p.set_defaults(func=cmd_finding)
+
+    p = sub.add_parser("challenge")
+    p.add_argument("--target", required=True)
+    p.add_argument("--claim", required=True)
+    p.add_argument("--counter", required=True)
+    p.add_argument("--test", required=True)
+    p.add_argument("--result", default="open")
+    p.add_argument("--status", default="open")
+    p.add_argument("--evidence", default="")
+    p.set_defaults(func=cmd_challenge)
 
     p = sub.add_parser("summary")
     p.add_argument("--target", required=True)

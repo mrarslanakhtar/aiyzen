@@ -1,6 +1,6 @@
 # Imported skills
 
-Source: [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter), commit `3174adf`. Content licensed CC BY 4.0; overlay by aiyz.
+Source: [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter), commit `3174adf`. Content licensed CC BY 4.0; overlay by aiyzen.
 
 | Skill | Category | Upstream lines | Aggressive contract |
 |---|---|---|---|

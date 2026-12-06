@@ -82,7 +82,7 @@ def native(path):
         text = open(path, encoding="utf-8", errors="replace").read()
     except OSError:
         return False
-    return "arsenal: imported" not in text and "arsenal-aggressive-overlay:start" not in text
+    return "aiyzen: imported" not in text and "aiyzen-exhaustion-overlay:start" not in text
 
 
 def main():

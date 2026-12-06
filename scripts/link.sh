@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Symlink every skill in this repo into every harness skill root.
 # - replaces existing symlinks
-# - backs up a real directory (never deletes it), then links the AIYZ copy
+# - backs up a real directory (never deletes it), then links the AIYZEN copy
 # - idempotent: re-runs only refresh links
 set -u
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,7 +12,7 @@ roots=(
   "$HOME/.config/opencode/skills" # OpenCode
   "$HOME/.hermes/skills"        # Hermes
 )
-backup_root="${AIYZ_BACKUP:-$HOME/.aiyz-backup}"
+backup_root="${AIYZEN_BACKUP:-$HOME/.aiyzen-backup}"
 stamp="$(date +%Y%m%dT%H%M%S)"
 linked=0
 backed=0
@@ -24,7 +24,7 @@ for root in "${roots[@]}"; do
     if [ -L "$target" ] || [ ! -e "$target" ]; then
       ln -sfn "$skill" "$target" && linked=$((linked + 1))
     else
-      # real directory: preserve it, then point the harness at the arsenal copy
+      # real directory: preserve it, then point the harness at the AIYZEN copy
       safe="$(printf '%s' "$root" | sed "s#$HOME/##; s#/#-#g")"
       mkdir -p "$backup_root/$safe"
       mv "$target" "$backup_root/$safe/$name.$stamp"

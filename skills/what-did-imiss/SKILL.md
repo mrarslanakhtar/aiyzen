@@ -20,6 +20,22 @@ After a hunt is declared finished, independently answer one question with eviden
 6. **No invention.** Every missed opportunity must trace to a discovered artifact or a documented absence.
 7. **The audit ends on coverage of the audit, not on a feeling.** Every artifact reviewed, every untested item classified, every follow-up has an owner and a command.
 
+## THE ONE QUESTION
+
+Every audit ends with one question:
+
+> **Is this total kill?**
+
+If yes, name the confirmed path and show why it reaches total control, total data, or total money. If no, name the cap and the strongest missing edge. A sample is not total kill.
+
+## FORMAL PROOF QUESTION
+
+Every audit also answers:
+
+> **Are all attack-chains and reports formally proven end to end?**
+
+If not, list each unproven node or edge as a defect, assign it to the tester skill, and loop back. A report with an inferred edge in its headline is not proven.
+
 ## IRON RULES
 1. Read the state files before reading any prose report.
 2. Cite file and row for every claim (`state/gaps.tsv:14`, `mine/proof.tsv:203`).
@@ -61,7 +77,7 @@ After a hunt is declared finished, independently answer one question with eviden
 After every hunt round, `campaign-autopilot` calls this skill in per-round mode. The deterministic script runs first, then the model audits its output.
 
 ```bash
-python3 ~/.aiyz/scripts/round_audit.py --target target.tld --round 2
+python3 ~/.aiyzen/scripts/round_audit.py --target target.tld --round 2
 ```
 
 Read `audit/round-2.md` and `audit/round-2.json`. Verify each count against the named artifact, add judgment rows to `audit/followups.jsonl` only where the script cannot see context, and hand every open row to its owner. The round is closed only when the ledger is fully owned.
@@ -119,7 +135,19 @@ At final audit, after two stagnant rounds, or when every chain is inferred, load
 
 On a final pass, pick one area the threat model or current plan calls safe, low-risk or out of scope and test it without the existing assumptions. Pick randomly from the host or endpoint list; do not choose the comfortable area. This is the deliberate search for the angle the plan excluded.
 
-### 6. Coverage reconciliation
+### 6. Reality check
+
+Do not let the audit become a yes-man for the plan. For every confirmed finding and every confirmed chain:
+
+1. write the strongest counter-hypothesis;
+2. name the one test that would disconfirm it;
+3. run the test or record why it is blocked;
+4. keep at least one rejected hypothesis per class;
+5. if the advisor agrees with everything, run a dissent pass and ask what the plan is wrong about.
+
+Record rows with `state_log.py challenge`. If there are no counter-hypotheses, the audit is incomplete even when coverage is complete.
+
+### 7. Coverage reconciliation
 
 Before the verdict, reconcile every coverage row:
 
@@ -194,6 +222,8 @@ grep -E '/(admin|internal|debug|private|v[0-9]+)/' "$A/endpoints.unproved" 2>/de
 | `root_cause_gap` | several findings share one root cause but are split or unchained | repeated pattern across findings |
 | `advisor_gap` | the final audit has no independent pass | no `state/advisor/` artifact |
 | `total_kill_gap` | no confirmed path to control, data or money is named | top chain missing or capped at a sample |
+| `proof_gap` | a chain or report is not formally proven end to end | inferred edge in headline, missing transition or control |
+| `agreement_gap` | claims are accepted without a counter-hypothesis | no `challenges.jsonl` rows, no rejected idea |
 | `scope_gap` | exclusion is stale or unsupported | `excluded.tsv` without evidence |
 
 ## EVIDENCE STANDARD
@@ -298,6 +328,9 @@ Coverage table, tool failures, challenged claims, dedupe log.
 | K | no total-kill candidate named | run the total-kill question and chain the strongest path |
 | L | no advisor pass at final | load `advisor-consult` once and merge anchored advice |
 | M | coverage row open but already resolved | reconcile the row before verdict |
+| N | no chain/report is proven end to end | list proof defects, hand to tester, loop back |
+| O | every claim is accepted and nothing is rejected | run reality check and force a counter-hypothesis |
+| P | total-kill answer missing | name the cap or keep searching |
 
 ## FORCED PIVOTS (when the hunt looks complete)
 1. Read the least-visited artifact class: usually `disclosure/`, `osint/` or `identity/`.

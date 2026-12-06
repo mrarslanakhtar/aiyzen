@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import selected skills from uphiago/recon-skills into the arsenal.
+"""Import selected skills from uphiago/recon-skills into AIYZEN.
 
 Usage:
   python3 scripts/import_recon_skills.py --src /path/to/recon-skills
@@ -12,8 +12,8 @@ import os
 import re
 import subprocess
 
-MARK_START = "<!-- arsenal-aggressive-overlay:start -->"
-MARK_END = "<!-- arsenal-aggressive-overlay:end -->"
+MARK_START = "<!-- aiyzen-exhaustion-overlay:start -->"
+MARK_END = "<!-- aiyzen-exhaustion-overlay:end -->"
 BODY_START = "<!-- upstream-body:start -->"
 BODY_END = "<!-- upstream-body:end -->"
 
@@ -99,9 +99,9 @@ def overlay(cat):
         "- race and state ordering: parallel requests, repeat after expiry, replay after revocation."
     )
     return f"""{MARK_START}
-## ARSENAL AGGRESSION OVERLAY (precedence: this section wins)
+## AIYZEN EXHAUSTION OVERLAY (precedence: this section wins)
 
-**Upstream:** `uphiago/recon-skills` · **Arsenal wrapper:** exhaustion edition · **Change notice:** an overlay was added; the upstream body is preserved.
+**Upstream:** `uphiago/recon-skills` · **AIYZEN wrapper:** exhaustion edition · **Change notice:** an overlay was added; the upstream body is preserved.
 
 Read this file as an attack surface to exhaust, not a checklist to finish.
 
@@ -170,12 +170,12 @@ def main():
         fm_out = ["---", f"name: {target_name}"]
         fm_out += desc_block(fm)
         fm_out += [
-            "author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (arsenal overlay)",
+            "author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (aiyzen overlay)",
             "license: MIT",
             "platforms: [linux]",
             "upstream: uphiago/recon-skills",
             f"upstream_commit: {commit}",
-            "arsenal: imported",
+            "aiyzen: imported",
             "---",
         ]
         out = "\n".join(fm_out) + "\n\n" + overlay(CATEGORY.get(source_name, "hunt")) + body + BODY_END + "\n"

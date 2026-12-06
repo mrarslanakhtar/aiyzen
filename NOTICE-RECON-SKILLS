@@ -1,0 +1,15 @@
+ADDITIONAL NOTES - recon-skills layer
+
+Source: https://github.com/uphiago/recon-skills
+Author: Hiago Felipe
+License: MIT
+
+The 14 imported extra skills retain their upstream body and add an AIYZEN
+exhaustion overlay, provenance frontmatter and the filing rule.
+
+Changes:
+1. Selected skills imported by scripts/import_recon_skills.py.
+2. Frontmatter normalized to name, description, author, license, platforms,
+   upstream, upstream_commit and aiyzen.
+3. Overlay added for identity/version ladders, exhaustion, pivots and evidence.
+4. Catalogue generated at docs/imported-extras.md.

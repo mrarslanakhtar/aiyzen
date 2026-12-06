@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""chain_log.py - append-only attack-chain ledger for the arsenal engine.
+"""chain_log.py - append-only attack-chain ledger for the AIYZEN engine.
 
 A chain is a sequence of findings where the output of one finding is the input
 of the next. Co-located findings are not a chain.

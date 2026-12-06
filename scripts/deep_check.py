@@ -11,7 +11,10 @@ Usage:
 import argparse
 import json
 import os
+import subprocess
 import sys
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def load_json(path, default):
@@ -84,6 +87,16 @@ def main():
     if campaign.get("round", 0) >= 2 and not advisor_files:
         reasons.append("campaign is past round two with no advisor pass")
 
+    reality = {"reality_due": False, "agreement_risk": "low", "flags": []}
+    rp = os.path.join(SCRIPT_DIR, "reality_check.py")
+    if os.path.isfile(rp):
+        r = subprocess.run([sys.executable, rp, "--target", args.target, "--base", args.base, "--json"],
+                           capture_output=True, text=True)
+        try:
+            reality = json.loads(r.stdout)
+        except json.JSONDecodeError:
+            pass
+    reasons.extend(reality.get("flags", []))
     result = {
         "target": args.target,
         "round": campaign.get("round", 0),
@@ -102,6 +115,8 @@ def main():
         "advisor_artifacts": len(advisor_files),
         "advisor_due": bool(reasons),
         "reasons": reasons,
+        "agreement_risk": reality.get("agreement_risk", "low"),
+        "reality_due": reality.get("reality_due", False),
     }
     if args.json:
         print(json.dumps(result, indent=2, sort_keys=True))

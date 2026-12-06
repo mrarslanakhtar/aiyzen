@@ -44,10 +44,10 @@ Main/Targets/<target>/
 ## COMMANDS
 ```bash
 # default vault: ~/Documents/Obsidian/Main
-python3 ~/.aiyz/scripts/obsidian_sync.py --target target.tld
+python3 ~/.aiyzen/scripts/obsidian_sync.py --target target.tld
 
 # custom vault and base
-python3 ~/.aiyz/scripts/obsidian_sync.py \
+python3 ~/.aiyzen/scripts/obsidian_sync.py \
   --target target.tld \
   --vault "$HOME/Documents/Obsidian/Main" \
   --base "$HOME/recon"

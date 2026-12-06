@@ -110,6 +110,15 @@ python3 scripts/report_pack.py pack --report REPORT.md --platform hackerone \
 python3 scripts/report_pack.py lint --report REPORT.md --platform hackerone --package dist/finding-id
 ```
 
+## TOTAL KILL AND FORMAL PROOF
+
+Before the hostile gate, answer two questions in the report:
+
+1. **Is this total kill?** If yes, show the confirmed path to control, data or money. If no, name the cap and the strongest missing edge.
+2. **Are all chains and claims formally proven end to end?** If not, list each unproven edge and send it back to the tester skill.
+
+A report whose headline depends on an inferred edge is not ready. A report whose total-kill answer is missing is not ready.
+
 ## HOSTILE GATE
 
 Before handoff, run `hostile-triager` with the report and package only.
@@ -140,6 +149,8 @@ The report is not delivered before the hostile gate passes.
 | G | Platform standard not loaded | load it before writing another sentence |
 | H | Hostile gate not run | run `hostile-triager`, then hand off only on PASS |
 | I | Hostile gate returns FAIL | route defects to owners and re-gate |
+| J | Total-kill answer missing | state YES with path, or NO with the cap |
+| K | A chain is not proven end to end | list the defect, send to tester, loop back |
 
 ## OUTPUT
 ```

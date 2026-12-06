@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build a distributable archive of the arsenal (skills, scripts, docs, licenses).
+# Build a distributable archive of AIYZEN (skills, scripts, docs, licenses).
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 out="$repo/dist"
 mkdir -p "$out"
-name="aiyz"
+name="aiyzen"
 tmp="$(mktemp -d)"
 mkdir -p "$tmp/$name"
 tar -C "$repo" \

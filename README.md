@@ -1,8 +1,8 @@
-# AIYZ
+# AIYZEN
 
-AIYZ is an offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, chaining, audit, evidence and reporting, with the scope enforced before every request.
+AIYZEN is an offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, chaining, audit, evidence and reporting, with the scope enforced before every request.
 
-AIYZ ships as a CLI. Install it once, then drive the whole engine with `aiyz init`, `aiyz run`, `aiyz status` and `aiyz gate`.
+AIYZEN ships as a CLI. Install it once, then drive the whole engine with `aiyzen init`, `aiyzen run`, `aiyzen status` and `aiyzen gate`.
 
 The repository ships **121 skills** with one clear entry point for each part of the work:
 
@@ -12,7 +12,7 @@ The repository ships **121 skills** with one clear entry point for each part of 
 
 The skills are grounded in **97 local tools** and written to be safe for public use. Native content is anonymized: no client names, private report ids, personal data, passwords or local paths. Imported skills keep public upstream references with provenance.
 
-Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) · [Report standards](#report-engine) · [Install AIYZ](#install-aiyz). Deeper references: [`docs/AIYZ.md`](docs/AIYZ.md), [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/ENGINE-LANDSCAPE.md`](docs/ENGINE-LANDSCAPE.md), [`docs/imported-skills.md`](docs/imported-skills.md), [`docs/imported-extras.md`](docs/imported-extras.md), [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
+Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) · [Report standards](#report-engine) · [Install AIYZEN](#install-aiyzen). Deeper references: [`docs/AIYZEN.md`](docs/AIYZEN.md), [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/ENGINE-LANDSCAPE.md`](docs/ENGINE-LANDSCAPE.md), [`docs/imported-skills.md`](docs/imported-skills.md), [`docs/imported-extras.md`](docs/imported-extras.md), [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
 
 ## Why use this engine
 
@@ -22,6 +22,7 @@ Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) �
 - **Findings arrive with proof.** Every test is recorded in one shared ledger, and every finding is packaged with the request, response, redaction, hashes and a reproduction that runs without your machine.
 - **Findings compose into paths.** `chain-hunt` tests whether one finding's output is another's input under the same root cause, scores the compound impact, and keeps inferred steps separate from confirmed ones.
 - **The plan gets challenged.** `advisor-consult` brings an independent subagent at checkpoints to ask what was missed, which edge is forced, and what the strongest total-kill path is.
+- **The engine argues back.** `reality_check.py` flags claims with no counter-hypothesis, chains with no transition, and audits where every claim is accepted. A pass that never disagrees is treated as an unfinished pass.
 - **Reports are written for the people who decide.** Summary and Impact follow a fixed three-part shape: a plain business explanation, a technical explanation, and a navigable chain from root cause to consequence. The voice stays neutral and evidence-led.
 - **The agent drafts. The operator files.** No report, email, message, comment or link is sent by the harness. Every skill stops at READY_FOR_OPERATOR_REVIEW and hands the package to the operator.
 - **Nothing is lost between sessions.** Campaign state remains authoritative in `~/recon`, and a readable mirror is written to Obsidian so a new session or a different operator can continue.
@@ -86,11 +87,11 @@ Create a scope file:
 Then run:
 
 ```bash
-aiyz doctor
-aiyz init --scope scope.md --target acme --platform hackerone
-aiyz run --target acme
-aiyz status --target acme
-aiyz gate --target acme
+aiyzen doctor
+aiyzen init --scope scope.md --target acme --platform hackerone
+aiyzen run --target acme
+aiyzen status --target acme
+aiyzen gate --target acme
 ```
 
 The scripts remain available for manual control; the command reference is in [`docs/ENGINE.md`](docs/ENGINE.md).
@@ -152,7 +153,7 @@ Every audit writes `audit/round-N.md`, `audit/round-N.json` and `audit/followups
 
 Native class skills added for coverage gaps: `hunt-crlf`, `hunt-xpath`, `hunt-csv-injection`, `hunt-email-injection`, `hunt-hpp`, `hunt-xs-leak`, `hunt-css-injection`, `hunt-cache-deception`, `hunt-webhook`, `hunt-client-desync`.
 
-Imported skills are catalogued in [`docs/imported-skills.md`](docs/imported-skills.md) and [`docs/imported-extras.md`](docs/imported-extras.md). Each carries an ARSENAL AGGRESSION OVERLAY with identity and version ladders, an exhaustion contract, forced pivots and an evidence contract.
+Imported skills are catalogued in [`docs/imported-skills.md`](docs/imported-skills.md) and [`docs/imported-extras.md`](docs/imported-extras.md). Each carries an AIYZEN EXHAUSTION OVERLAY with identity and version ladders, an exhaustion contract, forced pivots and an evidence contract.
 
 ### Entry points
 
@@ -197,6 +198,22 @@ Two standards, one backbone.
 ### Bugcrowd
 
 `bugcrowd-report` adds VRT selection, P1 to P5 severity rationale, override rules, OOS pre-emption and submission mapping without changing the backbone.
+
+### The one question
+
+Every chain, audit and final gate ends with one question:
+
+> **Is this total kill?**
+
+A confirmed path from an external start to total control, total data, or total money is the strongest result. If the answer is no, the report names the cap and the strongest missing edge. A sample is not total kill.
+
+### Formal proof
+
+Every chain and report must also answer:
+
+> **Are all attack-chains and reports formally proven end to end?**
+
+Every node has evidence, every edge has a transition and a negative control, the final impact is demonstrated, and inferred steps are labeled. If not, the defects go back to the tester skills and return to the gate.
 
 ### The backbone
 
@@ -259,7 +276,7 @@ Vault/Targets/<target>/Decisions.md
 Run it after every audit:
 
 ```bash
-python3 ~/.aiyz/scripts/obsidian_sync.py --target acme
+python3 ~/.aiyzen/scripts/obsidian_sync.py --target acme
 ```
 
 The machine state in `~/recon/acme/` remains authoritative. The vault is the readable mirror for a new session, a handoff, or a human reviewer. Obsidian is local Markdown, so it survives session resets, compaction and vendor changes. NotebookLM or another research tool can summarize external sources, but it is not the operational memory.
@@ -283,26 +300,26 @@ dist/                      packaged reports
 
 Resume from state, never from zero. A new session reads `state/campaign.json`, `audit/followups.jsonl` and the vault overview, then continues.
 
-## Install AIYZ
+## Install AIYZEN
 
 ```bash
-git clone https://github.com/mrarslanakhtar/aiyz.git
-cd aiyz
+git clone https://github.com/mrarslanakhtar/aiyzen.git
+cd aiyzen
 ./install.sh
 ```
 
 Or:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyz/master/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
 ```
 
 Then:
 
 ```bash
-aiyz doctor
-aiyz init --scope scope.md --target acme
-aiyz run --target acme
+aiyzen doctor
+aiyzen init --scope scope.md --target acme
+aiyzen run --target acme
 ```
 
 The installer checks the core dependencies, creates the Obsidian vault, wires the Obsidian MCP server into OpenCode when available, and links the skills into every harness root.
@@ -310,19 +327,19 @@ The installer checks the core dependencies, creates the Obsidian vault, wires th
 ## Install the skills only
 
 ```bash
-git clone https://github.com/mrarslanakhtar/aiyz.git ~/aiyz
-~/aiyz/scripts/link.sh
-~/aiyz/scripts/opencode-commands.sh
-python3 ~/aiyz/scripts/validate-skills.py
+git clone https://github.com/mrarslanakhtar/aiyzen.git ~/aiyzen
+~/aiyzen/scripts/link.sh
+~/aiyzen/scripts/opencode-commands.sh
+python3 ~/aiyzen/scripts/validate-skills.py
 ```
 
-`link.sh` is idempotent. It replaces symlinks. If a harness already has a real directory for a skill, it moves that directory to `~/.aiyz-backup/<harness>/<name>.<timestamp>` and links the AIYZ copy. Set `AIYZ_BACKUP` to change the backup root.
+`link.sh` is idempotent. It replaces symlinks. If a harness already has a real directory for a skill, it moves that directory to `~/.aiyzen-backup/<harness>/<name>.<timestamp>` and links the AIYZEN copy. Set `AIYZEN_BACKUP` to change the backup root.
 
 Build a distributable archive:
 
 ```bash
-~/.aiyz/scripts/package.sh
-# dist/aiyz.tar.gz and .sha256
+~/.aiyzen/scripts/package.sh
+# dist/aiyzen.tar.gz and .sha256
 ```
 
 | Harness | Skill root |
@@ -339,26 +356,27 @@ Restart the harness after install so it rescans skill roots and commands.
 
 ```bash
 git -C /path/to/Claude-BugHunter pull
-python3 ~/.aiyz/scripts/import_claude_bughunter.py --src /path/to/Claude-BugHunter
-python3 ~/.aiyz/scripts/import_recon_skills.py --src /path/to/recon-skills
-~/.aiyz/scripts/link.sh
-~/.aiyz/scripts/opencode-commands.sh
+python3 ~/.aiyzen/scripts/import_claude_bughunter.py --src /path/to/Claude-BugHunter
+python3 ~/.aiyzen/scripts/import_recon_skills.py --src /path/to/recon-skills
+~/.aiyzen/scripts/link.sh
+~/.aiyzen/scripts/opencode-commands.sh
 ```
 
 The importer keeps the upstream body intact, refreshes the hardening overlay, and records provenance. Maintenance details are in [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md).
 
 ## Usage
 
-### AIYZ CLI
+### AIYZEN CLI
 
 ```bash
-aiyz init --scope scope.md --target acme
-aiyz run --target acme
-aiyz status --target acme
-aiyz audit --target acme
-aiyz chain --target acme
-aiyz advise --target acme
-aiyz gate --target acme
+aiyzen init --scope scope.md --target acme
+aiyzen run --target acme
+aiyzen status --target acme
+aiyzen audit --target acme
+aiyzen chain --target acme
+aiyzen advise --target acme
+aiyzen reality --target acme
+aiyzen gate --target acme
 ```
 
 ### OpenCode
@@ -534,4 +552,4 @@ This engine is for authorized testing: a bug bounty program in scope, a signed p
 - Report standards: MIT, merged from `hackerone-report-template` and `bugcrowd-report-template`.
 - Imported skills: upstream content from Claude-BugHunter, copyright Sachin Sharma, CC BY 4.0. The aggressive overlay is a derivative under the same terms. Attribution is kept in every frontmatter and in `NOTICE-CLAUDE-BUGHUNTER`.
 
-See `LICENSE`, `LICENSE-CLAUDE-BUGHUNTER`, `LICENSE-CONTENT-CLAUDE-BUGHUNTER`, `LICENSE-HACKERONE-REPORT`, `LICENSE-BUGCROWD-REPORT`, `NOTICE-CLAUDE-BUGHUNTER` and `NOTICE-REPORT-TEMPLATES`.
+See `LICENSE`, `LICENSE-CLAUDE-BUGHUNTER`, `LICENSE-CONTENT-CLAUDE-BUGHUNTER`, `LICENSE-HACKERONE-REPORT`, `LICENSE-BUGCROWD-REPORT`, `NOTICE-CLAUDE-BUGHUNTER`, `NOTICE-RECON-SKILLS` and `NOTICE-REPORT-TEMPLATES`.

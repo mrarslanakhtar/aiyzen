@@ -1,6 +1,6 @@
 # Engine runbook
 
-This is the operator view of the arsenal engine. The README explains what it is; this file explains how to run it, what each state file means, and where to resume.
+This is the operator view of the AIYZEN engine. The README explains what it is; this file explains how to run it, what each state file means, and where to resume.
 
 ## 1. Contract
 
@@ -25,7 +25,7 @@ Create `scope.md` from the program page or statement of work. Minimum fields:
 Build the contract:
 
 ```bash
-python3 ~/.aiyz/scripts/scope_check.py init \
+python3 ~/.aiyzen/scripts/scope_check.py init \
   --input scope.md --name example --out ~/recon/example/state/scope.json
 ```
 
@@ -59,32 +59,32 @@ recon -> rank -> surface -> hunt -> validate -> chain -> audit
 Initialize:
 
 ```bash
-python3 ~/.aiyz/scripts/campaign_loop.py init \
+python3 ~/.aiyzen/scripts/campaign_loop.py init \
   --scope ~/recon/example/state/scope.json --target example --max-rounds 6
 ```
 
 Run a phase, then inspect:
 
 ```bash
-python3 ~/.aiyz/scripts/campaign_loop.py next --target example
-python3 ~/.aiyz/scripts/campaign_loop.py run  --target example --once
-python3 ~/.aiyz/scripts/campaign_loop.py status --target example
+python3 ~/.aiyzen/scripts/campaign_loop.py next --target example
+python3 ~/.aiyzen/scripts/campaign_loop.py run  --target example --once
+python3 ~/.aiyzen/scripts/campaign_loop.py status --target example
 ```
 
 Run continuously:
 
 ```bash
-python3 ~/.aiyz/scripts/campaign_loop.py run \
+python3 ~/.aiyzen/scripts/campaign_loop.py run \
   --target example --max-rounds 6 --max-minutes 240
 ```
 
 Dry run, no model calls:
 
 ```bash
-python3 ~/.aiyz/scripts/campaign_loop.py run --target example --dry-run
+python3 ~/.aiyzen/scripts/campaign_loop.py run --target example --dry-run
 ```
 
-The default agent command is `opencode run --agent build`. Override with `--agent-cmd` or `ARSENAL_AGENT_CMD`.
+The default agent command is `opencode run --agent build`. Override with `--agent-cmd` or `AIYZEN_AGENT_CMD`.
 
 ## 3. Rounds and audit
 
@@ -100,13 +100,13 @@ A round is:
 Chain ledger:
 
 ```bash
-python3 ~/.aiyz/scripts/chain_log.py summary --target example
+python3 ~/.aiyzen/scripts/chain_log.py summary --target example
 ```
 
 Manual audit:
 
 ```bash
-python3 ~/.aiyz/scripts/round_audit.py --target example --round 3
+python3 ~/.aiyzen/scripts/round_audit.py --target example --round 3
 ```
 
 Outputs:
@@ -125,7 +125,7 @@ The audit is deterministic. The model can add judgment, but it cannot change the
 Every test writes one row:
 
 ```bash
-python3 ~/.aiyz/scripts/state_log.py append \
+python3 ~/.aiyzen/scripts/state_log.py append \
   --target example --host api.example.com --endpoint /api/v2/users \
   --class idor --identity user_b --result 200 --level L3 --score 12 \
   --evidence findings/idor-001.md
@@ -134,7 +134,7 @@ python3 ~/.aiyz/scripts/state_log.py append \
 Every finding writes one row:
 
 ```bash
-python3 ~/.aiyz/scripts/state_log.py finding \
+python3 ~/.aiyzen/scripts/state_log.py finding \
   --target example --id idor-001 --class idor --host api.example.com \
   --endpoint /api/v2/users --severity high --status candidate \
   --evidence findings/idor-001.md
@@ -143,7 +143,7 @@ python3 ~/.aiyz/scripts/state_log.py finding \
 Summary:
 
 ```bash
-python3 ~/.aiyz/scripts/state_log.py summary --target example
+python3 ~/.aiyzen/scripts/state_log.py summary --target example
 ```
 
 Identity ladder: `anon -> user_a -> user_b -> staff -> admin -> tenant_b`.
@@ -151,7 +151,7 @@ Identity ladder: `anon -> user_a -> user_b -> staff -> admin -> tenant_b`.
 ## 5. Memory
 
 ```bash
-python3 ~/.aiyz/scripts/obsidian_sync.py --target example
+python3 ~/.aiyzen/scripts/obsidian_sync.py --target example
 ```
 
 Writes:
@@ -178,11 +178,11 @@ SHA256SUMS.txt
 Build and lint:
 
 ```bash
-python3 ~/.aiyz/scripts/report_pack.py pack \
+python3 ~/.aiyzen/scripts/report_pack.py pack \
   --report REPORT.md --platform hackerone --out dist/example-idor-001 \
   --poc poc --logs logs --evidence evidence --screenshots screenshots
 
-python3 ~/.aiyz/scripts/report_pack.py lint \
+python3 ~/.aiyzen/scripts/report_pack.py lint \
   --report REPORT.md --platform hackerone --package dist/example-idor-001
 ```
 
@@ -207,17 +207,34 @@ Voice: neutral, humanized, active, concrete. No emojis, no em dashes, no arrows,
 At a checkpoint, `deep_check.py` decides whether an independent advisor pass is due:
 
 ```bash
-python3 ~/.aiyz/scripts/deep_check.py --target example
+python3 ~/.aiyzen/scripts/deep_check.py --target example
 ```
 
 `advisor-consult` receives a factual snapshot, not the chat, and answers what was missed, which findings share a root cause, which edge is forced, what the strongest edge enables, and what ten requests would prove. Anchored advice goes back into the worklist.
+
+## 7a. The two questions
+
+Every chain, audit, advisor pass and final gate answers:
+
+1. **Is this total kill?** If yes, show the path to control, data or money. If no, name the cap.
+2. **Are all attack-chains and reports formally proven end to end?** If not, list the proof defect and send it back to the tester.
+
+## 7b. Reality check
+
+Run the agreement check before the advisor and the hostile gate:
+
+```bash
+python3 ~/.aiyzen/scripts/reality_check.py --target example
+```
+
+It flags confirmed findings without evidence, confirmed chains without a transition, no counter-hypotheses, no rejected idea, and no independent advisor. A pass where every claim is accepted is treated as incomplete.
 
 ## 8. Hostile gate
 
 Before handoff, run the final gate:
 
 ```bash
-python3 ~/.aiyz/scripts/hostile_gate.py   --report REPORT.md --package dist/example-idor-001   --json-out audit/hostile.json
+python3 ~/.aiyzen/scripts/hostile_gate.py   --report REPORT.md --package dist/example-idor-001   --json-out audit/hostile.json
 ```
 
 `hostile-triager` then reads only the report and package, copies them to a clean sandbox, reproduces every step literally, runs the negative control and attacks the Summary, Impact, evidence, scope, duplicate and severity. PASS or PASS WITH NOTES goes forward. FAIL routes each P0/P1 defect to its owning skill, then returns to the gate.
@@ -251,6 +268,7 @@ A checkpoint is not a completed engagement. Resume from `state/campaign.json`; n
 | scope_check | 2 | out of scope |
 | scope_check | 3 | invalid input |
 | deep_check | 0 | advisor decision printed |
+| reality_check | 0 | agreement risk printed |
 | chain_log | 0 | added or updated |
 | chain_log | 3 | invalid chain or missing id |
 | hostile_gate | 0 | pass |

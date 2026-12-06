@@ -36,7 +36,8 @@ Do not run it every round. One good independent pass beats ten generic ones.
 5. **Conflict is useful.** If the advisor disagrees with `chain-hunt` or `what-did-imiss`, record both and test the cheaper claim.
 6. **No scope expansion.** Advice outside the contract is a recommendation, not a task.
 7. **One pass, one artifact.** Write the advice to `state/advisor/`; do not leave it in the transcript.
-8. **The operator files.** The advisor never submits, sends or shares anything.
+8. **Dissent quota.** Each pass must produce at least one disagreement, or a written reason why none exists. Agreement without a counter-hypothesis is a failed pass.
+9. **The operator files.** The advisor never submits, sends or shares anything.
 
 ## DEPTH CONTRACT
 
@@ -79,6 +80,16 @@ spawn a subagent named "advisor" with:
 
 If the harness has no subagent tool, run the same prompt as a separate model pass with a fresh context.
 
+## REALITY CHECK
+
+The advisor is not a second yes-man.
+
+- Ask what the current plan is most likely wrong about.
+- Ask which claim rests on the operator's preference rather than target behavior.
+- Ask what evidence would change the advisor's own mind.
+- If the advisor agrees with every point, run one dissent pass before merging.
+- Record every disagreement in the advice rows, even when the team keeps the current plan.
+
 ## ADVISOR PROMPT
 
 ```text
@@ -95,6 +106,9 @@ Answer these questions, in order:
 5. What would you test first with ten requests, and what would each test prove?
 6. Which assumption, if false, changes the total-kill path?
 7. What did the team miss that is visible in the snapshot?
+8. Are all attack-chains and reports formally proven end to end? Which edge is not?
+9. Is this total kill? If not, what caps it?
+10. What would change your mind, and where do you disagree with the plan?
 
 Rules:
 - Every answer must cite an anchor: finding id, chain id, host, endpoint or file.
@@ -102,10 +116,13 @@ Rules:
 - Separate confirmed, inferred and speculative.
 - Do not repeat the existing report.
 - If nothing meaningful is missing, say so and explain why.
+- You must produce at least one disagreement or a written reason why none exists.
+- Do not treat the operator's preference, the plan, or a prior draft as evidence.
 
 Return JSON:
 {"advice":[{"question":"...","advice":"...","anchor":"...","owner":"...",
-"confidence":"high|medium|low","next_test":"..."}]}
+"confidence":"high|medium|low","next_test":"...","disagreement":"..."}],
+ "total_kill":"YES|NO","formal_proof":"YES|NO","caps":"..."}
 ```
 
 ## CONSUME ADVICE

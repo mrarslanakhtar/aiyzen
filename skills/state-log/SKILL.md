@@ -33,22 +33,22 @@ Give every skill one place to record what it tested and what it found, in a shap
 T=target.tld
 
 # initialize directories and empty ledgers
-python3 ~/.aiyz/scripts/state_log.py init --target "$T"
+python3 ~/.aiyzen/scripts/state_log.py init --target "$T"
 
 # one test row
-python3 ~/.aiyz/scripts/state_log.py append \
+python3 ~/.aiyzen/scripts/state_log.py append \
   --target "$T" --host api.target.tld --endpoint /api/v2/users \
   --class idor --identity user_b --result 200 --level L3 --score 12 \
   --evidence findings/idor-001.md
 
 # one finding row
-python3 ~/.aiyz/scripts/state_log.py finding \
+python3 ~/.aiyzen/scripts/state_log.py finding \
   --target "$T" --id idor-001 --class idor --host api.target.tld \
   --endpoint /api/v2/users --identity user_b --severity high \
   --status candidate --evidence findings/idor-001.md
 
 # coverage summary
-python3 ~/.aiyz/scripts/state_log.py summary --target "$T"
+python3 ~/.aiyzen/scripts/state_log.py summary --target "$T"
 ```
 
 ## ROW FORMAT
@@ -72,12 +72,26 @@ python3 ~/.aiyz/scripts/state_log.py summary --target "$T"
 Chains live in `state/chains.jsonl` and are written by `scripts/chain_log.py`:
 
 ```bash
-python3 ~/.aiyz/scripts/chain_log.py add --target "$T" --id C1   --name "leak to access" --nodes F1,F2 --edges "F1>F2" --status candidate
-python3 ~/.aiyz/scripts/chain_log.py update --target "$T" --id C1   --status confirmed --transition "F1 token is accepted by F2"
-python3 ~/.aiyz/scripts/chain_log.py summary --target "$T"
+python3 ~/.aiyzen/scripts/chain_log.py add --target "$T" --id C1   --name "leak to access" --nodes F1,F2 --edges "F1>F2" --status candidate
+python3 ~/.aiyzen/scripts/chain_log.py update --target "$T" --id C1   --status confirmed --transition "F1 token is accepted by F2"
+python3 ~/.aiyzen/scripts/chain_log.py summary --target "$T"
 ```
 
 A chain row is a test row for a transition, not a replacement for the component rows.
+
+## CHALLENGE ROWS
+
+A counter-hypothesis is a first-class row:
+
+```bash
+python3 ~/.aiyzen/scripts/state_log.py challenge --target "$T" \
+  --claim "tenant A can read tenant B invoices" \
+  --counter "the filter is applied at the gateway, not the API" \
+  --test "request with tenant B id and tenant A token" \
+  --result "200 with tenant B invoice" --status refuted --evidence findings/F2.md
+```
+
+`state/challenges.jsonl` feeds `reality_check.py`. A confirmed finding without a challenge row is an untested belief.
 
 ## IDENTITY LADDER
 Always replay in this order where accounts exist:
@@ -103,6 +117,7 @@ state/findings.jsonl    finding rows
 state/gaps.tsv          pending cells
 state/rounds.tsv        round counters
 state/chains.jsonl      chain and transition rows
+state/challenges.jsonl  counter-hypothesis and disconfirming test rows
 ```
 
 ## HANDOFF

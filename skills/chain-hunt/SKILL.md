@@ -14,6 +14,22 @@ Turn confirmed findings into verified compound paths. A chain is not a list of f
 
 The output is a chain ledger that the engine can act on: candidate chains, tested transitions, confirmed compound impact, and honestly labeled inferred steps.
 
+## THE ONE QUESTION
+
+Every pass ends with one question:
+
+> **Is this total kill?**
+
+Total kill means a confirmed path from an external starting point to total control, total data, or total money for the company. If the answer is yes, say why and show the path. If the answer is no, say what caps it and whether a stronger path exists. Do not call a sample total kill.
+
+## FORMAL PROOF QUESTION
+
+Every pass also answers:
+
+> **Are all attack-chains formally proven end to end?**
+
+A chain is formally proven only when every node has evidence, every edge has a transition and a negative control, the final impact is demonstrated, and any inferred step is labeled. If the answer is no, list the unproven edge as a defect, send it to the owning tester skill, and re-enter the chain loop. Do not deliver a compound claim on an unproven edge.
+
 ## CHAIN MODEL
 
 ```text
@@ -40,7 +56,8 @@ Record every chain in `state/chains.jsonl` through `scripts/chain_log.py`.
 9. **The chain cannot exceed its weakest evidence.** Label the ceiling.
 10. **No forced escalation.** If a prerequisite fails, the chain stops there; record the stopping edge.
 11. **Synthetic state only.** Use disposable objects, accounts, tokens and callbacks, and clean them up.
-12. **The report separates standalone from compound impact.** A chain adds a section, not a replacement for the component findings.
+12. **Formal proof is binary.** A chain is proven end to end or it is a hypothesis. There is no "probably proven".
+13. **The report separates standalone from compound impact.** A chain adds a section, not a replacement for the component findings.
 
 ## DEPTH CONTRACT
 
@@ -126,6 +143,20 @@ Stop only when:
 
 A new finding, token, host, identity, or version re-opens the loop.
 
+## PROOF DEFECTS
+
+A chain defect is one of:
+
+- missing node evidence;
+- missing transition;
+- missing negative control;
+- impact not demonstrated;
+- inferred edge presented as confirmed;
+- a node that does not share the root-cause family;
+- a report claim that no chain supports.
+
+Every defect gets an owner and a next test. The owning tester skill runs, the edge is retested, and the chain returns to this gate.
+
 ## ADVISOR CONSULT
 
 At chain exhaustion, after two dead candidates, or when the top chain still has an inferred edge, load `advisor-consult` and give it only:
@@ -142,6 +173,8 @@ Ask it:
 3. What does the strongest confirmed edge enable next?
 4. What would you test first with ten requests?
 5. What assumption, if false, changes the total-kill path?
+6. Is this total kill, and if not, what caps it?
+7. Are all chains formally proven end to end, and which edge is not?
 
 Merge only advice that names an anchor and a next test. Re-enter the loop.
 
@@ -152,10 +185,10 @@ T=target.tld
 O="$HOME/recon/$T"
 
 # 1 initialize the ledger
-python3 ~/.aiyz/scripts/chain_log.py init --target "$T"
+python3 ~/.aiyzen/scripts/chain_log.py init --target "$T"
 
 # 2 add a candidate chain
-python3 ~/.aiyz/scripts/chain_log.py add \
+python3 ~/.aiyzen/scripts/chain_log.py add \
   --target "$T" --id C1 --name "source leak to hidden API access" \
   --nodes F1,F2 --edges "F1>F2" --status candidate --score 9 \
   --impact "authenticated data read" --root-cause-family "unverified identity" \
@@ -163,13 +196,13 @@ python3 ~/.aiyz/scripts/chain_log.py add \
   --evidence "findings/F1.md,findings/F2.md"
 
 # 3 test the transition and record it
-python3 ~/.aiyz/scripts/chain_log.py update \
+python3 ~/.aiyzen/scripts/chain_log.py update \
   --target "$T" --id C1 --status confirmed \
   --transition "the token from F1 is accepted by the F2 endpoint" \
   --evidence "findings/F2.md"
 
 # 4 inspect the ledger
-python3 ~/.aiyz/scripts/chain_log.py summary --target "$T"
+python3 ~/.aiyzen/scripts/chain_log.py summary --target "$T"
 ```
 
 ## TRANSITION TEST
@@ -238,6 +271,8 @@ A chain with a confirmed prefix and an inferred final step is scored on the conf
 | J | Edge needs a "could" or "might" | it does not fit; do not add it |
 | K | Findings share a host but not a root cause | split the chain |
 | L | Chain pass adds nothing | run `advisor-consult`, then one more pass |
+| M | A chain is not proven end to end | list the defect, send it to the tester, re-enter the loop |
+| N | No chain answers the total-kill question | keep searching or state the cap explicitly |
 
 ## OUTPUT
 

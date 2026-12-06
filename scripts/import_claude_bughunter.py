@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Import upstream Claude-BugHunter skills into arsenal with an aggressive overlay.
+"""Import upstream Claude-BugHunter skills into AIYZEN with an aggressive overlay.
 
 Usage:
     python3 scripts/import_claude_bughunter.py --src /path/to/Claude-BugHunter
 
 Each generated SKILL.md is:
-    frontmatter (upstream metadata + arsenal provenance)
-    ARSENAL AGGRESSION OVERLAY (category-specific exhaustion contract)
+    frontmatter (upstream metadata + AIYZEN provenance)
+    AIYZEN EXHAUSTION OVERLAY (category-specific exhaustion contract)
     upstream body, verbatim, wrapped in stable markers for idempotent re-import
 
 Re-running the script updates the overlay and keeps the latest upstream body.
@@ -18,8 +18,8 @@ import re
 import subprocess
 import textwrap
 
-MARK_START = "<!-- arsenal-aggressive-overlay:start -->"
-MARK_END = "<!-- arsenal-aggressive-overlay:end -->"
+MARK_START = "<!-- aiyzen-exhaustion-overlay:start -->"
+MARK_END = "<!-- aiyzen-exhaustion-overlay:end -->"
 BODY_START = "<!-- upstream-body:start -->"
 BODY_END = "<!-- upstream-body:end -->"
 
@@ -211,12 +211,12 @@ def build_frontmatter(orig_fm, name, commit):
     out = ["---", f"name: {name}"]
     out += keep
     out += [
-        "author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)",
+        "author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (aiyzen overlay)",
         "license: CC-BY-4.0",
         "platforms: [linux]",
         "upstream: elementalsouls/Claude-BugHunter",
         f"upstream_commit: {commit}",
-        "arsenal: imported",
+        "aiyzen: imported",
         "---",
     ]
     return "\n".join(out)
@@ -226,7 +226,7 @@ def extract_body(body):
     if BODY_START in body and BODY_END in body:
         return body.split(BODY_START, 1)[1].split(BODY_END, 1)[0].strip() + "\n"
     # drop a previous overlay if markers are absent but the heading exists
-    idx = body.find("## ARSENAL AGGRESSION OVERLAY")
+    idx = body.find("## AIYZEN EXHAUSTION OVERLAY")
     if idx != -1:
         after = body.find("\n## ", idx + 10)
         if after != -1:
@@ -236,9 +236,9 @@ def extract_body(body):
 
 def overlay(name, cat):
     return f"""{MARK_START}
-## ARSENAL AGGRESSION OVERLAY (precedence: this section wins)
+## AIYZEN EXHAUSTION OVERLAY (precedence: this section wins)
 
-**Upstream:** `elementalsouls/Claude-BugHunter` · **Arsenal wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.
+**Upstream:** `elementalsouls/Claude-BugHunter` · **AIYZEN wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.
 
 Read this file as an attack surface to exhaust, not a checklist to finish.
 
@@ -310,7 +310,7 @@ def main():
     with open(os.path.join(docs, "imported-skills.md"), "w", encoding="utf-8") as fh:
         fh.write("# Imported skills\n\n")
         fh.write("Source: [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter), ")
-        fh.write(f"commit `{commit}`. Content licensed CC BY 4.0; overlay by aiyz.\n\n")
+        fh.write(f"commit `{commit}`. Content licensed CC BY 4.0; overlay by aiyzen.\n\n")
         fh.write("| Skill | Category | Upstream lines | Aggressive contract |\n|---|---|---|---|\n")
         for name, cat, lines in rows:
             fh.write(f"| `{name}` | {cat} | {lines} | identity + version ladders, forced pivots, evidence gate |\n")
