@@ -1,7 +1,7 @@
 ---
 name: identity-impersonation
 description: "Identity impersonation and helpdesk/SSO identity-trust abuse, built from 7 years and 93 filed reports (61 H1 + 32 Bugcrowd, 40+ programs): Ticket Trick (unverified signup -> org-wide support tickets), SSO/IdP domain trust, email alias/parser confusion, password-reset rerouting, dangling-CNAME brand takeover, typosquat/homograph and SPF/DMARC spoof proof. Tools: dnstwist, sherlock, blackbird, social-analyzer, maigret, ghunt, holehe, dig, curl, whois. Use when a target runs Zendesk/Freshdesk/ServiceNow/Jira SM, SSO signups, or brand protection. 中文触发词：身份冒用、工单泄露、Ticket Trick、SSO绕过、邮箱伪造、仿冒域名、品牌保护"
-version: 3.0.0
+version: 3.1.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -119,6 +119,40 @@ jq -r '.[] | select(.dns_a!="" or .dns_mx!="") | [.domain,.dns_a,.dns_mx] | @tsv
 5. **Lookalike accounts:** `sherlock BRAND`, `blackbird -u BRAND --csv`, `social-analyzer --username BRAND --metadata`. Require 2+ signals (brand name in bio, logo, post history) or it is a false positive.
 
 ---
+
+---
+
+## NUTSHELL — the signup identity-trust loop (run this first, every target)
+
+1. **Find registration.** Probe `D`, `auth.D`, `accounts.D`, `partners.D`, `id.D` for `/signup`, `/register`, `/join`, `/auth/realms/*/login-actions/registration?client_id=...`, `/authorize`, `/invite`. Read the SSO `client_id` — it names the portal the identity feeds.
+2. **Pick identities.** OSINT emails first (`theHarvester -d D -b all`, `holehe`, `maigret BRAND`), then generic role aliases. Use one per alias, minimal repeats:
+   `support@ press@ info@ contact@ admin@ billing@ sales@ legal@ privacy@ security@ it@ hr@ jobs@ careers@ marketing@ help@ abuse@ noc@`
+   plus one fabricated `anything@target.tld` to test non-existent local parts.
+3. **Register with the standing test password.** Always:
+   `PW='<lab-password>'`
+   (disposable lab password, same across targets — keep this repo private; never reuse on real accounts.)
+4. **Log every registration** to `$O/identity/registrations.tsv`:
+   `ts  email  endpoint  verification_required  session_cookie_jar  role_seen  notes`
+5. **Capture the privilege delta.** Same request, three states:
+   `anon` → `@company.com` registration → `employee` (if OSINT gave a real person's address; never the person's own account).
+   Record what the `@company.com` identity unlocks that `anon` and `@gmail.com` do not:
+   support tickets (`/hc/en-us/requests`, `/requests/ccd`, `/requests/organization`), org members/CSV export, internal dashboards, higher API scopes, hidden nav items, invite/admin surfaces, SSO-linked workspaces.
+6. **Replay the session on every host.** Cookies/JWTs are often scoped wider than the app that issued them.
+   ```bash
+   # same cookie jar against every harvested host
+   while read -r H; do
+     printf '%s %s\n' "$H" "$(curl -sk -b "$O/identity/jar.txt" -c "$O/identity/jar.txt" \
+       -o /dev/null -w '%{http_code}' "https://$H/")"
+   done < "$O/hosts.txt" | tee "$O/identity/session_replay.tsv"
+   # then the identity-bearing routes on each host that answered 200/302
+   for p in /api/me /account /dashboard /settings /admin /hc/en-us/requests /hc/en-us/requests/ccd; do
+     printf '%s %s\n' "$p" "$(curl -sk -b "$O/identity/jar.txt" -o /dev/null -w '%{http_code} %{size_download}' "https://$H$p")"
+   done
+   ```
+   Also test: cookie `Domain=` scope, JWT `aud`/`iss` acceptance on sibling hosts, SSO cookie replay (`*.D`), local/sessionStorage token copied across origins.
+7. **Stop rule.** Privilege delta + cross-host replay = the finding. Two redacted tickets max, one working cross-host session max, then write it up.
+
+**Report line that paid before:** "Authentication Bypass using Ticket Trick — signup with `x@company.com`, no email verification, organization-wide Zendesk requests exposed; session replayable on `support.`, `help.` and `api.` subdomains."
 
 ## RECURSION
 - Every lookalike domain that resolves → run Playbook A against it (helpdesk identity of the impersonator is also abuse).
