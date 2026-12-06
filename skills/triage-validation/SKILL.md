@@ -2,7 +2,6 @@
 name: triage-validation
 description: Finding validation before writing any report — 7-Question Gate (all 7 questions), 4 pre-submission gates, always-rejected list, conditionally valid with chain table, CVSS 3.1 quick reference, severity decision guide, report title formula, 60-second pre-submit checklist. Use BEFORE writing any report. One wrong answer = kill the finding and move on. Saves N/A ratio.
 sources: community, operator_experience
-version: 2.0.0-arsenal
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
 license: CC-BY-4.0
 platforms: [linux]
@@ -49,7 +48,7 @@ Mark this skill done only when:
 6. ask what an independent hunter would test first, then check it was tested.
 
 ### Handoff
-Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidence-ready findings -> `report-writing`.
+Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidence-ready findings -> `report-director`.
 ### Evidence contract
 - No finding without request + response + reproduction step; blind classes require OOB.
 - A pattern match, a status code or a single observation is a lead, not a finding.
@@ -419,11 +418,11 @@ When a previously-claimed finding fails reproduction — **never silently drop i
 
 ## Related Skills & Chains
 
-- **`report-writing`** — When all 7 questions pass and the Pre-Severity Gate is clean. Workflow primitive: this skill is the gate that runs BEFORE `report-writing`; only findings that clear all 7Q + 4 pre-submission gates get the report-template handoff.
-- **`bugcrowd-reporting`** — When a Bugcrowd VRT mapping is needed for an accepted finding. Workflow primitive: after this skill validates the finding, `bugcrowd-reporting` decides the VRT category and severity-request paragraph.
+- **`report-director`** — When all 7 questions pass and the Pre-Severity Gate is clean. Workflow primitive: this skill is the gate that runs BEFORE `report-director`; only findings that clear all 7Q + 4 pre-submission gates get the report-template handoff.
+- **`bugcrowd-report`** — When a Bugcrowd VRT mapping is needed for an accepted finding. Workflow primitive: after this skill validates the finding, `bugcrowd-report` decides the VRT category and severity-request paragraph.
 - **`evidence-hygiene`** — When the validated finding needs PoC evidence captured. Workflow primitive: this skill says "Q6 requires proof of impact"; `evidence-hygiene` provides the capture-and-redact protocol for that proof.
 - **`security-arsenal`** — When checking the always-rejected / conditionally-valid tables. Workflow primitive: this skill's "Never Submit List" and `security-arsenal`'s "Always Rejected" table are aligned; either entry-point lookup decides whether a primitive is reportable alone or only with a chain.
-- **`bb-methodology`** — When Phase 5 (Validate & Report) starts. Workflow primitive: Phase 5's pre-report gate explicitly invokes `/validate` (this skill's 7Q gate) before any report is drafted.
+- **`campaign-autopilot`** — When Phase 5 (Validate & Report) starts. Workflow primitive: Phase 5's pre-report gate explicitly invokes `/validate` (this skill's 7Q gate) before any report is drafted.
 
 ---
 
@@ -468,9 +467,9 @@ The exception: if the 7Q kills a finding but you still believe it, the answer is
 
 ### Validation discipline rules cross-link
 
-The 7 questions are the umbrella; the discipline rules from `bb-methodology` are the implementation:
+The 7 questions are the umbrella; the discipline rules from `campaign-autopilot` are the implementation:
 
-| 7Q Question | Discipline Rule (bb-methodology) |
+| 7Q Question | Discipline Rule (campaign-autopilot) |
 |---|---|
 | Q1 (real HTTP request that does something) | Reproducibility Gate |
 | Q2 (impact beyond informational) | Pre-Severity Gate |

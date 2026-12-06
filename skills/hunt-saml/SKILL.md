@@ -3,7 +3,6 @@ name: hunt-saml
 description: "Hunt SAML / SSO attacks. Patterns: XML Signature Wrapping (XSW) — modify Assertion while keeping Signature valid by relocating signed element, comment injection in NameID (admin@target.com<!--evil-->@attacker.com → some parsers see admin@target.com), signature stripping (remove Signature element entirely, server should reject but doesn't), key confusion (signed by attacker's IdP, accepted by SP), audience-restriction not validated, replay attack (same Assertion accepted twice within validity window). Tools: SAML Raider Burp extension, samlmagic, manual XML manipulation. Detection: any /saml endpoint, /Shibboleth.sso, /sso/saml/, Microsoft ADFS endpoints. Validate: account takeover via altered NameID, admin role injection via altered AttributeStatement. Use when hunting SSO flows, when SAML AssertionConsumerService is reachable, when chaining IdP-trust to SP-impersonation."
 sources: cve_database, oasis_saml_spec, academic_research, public_research
 report_count: 6
-version: 2.0.0-arsenal
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
 license: CC-BY-4.0
 platforms: [linux]
@@ -51,7 +50,7 @@ Mark this skill done only when:
 7. chain the class with an auth, info-leak or IDOR primitive.
 
 ### Handoff
-Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-imiss` for the post-hunt audit, and `report-writing` only after the evidence gate.
+Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-imiss` for the post-hunt audit, and `report-director` only after the evidence gate.
 ### Evidence contract
 - No finding without request + response + reproduction step; blind classes require OOB.
 - A pattern match, a status code or a single observation is a lead, not a finding.

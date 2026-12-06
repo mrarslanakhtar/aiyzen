@@ -2,10 +2,9 @@
 # Build a distributable archive of the arsenal (skills, scripts, docs, licenses).
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-version="$(cat "$repo/VERSION")"
 out="$repo/dist"
 mkdir -p "$out"
-name="arsenal-skills-$version"
+name="arsenal-skills"
 tmp="$(mktemp -d)"
 mkdir -p "$tmp/$name"
 tar -C "$repo" \

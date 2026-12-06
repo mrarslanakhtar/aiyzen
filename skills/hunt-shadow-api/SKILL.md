@@ -3,7 +3,6 @@ name: hunt-shadow-api
 description: "Hunt shadow / zombie / undocumented API surface (OWASP API9 Improper Inventory Management) — enumerate the full API version history (v1/v2/beta/legacy paths, header- and subdomain-based versioning), pull and diff every reachable OpenAPI/Swagger spec (including ones only findable via the Wayback Machine), and behaviorally diff old vs. current versions for auth/rate-limit/validation regressions rather than just response-shape differences. Distinct from hunt-api-misconfig, which owns exploitation once you have a spec or endpoint (mass assignment, JWT, OData, Swagger-chain attacks); distinct from hunt-subdomain, which owns host-level discovery. This skill owns the version-inventory and behavioral-diff workflow itself. Use when the target has versioned API paths, multiple specs, a changelog referencing deprecated endpoints, or a mobile app whose hardcoded backend calls look older than the current web app's."
 sources: owasp_api_top10_2023, portswigger_research, public_research
 report_count: 0
-version: 2.0.0-arsenal
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
 license: CC-BY-4.0
 platforms: [linux]
@@ -51,7 +50,7 @@ Mark this skill done only when:
 7. chain the class with an auth, info-leak or IDOR primitive.
 
 ### Handoff
-Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-imiss` for the post-hunt audit, and `report-writing` only after the evidence gate.
+Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-imiss` for the post-hunt audit, and `report-director` only after the evidence gate.
 ### Evidence contract
 - No finding without request + response + reproduction step; blind classes require OOB.
 - A pattern match, a status code or a single observation is a lead, not a finding.
@@ -158,7 +157,7 @@ are the finding.
 ## Stage 4 — Deprecated / Internal Routes Never Referenced by the Current UI
 
 - Grep JS bundles for API calls no visible UI flow triggers (`/internal/`, `/admin/`, `/debug/`,
-  `/_internal/`, `/test/`, `/staging/`) — reuse `hunt-source-leak`'s JS-bundle grep patterns for
+  `/_internal/`, `/test/`, `/staging/`) — reuse `info-disclosure`'s JS-bundle grep patterns for
   this specifically.
 - Check `robots.txt` / `sitemap.xml` for disallowed API paths — a self-inflicted disclosure.
 - Mobile-app endpoint inventories (via `apk-redteam-pipeline` / `ios-redteam-pipeline`) very
@@ -200,7 +199,7 @@ are the finding.
 - **`hunt-subdomain`** — owns host/subdomain-level discovery (`api-v1.target.com` as its own
   host, potential takeover). This skill owns what happens once you're inside a given host's
   version surface.
-- **`hunt-source-leak`** — JS-bundle grep for internal/undocumented calls; reused here
+- **`info-disclosure`** — JS-bundle grep for internal/undocumented calls; reused here
   specifically for version-diffing rather than secret extraction.
 - **`apk-redteam-pipeline`** / **`ios-redteam-pipeline`** — mobile builds routinely hardcode an
   older API version; every mobile-sourced endpoint is a version-diff candidate.

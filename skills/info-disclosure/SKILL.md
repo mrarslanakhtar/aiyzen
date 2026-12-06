@@ -1,13 +1,12 @@
 ---
 name: info-disclosure
 description: "Aggressive sensitive-data exposure hunt across every host: VCS repos, sourcemaps, backups, env files, CI/IaC, debug and actuator endpoints, API docs, directory listings, logs, cloud buckets, APK keys and support-desk leakage. 12 tools. Veracity-classified, blast-radius quantified, always chained into access. 中文触发词：信息泄露、敏感数据、源码泄露、备份文件、云存储、调试接口、工单泄露"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# info-disclosure (v3 — real data, blast radius, chain)
+# info-disclosure: real data, blast radius, chain
 
 ## MISSION
 Find data the target did not mean to publish, prove it is real rather than placeholder, quantify who is exposed, then chain it into access. A leaked `.env` alone is P3; a leaked `.env` with a working key is P1. The deliverable is a capability, not a file listing.

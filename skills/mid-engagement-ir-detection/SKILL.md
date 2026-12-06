@@ -3,7 +3,6 @@ name: mid-engagement-ir-detection
 description: Methodology for detecting client SOC patches, attacker activity, and security-state changes that occur DURING a red-team engagement — and converting those observations into deliverable findings. Built from authorized red-team work where the client patched a confirmed SQLi within 30 minutes of detection AND an external attacker locked multiple new accounts during a single test session. Use when (a) running ANY active engagement against a monitored target, (b) a previously-confirmed finding stops reproducing, (c) baseline timing shifts unexpectedly, or (d) you notice response patterns changing during testing.
 sources: authorized-engagement
 report_count: 1
-version: 2.0.0-arsenal
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
 license: CC-BY-4.0
 platforms: [linux]
@@ -50,7 +49,7 @@ Mark this skill done only when:
 6. ask what an independent hunter would test first, then check it was tested.
 
 ### Handoff
-Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidence-ready findings -> `report-writing`.
+Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidence-ready findings -> `report-director`.
 ### Evidence contract
 - No finding without request + response + reproduction step; blind classes require OOB.
 - A pattern match, a status code or a single observation is a lead, not a finding.
@@ -387,8 +386,8 @@ This is a more valuable deliverable than "I confirmed SQLi" alone, because it ca
 - `redteam-mindset` — broader discipline framework; this skill is a specific application
 - `m365-entra-attack` — specific case for M365 / Smart Lockout differential
 - `evidence-hygiene` — how to capture and redact PoC evidence properly
-- `report-writing` — finding template for IR observations
-- `bb-methodology` — note that this skill is INAPPROPRIATE for bug bounty (no real-time IR there)
+- `report-director` — finding template for IR observations
+- `campaign-autopilot` — note that this skill is INAPPROPRIATE for bug bounty (no real-time IR there)
 
 ---
 

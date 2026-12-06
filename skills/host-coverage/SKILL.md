@@ -1,13 +1,12 @@
 ---
 name: host-coverage
 description: "Aggressive completeness audit that proves NO host was skipped: per-host CT recursion, wildcard algebra, SAN mining, PTR/vhost/port surface, origin discovery, disposition ledger and a named gap queue. Use after asset-harvest, before deep testing, and whenever scope feels quiet. 中文触发词：子域名完整、CT日志递归、证书SAN、覆盖率、遗漏主机"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# host-coverage (v3 — the missing-host audit)
+# host-coverage: the missing-host audit
 
 ## MISSION
 Take `hosts.txt` and answer one question with evidence: **which target assets are still untested, and why?** Then eliminate that list. Coverage is an equation, not a feeling: every known name gets exactly one disposition backed by a command.

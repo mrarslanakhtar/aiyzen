@@ -3,7 +3,6 @@ name: ios-redteam-pipeline
 description: End-to-end iOS red-team pipeline — IPA acquisition (App Store extraction, TestFlight, enterprise/ad-hoc sideload), class-dump/Hopper/Ghidra static analysis, Info.plist + entitlements + Keychain secret extraction, App Transport Security (ATS) misconfig + certificate-pinning bypass (frida-ios-dump, objection, SSL Kill Switch 2), URL-scheme / Universal Link hijack, exported-service enumeration, Frida runtime instrumentation. Companion to apk-redteam-pipeline for the iOS side of a mobile app catalogue. Use when target has an iOS app (App Store listing, TestFlight link, enterprise MDM distribution), when an IPA URL is found hosted on a web server, or when post-recon mentions "iOS app" / "mobile app" in scope alongside an Apple developer account.
 sources: public_research, frida_docs, objection_docs, owasp_mastg
 report_count: 0
-version: 2.0.0-arsenal
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
 license: CC-BY-4.0
 platforms: [linux]
@@ -337,6 +336,6 @@ pip install --break-system-packages frida-tools objection iphone_backup_decrypt
   algorithm-confusion and mass-assignment testing there.
 - **`evidence-hygiene`** — extracted Keychain items and secrets need redaction before report
   inclusion.
-- **`offensive-osint`** — App Store developer-page enumeration is part of the broader org recon
+- **`osint-footprint`** — App Store developer-page enumeration is part of the broader org recon
   graph; pair with certificate-transparency lookups for the same brand.
 <!-- upstream-body:end -->

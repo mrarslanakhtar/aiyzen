@@ -1,7 +1,6 @@
 ---
 name: campaign-autopilot
 description: "End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, audit and report, run a fresh audit after every round, route gaps back to their owner skills, checkpoint on budget, and resume from state. This is the skill that makes the rest of the arsenal work as one engine. 中文触发词：自动化、端到端、总控、campaign、round、复盘、停止条件"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -39,7 +38,7 @@ recon -> rank -> surface -> hunt -> validate -> audit
 | surface | `url-normalization`, `js-endpoint-mining`, `js-deobfuscation` | endpoints, params, bundles and secrets processed |
 | hunt | matching `hunt-*` skills | every ranked item has a row in `state/loop.jsonl` |
 | validate | `triage-validation`, `evidence-hygiene` | candidates pass or are killed with a request |
-| audit | `round-audit`, `what-did-imiss` | `audit/followups.jsonl` fully owned |
+| audit | `what-did-imiss` (per-round mode) | `audit/followups.jsonl` fully owned |
 | report | `report-director` plus platform standard | package lints and reproduces |
 
 ## COMMANDS
@@ -82,7 +81,7 @@ A round is one `hunt` pass over the current worklist, followed by `validate`, th
 3. Run the highest-score group first. The score is `impact x reachability x weakness / effort`.
 4. Every test writes one row with `state_log.py append`.
 5. Every candidate finding writes one row with `state_log.py finding`.
-6. Close the round with `round_audit.py`, not with a summary sentence.
+6. Close the round by running `what-did-imiss` in per-round mode (`scripts/round_audit.py`), not with a summary sentence.
 
 ## CHECKPOINTS
 Stop and report to the operator when any of these is true:
@@ -131,7 +130,7 @@ If `state/campaign.json` is missing but `state/loop.jsonl` exists, rebuild the c
 |---|---|---|
 | A | No scope contract | run `scope-policy` before anything else |
 | B | Phase artifact missing | repeat the phase; do not advance |
-| C | Round ends without an audit | run `round_audit.py` before the next round |
+| C | Round ends without an audit | run `what-did-imiss` per-round mode before the next round |
 | D | Follow-up has no owner | assign one from the corrective table |
 | E | Two rounds add nothing | checkpoint; do not invent work |
 | F | Budget reached | checkpoint and resume from state |
@@ -150,4 +149,4 @@ findings/                 evidence per finding
 ```
 
 ## HANDOFF
-`campaign-autopilot` drives; `what-did-imiss` provides the final adversarial audit; `report-director` produces the package. The operator reviews the checkpoint and decides whether to continue, change scope, or file.
+`campaign-autopilot` drives; `what-did-imiss` provides the per-round audit and the final adversarial audit; `report-director` produces the package. The operator reviews the checkpoint and decides whether to continue, change scope, or file.

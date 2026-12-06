@@ -1,13 +1,12 @@
 ---
 name: identity-impersonation
 description: "Aggressive identity-trust abuse across helpdesk, SSO, email, invite, OAuth, session, MFA and brand surfaces: Ticket Trick, unverified signup, identity attachment, domain trust, alias confusion, reset rerouting, dangling CNAME, spoof proof, token replay and tenant confusion. 93-report corpus, 13 playbooks, privilege-delta matrix. 中文触发词：身份冒用、工单泄露、Ticket Trick、SSO绕过、邮箱伪造、仿冒域名、品牌保护"
-version: 4.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# identity-impersonation (v4 — become the identity, then expand)
+# identity-impersonation: become the identity, then expand
 
 ## MISSION
 Become the target: its support desk, its SSO, its mail domain, its invite flow, its session or its brand. Impact is measured in **someone else's tickets, sessions, roles or money**, not in a parked lookalike domain. Once one identity path works, expand it across every host, alias and token stage before moving on.

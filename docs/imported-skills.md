@@ -6,9 +6,6 @@ Source: [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Clau
 |---|---|---|---|
 | `apk-redteam-pipeline` | mobile | 401 | identity + version ladders, forced pivots, evidence gate |
 | `bb-local-toolkit` | method | 1553 | identity + version ladders, forced pivots, evidence gate |
-| `bb-methodology` | method | 508 | identity + version ladders, forced pivots, evidence gate |
-| `bug-bounty` | method | 1599 | identity + version ladders, forced pivots, evidence gate |
-| `bugcrowd-reporting` | method | 326 | identity + version ladders, forced pivots, evidence gate |
 | `cloud-iam-deep` | platform | 515 | identity + version ladders, forced pivots, evidence gate |
 | `enterprise-vpn-attack` | platform | 350 | identity + version ladders, forced pivots, evidence gate |
 | `evidence-hygiene` | method | 424 | identity + version ladders, forced pivots, evidence gate |
@@ -27,7 +24,6 @@ Source: [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Clau
 | `hunt-cors` | hunt | 285 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-csrf` | hunt | 368 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-deserialization` | hunt | 172 | identity + version ladders, forced pivots, evidence gate |
-| `hunt-dispatch` | hunt | 374 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-dom` | hunt | 273 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-exceptional-conditions` | hunt | 61 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-file-upload` | hunt | 152 | identity + version ladders, forced pivots, evidence gate |
@@ -46,7 +42,6 @@ Source: [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Clau
 | `hunt-lfi` | hunt | 260 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-llm-ai` | hunt | 239 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-mfa-bypass` | hunt | 127 | identity + version ladders, forced pivots, evidence gate |
-| `hunt-misc` | hunt | 327 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-nextjs` | hunt | 249 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-nodejs` | hunt | 213 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-nosqli` | hunt | 160 | identity + version ladders, forced pivots, evidence gate |
@@ -60,8 +55,6 @@ Source: [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Clau
 | `hunt-session` | hunt | 292 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-shadow-api` | hunt | 147 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-sharepoint` | hunt | 431 | identity + version ladders, forced pivots, evidence gate |
-| `hunt-source-leak` | hunt | 295 | identity + version ladders, forced pivots, evidence gate |
-| `hunt-spa-api` | hunt | 117 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-springboot` | hunt | 242 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-sqli` | hunt | 416 | identity + version ladders, forced pivots, evidence gate |
 | `hunt-ssrf` | hunt | 508 | identity + version ladders, forced pivots, evidence gate |
@@ -75,17 +68,13 @@ Source: [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Clau
 | `m365-entra-attack` | platform | 378 | identity + version ladders, forced pivots, evidence gate |
 | `meme-coin-audit` | web3 | 353 | identity + version ladders, forced pivots, evidence gate |
 | `mid-engagement-ir-detection` | method | 347 | identity + version ladders, forced pivots, evidence gate |
-| `offensive-osint` | recon | 265 | identity + version ladders, forced pivots, evidence gate |
 | `okta-attack` | platform | 391 | identity + version ladders, forced pivots, evidence gate |
-| `osint-methodology` | recon | 1640 | identity + version ladders, forced pivots, evidence gate |
 | `recon-scope-triage` | recon | 83 | identity + version ladders, forced pivots, evidence gate |
 | `redteam-mindset` | method | 395 | identity + version ladders, forced pivots, evidence gate |
 | `redteam-report-template` | method | 341 | identity + version ladders, forced pivots, evidence gate |
 | `regression-hunting` | method | 93 | identity + version ladders, forced pivots, evidence gate |
-| `report-writing` | method | 563 | identity + version ladders, forced pivots, evidence gate |
 | `security-arsenal` | method | 907 | identity + version ladders, forced pivots, evidence gate |
 | `supply-chain-attack-recon` | platform | 642 | identity + version ladders, forced pivots, evidence gate |
 | `triage-validation` | method | 424 | identity + version ladders, forced pivots, evidence gate |
 | `vmware-vcenter-attack` | platform | 366 | identity + version ladders, forced pivots, evidence gate |
-| `web2-recon` | recon | 693 | identity + version ladders, forced pivots, evidence gate |
 | `web3-audit` | web3 | 601 | identity + version ladders, forced pivots, evidence gate |

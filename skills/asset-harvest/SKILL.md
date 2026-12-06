@@ -1,13 +1,12 @@
 ---
 name: asset-harvest
 description: "Aggressive whole-estate asset acquisition, not the apex: CT logs, crt.sh, CertSpotter, OTX, ASN/CIDR, DNS brute, permutations, certificate SANs, PTR, vhosts, JS-derived hosts, OSINT and breach-derived hostnames. 18 tools, source-parity ledger, recursive to 4+ labels. Use at the start of every engagement and again after every new host is found. 中文触发词：子域名枚举、资产收集、CT日志、ASN、攻击面、递归枚举"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# asset-harvest (v3 — the estate, not the apex)
+# asset-harvest: the estate, not the apex
 
 ## MISSION
 Map every name, address and port that belongs to the target before any other skill runs, and keep re-expanding until the discovery graph saturates. A campaign that starts at `www` and ends at `www` has failed before it began.

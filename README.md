@@ -2,29 +2,26 @@
 
 A complete offensive security engine for AI coding agents. One scope contract, one campaign loop, one audit trail, one evidence standard, and two report standards built for triagers and bounty decision makers.
 
-The repository contains **105 skills**:
+The repository contains **93 skills**, organized by one job per skill:
 
-- **20 native skills** that implement the engine: scope, campaign control, recon, surface mining, identity, audit, memory, evidence and reporting.
-- **85 imported and hardened skills** from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter): 58 vulnerability classes, 13 method skills, 6 platform matrices, 4 recon skills, 2 mobile pipelines and 2 web3 audits.
+- **19 engine skills** for scope, campaign control, recon, surface mining, identity, audit, memory, evidence and reporting.
+- **74 hardened vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and wrapped in an exhaustion overlay. They cover 54 vulnerability classes, 9 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
 - **Two report standards**, HackerOne and Bugcrowd, merged from their dedicated repositories and rewritten around a fixed Summary and Impact backbone.
 
-The engine is built from **97 verified local tools**. Every native command block passes `bash -n`. Imported skills keep their upstream body and receive an aggressive exhaustion overlay.
+The engine is built from **97 verified local tools**. Every native command block passes `bash -n`. The native corpus is anonymized: no client names, private report ids, personal data, passwords or local paths. Imported skills keep public upstream references with provenance in frontmatter and notice files.
 
-Operator runbook: [`docs/ENGINE.md`](docs/ENGINE.md). Imported skill catalogue: [`docs/imported-skills.md`](docs/imported-skills.md). Public-content policy: [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md). Version: `4.0.0`.
+Operator runbook: [`docs/ENGINE.md`](docs/ENGINE.md). Imported skill catalogue: [`docs/imported-skills.md`](docs/imported-skills.md). Public-content policy: [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
 
-The native corpus is anonymized: no client names, private report ids, personal data, passwords or local paths. Imported skills keep public upstream report references with provenance in frontmatter and notice files.
+## Design principles
 
-## What makes this an engine
-
-Most skill collections stop at knowledge. This one closes the loop:
-
-1. **Scope becomes code.** A scope or policy file is parsed into `engagement.json` with default-deny matching. Every request can be checked before it is sent.
-2. **The campaign has a controller.** `campaign-autopilot` sequences recon, ranking, surface mining, hunting, validation, audit and reporting. It owns rounds, budgets, checkpoints and resume.
-3. **Every round ends with an audit.** `round-audit` computes coverage from state files and emits owned follow-ups. Gaps become the next round's worklist.
-4. **Every test is recorded.** `state-log` gives all native and imported skills one shared row format, so coverage and resume do not depend on memory.
-5. **Every finding is evidenced.** `evidence-pack` captures request, response, redaction, hashes and a clean-sandbox reproduction.
-6. **Every report has a backbone.** Summary and Impact follow a fixed three-part shape, written in neutral language for both the triager and the business reader.
-7. **Context survives the session.** `obsidian-memory` mirrors state into an Obsidian vault while the machine state remains authoritative.
+1. **One job, one skill.** If two skills do the same job, one is removed or merged. The engine skills own execution; the imported classes own knowledge.
+2. **Scope is code.** A scope or policy file becomes `engagement.json` with default-deny matching. Every request can be checked before it is sent.
+3. **The campaign has a controller.** `campaign-autopilot` sequences recon, ranking, surface mining, hunting, validation, audit and reporting. It owns rounds, budgets, checkpoints and resume.
+4. **Every round ends with an audit.** `what-did-imiss` runs in per-round mode, computes coverage from state files and emits owned follow-ups. Gaps become the next round's worklist.
+5. **Every test is recorded.** `state-log` gives all native and imported skills one shared row format, so coverage and resume do not depend on memory.
+6. **Every finding is evidenced.** `evidence-pack` captures request, response, redaction, hashes and a clean-sandbox reproduction.
+7. **Every report has a backbone.** Summary and Impact follow a fixed three-part shape, written in neutral language for both the triager and the business reader.
+8. **Context survives the session.** `obsidian-memory` mirrors state into an Obsidian vault while machine state remains authoritative.
 
 ## Architecture
 
@@ -42,7 +39,7 @@ scope.md / policy.md
         +--> surface    url-normalization -> js-endpoint-mining -> js-deobfuscation
         +--> hunt       matching hunt-* skills, identity and version ladders
         +--> validate   triage-validation -> evidence-hygiene
-        +--> audit      round-audit -> followups.jsonl
+        +--> audit      what-did-imiss (per-round mode) -> followups.jsonl
         |                    |
         |                    +--> next round worklist
         |
@@ -117,39 +114,56 @@ the audit is covered and no P1 gap is open. Then draft the reports and package t
 | surface | endpoint, parameter, GraphQL, socket and secret mining, source recovery | artifacts and proofs written |
 | hunt | class skills with identity and version ladders | every ranked item has a state row |
 | validate | 7-Question Gate and evidence contract | candidates pass or die with a request |
-| audit | deterministic coverage and gap ledger | every follow-up has an owner |
+| audit | per-round coverage and gap ledger | every follow-up has an owner |
 | report | platform standard, lint, package | package reproduces and lints |
 
 A round is one hunt pass, one validation pass, one audit. `campaign_loop.py run` handles the transitions. The controller stops on rounds, minutes, scope change, a P1 that needs confirmation, or two rounds with no new evidence.
 
 Every audit writes `audit/round-N.md`, `audit/round-N.json` and `audit/followups.jsonl`. The next round reads the ledger, not the chat.
 
-## Native skill catalogue
+## Engine skill catalogue
 
-| Skill | Version | Role |
-|---|---|---|
-| `scope-policy` | 3.0.0 | parse scope and policy, default-deny contract |
-| `campaign-autopilot` | 3.0.0 | phases, rounds, budget, checkpoints, resume |
-| `round-audit` | 3.0.0 | deterministic per-round coverage and owned gaps |
-| `state-log` | 3.0.0 | shared test and finding ledger |
-| `asset-harvest` | 3.0.0 | whole-estate host acquisition |
-| `host-coverage` | 3.0.0 | disposition algebra and gap queue |
-| `url-js-harvest` | 3.0.0 | URL, JS, form and socket discovery |
-| `url-normalization` | 3.0.0 | canonicalization and parameter surface |
-| `js-endpoint-mining` | 3.0.0 | endpoints, parameters, secrets, proof matrix |
-| `js-deobfuscation` | 3.0.0 | map ladder, unpack, chunk graph, dependency triage |
-| `info-disclosure` | 3.0.0 | sensitive-data exposure and blast radius |
-| `osint-footprint` | 3.0.0 | company, people, documents, breach, credentials |
-| `identity-impersonation` | 4.0.0 | helpdesk, SSO, mail, token, brand identity |
-| `expansion-loop` | 3.0.0 | 20-cell matrix, priority scoring, forced pivots |
-| `what-did-imiss` | 1.0.0 | final adversarial audit and gap ledger |
-| `evidence-pack` | 3.0.0 | capture, redact, hash, clean-sandbox package |
-| `report-director` | 3.0.0 | route, enforce backbone, lint, package |
-| `hackerone-report` | 3.0.0 | HackerOne report standard |
-| `bugcrowd-report` | 3.0.0 | Bugcrowd VRT and P-level report standard |
-| `obsidian-memory` | 3.0.0 | durable target notes and session mirror |
+| Skill | Role |
+|---|---|
+| `scope-policy` | parse scope and policy, default-deny contract |
+| `campaign-autopilot` | phases, rounds, budget, checkpoints, resume |
+| `state-log` | shared test and finding ledger |
+| `asset-harvest` | whole-estate host acquisition |
+| `host-coverage` | disposition algebra and gap queue |
+| `url-js-harvest` | URL, JS, form and socket discovery |
+| `url-normalization` | canonicalization and parameter surface |
+| `js-endpoint-mining` | endpoints, parameters, secrets, proof matrix |
+| `js-deobfuscation` | map ladder, unpack, chunk graph, dependency triage |
+| `info-disclosure` | sensitive-data exposure and blast radius |
+| `osint-footprint` | company, people, documents, breach, credentials |
+| `identity-impersonation` | helpdesk, SSO, mail, token, brand identity |
+| `expansion-loop` | 20-cell matrix, priority scoring, forced pivots |
+| `what-did-imiss` | per-round and final adversarial audit |
+| `evidence-pack` | capture, redact, hash, clean-sandbox package |
+| `report-director` | route, enforce backbone, lint, package |
+| `hackerone-report` | HackerOne report standard |
+| `bugcrowd-report` | Bugcrowd VRT and P-level report standard |
+| `obsidian-memory` | durable target notes and session mirror |
 
-Imported skills are catalogued in [`docs/imported-skills.md`](docs/imported-skills.md). They cover 58 `hunt-*` classes, 13 method skills, 6 platform matrices, 4 recon skills, 2 mobile pipelines and 2 web3 audits. Each carries an ARSENAL AGGRESSION OVERLAY with identity and version ladders, an exhaustion contract, forced pivots and an evidence contract.
+Imported skills are catalogued in [`docs/imported-skills.md`](docs/imported-skills.md). Each carries an ARSENAL AGGRESSION OVERLAY with identity and version ladders, an exhaustion contract, forced pivots and an evidence contract.
+
+### Deduplication
+
+Overlapping upstream skills were removed when a native engine skill already does the job:
+
+| Removed | Superseded by |
+|---|---|
+| `bug-bounty` | `campaign-autopilot` plus `bb-local-toolkit` |
+| `bb-methodology` | `campaign-autopilot` |
+| `hunt-dispatch` | `campaign-autopilot` |
+| `web2-recon` | `asset-harvest` plus `url-js-harvest` |
+| `offensive-osint` | `osint-footprint` |
+| `osint-methodology` | `osint-footprint` |
+| `report-writing` | `report-director` plus the platform standards |
+| `bugcrowd-reporting` | `bugcrowd-report` |
+| `hunt-source-leak` | `info-disclosure` |
+| `hunt-spa-api` | `js-endpoint-mining` |
+| `hunt-misc` | the class skills |
 
 ## Report engine
 
@@ -257,7 +271,7 @@ Build a distributable archive:
 
 ```bash
 ~/arsenal-skills/scripts/package.sh
-# dist/arsenal-skills-4.0.0.tar.gz and .sha256
+# dist/arsenal-skills.tar.gz and .sha256
 ```
 
 | Harness | Skill root |
@@ -279,7 +293,7 @@ python3 ~/arsenal-skills/scripts/import_claude_bughunter.py --src /path/to/Claud
 ~/arsenal-skills/scripts/opencode-commands.sh
 ```
 
-The importer preserves the upstream body between stable markers, regenerates the overlay, and keeps `upstream` and `upstream_commit` in every frontmatter.
+The importer preserves the upstream body between stable markers, regenerates the overlay, skips the deduplicated names, and keeps `upstream` and `upstream_commit` in every frontmatter.
 
 ## Usage
 
@@ -288,7 +302,7 @@ The importer preserves the upstream body between stable markers, regenerates the
 ```text
 /campaign-autopilot acme
 /scope-policy acme
-/round-audit acme
+/what-did-imiss acme
 /hackerone-report
 /bugcrowd-report
 /hunt-idor acme
@@ -302,7 +316,7 @@ Invoke by name in the prompt:
 
 ```text
 Use scope-policy on scope.md, then campaign-autopilot on acme.
-After every round use round-audit. When the audit is covered, use report-director.
+After every round use what-did-imiss. When the audit is covered, use report-director.
 ```
 
 ### Scripts directly
@@ -324,7 +338,7 @@ python3 scripts/report_pack.py pack   --report REPORT.md --out dist/acme-idor
 Read the scope file. Build the contract with scope-policy.
 Initialize campaign-autopilot with a six round budget.
 Run recon to saturation, rank, surface, then hunt.
-After every round run round-audit and route every follow-up to its owner.
+After every round run the audit and route every follow-up to its owner.
 Continue until the audit is covered and no P1 gap is open.
 Draft one report per root cause with report-director and package it.
 ```
@@ -347,14 +361,14 @@ three-part shape. Keep the voice neutral. Run the linter and rebuild the package
 ### Stalled hunt
 
 ```text
-Run round-audit. Take the highest-score follow-up. Execute the forced pivots from the
+Run the audit. Take the highest-score follow-up. Execute the forced pivots from the
 owning skill. Do not close the class until the pivot has a killing request.
 ```
 
 ### Post-hunt audit
 
 ```text
-Use what-did-imiss on ~/recon/acme/. Read state first, then the report.
+Use what-did-imiss in final mode on ~/recon/acme/. Read state first, then the report.
 Write audit/MISSED.md and gaps_audit.tsv, hand each follow-up to its owner.
 If nothing meaningful was missed, say so and show the coverage numbers.
 ```
@@ -365,7 +379,7 @@ If nothing meaningful was missed, say so and show the coverage numbers.
 python3 scripts/validate-skills.py
 ```
 
-Native skills: frontmatter, required sections, gate block. Imported skills: provenance, aggression overlay, exhaustion contract, evidence contract, upstream markers. Both: referenced tools on `PATH` and `bash -n` on code blocks. Imported syntax issues are warnings because 21 upstream snippets use illustrative placeholders.
+Native skills: frontmatter, required sections, gate block. Imported skills: provenance, aggression overlay, exhaustion contract, evidence contract, upstream markers. Both: referenced tools on `PATH` and `bash -n` on code blocks. Imported syntax issues are warnings because some upstream snippets use illustrative placeholders.
 
 Public-content guard:
 
@@ -373,7 +387,7 @@ Public-content guard:
 python3 scripts/check_public.py
 ```
 
-It scans tracked text files for private corpus strings, local paths, native-skill program names and report links, literal passwords, key shapes and unexpected email domains. CI runs both the skill validator and the public-content guard on every push and pull request.
+It scans tracked text files for private corpus strings, local paths, native-skill report links, literal passwords, key shapes and unexpected email domains. CI runs both checks on every push and pull request.
 
 ## Tools
 
@@ -404,9 +418,9 @@ API keys improve chaos, uncover, censys, h8mail and some theHarvester sources. A
 
 ## Extending
 
-### Native skill
+### Engine skill
 
-1. Create `skills/<name>/SKILL.md` with frontmatter: name, description, version, author, license, platforms.
+1. Create `skills/<name>/SKILL.md` with frontmatter: name, description, author, license, platforms.
 2. Keep the anchors: MISSION, IRON RULES, DEPTH CONTRACT, OUTPUT, and a GATES or SEVERITY block.
 3. Use only tools listed in the validator or update the list.
 4. Every bash block must pass `bash -n`.
@@ -415,7 +429,7 @@ API keys improve chaos, uncover, censys, h8mail and some theHarvester sources. A
 
 ### Imported skill
 
-Do not hand-edit an imported SKILL.md. Improve the overlay template in `scripts/import_claude_bughunter.py`, re-run the importer, then relink. Assign each skill one category: hunt, platform, recon, mobile, web3 or method.
+Do not hand-edit an imported SKILL.md. Improve the overlay template in `scripts/import_claude_bughunter.py`, re-run the importer, then relink. Assign each skill one category: hunt, platform, recon, mobile, web3 or method. Add the name to `EXCLUDE` in the importer if a native skill already owns the job.
 
 ## Safety
 
@@ -430,7 +444,7 @@ This engine is for authorized testing: a bug bounty program in scope, a signed p
 
 ## License
 
-- Arsenal-native skills and scripts: MIT, Muhammad Arslan Akhtar.
+- Engine skills and scripts: MIT, Muhammad Arslan Akhtar.
 - Report standards: MIT, merged from `hackerone-report-template` and `bugcrowd-report-template`.
 - Imported skills: upstream content from Claude-BugHunter, copyright Sachin Sharma, CC BY 4.0. The aggressive overlay is a derivative under the same terms. Attribution is kept in every frontmatter and in `NOTICE-CLAUDE-BUGHUNTER`.
 

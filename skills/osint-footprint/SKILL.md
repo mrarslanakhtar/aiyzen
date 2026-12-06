@@ -1,13 +1,12 @@
 ---
 name: osint-footprint
 description: "Aggressive company, personnel and breach footprint: subsidiary and domain graph, email-pattern discovery, employee and username enumeration, document metadata, code-repo and cloud leakage, breach corpora and single-attempt credential validation. 18 tools. Turns a company name into hosts, identities, login identifiers and usable credentials. 中文触发词：OSINT、情报收集、员工信息、邮箱枚举、泄露密码、暗网、社交媒体"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# osint-footprint (v3 — identity graph, not a people list)
+# osint-footprint: identity graph, not a people list
 
 ## MISSION
 Convert a company name into a defensible identity graph: domains, subsidiaries, hosts, employees, email patterns, usernames, accounts, documents and leaked credentials, each attributed to the target and each usable by a later skill. OSINT is scope expansion and authentication surface, not trivia collection.

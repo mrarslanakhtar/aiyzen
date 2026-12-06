@@ -1,7 +1,6 @@
 ---
 name: state-log
 description: "Shared state contract for every skill: one row per test, one row per finding, consistent fields, identity labels and evidence paths. Makes coverage, audit and resume possible across native and imported hunt skills. 中文触发词：状态、日志、测试记录、覆盖、证据、resume"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -10,7 +9,7 @@ platforms: [linux]
 # state-log
 
 ## MISSION
-Give every skill one place to record what it tested and what it found, in a shape that `round-audit`, `what-did-imiss`, `campaign-autopilot` and a future session can read without asking the model to remember. No test is counted unless it has a row.
+Give every skill one place to record what it tested and what it found, in a shape that `what-did-imiss`, `what-did-imiss`, `campaign-autopilot` and a future session can read without asking the model to remember. No test is counted unless it has a row.
 
 ## IRON RULES
 1. **One test, one row.** Repeat the row for each identity, method and version.
@@ -94,4 +93,4 @@ state/rounds.tsv        round counters
 ```
 
 ## HANDOFF
-Every native and imported `hunt-*` skill writes here. `round-audit` reads it. `campaign-autopilot` uses it to decide the next round. `report-director` reads the finding rows to build the evidence index.
+Every native and imported `hunt-*` skill writes here. `what-did-imiss` reads it. `campaign-autopilot` uses it to decide the next round. `report-director` reads the finding rows to build the evidence index.

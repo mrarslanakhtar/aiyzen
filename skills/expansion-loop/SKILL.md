@@ -1,13 +1,12 @@
 ---
 name: expansion-loop
 description: "Aggressive campaign orchestrator that refuses surface-level testing: breadth x depth frontier state machine, 20-cell per-host matrix, mandatory vertical (anon-user-admin-tenant) and horizontal (A->B, tenant A->B) passes, priority scoring, forced pivots and re-entry triggers. Growth below 1% mutates the frontier instead of ending the hunt. 中文触发词：递归测试、深度测试、横向纵向、覆盖率、不停止、漏洞链"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# expansion-loop (v3 — no surface-level hunting)
+# expansion-loop: no surface-level hunting
 
 ## MISSION
 Keep the campaign expanding until the state file proves exhaustion on both axes, not until a tool's default depth ran out. Breadth and depth are both mandatory; "main site only" is a protocol violation. Thin results are a reason to mutate the frontier, never a reason to close it.

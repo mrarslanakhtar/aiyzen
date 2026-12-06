@@ -1,7 +1,6 @@
 ---
 name: what-did-imiss
-description: "Post-hunt adversarial audit. Reconstructs what was actually tested from state files, then finds the endpoints, parameters, cells, identities, tool failures and unfinished chains the hunt skipped. Evidence-anchored, no invented bugs, no generic checklists, prioritized follow-ups. Run after every completed hunt and before writing the final report. 中文触发词：复盘、遗漏审计、覆盖率、收尾检查、what did we miss"
-version: 1.0.0
+description: "Adversarial audit in two modes. Per-round mode computes deterministic coverage and an owned worklist after every hunt round. Final mode reconstructs what was actually tested, then finds the endpoints, parameters, cells, identities, tool failures and unfinished chains the hunt skipped. Evidence-anchored, no invented bugs, prioritized follow-ups. 中文触发词：复盘、遗漏审计、覆盖率、每轮、收尾检查、what did we miss"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -57,6 +56,21 @@ After a hunt is declared finished, independently answer one question with eviden
 | `identity/registrations.tsv` | identity stages | cross-host replay |
 | `findings/` | claimed results | evidence quality |
 | `state/sources.tsv` | per-source yield | that a zero is genuine |
+
+## PER-ROUND MODE
+After every hunt round, `campaign-autopilot` calls this skill in per-round mode. The deterministic script runs first, then the model audits its output.
+
+```bash
+python3 ~/arsenal-skills/scripts/round_audit.py --target target.tld --round 2
+```
+
+Read `audit/round-2.md` and `audit/round-2.json`. Verify each count against the named artifact, add judgment rows to `audit/followups.jsonl` only where the script cannot see context, and hand every open row to its owner. The round is closed only when the ledger is fully owned.
+
+Per-round mode differs from the final mode:
+- Per-round checks the current round, scores gaps and builds the next worklist.
+- Final mode runs the full six-stage audit, challenges prior conclusions and writes `MISSED.md`.
+
+Do not skip the final mode because the round audits passed. Do not run the full final mode every round.
 
 ## AUDIT PIPELINE
 ```bash

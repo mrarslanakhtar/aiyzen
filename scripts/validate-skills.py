@@ -42,7 +42,7 @@ def check_frontmatter(text, path, errors):
         errors.append(f"{path}: missing YAML frontmatter")
         return
     body = m.group(1)
-    for key in ("name", "description", "version"):
+    for key in ("name", "description"):
         if not re.search(rf"^{key}:", body, re.M):
             errors.append(f"{path}: frontmatter missing {key}")
     name = re.search(r"^name: (.+)$", body, re.M)

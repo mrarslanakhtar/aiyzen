@@ -1,7 +1,6 @@
 ---
 name: scope-policy
 description: "Ingest a scope or policy file and turn it into a deterministic engagement contract: in-scope assets, out-of-scope assets and paths, seeds, excluded bug classes, method and rate rules. Default deny, deny wins, and a checker every skill uses before sending a request. Use at the start of every engagement and whenever scope changes. 中文触发词：范围、策略、授权、scope、policy、默认拒绝、规则"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

@@ -3,7 +3,6 @@ name: redteam-report-template
 description: Client-facing red-team deliverable format — codifies the Subject / Observations / Description / Impact / Recommendation / PoC structure used for external red-team engagements (not bug-bounty platform reports). Different audience, different tone, different cadence. Built from an authorized engagement deliverable where 14 findings were packaged into a 52KB MD + 2.2MB DOCX with 16 embedded screenshots. Use when the engagement is "external red team for an enterprise client" (not H1/Bugcrowd/Intigriti), when generating the final report, when the client has specified a custom report format, or when packaging findings into DOCX/PDF.
 sources: authorized-engagement-deliverable, enterprise-redteam-report-conventions
 report_count: 1
-version: 2.0.0-arsenal
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
 license: CC-BY-4.0
 platforms: [linux]
@@ -50,7 +49,7 @@ Mark this skill done only when:
 6. ask what an independent hunter would test first, then check it was tested.
 
 ### Handoff
-Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidence-ready findings -> `report-writing`.
+Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidence-ready findings -> `report-director`.
 ### Evidence contract
 - No finding without request + response + reproduction step; blind classes require OOB.
 - A pattern match, a status code or a single observation is a lead, not a finding.
@@ -68,7 +67,7 @@ Use this skill for **client-deliverable** reports:
 - Reports that need DOCX/PDF output (not just markdown / platform UI)
 
 Do NOT use for:
-- Bug-bounty platform submissions (use `report-writing` / `bugcrowd-reporting` instead)
+- Bug-bounty platform submissions (use `report-director` / `bugcrowd-report` instead)
 - Quick proof-of-concept memos
 - Internal team writeups
 
@@ -359,7 +358,7 @@ Pre-delivery checklist:
 
 ## Bridge to neighboring skills
 
-- `report-writing` — bug-bounty platform reports (different format, different audience)
+- `report-director` — bug-bounty platform reports (different format, different audience)
 - `redteam-mindset` — informs what counts as a finding worth shipping
 - `mid-engagement-ir-detection` — informs the "patched mid-engagement" status pattern
 - `evidence-hygiene` — informs screenshot redaction discipline
@@ -398,5 +397,5 @@ These numbers are typical for a 1-week external red-team engagement on a mid-siz
 - **`evidence-hygiene`** — The DOCX with 16 embedded screenshots only works if evidence was captured systematically throughout the engagement. Engagement flow: `evidence-hygiene` discipline at session start → timestamped, organized screenshot folder → `redteam-report-template` consumes that folder to populate Evidence blocks.
 - **`redteam-mindset`** — The Subject / Observations / Description / Impact / Recommendation / PoC structure assumes the operator already thinks like a red-teamer (impact-first, blast-radius framing). Engagement flow: `redteam-mindset` loaded at engagement start → findings collected with red-team framing baked in → `redteam-report-template` produces deliverable without rewriting every Impact section.
 - **`mid-engagement-ir-detection`** — Defensive-action findings (SOC patches mid-test, new IPS rules deployed, account lockouts triggered by external attacker) are first-class findings in red-team deliverables. Engagement flow: `mid-engagement-ir-detection` captures behavior-change events → each becomes its own Subject in the deliverable, framed as "client capability observation" not as "bug we missed."
-- **`report-writing`** + **`bugcrowd-reporting`** — Bug-bounty platform reports use DIFFERENT structure (one finding per submission, platform-specific severity scoring, OOS-clause counters). Engagement flow: if engagement mode is `bug-bounty` per project memory → use `report-writing` / `bugcrowd-reporting` instead. This template is ONLY for external red-team / enterprise client deliverables.
+- **`report-director`** + **`bugcrowd-report`** — Bug-bounty platform reports use DIFFERENT structure (one finding per submission, platform-specific severity scoring, OOS-clause counters). Engagement flow: if engagement mode is `bug-bounty` per project memory → use `report-director` / `bugcrowd-report` instead. This template is ONLY for external red-team / enterprise client deliverables.
 <!-- upstream-body:end -->

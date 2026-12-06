@@ -1,13 +1,12 @@
 ---
 name: js-deobfuscation
 description: "Aggressive source recovery from every bundle: eight-rung sourcemap ladder, webpack/vite/rollup unpacking, beautify, AST rename, string-table extraction, chunk-graph recursion, dependency CVE triage and re-mining of recovered source. 6 tools. No ROI exit; every bundle is either mapped, unpacked and read, or documented with the exact rung that failed. 中文触发词：JS反混淆、sourcemap、解包、美化、依赖漏洞"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# js-deobfuscation (v3 — map ladder, then unpack, then recurse)
+# js-deobfuscation: map ladder, then unpack, then recurse
 
 ## MISSION
 Convert opaque bundles into module trees and readable code, per host, then feed recovered source back into `js-endpoint-mining`. One pass per bundle is never enough: maps hide maps, chunks hide chunks, and a failed map is a routing decision, not a dead end.

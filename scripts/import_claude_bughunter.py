@@ -31,6 +31,21 @@ RECON = {"web2-recon", "offensive-osint", "osint-methodology", "recon-scope-tria
 MOBILE = {"apk-redteam-pipeline", "ios-redteam-pipeline"}
 WEB3 = {"web3-audit", "meme-coin-audit"}
 
+# Superseded by a native skill or merged into one. One job, one skill.
+EXCLUDE = {
+    "bug-bounty",             # superseded by campaign-autopilot + bb-local-toolkit
+    "bb-methodology",         # superseded by campaign-autopilot
+    "hunt-dispatch",          # superseded by campaign-autopilot
+    "web2-recon",             # superseded by asset-harvest + url-js-harvest
+    "offensive-osint",        # superseded by osint-footprint
+    "osint-methodology",      # superseded by osint-footprint
+    "report-writing",         # superseded by report-director + platform standards
+    "bugcrowd-reporting",     # superseded by bugcrowd-report
+    "hunt-source-leak",       # superseded by info-disclosure
+    "hunt-spa-api",           # superseded by js-endpoint-mining
+    "hunt-misc",              # catch-all duplicate
+}
+
 
 def category(name):
     if name.startswith("hunt-"):
@@ -67,7 +82,7 @@ Mark this skill done only when:
 7. chain the class with an auth, info-leak or IDOR primitive.
 
 ### Handoff
-Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-imiss` for the post-hunt audit, and `report-writing` only after the evidence gate.
+Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-imiss` for the post-hunt audit, and `report-director` only after the evidence gate.
 """,
     "platform": """
 ### Platform exhaustion contract
@@ -154,7 +169,7 @@ Mark this skill done only when:
 7. governance timelock and emergency-role abuse.
 
 ### Handoff
-Findings -> `report-writing` with a runnable PoC; economic models -> `meme-coin-audit`; identity/ops keys -> `identity-impersonation`.
+Findings -> `report-director` with a runnable PoC; economic models -> `meme-coin-audit`; identity/ops keys -> `identity-impersonation`.
 """,
     "method": """
 ### Method exhaustion contract
@@ -175,7 +190,7 @@ Mark this skill done only when:
 6. ask what an independent hunter would test first, then check it was tested.
 
 ### Handoff
-Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidence-ready findings -> `report-writing`.
+Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidence-ready findings -> `report-director`.
 """,
 }
 
@@ -196,7 +211,6 @@ def build_frontmatter(orig_fm, name, commit):
     out = ["---", f"name: {name}"]
     out += keep
     out += [
-        "version: 2.0.0-arsenal",
         "author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)",
         "license: CC-BY-4.0",
         "platforms: [linux]",
@@ -270,6 +284,8 @@ def main():
 
     rows = []
     for name in sorted(os.listdir(src_skills)):
+        if name in EXCLUDE:
+            continue
         path = os.path.join(src_skills, name, "SKILL.md")
         if not os.path.isfile(path):
             continue

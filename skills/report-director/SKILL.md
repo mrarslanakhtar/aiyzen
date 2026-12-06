@@ -1,7 +1,6 @@
 ---
 name: report-director
 description: "Orchestrate the final report from validated findings: choose HackerOne or Bugcrowd, enforce the three-part Summary and Impact backbone, route to the platform standard, run the evidence and duplicate checks, lint, and build a self-contained package. Use after triage-validation and before operator review. 中文触发词：报告总控、报告写作、Summary、Impact、打包、提交准备"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -130,4 +129,3 @@ Hand the package to the operator with: title, platform, CVSS or P-level, one-lin
 - `bugcrowd-report`
 - `triage-validation`
 - `evidence-hygiene`
-- `report-writing`

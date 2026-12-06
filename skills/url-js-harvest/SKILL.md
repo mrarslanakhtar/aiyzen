@@ -1,13 +1,12 @@
 ---
 name: url-js-harvest
 description: "Aggressive recursive URL and JavaScript discovery across EVERY host and port: archives, live crawl with JS execution, sitemap/robots/well-known, forms, websockets, API docs, path-family fuzzing, zero-yield diagnosis and per-host ledgers. 14 tools. Use after asset-harvest, on any SPA, when archives may hold deleted endpoints, or when a crawl ended early. 中文触发词：URL收集、JS收集、深层爬取、目录爆破、历史存档"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# url-js-harvest (v3 — every host, every protocol, every pass)
+# url-js-harvest: every host, every protocol, every pass
 
 ## MISSION
 For **each** live host and port in scope, collect every reachable URL and every JavaScript asset at depth ≥3 from archives + crawl + metadata + fuzz, then re-queue every new host and path family until the frontier drains. A host with zero URLs is a diagnostic, not a completion.

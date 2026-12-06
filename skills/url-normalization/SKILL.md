@@ -1,13 +1,12 @@
 ---
 name: url-normalization
 description: "Aggressive URL canonicalization and parameter-surface mapping at every recursion round: role split, socket preservation, parameter typing, path templating, injectable-parameter queue, duplicate-budget accounting and growth ledgers. 4 tools. Use before any fuzzing, parameter discovery or reporting, and after every harvest pass. 中文触发词：URL去重、去参、URL规范化、参数替换、覆盖率"
-version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# url-normalization (v3 — canonicalize every round)
+# url-normalization: canonicalize every round
 
 ## MISSION
 Keep one canonical URL corpus whose size is honest, so depth work is measured in real requests rather than duplicates, and produce the parameter and path surface that deeper skills mine. Normalization is not cleanup; it is attack-surface compression.
