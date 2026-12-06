@@ -1,7 +1,7 @@
 ---
 name: identity-impersonation
 description: "Identity impersonation and helpdesk/SSO identity-trust abuse, built from 7 years and 93 filed reports (61 H1 + 32 Bugcrowd, 40+ programs): Ticket Trick (unverified signup -> org-wide support tickets), SSO/IdP domain trust, email alias/parser confusion, password-reset rerouting, dangling-CNAME brand takeover, typosquat/homograph and SPF/DMARC spoof proof. Tools: dnstwist, sherlock, blackbird, social-analyzer, maigret, ghunt, holehe, dig, curl, whois. Use when a target runs Zendesk/Freshdesk/ServiceNow/Jira SM, SSO signups, or brand protection. 中文触发词：身份冒用、工单泄露、Ticket Trick、SSO绕过、邮箱伪造、仿冒域名、品牌保护"
-version: 3.2.1
+version: 3.2.2
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -97,6 +97,7 @@ Also try `?sort_by=updated_at`, `/requests/<id>`, `/requests/new`, attachment do
 ## PLAYBOOK B — SSO / IdP domain trust
 1. Map IdP: `/auth/realms/*` (Keycloak), `/oauth2/`, `login.microsoftonline.com/<tenant>`, `*.okta.com`, `accounts.google.com`.
 2. JIT provisioning test: register with target-domain email, observe whether account is created and auto-linked to the org/tenant.
+   2b. **Identity attachment (employee impersonation without mailbox verification):** register the *exact* address of an existing employee (and the `user+tag@` variant) and check whether the new enrollment attaches to that existing identity — same uid, inherited roles, no password reset, no mailbox proof — instead of creating a separate JIT row. Capture uid/role before and after: attach-to-existing and new-identity are different findings, and attachment is the P1.
 3. Domain-capture / invite test: invite `x@target.tld` from a test tenant → accept through the target IdP.
 4. SAML: `NameID` = email; check whether SP trusts NameID domain without signature/audience validation (pair with `hunt-saml`).
 5. Impact gate: session lands in target workspace/portal → P1; only a "registration accepted" → P3.
@@ -242,6 +243,7 @@ At each stage record the issued identifiers, role claims, accepted domains, and 
 
 ## EVIDENCE & REPORTING
 - Title formula that paid: `Authentication Bypass using Ticket Trick`, `[Brand] Unrestricted SSO signups allowing access to support portal`, `Confidential Support Tickets Exposure`.
+- Executive-brief phrasing that lands: **"Public enrollment and identity attachment permitted employee impersonation without mailbox verification"** — use it on the first page; keep the technical steps in the body.
 - CVSS style from corpus: `AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:L/A:N` (9.3) when brand/CIA scope is crossed.
 - Include: exact signup URL, identity used, portal path, ticket count, 1 redacted sample, mitigation (verification or domain block).
 - Never paste customer PII; redact emails/attachments; say "minimal sample captured to prove scope".
