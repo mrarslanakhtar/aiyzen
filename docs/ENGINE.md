@@ -50,7 +50,10 @@ recon -> rank -> surface -> hunt -> validate -> chain -> audit
                                   +---- gaps ----+
                                            |
                                            v
-                                         report -> done
+                                         report -> hostile -> done
+                                                    |  ^
+                                                    |  |
+                                                    +--+  fail: owner skill, rebuild, re-gate
 ```
 
 Initialize:
@@ -199,7 +202,17 @@ Impact Part 3 adds only the framework consequences the finding supports: privacy
 
 Voice: neutral, humanized, active, concrete. No emojis, no em dashes, no arrows, no decorative symbols. No paragraph over six sentences in the backbone sections.
 
-## 7. Operator handoff
+## 7. Hostile gate
+
+Before handoff, run the final gate:
+
+```bash
+python3 ~/arsenal-skills/scripts/hostile_gate.py   --report REPORT.md --package dist/example-idor-001   --json-out audit/hostile.json
+```
+
+`hostile-triager` then reads only the report and package, copies them to a clean sandbox, reproduces every step literally, runs the negative control and attacks the Summary, Impact, evidence, scope, duplicate and severity. PASS or PASS WITH NOTES goes forward. FAIL routes each P0/P1 defect to its owning skill, then returns to the gate.
+
+## 8. Operator handoff
 
 The agent drafts. The operator files.
 
@@ -208,7 +221,7 @@ The agent drafts. The operator files.
 - If a skill says submit, send or share, read it as prepare for the operator.
 - Test actions defined by a skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
 
-## 8. Checkpoints and stop conditions
+## 9. Checkpoints and stop conditions
 
 Checkpoint when:
 
@@ -220,7 +233,7 @@ Checkpoint when:
 
 A checkpoint is not a completed engagement. Resume from `state/campaign.json`; never restart from zero unless the state is corrupt, and never delete evidence to restart clean.
 
-## 9. Exit codes
+## 10. Exit codes
 
 | Script | Code | Meaning |
 |---|---|---|
@@ -229,6 +242,8 @@ A checkpoint is not a completed engagement. Resume from `state/campaign.json`; n
 | scope_check | 3 | invalid input |
 | chain_log | 0 | added or updated |
 | chain_log | 3 | invalid chain or missing id |
+| hostile_gate | 0 | pass |
+| hostile_gate | 1 | defects |
 | round_audit | 0 | covered |
 | round_audit | 1 | incomplete |
 | campaign_loop | 0 | ran or reported |

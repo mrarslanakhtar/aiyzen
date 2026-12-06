@@ -162,6 +162,10 @@ SHA256SUMS.txt
 ```
 Plus `references/` detail files and `templates/` used to produce the report.
 
+## HOSTILE GATE
+
+Before handoff, run `hostile-triager` with the report and package only. The report is not delivered until the gate returns PASS or PASS WITH NOTES.
+
 ## HANDOFF
 The report is ready when the claim fits one sentence, the Summary and Impact pass the shape gates, every claim has a level and an artifact, the package reproduces in a clean sandbox, severity has a vector and a floor, the nearest duplicate is addressed, and the linter passes. Then it goes to the operator. Filing and external communication remain with the operator.
 

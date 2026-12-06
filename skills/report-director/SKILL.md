@@ -31,6 +31,7 @@ Turn validated findings into submission-ready reports that a triager can verify 
 | 5 Falsify | Defender, cold-reader, duplicate, OOS | Surviving objections recorded |
 | 6 Package | PoC, evidence, hashes, README | Clean-sandbox run |
 | 7 Lint | `scripts/report_pack.py lint` | No errors, warnings justified |
+| 8 Hostile | `hostile-triager` with only the package | PASS or defects owned and fixed |
 
 ## PLATFORM ROUTING
 | Signal | Standard |
@@ -109,6 +110,23 @@ python3 scripts/report_pack.py pack --report REPORT.md --platform hackerone \
 python3 scripts/report_pack.py lint --report REPORT.md --platform hackerone --package dist/finding-id
 ```
 
+## HOSTILE GATE
+
+Before handoff, run `hostile-triager` with the report and package only.
+
+```bash
+python3 scripts/hostile_gate.py --report REPORT.md --package dist/finding-id \
+  --json-out audit/hostile.json
+```
+
+The mechanical script checks package integrity, self-containment, required sections, request evidence, placeholders, banned characters and unresolved paths. The hostile skill then reproduces the report in a clean sandbox and attacks every claim.
+
+- PASS: hand to the operator.
+- PASS WITH NOTES: hand to the operator with the notes attached.
+- FAIL: route each P0/P1 defect to its owner, fix, rebuild, and gate again from the top.
+
+The report is not delivered before the hostile gate passes.
+
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
 |---|---|---|
@@ -120,6 +138,8 @@ python3 scripts/report_pack.py lint --report REPORT.md --platform hackerone --pa
 | E | Reproduction references an external path | embed it in the package |
 | F | Lint errors | fix and rerun; justify warnings in the handoff |
 | G | Platform standard not loaded | load it before writing another sentence |
+| H | Hostile gate not run | run `hostile-triager`, then hand off only on PASS |
+| I | Hostile gate returns FAIL | route defects to owners and re-gate |
 
 ## OUTPUT
 ```
@@ -131,10 +151,11 @@ evidence/
 screenshots/
 SHA256SUMS.txt
 audit/report_gate.tsv   # one row per gate: pass, fail, reason
+audit/hostile.json      # hostile-triager verdict and defects
 ```
 
 ## HANDOFF
-Hand the package to the operator with: title, platform, CVSS or P-level, one-line claim, evidence level, duplicate statement, lint result, and the exact files in the package. The operator decides submission timing and visibility.
+Hand the package to the operator with: title, platform, CVSS or P-level, one-line claim, evidence level, duplicate statement, lint result, hostile verdict, and the exact files in the package. The operator decides submission timing and visibility.
 
 ## RELATED
 - `hackerone-report`

@@ -70,6 +70,8 @@ Do not hand-edit an imported `SKILL.md` body. Change the overlay template or the
 - referenced tools on `PATH`;
 - `bash -n` on code blocks. Imported syntax issues are warnings because upstream examples sometimes use placeholders.
 
+`scripts/hostile_gate.py` checks a report package before the hostile gate: sums, self-containment, required sections, request evidence, placeholders and unresolved paths.
+
 `scripts/check_public.py` checks tracked text files for:
 
 - private corpus paths and strings;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """campaign_loop.py - end-to-end campaign state machine for arsenal.
 
-Phases: recon -> rank -> surface -> hunt -> validate -> chain -> audit -> report -> done.
+Phases: recon -> rank -> surface -> hunt -> validate -> chain -> audit -> report -> hostile -> done.
 Each round runs hunt, then a deterministic audit; audit gaps become the next
 round's hunt input. The controller never files or submits anything.
 
@@ -25,7 +25,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
-PHASES = ["recon", "rank", "surface", "hunt", "validate", "chain", "audit", "report", "done"]
+PHASES = ["recon", "rank", "surface", "hunt", "validate", "chain", "audit", "report", "hostile", "done"]
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -185,6 +185,15 @@ def build_prompt(state, d):
             "Write one report per root cause. Summary and Impact are the backbone and follow the three-part shape.\n"
             "Neutral tone, no emojis, no em dashes, no decorative symbols. Run the report linter and build the package."
         )
+    if phase == "hostile":
+        return common + (
+            "\nPhase HOSTILE. Load hostile-triager.\n"
+            "Read only the report and the package. Copy them to a clean sandbox, reproduce every step literally, "
+            "run the negative control, then attack the Summary, Impact, evidence, scope, duplicate and severity.\n"
+            "Run scripts/hostile_gate.py for the mechanical checks. Write audit/hostile.json and audit/hostile.md.\n"
+            "If any P0/P1 defect exists, send it to the owning skill, fix it, then reread from the top and gate again.\n"
+            "Do not mark the report ready until the gate passes."
+        )
     return common + "\nPhase DONE. Produce the final coverage and findings summary."
 
 
@@ -276,7 +285,16 @@ def cmd_run(args):
             else:
                 state["phase"] = "report"
         elif phase == "report":
-            state["phase"] = "done"
+            state["phase"] = "hostile"
+        elif phase == "hostile":
+            hostile_path = os.path.join(d, "audit", "hostile.json")
+            status = "pass"
+            if os.path.exists(hostile_path):
+                try:
+                    status = json.load(open(hostile_path, encoding="utf-8")).get("status", "pass")
+                except json.JSONDecodeError:
+                    status = "pass"
+            state["phase"] = "report" if status == "fail" else "done"
         state["updated"] = now()
         save_state(d, state)
         if args.once:

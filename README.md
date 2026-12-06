@@ -2,10 +2,10 @@
 
 An offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, audit, evidence and reporting, with the scope enforced before every request.
 
-The repository ships **109 skills** with one clear entry point for each part of the work:
+The repository ships **120 skills** with one clear entry point for each part of the work:
 
-- **21 engine skills** for scope, campaign control, recon, surface mining, identity, chaining, audit, memory, evidence and reporting.
-- **88 vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and [recon-skills](https://github.com/uphiago/recon-skills), and hardened for exhaustive testing. They cover 66 vulnerability classes, 11 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
+- **32 engine skills** for scope, campaign control, recon, surface mining, identity, chaining, hostile review, audit, memory, evidence and reporting.
+- **88 vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and [recon-skills](https://github.com/uphiago/recon-skills), and hardened for exhaustive testing. They cover 76 vulnerability classes, 11 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
 - **Two report standards**, HackerOne and Bugcrowd, built around a fixed Summary and Impact backbone.
 
 The skills are grounded in **97 local tools** and written to be safe for public use. Native content is anonymized: no client names, private report ids, personal data, passwords or local paths. Imported skills keep public upstream references with provenance.
@@ -46,6 +46,7 @@ scope.md / policy.md
         |                    +--> next round worklist
         |
         +--> report     report-director -> hackerone-report | bugcrowd-report
+        +--> hostile    hostile-triager -> PASS | defects -> owner -> re-gate
         |
         +--> memory     obsidian-memory (mirror, not source of truth)
 ```
@@ -119,6 +120,7 @@ the audit is covered and no P1 gap is open. Then draft the reports and package t
 | chain | verified transitions between findings | every edge has evidence or is labeled inferred |
 | audit | per-round coverage and gap ledger | every follow-up has an owner |
 | report | platform standard, lint, package | package reproduces and lints |
+| hostile | zero-context sandbox reproduction and claim attack | PASS, PASS WITH NOTES, or owner defects |
 
 A round is one hunt pass, one validation pass, one audit. `campaign_loop.py run` handles the transitions. The controller stops on rounds, minutes, scope change, a P1 that needs confirmation, or two rounds with no new evidence.
 
@@ -143,12 +145,15 @@ Every audit writes `audit/round-N.md`, `audit/round-N.json` and `audit/followups
 | `zendesk-hunt` | identity trust and ticket exposure in Zendesk portals |
 | `chain-hunt` | verified compound paths and chain scoring |
 | `expansion-loop` | 21-cell matrix, priority scoring, forced pivots |
+| `hostile-triager` | final hostile gate and sandbox reproduction |
 | `what-did-imiss` | per-round and final adversarial audit |
 | `evidence-pack` | capture, redact, hash, clean-sandbox package |
 | `report-director` | route, enforce backbone, lint, package |
 | `hackerone-report` | HackerOne report standard |
 | `bugcrowd-report` | Bugcrowd VRT and P-level report standard |
 | `obsidian-memory` | durable target notes and session mirror |
+
+Native class skills added for coverage gaps: `hunt-crlf`, `hunt-xpath`, `hunt-csv-injection`, `hunt-email-injection`, `hunt-hpp`, `hunt-xs-leak`, `hunt-css-injection`, `hunt-cache-deception`, `hunt-webhook`, `hunt-client-desync`.
 
 Imported skills are catalogued in [`docs/imported-skills.md`](docs/imported-skills.md) and [`docs/imported-extras.md`](docs/imported-extras.md). Each carries an ARSENAL AGGRESSION OVERLAY with identity and version ladders, an exhaustion contract, forced pivots and an evidence contract.
 
@@ -174,6 +179,7 @@ Each part of the work has one owner. Load the owner, not a duplicate.
 | Compound paths | `chain-hunt` |
 | Depth matrix and pivots | `expansion-loop` |
 | Per-round and final audit | `what-did-imiss` |
+| Final draft gate | `hostile-triager` |
 | Evidence and packaging | `evidence-pack` |
 | Report routing | `report-director` |
 | HackerOne report | `hackerone-report` |
@@ -233,6 +239,8 @@ SHA256SUMS.txt
 ```
 
 `report_pack.py pack` builds the bundle and hashes every file. `report_pack.py lint` runs the platform checker. A report is ready for operator review when the claim fits one sentence, every claim has a level and an artifact, the package reproduces in a clean sandbox, severity has a vector and a floor, the nearest duplicate is addressed, and the linter passes.
+
+**Hostile gate.** Before handoff, `hostile-triager` receives only the report and package. It reproduces the proof in a clean sandbox, attacks every claim, and returns PASS or a defect list with an owning skill. A failed gate loops back, then returns to the gate before delivery.
 
 **Compound impact.** When two or more findings combine, `chain-hunt` records the ordered nodes and the verified transition. The report shows standalone impact first, then the confirmed compound path, and labels any inferred step separately.
 

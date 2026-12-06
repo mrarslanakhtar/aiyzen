@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""hostile_gate.py - mechanical checks for the hostile-triager gate.
+
+The semantic reproduction is done by the hostile-triager skill. This script
+checks the parts a machine can decide: package integrity, self-containment,
+required report sections, request/response evidence, placeholders, banned
+characters and unresolved paths.
+
+Usage:
+  python3 scripts/hostile_gate.py --report REPORT.md --package dist/finding-id
+  python3 scripts/hostile_gate.py --report REPORT.md --package . --json-out audit/hostile.json
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+
+REQUIRED = ["summary", "impact", "root cause", "reproduc", "severity"]
+BANNED_CHARS = {"\u2014": "em dash", "\u2013": "en dash", "\u2192": "arrow", "\u2026": "ellipsis"}
+PLACEHOLDERS = re.compile(r"\b(TODO|TBD|FIXME|XXX|replace me|insert here)\b", re.I)
+REQ_MARK = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b|HTTP/[0-9]|curl\s", re.M)
+ABS_PATH = re.compile(r"(/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|[A-Za-z]:\\\\Users\\\\)")
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_sums(package, defects):
+    sums = os.path.join(package, "SHA256SUMS.txt")
+    if not os.path.exists(sums):
+        defects.append({"level": "P2", "code": "no-sums", "message": "SHA256SUMS.txt missing"})
+        return
+    for line in open(sums, encoding="utf-8", errors="replace"):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split(None, 1)
+        if len(parts) != 2:
+            continue
+        expected, rel = parts
+        rel = rel.lstrip("*").strip()
+        path = os.path.join(package, rel)
+        if not os.path.exists(path):
+            defects.append({"level": "P1", "code": "missing-file", "message": f"listed file missing: {rel}"})
+            continue
+        if sha256(path) != expected:
+            defects.append({"level": "P1", "code": "hash-mismatch", "message": f"hash mismatch: {rel}"})
+
+
+def check_report(report, package, defects):
+    text = open(report, encoding="utf-8", errors="replace").read()
+    low = text.lower()
+    for section in REQUIRED:
+        if section not in low:
+            defects.append({"level": "P1", "code": "missing-section", "message": f"missing section: {section}"})
+    if len(text.split()) < 250:
+        defects.append({"level": "P2", "code": "short-report", "message": "report is under 250 words"})
+    if not REQ_MARK.search(text):
+        defects.append({"level": "P0", "code": "no-request", "message": "no request/response marker in report"})
+    for ch, name in BANNED_CHARS.items():
+        if ch in text:
+            defects.append({"level": "P3", "code": "banned-char", "message": f"{name} present"})
+    for match in PLACEHOLDERS.finditer(text):
+        defects.append({"level": "P2", "code": "placeholder", "message": f"placeholder: {match.group(0)}"})
+    for match in ABS_PATH.finditer(text):
+        defects.append({"level": "P2", "code": "absolute-path", "message": f"author path: {match.group(0)}"})
+
+    # relative artifact references in the report must resolve inside the package
+    for rel in re.findall(r"`((?:poc|logs|evidence|screenshots|attachments)/[^`\s]+)`", text):
+        if not os.path.exists(os.path.join(package, rel)):
+            defects.append({"level": "P2", "code": "unresolved-path", "message": f"unresolved path: {rel}"})
+
+    summary = re.search(r"#+\s*summary\b(.*?)(?=\n#+\s|\Z)", text, re.I | re.S)
+    impact = re.search(r"#+\s*impact\b(.*?)(?=\n#+\s|\Z)", text, re.I | re.S)
+    if summary and len(summary.group(1).split()) < 60:
+        defects.append({"level": "P2", "code": "weak-summary", "message": "Summary is under 60 words"})
+    if impact and len(impact.group(1).split()) < 80:
+        defects.append({"level": "P2", "code": "weak-impact", "message": "Impact is under 80 words"})
+
+
+def main():
+    ap = argparse.ArgumentParser(description="hostile gate mechanical checks")
+    ap.add_argument("--report", required=True)
+    ap.add_argument("--package", default=".")
+    ap.add_argument("--json-out")
+    args = ap.parse_args()
+
+    defects = []
+    if not os.path.exists(args.report):
+        print(json.dumps({"status": "fail", "defects": [{"level": "P0", "code": "no-report", "message": "report missing"}]}, indent=2))
+        return 1
+    if not os.path.isdir(args.package):
+        print(json.dumps({"status": "fail", "defects": [{"level": "P0", "code": "no-package", "message": "package missing"}]}, indent=2))
+        return 1
+    verify_sums(args.package, defects)
+    check_report(args.report, args.package, defects)
+    status = "pass" if not defects else "fail"
+    result = {
+        "status": status,
+        "report": os.path.abspath(args.report),
+        "package": os.path.abspath(args.package),
+        "defects": defects,
+        "counts": {"P0": sum(1 for d in defects if d["level"] == "P0"),
+                   "P1": sum(1 for d in defects if d["level"] == "P1"),
+                   "P2": sum(1 for d in defects if d["level"] == "P2"),
+                   "P3": sum(1 for d in defects if d["level"] == "P3")},
+    }
+    out = json.dumps(result, indent=2, sort_keys=True)
+    print(out)
+    if args.json_out:
+        os.makedirs(os.path.dirname(args.json_out), exist_ok=True) if os.path.dirname(args.json_out) else None
+        open(args.json_out, "w", encoding="utf-8").write(out + "\n")
+    return 0 if status == "pass" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -40,7 +40,7 @@ PLACEHOLDER_EMAIL_DOMAINS = {
     "vsphere.local", "org.com", "new.com", "xyz.com", "email.com",
     "fakedomain12345.com", "parent-corp.example", "customer.parent-corp.example",
     "sub.target.tld", "target-corp.co", "attacker.com", "evil.example.com",
-    "target.example", "company.com.evil.com",
+    "target.example", "company.com.evil.com", "domain.com", "gserviceaccount.com", "....gserviceaccount.com",
 }
 
 SECRET_PATTERNS = [
