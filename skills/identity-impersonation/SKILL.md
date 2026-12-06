@@ -33,6 +33,8 @@ Rule of thumb from the corpus: **a public signup that trusts an unverified email
 3. **One ticket sample, then stop.** Read the minimum needed (1-2 tickets, redacted) to prove org-wide exposure.
 4. **Registration ≠ impact.** No portal access, no MX, no content → P4, log and move on.
 5. **Corpus titles pay.** Frame as "Authentication Bypass using Ticket Trick", "Unrestricted SSO signups allowing access to support portal", "Confidential Support Tickets Exposure".
+6. **Read the client_id.** The registration URL usually names the downstream app (`...zendesk.com`, `...support`, `...help`); that is where the identity is spent.
+7. **Check claims at token exchange, not at registration.** Registration may return an empty role set; roles are minted later from the login domain. Decode every stage.
 
 ## DEPTH CONTRACT
 - **L1** brand → **L2** helpdesk/SSO endpoints → **L3** unverified identity → **L4** portal session → **L5** org-wide tickets / admin CSV → **L6** downstream data (customers, invoices, secrets).
@@ -119,6 +121,31 @@ jq -r '.[] | select(.dns_a!="" or .dns_mx!="") | [.domain,.dns_a,.dns_mx] | @tsv
 5. **Lookalike accounts:** `sherlock BRAND`, `blackbird -u BRAND --csv`, `social-analyzer --username BRAND --metadata`. Require 2+ signals (brand name in bio, logo, post history) or it is a false positive.
 
 ---
+
+---
+
+## FIELD PATTERNS — generalized, NDA-safe (from closed engagements)
+
+Names and domains removed; mechanisms kept. These are the shapes that paid or nearly paid.
+
+1. **Open self-registration on the helpdesk client.** A staff realm or SSO tenant accepts external self-registration on the client whose `client_id` names the support portal. A disposable mailbox plus scripted TOTP yields a working end-user identity. The corporate domain is often the only one refused; every other domain passes. Test the inverse filter.
+2. **Unverified corporate-email registration exposes organisation requests and attachments.** The Ticket Trick reproduces across stacks (helpdesk view in one, IdP client feeding a help centre in another). Same weakness, different implementation; test both stacks.
+3. **Roles are minted at token exchange.** A registration can return an empty role set while the authorization server mints role claims later from the login domain. Decode the access token, not the registration response. A fresh registration on an existing staff address can attach to that identity and inherit its roles with no password reset.
+4. **Domain-bound role mapping differs per authorization server.** One AS accepts external domains and mints claims; a sibling AS refuses them. Compare claims per AS and per login domain; the differential is the finding.
+5. **Alias collision.** The exact address of an existing account collides and attaches; `user+tag@` is the working repeat-registration form; case, dots and sub-addressing normalise differently per system. Plus aliases build multiple identities on one mailbox.
+6. **Email-to-identity resolver.** An any-token `GET /users?email=<any>` (or the same shape on a user-management service) returns uid, name, phone, alternates and roles. It doubles as a role oracle and a census.
+7. **SSO configuration disclosure.** A public `/sso` page leaks the IdP organisation, the OIDC connection and the client list. Read it before registering; it names the tenant and the downstream apps.
+8. **Public native OIDC client.** A native client with PKCE and no secret, an ambient SSO session, and `prompt=none` redeem codes and issue offline tokens: a durable identity from a session the user already had.
+9. **Forged telemetry identity.** Analytics and telemetry endpoints accept staff identifiers from zero credentials, with no throttle. They confirm which identities exist and are a write channel under the victim's name.
+10. **Host-header tenancy.** One signing key serves every tenant and the tenant is chosen by the `Host` header; `X-Forwarded-Host` and absolute-form URLs override it. Cross-tenant replay is accepted on some planes and rejected on others.
+11. **Anonymous object write.** Storage buckets often allow `PutObject` bucket-wide while listing and delete are denied; an overwrite flips the read from 403 to 200 and poisons the object. Check write, read-back, delete; the asymmetry is the finding.
+12. **Victim trapped in the attacker's account.** A reset or contact-email cycle binds the victim's address to the attacker's identity, so every reset lands in the attacker's mailbox. Prove the loop with one controlled address.
+
+### Token-stage checklist
+
+`register -> verify -> login -> 2FA -> token -> refresh -> introspection`
+
+At each stage record the issued identifiers, role claims, accepted domains, and whether the previous stage's token is accepted. Role and domain differences between stages are where identity bugs live.
 
 ---
 
