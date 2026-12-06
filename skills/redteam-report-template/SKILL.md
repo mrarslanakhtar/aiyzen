@@ -55,6 +55,12 @@ Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidenc
 - A pattern match, a status code or a single observation is a lead, not a finding.
 - Record capability, not suspicion: what can this identity read, write or spend?
 - A dead end without the killing request is an unfinished test.
+
+### FILING RULE (hard)
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
 <!-- arsenal-aggressive-overlay:end -->
 
 <!-- upstream-body:start -->
@@ -67,7 +73,7 @@ Use this skill for **client-deliverable** reports:
 - Reports that need DOCX/PDF output (not just markdown / platform UI)
 
 Do NOT use for:
-- Bug-bounty platform submissions (use `report-director` / `bugcrowd-report` instead)
+- Bug-bounty platform submissions (use `report-writing` / `bugcrowd-reporting` instead)
 - Quick proof-of-concept memos
 - Internal team writeups
 
@@ -358,7 +364,7 @@ Pre-delivery checklist:
 
 ## Bridge to neighboring skills
 
-- `report-director` — bug-bounty platform reports (different format, different audience)
+- `report-writing` — bug-bounty platform reports (different format, different audience)
 - `redteam-mindset` — informs what counts as a finding worth shipping
 - `mid-engagement-ir-detection` — informs the "patched mid-engagement" status pattern
 - `evidence-hygiene` — informs screenshot redaction discipline
@@ -397,5 +403,5 @@ These numbers are typical for a 1-week external red-team engagement on a mid-siz
 - **`evidence-hygiene`** — The DOCX with 16 embedded screenshots only works if evidence was captured systematically throughout the engagement. Engagement flow: `evidence-hygiene` discipline at session start → timestamped, organized screenshot folder → `redteam-report-template` consumes that folder to populate Evidence blocks.
 - **`redteam-mindset`** — The Subject / Observations / Description / Impact / Recommendation / PoC structure assumes the operator already thinks like a red-teamer (impact-first, blast-radius framing). Engagement flow: `redteam-mindset` loaded at engagement start → findings collected with red-team framing baked in → `redteam-report-template` produces deliverable without rewriting every Impact section.
 - **`mid-engagement-ir-detection`** — Defensive-action findings (SOC patches mid-test, new IPS rules deployed, account lockouts triggered by external attacker) are first-class findings in red-team deliverables. Engagement flow: `mid-engagement-ir-detection` captures behavior-change events → each becomes its own Subject in the deliverable, framed as "client capability observation" not as "bug we missed."
-- **`report-director`** + **`bugcrowd-report`** — Bug-bounty platform reports use DIFFERENT structure (one finding per submission, platform-specific severity scoring, OOS-clause counters). Engagement flow: if engagement mode is `bug-bounty` per project memory → use `report-director` / `bugcrowd-report` instead. This template is ONLY for external red-team / enterprise client deliverables.
+- **`report-writing`** + **`bugcrowd-reporting`** — Bug-bounty platform reports use DIFFERENT structure (one finding per submission, platform-specific severity scoring, OOS-clause counters). Engagement flow: if engagement mode is `bug-bounty` per project memory → use `report-writing` / `bugcrowd-reporting` instead. This template is ONLY for external red-team / enterprise client deliverables.
 <!-- upstream-body:end -->

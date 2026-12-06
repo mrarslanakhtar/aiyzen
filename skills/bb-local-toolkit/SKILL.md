@@ -1,6 +1,6 @@
 ---
 name: bb-local-toolkit
-description: "Use the full bug bounty workflow when you also need the local path of a tool, wordlist, or clone (SecLists, jhaddix, ffuf, dalfox, ghauri, trufflehog). Covers recon, pre-hunt research, source code audit, web and API vulnerability testing (IDOR, SSRF, XSS, SQLi, OAuth), LLM security testing, bug chaining, finding validation, and reporting. For campaign routing without local tooling, use campaign-autopilot. 中文触发词：漏洞赏金、安全测试、渗透测试、漏洞挖掘、信息收集、子域名枚举、XSS测试、SQL注入、SSRF、安全审计、漏洞报告"
+description: "Use the full bug bounty workflow when you also need the local path of a tool, wordlist, or clone (SecLists, jhaddix, ffuf, dalfox, ghauri, trufflehog). Covers recon, pre-hunt research, source code audit, web and API vulnerability testing (IDOR, SSRF, XSS, SQLi, OAuth), LLM security testing, bug chaining, finding validation, and reporting. For general workflow routing without local tooling, use bug-bounty. 中文触发词：漏洞赏金、安全测试、渗透测试、漏洞挖掘、信息收集、子域名枚举、XSS测试、SQL注入、SSRF、安全审计、漏洞报告"
 sources: community, operator_experience
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
 license: CC-BY-4.0
@@ -54,6 +54,12 @@ Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidenc
 - A pattern match, a status code or a single observation is a lead, not a finding.
 - Record capability, not suspicion: what can this identity read, write or spend?
 - A dead end without the killing request is an unfinished test.
+
+### FILING RULE (hard)
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
 <!-- arsenal-aggressive-overlay:end -->
 
 <!-- upstream-body:start -->
@@ -104,7 +110,7 @@ Full pipeline: Recon -> Learn -> Hunt -> Validate -> Report. One skill for every
 16. **TWO-EYE APPROACH** -- combine systematic testing (checklist) with anomaly detection (watch for unexpected behavior)
 17. **T-SHAPED KNOWLEDGE** -- go DEEP in one area and BROAD across everything else
 
-> **For the full hunting methodology** — 5-phase non-linear workflow, developer psychology framework, session discipline, tool routing by phase, and Wide/Deep route selection — see **`skills/campaign-autopilot/SKILL.md`**.
+> **For the full hunting methodology** — 5-phase non-linear workflow, developer psychology framework, session discipline, tool routing by phase, and Wide/Deep route selection — see **`skills/bb-methodology/SKILL.md`**.
 
 ---
 
@@ -1604,9 +1610,9 @@ Then this skill loads automatically when you ask about bug bounty, recon, or vul
 
 ## Related Skills & Chains
 
-- **`campaign-autopilot`** — When the user wants campaign control rather than tool location. Workflow primitive: `campaign-autopilot` owns phases and routing; this skill answers "where is the tool / wordlist / clone on disk for that hunt?"
-- **`asset-harvest` / `url-js-harvest`** — When recon needs to be run via specific tool invocations. Workflow primitive: this skill names the local install path (e.g., `~/tools/SecretFinder/.venv/bin/activate`); the recon skills string those paths together.
-- **`osint-footprint`** — When the operational arsenal (probes, regexes, wordlists) needs a tool to execute it. Workflow primitive: `osint-footprint` provides the regex / probe; this skill provides the local trufflehog / jhaddix / SecLists clone that runs it.
+- **`bug-bounty`** — When the user wants general bug-bounty guidance rather than tool location. Workflow primitive: `bug-bounty` is the orchestrator and routes to topic-matched hunt-* skills; this skill (`bb-local-toolkit`) answers "where is the tool / wordlist / clone on disk for that hunt?"
+- **`web2-recon`** — When recon needs to be run via specific tool invocations. Workflow primitive: this skill names the local install path (e.g., `~/tools/SecretFinder/.venv/bin/activate`); `web2-recon` is the pipeline that strings those tool paths together.
+- **`offensive-osint`** — When the operational arsenal (probes, regexes, wordlists) needs a tool to execute it. Workflow primitive: `offensive-osint` provides the regex / probe; this skill provides the local trufflehog / jhaddix / SecLists clone that runs it.
 - **`security-arsenal`** — When the payload library needs a tool to fire payloads at scale. Workflow primitive: `security-arsenal` is the payload syntax; this skill names the ffuf / dalfox / ghauri install that delivers them.
-- **`campaign-autopilot`** — When Phase 1 (Recon) or Phase 3 (Discovery) needs tooling routed. Workflow primitive: `campaign-autopilot`'s "Tool Routing by Phase" table is general; this skill resolves the abstract tool names to concrete local paths.
+- **`bb-methodology`** — When Phase 1 (Recon) or Phase 3 (Discovery) needs tooling routed. Workflow primitive: `bb-methodology`'s "Tool Routing by Phase" table is general; this skill resolves the abstract tool names to concrete local paths.
 <!-- upstream-body:end -->

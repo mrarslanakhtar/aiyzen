@@ -114,3 +114,11 @@ urls/out_of_scope.txt     dropped URLs with the rule that dropped them
 
 ## HANDOFF
 `campaign_loop` reads `state/scope.json` in every phase prompt. `asset-harvest`, `url-js-harvest`, `js-endpoint-mining`, `info-disclosure`, `identity-impersonation` and every `hunt-*` skill check the contract before a request. The final audit counts out-of-scope drops as evidence of enforcement, not as lost coverage.
+
+## FILING RULE (hard)
+
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If another section says submit, send or share, read it as prepare for the operator.
+- Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.

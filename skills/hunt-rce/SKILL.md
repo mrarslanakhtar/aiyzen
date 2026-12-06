@@ -56,6 +56,12 @@ Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-i
 - A pattern match, a status code or a single observation is a lead, not a finding.
 - Record capability, not suspicion: what can this identity read, write or spend?
 - A dead end without the killing request is an unfinished test.
+
+### FILING RULE (hard)
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
 <!-- arsenal-aggressive-overlay:end -->
 
 <!-- upstream-body:start -->
@@ -498,7 +504,7 @@ RCE in 2020-2026 rarely arrives at a single sink. Every modern RCE is composed o
 - **B.** Upload a `.aspx`/`.jsp`/`.php` file with the correct image magic-bytes (`GIF89a` + PHP after) and a filename containing `../` to write outside the upload directory into the web-root (`../../../public/webshell.php`).
 - **C.** Request `https://target/webshell.php?cmd=id` — server's PHP/ASP.NET handler runs the script regardless of extension policy because the path doesn't pass through the upload-dir filter.
 - **Impact:** Unauthenticated or low-priv attacker gets webshell on the application server with the web-server's process privileges.
-- **Real shape:** Multiple disclosed H1 cases on legacy upload handlers; canonical pre-2020 RCE class. Pairs with `hunt-file-upload` (upload bypass table) and `hunt-lfi` path-traversal patterns.
+- **Real shape:** Multiple disclosed H1 cases on legacy upload handlers; canonical pre-2020 RCE class. Pairs with `hunt-file-upload` (upload bypass table) and `hunt-misc` path-traversal patterns.
 
 ### Chain 4 — Prototype Pollution + Lodash/Mongoose Gadget Chain → `child_process.spawn` → Node RCE
 

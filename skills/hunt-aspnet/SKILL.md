@@ -56,6 +56,12 @@ Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-i
 - A pattern match, a status code or a single observation is a lead, not a finding.
 - Record capability, not suspicion: what can this identity read, write or spend?
 - A dead end without the killing request is an unfinished test.
+
+### FILING RULE (hard)
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
 <!-- arsenal-aggressive-overlay:end -->
 
 <!-- upstream-body:start -->
@@ -265,7 +271,7 @@ curl -sk "https://target.example/Telerik.Web.UI.WebResource.axd?type=rau" -X POS
 
 7. **Request validator only applies to URL-encoded body and querystring.** Headers, cookies, XML/JSON bodies, and multipart fields are NOT validated by default. Developers assume validator is universal; it is not.
 
-8. **`<machineKey>` checked into source repos.** Configuration check-ins to GitHub frequently leak validation/decryption keys. Combine with `info-disclosure` source-recon for Telerik / SharePoint / DNN keys.
+8. **`<machineKey>` checked into source repos.** Configuration check-ins to GitHub frequently leak validation/decryption keys. Combine with `hunt-misc` source-recon for Telerik / SharePoint / DNN keys.
 
 9. **`SafeControls` web.config entries trusted to gate deserialization.** SharePoint's `<SafeControl>` list determines which classes Picker.aspx can instantiate. Bypasses exist when the inheritance check is the only gate (CVE-2019-0604 family).
 

@@ -56,6 +56,12 @@ Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-i
 - A pattern match, a status code or a single observation is a lead, not a finding.
 - Record capability, not suspicion: what can this identity read, write or spend?
 - A dead end without the killing request is an unfinished test.
+
+### FILING RULE (hard)
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
 <!-- arsenal-aggressive-overlay:end -->
 
 <!-- upstream-body:start -->
@@ -157,7 +163,7 @@ are the finding.
 ## Stage 4 — Deprecated / Internal Routes Never Referenced by the Current UI
 
 - Grep JS bundles for API calls no visible UI flow triggers (`/internal/`, `/admin/`, `/debug/`,
-  `/_internal/`, `/test/`, `/staging/`) — reuse `info-disclosure`'s JS-bundle grep patterns for
+  `/_internal/`, `/test/`, `/staging/`) — reuse `hunt-source-leak`'s JS-bundle grep patterns for
   this specifically.
 - Check `robots.txt` / `sitemap.xml` for disallowed API paths — a self-inflicted disclosure.
 - Mobile-app endpoint inventories (via `apk-redteam-pipeline` / `ios-redteam-pipeline`) very
@@ -199,7 +205,7 @@ are the finding.
 - **`hunt-subdomain`** — owns host/subdomain-level discovery (`api-v1.target.com` as its own
   host, potential takeover). This skill owns what happens once you're inside a given host's
   version surface.
-- **`info-disclosure`** — JS-bundle grep for internal/undocumented calls; reused here
+- **`hunt-source-leak`** — JS-bundle grep for internal/undocumented calls; reused here
   specifically for version-diffing rather than secret extraction.
 - **`apk-redteam-pipeline`** / **`ios-redteam-pipeline`** — mobile builds routinely hardcode an
   older API version; every mobile-sourced endpoint is a version-diff candidate.

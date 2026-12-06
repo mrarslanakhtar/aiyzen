@@ -19,6 +19,7 @@ Start here: [Quick start](#quick-start) Â· [Campaign loop](#the-campaign-loop) Â
 - **Coverage is measured.** Each round ends with a deterministic audit that turns state files into a coverage report and an owned worklist. The next round works from that ledger, not from a summary.
 - **Findings arrive with proof.** Every test is recorded in one shared ledger, and every finding is packaged with the request, response, redaction, hashes and a reproduction that runs without your machine.
 - **Reports are written for the people who decide.** Summary and Impact follow a fixed three-part shape: a plain business explanation, a technical explanation, and a navigable chain from root cause to consequence. The voice stays neutral and evidence-led.
+- **The agent drafts. The operator files.** No report, email, message, comment or link is sent by the harness. Every skill stops at READY_FOR_OPERATOR_REVIEW and hands the package to the operator.
 - **Nothing is lost between sessions.** Campaign state remains authoritative in `~/recon`, and a readable mirror is written to Obsidian so a new session or a different operator can continue.
 - **There is one clear skill per job.** No duplicate choices, no overlapping owners, no guessing which skill to load.
 
@@ -227,6 +228,8 @@ SHA256SUMS.txt
 ```
 
 `report_pack.py pack` builds the bundle and hashes every file. `report_pack.py lint` runs the platform checker. A report is ready for operator review when the claim fits one sentence, every claim has a level and an artifact, the package reproduces in a clean sandbox, severity has a vector and a floor, the nearest duplicate is addressed, and the linter passes.
+
+**Filing rule.** The agent drafts. The operator files. The agent never submits a report, sends an email or message, posts a comment, or shares a link. It prepares the package and the exact submission fields, then stops at READY_FOR_OPERATOR_REVIEW.
 
 ## Memory and context
 

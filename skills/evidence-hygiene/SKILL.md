@@ -1,6 +1,6 @@
 ---
 name: evidence-hygiene
-description: "Evidence-capture and PoC-redaction discipline for bug-bounty submissions: cookie redaction protocol (which fields to mask, Preview annotation / Burp panel hiding / DevTools workflow), PII black-bar discipline (what to mask in other-user data — names, emails, phones, faces — vs what is safe to leave — usernames, trace IDs, request bodies), HAR file sanitization (jq filters for Cookie/Set-Cookie/Authorization headers), Burp Repeater/Intruder screenshot hygiene (hide request body, show only Results table for rate-limit attacks), Chrome DevTools Console PoC patterns (credentials include so cookies are not echoed, labeled console.log), screenshot capture order, filename conventions, post-submission rotation hygiene. Use BEFORE any PoC screenshot, BEFORE attaching a HAR, or whenever preparing evidence with session cookies or other-user PII. Pairs with bugcrowd-report and report-director."
+description: "Evidence-capture and PoC-redaction discipline for bug-bounty submissions: cookie redaction protocol (which fields to mask, Preview annotation / Burp panel hiding / DevTools workflow), PII black-bar discipline (what to mask in other-user data — names, emails, phones, faces — vs what is safe to leave — usernames, trace IDs, request bodies), HAR file sanitization (jq filters for Cookie/Set-Cookie/Authorization headers), Burp Repeater/Intruder screenshot hygiene (hide request body, show only Results table for rate-limit attacks), Chrome DevTools Console PoC patterns (credentials include so cookies are not echoed, labeled console.log), screenshot capture order, filename conventions, post-submission rotation hygiene. Use BEFORE any PoC screenshot, BEFORE attaching a HAR, or whenever preparing evidence with session cookies or other-user PII. Pairs with bugcrowd-reporting and report-writing."
 sources: community, operator_experience
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (arsenal overlay)
 license: CC-BY-4.0
@@ -54,6 +54,12 @@ Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidenc
 - A pattern match, a status code or a single observation is a lead, not a finding.
 - Record capability, not suspicion: what can this identity read, write or spend?
 - A dead end without the killing request is an unfinished test.
+
+### FILING RULE (hard)
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
 <!-- arsenal-aggressive-overlay:end -->
 
 <!-- upstream-body:start -->
@@ -96,7 +102,7 @@ The session cookie value is the highest-value secret in any PoC. Mask:
 - Analytics cookies (`ajs_anonymous_id`, `_ga`)
 - Trace correlation IDs (`x-datadog-trace-id`, `x-request-id`)
 - Server / framework headers (`Server: cloudflare`, `X-Frame-Options`)
-- Your test account email/UID (per Bugcrowdninja alias section in `bugcrowd-report`)
+- Your test account email/UID (per Bugcrowdninja alias section in `bugcrowd-reporting`)
 
 ### 2.3 Redaction methods (ranked by practicality)
 
@@ -300,7 +306,7 @@ Verify before attaching:
 - List every host present in the export — only the target host should be there.
 - For a trimmed project copy, reopen the saved file and list the site map hosts again — confirm nothing out-of-scope survived the trim.
 
-An exported request/response pair, redacted the same way as in §5, proves most findings. Attach a Burp export only when the triager needs the full headers and bodies, for example in multi-step chained findings (see §5 of bugcrowd-report for how chains are filed).
+An exported request/response pair, redacted the same way as in §5, proves most findings. Attach a Burp export only when the triager needs the full headers and bodies, for example in multi-step chained findings (see §5 of bugcrowd-reporting for how chains are filed).
 
 ---
 
@@ -453,21 +459,21 @@ Quarterly, sweep your `~/security-research/` and `~/Downloads/` for stale HARs /
 | For this question / task | Use this skill |
 |---|---|
 | "Should I report this finding at all?" | `triage-validation` |
-| "What's the report body template?" | `report-director` |
-| "What VRT / severity / OOS rebuttal for Bugcrowd?" | `bugcrowd-report` |
+| "What's the report body template?" | `report-writing` |
+| "What VRT / severity / OOS rebuttal for Bugcrowd?" | `bugcrowd-reporting` |
 | "How do I redact / sanitize this evidence?" | This skill (`evidence-hygiene`) |
 | "How do I demonstrate the bug actually fires?" | `security-arsenal` |
-| "Where are the recon probes for this asset class?" | `osint-footprint` |
+| "Where are the recon probes for this asset class?" | `offensive-osint` |
 
 ---
 
 ## Notes on usage
 
-This skill is meant to be loaded together with `report-director` and (for Bugcrowd) `bugcrowd-report` when preparing a submission. It does NOT cover:
+This skill is meant to be loaded together with `report-writing` and (for Bugcrowd) `bugcrowd-reporting` when preparing a submission. It does NOT cover:
 
-- **What** to capture (that's `triage-validation` and `report-director`'s job — they tell you what evidence is required for the report to be accepted)
+- **What** to capture (that's `triage-validation` and `report-writing`'s job — they tell you what evidence is required for the report to be accepted)
 - **How** to demonstrate exploitation (that's `security-arsenal`'s job — payloads to send)
-- **Where** to find the assets (that's `osint-footprint`'s job — recon)
+- **Where** to find the assets (that's `offensive-osint`'s job — recon)
 
 This skill covers ONLY the redaction / sanitization / hygiene layer that sits between "I have evidence" and "I'm attaching it to the platform."
 
@@ -475,9 +481,9 @@ This skill covers ONLY the redaction / sanitization / hygiene layer that sits be
 
 ## Related Skills & Chains
 
-- **`report-director`** — When evidence is redacted and ready for the report body. Workflow primitive: after redaction passes the pre-screenshot checklist, hand off to `report-director` for the platform-specific report template (H1 / Bugcrowd / Intigriti / Immunefi).
-- **`bugcrowd-report`** — When the redacted evidence is destined for Bugcrowd specifically. Workflow primitive: redacted screenshots + sanitized HARs become attachments referenced in `bugcrowd-report`'s VRT-mapped submission body.
+- **`report-writing`** — When evidence is redacted and ready for the report body. Workflow primitive: after redaction passes the pre-screenshot checklist, hand off to `report-writing` for the platform-specific report template (H1 / Bugcrowd / Intigriti / Immunefi).
+- **`bugcrowd-reporting`** — When the redacted evidence is destined for Bugcrowd specifically. Workflow primitive: redacted screenshots + sanitized HARs become attachments referenced in `bugcrowd-reporting`'s VRT-mapped submission body.
 - **`triage-validation`** — When deciding which evidence is required at all. Workflow primitive: `triage-validation` says "you need a 5-screenshot PoC for password-change-without-step-up"; this skill says "here's how to capture and redact those 5 screenshots cleanly."
 - **`security-arsenal`** — When the payload that produced the evidence is being documented. Workflow primitive: the payload (from `security-arsenal`) goes in the report verbatim; its output / response (handled by this skill) gets cookie / PII redacted before screenshotting.
-- **`campaign-autopilot`** — When Phase 5 (Validate & Report) needs evidence captured. Workflow primitive: Phase 5's evidence-capture step routes through this skill before the report is drafted.
+- **`bb-methodology`** — When Phase 5 (Validate & Report) needs evidence captured. Workflow primitive: Phase 5's evidence-capture step routes through this skill before the report is drafted.
 <!-- upstream-body:end -->

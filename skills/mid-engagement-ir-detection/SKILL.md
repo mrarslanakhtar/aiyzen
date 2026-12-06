@@ -55,6 +55,12 @@ Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidenc
 - A pattern match, a status code or a single observation is a lead, not a finding.
 - Record capability, not suspicion: what can this identity read, write or spend?
 - A dead end without the killing request is an unfinished test.
+
+### FILING RULE (hard)
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
 <!-- arsenal-aggressive-overlay:end -->
 
 <!-- upstream-body:start -->
@@ -386,8 +392,8 @@ This is a more valuable deliverable than "I confirmed SQLi" alone, because it ca
 - `redteam-mindset` — broader discipline framework; this skill is a specific application
 - `m365-entra-attack` — specific case for M365 / Smart Lockout differential
 - `evidence-hygiene` — how to capture and redact PoC evidence properly
-- `report-director` — finding template for IR observations
-- `campaign-autopilot` — note that this skill is INAPPROPRIATE for bug bounty (no real-time IR there)
+- `report-writing` — finding template for IR observations
+- `bb-methodology` — note that this skill is INAPPROPRIATE for bug bounty (no real-time IR there)
 
 ---
 

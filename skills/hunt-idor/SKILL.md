@@ -56,6 +56,12 @@ Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-i
 - A pattern match, a status code or a single observation is a lead, not a finding.
 - Record capability, not suspicion: what can this identity read, write or spend?
 - A dead end without the killing request is an unfinished test.
+
+### FILING RULE (hard)
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
 <!-- arsenal-aggressive-overlay:end -->
 
 <!-- upstream-body:start -->
@@ -411,7 +417,7 @@ Standalone IDOR gets paid at Low-Medium for cross-tenant *read*. The real money 
 - **B.** Log in as the to-be-removed user; capture session cookie or PAT.
 - **C.** Have the org admin remove the user via the normal flow. Wait. Re-issue API calls using the captured token — IDOR is now *temporal* (the user no longer has permission per the policy table, but the cached auth context still passes).
 - **Impact:** Weeks of post-termination cross-tenant access; GDPR/CCPA breach exposure; potential extortion leverage.
-- **Real shape:** Shopify removed-staff persistence class (2022). Cross-refs `info-disclosure` — same root cause shape, different starting primitive.
+- **Real shape:** Shopify removed-staff persistence class (2022). Cross-refs `hunt-misc` Chain 1 — same root cause shape, different starting primitive.
 
 ### Chain 6 — Double-IDOR (`/users/{id}/orders → /orders/{order_id}/refund`) → Financial Impact on Victim Merchant
 
@@ -429,7 +435,7 @@ Cross-references:
 - `hunt-ato` — Chain 1, 5
 - `hunt-xss` — Chain 2
 - `hunt-graphql` — Chains 3, 4
-- `info-disclosure` — Chain 5
+- `hunt-misc` — Chain 5
 - `hunt-business-logic` — Chain 6
 
 ---

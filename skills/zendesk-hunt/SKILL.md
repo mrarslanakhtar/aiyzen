@@ -256,7 +256,9 @@ Quantify:
 
 ## DISCLOSURE OUTREACH
 
-When the target has no public bounty program, close the loop by email. The report stays the same; only the delivery changes.
+When the target has no public bounty program, prepare the email path. The report stays the same; only the delivery changes. The agent drafts every email. The operator sends every email.
+
+The hard filing rule applies to this whole section: never send, submit or share anything yourself.
 
 ### Contact map
 
@@ -268,9 +270,9 @@ Collect, in order:
 4. the contact form, trust page or security.txt;
 5. a professional network message to the same named contact.
 
-Use the Zendesk mail address when it exists. A ticket opened there reaches the support team directly and creates a trackable thread.
+Use the Zendesk mail address when it exists. A message there reaches the support team directly and creates a trackable thread.
 
-If the program is on a public platform, submit there first and use email only for routing or when the platform path is unavailable. Use a dedicated researcher mailbox and a consistent signature; never mix two targets in one thread.
+If the program is on a public platform, prepare that submission first and use the email path only when the platform path is unavailable or needs routing. Use a dedicated researcher mailbox and a consistent signature; never mix two targets in one thread.
 
 ### Initial email
 
@@ -287,7 +289,7 @@ I am a security researcher and I found a critical authentication bypass in
 <target>'s support portal. The issue lets an external user claim a staff-shaped
 email address and read support requests that are not theirs.
 
-Do you have a security contact or a reward program? I can send the full report,
+Do you have a security contact or a reward program? I can provide the full report,
 reproduction steps and redacted evidence.
 
 Thank you.
@@ -320,30 +322,30 @@ Rules:
 
 - subject under about 70 characters, with the target name;
 - one clear ask: confirm receipt, route to security, or open a report;
-- attach the PDF report and a small preview of two redacted screenshots;
+- prepare the PDF report and a small preview of two redacted screenshots as attachments;
 - no emojis, no em dashes, no marketing language;
 - no customer data in the email body; the report holds the redacted sample;
 - if a reward expectation is relevant and no public program exists, state it once, neutrally, and never repeat it in follow-ups;
-- offer an NDA on request, but do not send sensitive attachments before the contact is established.
+- offer an NDA on request, but do not attach sensitive evidence before the contact is established.
 
 ### Follow-up ladder
 
-| Day | Action |
+| Day | Draft for the operator |
 |---|---|
 | 0 | Initial email |
 | 3 | Reply in the same thread, one short paragraph |
 | 7 | Alternate contact or the Zendesk mail address |
 | 14 | Final follow-up, then the contact form or a professional network message |
 
-One target, one thread. Do not start a second thread with a new subject. Do not send more than three follow-ups. A bounce is not a follow-up; replace the address and continue the thread.
+One target, one thread. Draft in the same thread and do not start a second subject. Draft no more than three follow-ups. A bounce is not a follow-up; draft the replacement address and continue the thread. The operator sends and records the outcome.
 
 ### Bounce handling
 
-- Read the Delivery Status Notification for the failing recipient.
-- Check the domain MX before resending.
-- Try the Zendesk mail address, then `security@`, then `abuse@`, then the contact form.
-- Do not resend the same address more than twice.
-- Record the bounce and the replacement.
+- When the operator forwards a Delivery Status Notification, read the failing recipient.
+- Check the domain MX before drafting the replacement.
+- Draft to the Zendesk mail address, then `security@`, then `abuse@`, then the contact form.
+- Draft no more than two messages to the same address.
+- Record the bounce and the replacement in the ledger.
 
 ### Outreach ledger
 
@@ -351,9 +353,9 @@ One target, one thread. Do not start a second thread with a new subject. Do not 
 date	target	recipient	channel	subject	message_id	status	next_action
 ```
 
-Status values: `sent`, `delivered`, `bounced`, `replied`, `routed`, `submitted`, `closed`.
+Status values: `drafted`, `sent`, `delivered`, `bounced`, `replied`, `routed`, `submitted`, `closed`. The agent writes `drafted`; the operator updates the rest.
 
-The loop is complete when every target has a reply, a platform submission, or three documented follow-ups with no response.
+The agent's loop is complete when every target has a drafted email, a prepared platform submission, or three documented drafts. The operator closes the thread with the real outcome.
 
 ## REPORTING
 
@@ -434,3 +436,11 @@ $O/zendesk/findings/
 - Report -> `report-director`, `hackerone-report` or `bugcrowd-report`.
 - Email outreach, bounce handling and follow-up ledger -> the DISCLOSURE OUTREACH section of this skill.
 - Coverage and dead ends -> `what-did-imiss`.
+
+## FILING RULE (hard)
+
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If another section says submit, send or share, read it as prepare for the operator.
+- Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.

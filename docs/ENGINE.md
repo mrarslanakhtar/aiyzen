@@ -191,7 +191,16 @@ Impact Part 3 adds only the framework consequences the finding supports: privacy
 
 Voice: neutral, humanized, active, concrete. No emojis, no em dashes, no arrows, no decorative symbols. No paragraph over six sentences in the backbone sections.
 
-## 7. Checkpoints and stop conditions
+## 7. Operator handoff
+
+The agent drafts. The operator files.
+
+- The agent never submits a report, sends an email or message, posts a public comment, or shares a report link.
+- It prepares the package, the platform fields, the recipient list and the exact message, then stops at READY_FOR_OPERATOR_REVIEW.
+- If a skill says submit, send or share, read it as prepare for the operator.
+- Test actions defined by a skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
+
+## 8. Checkpoints and stop conditions
 
 Checkpoint when:
 
@@ -203,7 +212,7 @@ Checkpoint when:
 
 A checkpoint is not a completed engagement. Resume from `state/campaign.json`; never restart from zero unless the state is corrupt, and never delete evidence to restart clean.
 
-## 8. Exit codes
+## 9. Exit codes
 
 | Script | Code | Meaning |
 |---|---|---|

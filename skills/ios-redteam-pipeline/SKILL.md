@@ -55,6 +55,12 @@ API hosts -> `asset-harvest`; endpoints -> `js-endpoint-mining` and `expansion-l
 - A pattern match, a status code or a single observation is a lead, not a finding.
 - Record capability, not suspicion: what can this identity read, write or spend?
 - A dead end without the killing request is an unfinished test.
+
+### FILING RULE (hard)
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If this file says submit, send or share, read it as prepare for the operator. Test actions such as registration or receiving mail in a mailbox you control are not filing.
 <!-- arsenal-aggressive-overlay:end -->
 
 <!-- upstream-body:start -->
@@ -336,6 +342,6 @@ pip install --break-system-packages frida-tools objection iphone_backup_decrypt
   algorithm-confusion and mass-assignment testing there.
 - **`evidence-hygiene`** — extracted Keychain items and secrets need redaction before report
   inclusion.
-- **`osint-footprint`** — App Store developer-page enumeration is part of the broader org recon
+- **`offensive-osint`** — App Store developer-page enumeration is part of the broader org recon
   graph; pair with certificate-transparency lookups for the same brand.
 <!-- upstream-body:end -->

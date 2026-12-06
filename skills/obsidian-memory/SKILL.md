@@ -90,3 +90,11 @@ Targets/<target>/Sessions/YYYY-MM-DD.md
 
 ## HANDOFF
 `campaign-autopilot` calls the sync after every audit. `report-director` reads the overview for the case narrative. A human operator reads the overview first. NotebookLM or another research tool may summarize external sources, but it is not the operational memory.
+
+## FILING RULE (hard)
+
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
+- If another section says submit, send or share, read it as prepare for the operator.
+- Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
