@@ -1,110 +1,207 @@
 ---
 name: js-endpoint-mining
-description: "Deep, recursive endpoint/parameter/secret mining from every JS bundle of every host with 14 tools (jsluice jsmine LinkFinder SecretFinder xnLinkFinder mantra JSA trufflehog gitleaks gitjacker git-dumper apkleaks noseyparker shhgit). Use when bundles exist and you must reach hidden APIs, admin routes, internal hosts, hardcoded credentials, exposed .git, APKs. Mine -> prove -> recurse into discovered APIs. 中文触发词：JS分析、接口挖掘、隐藏API、密钥泄露、源码泄露、.git"
-version: 2.0.0
+description: "Aggressive recursive mining of every JS bundle on every host: endpoints, route strings, parameters, GraphQL operations, websocket and cloud URLs, source maps, secrets with live verification, exposed .git and APKs. 14 tools. Mine, prove, then recurse into each discovered API root. Use when bundles exist and hidden APIs, admin routes or hardcoded credentials must be reached. 中文触发词：JS分析、接口挖掘、隐藏API、密钥泄露、源码泄露、.git"
+version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# js-endpoint-mining (v2 — mine, prove, recurse)
+# js-endpoint-mining (v3 — mine, prove, recurse)
 
 ## MISSION
-Turn every bundle into: (a) endpoint list, (b) parameter list, (c) verified credentials, (d) recovered source. Then **recurse**: every endpoint becomes an input to a deeper pass, every recovered source map becomes a new bundle to mine.
+Turn every bundle into five artifacts: endpoints, route families, parameters, GraphQL operations and verified credentials. Then recurse: every endpoint becomes a deeper enumeration root, every recovered source becomes a new bundle, every secret becomes a live capability or a documented dead end.
+
+## AGGRESSION DOCTRINE
+1. **Per bundle, four engines minimum** (jsluice + LinkFinder + jsmine + xnLinkFinder). One engine misses 30-50% of paths.
+2. **A string is a candidate; a response is evidence.** Every endpoint gets `status size hash content-type` before it is called real.
+3. **A secret is a lead until it answers an API.** Verify or downgrade; never report "possible key".
+4. **Repository check precedes mining** because a leaked `.git` is a total compromise in 30 seconds.
+5. **Recurse into roots:** `/api/`, `/internal/`, `/v2/`, `/graphql`, `/admin` are new hosts for enumeration purposes.
+6. **No early exit:** every bundle mined, every candidate probed in three auth states, every API root fuzzed, two passes with no new endpoint.
+7. **Bundles hide bundles:** chunks, workers, source maps and CSS references are inputs, not decoration.
 
 ## IRON RULES
-1. **Per bundle, three engines minimum** (jsluice + LinkFinder + jsmine). Single-engine mining misses 30-50% of paths.
-2. **Every endpoint gets proof** (`status size hash`) before it is called a finding.
-3. **A secret is a lead until verified.** Verify or downgrade. Never report "possible key".
-4. **`.git` check precedes all mining** (30 s, total compromise).
-5. **Recurse:** endpoints containing `/api/`, `/internal/`, `/v2/` are new roots — enumerate them like a new host.
-6. **No stop until** every bundle is mined, every candidate probed, and 2 consecutive passes add no new endpoint.
+1. Download each bundle once, hash it, and never re-fetch unless the hash changes.
+2. Normalize extracted strings before counting: absolute, relative, protocol-relative, template-literal fragments.
+3. Probe every candidate against every host that could serve it, not just the origin bundle host.
+4. Method matters: `GET` 404 with `POST` 200 is a finding, not a miss.
+5. Auth matters: replay the proof matrix as `anon`, `user` and `admin` where accounts exist.
+6. Secrets are verified against their issuing service; a format match alone is informational.
+7. Everything mined feeds `url-normalization` so duplicate work is not repeated downstream.
 
 ## DEPTH CONTRACT
-- **L2** bundle → **L3** endpoint → **L4** param/role → **L5** second-order (stored value rendered elsewhere, uploaded file parsed, webhook fetched).
-- Every endpoint family (`/api/admin/*`, `/internal/*`) is enumerated with its own wordlist, not just listed.
-- Exit: `$O/state/mine.tsv` shows each JS file `mined=done proved=done`, and pass growth <1%.
+- **L2** bundle → **L3** endpoint → **L4** parameter/role → **L5** second-order (stored value rendered elsewhere, uploaded file parsed, webhook fetched) → **L6** new API root or new host.
+- Every endpoint family (`/api/admin/*`, `/internal/*`, `/v2/*`) is enumerated with its own wordlist, not merely listed.
+- **Exhaustion:** `state/mine.tsv` shows every JS file `mined=done proved=done`, every root fuzzed, two passes with no new endpoint.
+- **Re-entry:** new bundle, new chunk, new source map, new host, new parameter, new API version.
 
 ## TOOL MAP (verified)
-| Tool | Command |
-|---|---|
-| jsluice | `jsluice urls f.js` / `jsluice secrets f.js` |
-| jsmine | `jsmine -u URL -o out.json` / `-f local.js` |
-| LinkFinder | `LinkFinder -i f.js -o cli` |
-| SecretFinder | `SecretFinder -i f.js -o cli` |
-| xnLinkFinder | `xnLinkFinder -i https://H -sf H -o cli -d 1` (**-sf required**) |
-| mantra | `mantra https://H/app.js -s` |
-| JSA | `JSA -v -f https://H/app.js` (TTY) |
-| trufflehog | `trufflehog filesystem . --only-verified` |
-| gitleaks | `gitleaks detect -s . -v` |
-| gitjacker | `gitjacker https://H -o out` |
-| git-dumper | `git-dumper https://H/.git out` |
-| apkleaks | `apkleaks -f app.apk -o out.txt` |
-| noseyparker | `noseyparker scan . && noseyparker report` |
-| shhgit | `shhgit -config-path .` |
+| Tool | Command | Output |
+|---|---|---|
+| jsluice | `jsluice urls f.js` / `jsluice secrets f.js` | paths, secrets |
+| jsmine | `jsmine -f local.js -o out.json` / `jsmine -u URL -o out.json` | structured findings |
+| LinkFinder | `LinkFinder -i f.js -o cli` | relative paths |
+| SecretFinder | `SecretFinder -i f.js -o cli` | secret patterns |
+| xnLinkFinder | `xnLinkFinder -i https://H -sf H -o cli -d 1` | deep links |
+| mantra | `mantra https://H/app.js -s` | secrets/endpoints |
+| JSA | `JSA -v -f https://H/app.js` (TTY) | unpacked JS |
+| trufflehog | `trufflehog filesystem . --only-verified` | verified secrets |
+| gitleaks | `gitleaks detect -s . -v` | repo secrets |
+| gitjacker | `gitjacker https://H -o out` | repo dump |
+| git-dumper | `git-dumper https://H/.git out` | repo dump |
+| apkleaks | `apkleaks -f app.apk -o out.txt` | mobile strings |
+| noseyparker | `noseyparker scan . && noseyparker report` | corpus secrets |
+| shhgit | `shhgit -config-path .` | repo secrets |
 
 ## PIPELINE
 ```bash
-D=target.tld; O=~/recon/$D; mkdir -p $O/mine $O/state
-# 0 repository check on EVERY host
+D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/mine" "$O/state"
+
+# 0 repository check on EVERY host, parallel track from here on
 while read -r H; do
-  code=$(curl -sk -o /dev/null -w '%{http_code}' "https://$H/.git/HEAD")
-  [ "$code" = 200 ] && echo "$H git-exposed" | tee -a $O/state/git.txt
-done < $O/hosts.txt
-# 1 download every bundle once
-while read -r u; do f=$O/mine/$(echo "$u"|md5sum|cut -c1-8).js; curl -skL "$u" -o "$f"; done < $O/urls/js.txt
-# 2 three-engine extraction
-for f in $O/mine/*.js; do
-  jsluice urls "$f"        >> $O/mine/raw.txt 2>/dev/null
-  LinkFinder -i "$f" -o cli >> $O/mine/raw.txt 2>/dev/null
+  [ -z "$H" ] && continue
+  code=$(curl -sk -o /dev/null -m 8 -w '%{http_code}' "https://$H/.git/HEAD")
+  [ "$code" = "200" ] && echo "$H git-exposed" | tee -a "$O/state/git.txt"
+done < "$O/hosts.txt"
+
+# 1 download every bundle once, keyed by content hash
+while read -r u; do
+  [ -z "$u" ] && continue
+  f="$O/mine/$(echo "$u" | md5sum | cut -c1-8).js"
+  [ -s "$f" ] || curl -skL --max-time 30 "$u" -o "$f"
+done < "$O/urls/js.txt"
+
+# 2 multi-engine extraction
+: > "$O/mine/raw.txt"
+for f in "$O"/mine/*.js; do
+  [ -s "$f" ] || continue
+  jsluice urls "$f" >> "$O/mine/raw.txt" 2>/dev/null
+  jsluice secrets "$f" >> "$O/mine/secrets.raw" 2>/dev/null
+  LinkFinder -i "$f" -o cli >> "$O/mine/raw.txt" 2>/dev/null
   jsmine -f "$f" -o "$f.json" >/dev/null 2>&1
 done
-jq -r '.findings[]?.value' $O/mine/*.json 2>/dev/null >> $O/mine/raw.txt
-sort -u $O/mine/raw.txt | grep -E '^(/|https?://)' > $O/mine/urls.txt
-# 3 secrets (corpus-wide, two engines)
-cat $O/mine/*.js > $O/mine/all.js
-noseyparker scan $O/mine >/dev/null && noseyparker report
-SecretFinder -i $O/mine/all.js -o cli
-# 4 repos/APKs when present
-for H in $(cut -d' ' -f1 $O/state/git.txt 2>/dev/null); do gitjacker "https://$H" -o $O/mine/git_$H; done
-gitleaks detect -s $O/mine -v; trufflehog filesystem $O/mine --only-verified
-# 5 proof for every candidate (this is the only evidence)
+jq -r '.findings[]?.value' "$O"/mine/*.json 2>/dev/null >> "$O/mine/raw.txt"
+sort -u "$O/mine/raw.txt" | grep -E '^(/|https?://|wss?://)' > "$O/mine/urls.txt"
+
+# 3 route strings, params, graphql ops, cloud endpoints
+cat "$O"/mine/*.js 2>/dev/null > "$O/mine/all.js"
+grep -oE '"/[a-zA-Z0-9_./{}$:-]{2,}"' "$O/mine/all.js" | tr -d '"' | sort -u >> "$O/mine/urls.txt"
+grep -oE '[?&][a-zA-Z0-9_]{2,}=' "$O/mine/all.js" | tr -d '?&=' | sort -u > "$O/mine/params.txt"
+grep -oE '(query|mutation)[[:space:]]+[A-Za-z0-9_]+' "$O/mine/all.js" | sort -u > "$O/mine/graphql_ops.txt"
+grep -oE '(https?|wss?)://[^"'"'"' <>]+' "$O/mine/all.js" | sort -u > "$O/mine/external.txt"
+
+# 4 secrets: corpus-wide engines
+noseyparker scan "$O/mine" --datastore "$O/mine/np.db" >/dev/null 2>&1
+noseyparker report --datastore "$O/mine/np.db" > "$O/mine/secrets.txt" 2>/dev/null
+trufflehog filesystem "$O/mine" --only-verified >> "$O/mine/secrets.txt" 2>/dev/null
+gitleaks detect -s "$O/mine" -v >> "$O/mine/secrets.txt" 2>/dev/null
+
+# 5 proof matrix: GET/POST/OPTIONS x hosts x auth states (where available)
+: > "$O/mine/proof.tsv"
 while read -r p; do
-  for base in https://$D $(head -3 $O/hosts.txt | sed 's|^|https://|'); do
-    printf '%s %s\n' "$base$p" "$(curl -sk -o /dev/null -w '%{http_code} %{size_download} %{content_type}' "$base$p")"
+  [ -z "$p" ] && continue
+  case "$p" in /*) : ;; *) continue ;; esac
+  for base in "https://$D" $(head -5 "$O/hosts.txt" 2>/dev/null | sed 's|^|https://|'); do
+    for m in GET POST OPTIONS; do
+      out=$(curl -sk -m 10 -X "$m" -o /dev/null -w '%{http_code} %{size_download} %{content_type}' "$base$p")
+      printf '%s\t%s\t%s\t%s\n' "$m" "$base$p" "$out" "$(curl -sk -m 10 "$base$p" | md5sum | cut -c1-8)" >> "$O/mine/proof.tsv"
+    done
   done
-done < $O/mine/urls.txt > $O/mine/proof.txt
+done < "$O/mine/urls.txt"
+
+# 6 repos and APKs when present
+while read -r H; do
+  [ -z "$H" ] && continue
+  gitjacker "https://$H" -o "$O/mine/git_$H" >/dev/null 2>&1
+done < <(cut -d' ' -f1 "$O/state/git.txt" 2>/dev/null)
+find "$O/mine" -name '*.apk' -exec apkleaks -f {} -o {}.txt \; 2>/dev/null
 ```
+
+## SECRET VERIFICATION
+A secret is promoted only when it answers its issuing API. One command per class, output stored in `$O/mine/verified.tsv`.
+
+| Class | Verification |
+|---|---|
+| AWS | `aws sts get-caller-identity` with `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` |
+| GitHub | `curl -s -H "Authorization: token $T" https://api.github.com/user` |
+| GitLab | `curl -s -H "PRIVATE-TOKEN: $T" https://gitlab.com/api/v4/user` |
+| Slack | `curl -s -H "Authorization: Bearer $T" https://slack.com/api/auth.test` |
+| Stripe | `curl -s -u "$T:" https://api.stripe.com/v1/balance` |
+| SendGrid | `curl -s -H "Authorization: Bearer $T" https://api.sendgrid.com/v3/scopes` |
+| Google | `curl -s "https://www.googleapis.com/oauth2/v1/tokeninfo?access_token=$T"` |
+| Twilio | `curl -s -u "$SID:$T" "https://api.twilio.com/2010-04-01/Accounts/$SID.json"` |
+| JWT | `cut -d. -f2 \| base64 -d 2>/dev/null \| jq .` (check `exp`, `aud`, `role`) |
+| Firebase | `curl -s "https://identitytoolkit.googleapis.com/v1/projects?key=$T"` |
+
+Verification mapping is a capability statement: what the key can read, write, or spend. A verified read-only key beats ten unverified format matches.
 
 ## RECURSION
 ```bash
-# endpoints that look like API roots -> deep enumeration
-grep -E '/(api|internal|admin|v[0-9]+)/' $O/mine/urls.txt | awk -F/ '{print "/"$2"/"$3"/"}' | sort -u > $O/state/api_roots.txt
+# API roots -> deep enumeration per family
+grep -E '/(api|internal|admin|v[0-9]+|graphql|rest)/' "$O/mine/urls.txt" 2>/dev/null \
+  | awk -F/ '{print "/"$2"/"$3"/"}' | sort -u > "$O/state/api_roots.txt"
 while read -r R; do
-  feroxbuster -u "https://$D$R" -w api_words.txt -d 2 -C 404 -o $O/mine/deep_$(echo $R|tr '/' '_').txt
-done < $O/state/api_roots.txt
-# recovered source maps -> re-mine (js-deobfuscation output)
-find $O/deob -name '*.js' 2>/dev/null -exec jsluice urls {} \; >> $O/mine/raw2.txt
+  [ -z "$R" ] && continue
+  feroxbuster -u "https://$D$R" -w api_words.txt -d 2 -C 404 -o "$O/mine/deep_$(echo "$R" | tr '/' '_').txt" 2>/dev/null
+done < "$O/state/api_roots.txt"
+
+# GraphQL: introspect, then mine operations for arguments
+curl -sk -X POST "https://$D/graphql" -H 'Content-Type: application/json' \
+  --data '{"query":"{__schema{types{name fields{name args{name type{name kind}}}}}}"}' > "$O/mine/graphql_schema.json" 2>/dev/null
+
+# recovered source maps are new bundles -> re-mine
+find "$O/deob" -name '*.js' -type f 2>/dev/null -exec jsluice urls {} \; >> "$O/mine/raw2.txt"
+sort -u "$O/mine/raw2.txt" | grep -E '^(/|https?://)' >> "$O/mine/urls.txt"
+
+# chunk graph: strings that look like hashed bundles
+grep -oE '[a-zA-Z0-9_-]{6,}\.(js|mjs)' "$O/mine/all.js" 2>/dev/null | sort -u > "$O/state/chunks.txt"
 ```
 
-## GATES
-- **A:** 3 engines return identical lists → extraction saturated; switch budget to proof + param discovery.
-- **B:** 200 + identical body across unrelated paths → catch-all router; require JSON content-type or body diff.
-- **C:** recovered `.git` → stop JS work; the repo usually holds CI secrets, env files, test creds.
-- **D:** secret in 2+ bundles but `--only-verified` fails → public key/analytics id; demote to informational.
-- **E:** zero verified findings after full pass → mandatory pivots: parameter fuzzing on proofed endpoints, auth-state diff (anon vs user), second host from `hosts.txt`, mobile APK if in scope.
+## DECISION GATES (routing, never stopping)
+| Gate | Signal | Action |
+|---|---|---|
+| A | three engines return identical lists | extraction saturated; shift budget to proof matrix + params + auth diff |
+| B | 200 with identical body on unrelated paths | catch-all router; require JSON content-type or body diff |
+| C | `.git` recovered | clone and mine history in parallel; JS mining continues |
+| D | secret matches format but verification fails | demote to informational, keep in `secrets.raw` for pattern re-use |
+| E | secret verifies | record capability, then replay it against every host and API root |
+| F | endpoint 404 on GET but 200 on POST | method-specific route; add to fuzz matrix with the working method |
+| G | endpoint differs anon vs user vs admin | authorization surface; queue IDOR/authz tests with the exact diff |
+| H | zero verified findings after full pass | pivot: parameter fuzz, auth diff, sibling host, mobile APK, source recovery |
+| I | two passes add no endpoint | hand off; keep re-entry armed for new bundles/hosts |
+
+## FORCED PIVOTS (when mining looks empty)
+1. **Parameter fuzzing** on every proofed endpoint using `mine/params.txt` as the seed.
+2. **Auth diff:** same endpoint with two accounts; body size and field differences are leads.
+3. **Sibling hosts:** replay the endpoint list against every host, not just the bundle origin.
+4. **Version drift:** swap `/v1` ↔ `/v2` ↔ `/v3`; old versions often lack new auth checks.
+5. **Mobile parity:** APK strings frequently expose endpoints removed from web bundles.
+6. **Source recovery:** a source map turns minified strings into named routes and env keys.
+7. **GraphQL:** introspect, then test every mutation with a low-priv token and cross-tenant ids.
+8. **Cloud URLs:** S3/GCS/Firebase endpoints from bundles are data stores, not links.
 
 ## PITFALLS (measured)
 - `xnLinkFinder` refuses to run without `-sf`.
-- `JSA` uses stdin when not a TTY — `-f` is ignored in pipes; run under a TTY or pipe the JS list.
+- `JSA` uses stdin when not a TTY; `-f` is ignored in pipes.
 - `jsmine` uses `--help` (not `-h`); output is JSON only with `-o`.
-- `SecretFinder` on a 5 MB combined file is slow — split per host.
-- `gitleaks detect -s` on huge dirs is minutes; scope to `$O/mine`.
+- `SecretFinder` is slow on a 5 MB combined file; split per host.
+- `gitleaks detect -s` scans history only in a git repo; bare dumps need `--no-git`.
+- Template-literal paths (`/api/${v}/users`) must be normalized before fuzzing.
+- Proof by status alone is weak; hash and content-type separate routers from endpoints.
 
 ## OUTPUT
 ```
-$O/mine/urls.txt   candidate endpoints
-$O/mine/proof.txt  URL status size type   <- evidence
-$O/mine/all.js     combined corpus for secret engines
-$O/state/api_roots.txt deep-enumeration frontier
+$O/mine/urls.txt        candidate endpoints + route strings
+$O/mine/proof.tsv       method URL status size type hash
+$O/mine/params.txt      parameter surface
+$O/mine/secrets.txt     raw secret hits
+$O/mine/verified.tsv    verified secret + capability
+$O/mine/graphql_ops.txt named operations
+$O/mine/external.txt    external/cloud/socket URLs
+$O/state/api_roots.txt  deep-enumeration frontier
+$O/state/git.txt        hosts with exposed .git
 ```
+
+## HANDOFF
+Endpoints → `url-normalization` then fuzzing; parameters → injection skills; verified secrets → `info-disclosure` blast-radius; source maps → `js-deobfuscation`; exposed repos → credential testing; API roots → `expansion-loop` matrix. Every new endpoint re-enters this skill through `mine/raw2.txt`.

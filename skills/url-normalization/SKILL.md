@@ -1,72 +1,166 @@
 ---
 name: url-normalization
-description: "Dedupe and canonicalize harvested URL sets with 4 tools (uro anew qsreplace unfurl) at every recursion round, with coverage accounting: duplicates are multiplied request budget and fake findings. Use before any fuzzing, parameter discovery, param-stamping for injection, or reporting, and after each new crawl/archive pass. 中文触发词：URL去重、去参、URL规范化、参数替换、覆盖率"
-version: 2.0.0
+description: "Aggressive URL canonicalization and parameter-surface mapping at every recursion round: role split, socket preservation, parameter typing, path templating, injectable-parameter queue, duplicate-budget accounting and growth ledgers. 4 tools. Use before any fuzzing, parameter discovery or reporting, and after every harvest pass. 中文触发词：URL去重、去参、URL规范化、参数替换、覆盖率"
+version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# url-normalization (v2 — canonicalize at every round)
+# url-normalization (v3 — canonicalize every round)
 
 ## MISSION
-Keep one canonical URL corpus whose size is honest, so depth work is measured in real requests, not duplicates. Produce the parameter surface map that deeper skills mine.
+Keep one canonical URL corpus whose size is honest, so depth work is measured in real requests rather than duplicates, and produce the parameter and path surface that deeper skills mine. Normalization is not cleanup; it is attack-surface compression.
+
+## AGGRESSION DOCTRINE
+1. **`uro` after every harvest pass**, not once at the end.
+2. **`anew` preserves first-seen order**; `sort -u` destroys scan-time correlation. Choose deliberately.
+3. **Never overwrite the pristine list** with `qsreplace`.
+4. **Reduction is a signal:** >90% collapse means the crawl saw one template; go back and crawl deeper.
+5. **Sockets and non-HTTP schemes are first-class**, not discarded by `http` filters.
+6. **Split by role, method and host**, then dedupe within each role; a global dedupe hides API routes behind navigation duplicates.
+7. **No skip:** a small change still runs the full split, because role counts are the coverage signal.
 
 ## IRON RULES
-1. **`uro` after every harvest pass**, not once at the end.
-2. **`anew` preserves first-seen order**; `sort -u` destroys scan-time correlation.
-3. **Never overwrite the pristine list** with `qsreplace`.
-4. **Reduction is a signal:** >90% collapse means the crawl saw one template — go back and crawl deeper.
-5. **No stop:** re-run after every new host batch; track `urls.total` growth per round.
+1. One pristine append-only list (`all.txt`); every derived list is disposable and regenerable.
+2. Keep `clean`, `api`, `js`, `ws`, `upload`, `auth` and `graphql` corpora separate.
+3. Parameter names are extracted per role; an API parameter and a marketing parameter are not the same surface.
+4. Path dynamic segments are templated (`/users/123` → `/users/{id}`) before dedupe, never after.
+5. Numeric, UUID, slug and base64 segments get different placeholders; they imply different fuzz strategies.
+6. Every round appends a coverage row; growth is read from the ledger, not guessed.
+7. A parameter is only "untested" until it is stamped into the injection queue; then it is a task.
 
 ## DEPTH CONTRACT
-- Canonicalization is per **role** of URL: navigation, API, asset, websocket (`ws://`/`wss://` must be split out and kept).
-- Keep separate corpora: `clean.txt` (test), `js.txt` (mine), `api.txt` (fuzz deep), `ws.txt` (socket testing).
-- Exit: two consecutive rounds where `|clean(n+1)| - |clean(n)| < 1%`.
+- Canonicalization runs per **role**: navigation, API, asset, websocket, upload, auth, graphql, static-doc.
+- **Exhaustion:** two consecutive rounds where `|clean(n+1)| - |clean(n)| < 1%` **and** every role list regenerated **and** every new parameter enqueued.
+- **Re-entry:** new host batch, new crawl pass, new API version, new websocket, new parameter discovered by any skill.
+- **Coverage accounting:** `total = unique + duplicates + role-overlap`; report the number so budget claims are honest.
 
 ## TOOL MAP (verified)
-| Tool | Command |
-|---|---|
-| uro | `uro -i all.txt -o clean.txt` / `cat u \| uro` |
-| anew | `cat new.txt \| anew all.txt` / `-c` counts |
-| qsreplace | `cat u \| qsreplace 'FUZZ'` / `-a` appends |
-| unfurl | `cat u \| unfurl keys\|values\|domains\|paths\|'format %d%p'` |
+| Tool | Command | Use |
+|---|---|---|
+| uro | `uro -i all.txt -o clean.txt` / `cat u \| uro` | dedupe |
+| anew | `cat new.txt \| anew all.txt` / `-c` counts | append-only union |
+| qsreplace | `cat u \| qsreplace 'FUZZ'` / `-a` appends | param stamping |
+| unfurl | `cat u \| unfurl keys\|values\|domains\|paths\|'format %d%p'` | surface extraction |
 
 ## PIPELINE
 ```bash
-O=~/recon/target.tld
-cat $O/urls/*.crawl $O/urls/*.arch | anew $O/urls/all.txt
-uro -i $O/urls/all.txt -o $O/urls/clean.txt
-# split by role (do not lose sockets)
-grep -Ei '\.js(\?|$)' $O/urls/clean.txt | sort -u > $O/urls/js.txt
-grep -Ei '/api/|/v[0-9]+/|/graphql|/rest/' $O/urls/clean.txt | sort -u > $O/urls/api.txt
-grep -Ei '^wss?://' $O/urls/clean.txt | sort -u > $O/urls/ws.txt
-unfurl keys < $O/urls/clean.txt | sort -u > $O/state/params.txt
-# coverage accounting
-printf '%s total=%s clean=%s js=%s api=%s ws=%s\n' "$(date -Is)" \
-  "$(wc -l < $O/urls/all.txt)" "$(wc -l < $O/urls/clean.txt)" \
-  "$(wc -l < $O/urls/js.txt)" "$(wc -l < $O/urls/api.txt)" "$(wc -l < $O/urls/ws.txt)" \
-  | tee -a $O/state/coverage.tsv
+D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/urls" "$O/state"
+
+# 1 append-only union from every producer
+cat "$O"/urls/*.crawl "$O"/urls/*.arch "$O"/urls/*.ferox "$O"/urls/*.meta 2>/dev/null | anew "$O/urls/all.txt" >/dev/null
+
+# 2 canonical set
+uro -i "$O/urls/all.txt" -o "$O/urls/clean.txt" 2>/dev/null
+
+# 3 role split (nothing is thrown away)
+grep -Ei '\.(js|mjs|jsx|ts)(\?|$)' "$O/urls/clean.txt" | sort -u > "$O/urls/js.txt"
+grep -Ei '/api/|/v[0-9]+/|/rest/|/graphql' "$O/urls/clean.txt" | sort -u > "$O/urls/api.txt"
+grep -Ei '^wss?://' "$O/urls/clean.txt" | sort -u > "$O/urls/ws.txt"
+grep -Ei '/(upload|import|attach|avatar|file)' "$O/urls/clean.txt" | sort -u > "$O/urls/upload.txt"
+grep -Ei '/(login|signin|signup|register|auth|oauth|sso|password|reset|verify)' "$O/urls/clean.txt" | sort -u > "$O/urls/auth.txt"
+grep -Ei '/graphql' "$O/urls/clean.txt" | sort -u > "$O/urls/graphql.txt"
+
+# 4 parameter surface, split by role
+unfurl keys < "$O/urls/clean.txt" 2>/dev/null | sort -u > "$O/state/params.txt"
+unfurl keys < "$O/urls/api.txt" 2>/dev/null | sort -u > "$O/state/params_api.txt"
+unfurl values < "$O/urls/clean.txt" 2>/dev/null | sort -u > "$O/state/values.txt"
+
+# 5 path templating: collapse dynamic segments before counting
+sed -E 's#/[0-9]{2,}#/{num}#g; s#/[0-9a-f]{8}-[0-9a-f-]{27}#/{uuid}#g; s#/[A-Za-z0-9_-]{20,}#/{token}#g' \
+  "$O/urls/clean.txt" 2>/dev/null | sort -u > "$O/state/paths_templated.txt"
+
+# 6 parameter typing: infer type from observed values
+while read -r u; do
+  [ -z "$u" ] && continue
+  q=${u#*\?}; [ "$q" = "$u" ] && continue
+  echo "$q" | tr '&' '\n' | while IFS='=' read -r k v; do
+    [ -z "$k" ] && continue
+    case "$v" in
+      ''|*[!0-9]*) t=string ;;
+      *) t=number ;;
+    esac
+    printf '%s\t%s\t%s\n' "$k" "$t" "$v" >> "$O/state/param_types.tsv"
+  done
+done < "$O/urls/clean.txt" 2>/dev/null
+
+# 7 injection queue: every parameter stamped on its own URL sample
+while read -r k; do
+  [ -z "$k" ] && continue
+  grep -iE "[?&]$k=" "$O/urls/clean.txt" 2>/dev/null | head -1 | qsreplace 'FUZZ' >> "$O/state/inject_queue.txt"
+done < "$O/state/params.txt"
+
+# 8 coverage row
+printf '%s\ttotal=%s\tclean=%s\tjs=%s\tapi=%s\tws=%s\tparams=%s\n' "$(date -Is)" \
+  "$(wc -l < "$O/urls/all.txt")" "$(wc -l < "$O/urls/clean.txt")" "$(wc -l < "$O/urls/js.txt")" \
+  "$(wc -l < "$O/urls/api.txt")" "$(wc -l < "$O/urls/ws.txt")" "$(wc -l < "$O/state/params.txt")" \
+  >> "$O/state/coverage.tsv"
 ```
 
-## GATES
-- **A:** reduction <5% → already canonical; skip.
-- **B:** reduction >90% → template crawl; return to `url-js-harvest` with `-jc`.
-- **C:** `params.txt` = 3 params on every URL → single-endpoint app; parameter mining pointless, go to auth/logic.
-- **D:** `ws.txt` non-empty → sockets are untested by every other skill; queue `hunt-websocket` style checks (Origin, per-message auth).
+## RECURSION
+```bash
+# after every new harvest pass: union, re-canonicalize, diff, recount
+prev=$(wc -l < "$O/urls/clean.txt" 2>/dev/null || echo 0)
+uro -i "$O/urls/all.txt" -o "$O/urls/clean.new" 2>/dev/null
+cur=$(wc -l < "$O/urls/clean.new" 2>/dev/null || echo 0)
+mv "$O/urls/clean.new" "$O/urls/clean.txt"
+printf '%s\tprev=%s\tcur=%s\tdelta=%s\n' "$(date -Is)" "$prev" "$cur" "$((cur - prev))" >> "$O/state/growth.tsv"
+
+# dynamic path families -> family fuzz roots
+unfurl paths < "$O/urls/clean.txt" 2>/dev/null | awk -F/ 'NF>2{print "/"$2"/"$3"/"}' | sort -u > "$O/state/families.txt"
+
+# path templating catches parameterized routes that plain dedupe keeps apart
+grep -E '/[0-9]{2,}/|/[0-9a-f-]{30,}' "$O/urls/clean.txt" 2>/dev/null | wc -l >> "$O/state/dynamic_paths.count"
+```
+
+## DECISION GATES (routing, never stopping)
+| Gate | Signal | Action |
+|---|---|---|
+| A | reduction <5% on first run | corpus already canonical; continue the full role split and param typing |
+| B | reduction >90% | single-template crawl; return to `url-js-harvest` with `-jc` and alternate ports |
+| C | params = 3 on every URL | single-endpoint app; parameter mining is low yield, pivot to auth/logic |
+| D | `ws.txt` non-empty | sockets are untested everywhere else; queue Origin + per-message auth |
+| E | param type is numeric or UUID | IDOR candidate; enqueue object substitution, not just injection |
+| F | repeated values across users/objects | token/identifier surface; sample and compare across identities |
+| G | path template count grows | new route family; fuzz that family specifically |
+| H | delta <1% two rounds and all roles regenerated | hand off canonical corpora; keep re-entry armed |
+
+## FORCED PIVOTS (when the corpus looks flat)
+1. **Alternate schemes:** repeat on `http://` and on websocket URLs.
+2. **Method variants:** same path, `POST`/`PUT`/`PATCH` bodies from JS mining.
+3. **Header surface:** `X-*`, `Accept`, `Content-Type` and version headers from bundles.
+4. **Body parameters:** JSON keys from JS that never appear in query strings.
+5. **Path parameters:** templated segments become fuzz positions (`/users/FUZZ`).
+6. **GraphQL arguments:** operation arguments are parameters even without query strings.
+7. **Cookies and tokens:** names found in JS are injectable surface too.
+8. **Encoded duplicates:** `%2f`, `%00`, case variants and trailing dots often bypass dedupe and routing.
 
 ## PITFALLS (measured)
-- `uro` is offline and idempotent — safe in loops, will never invent URLs.
+- `uro` is offline and idempotent; safe in loops, never invents URLs.
 - `qsreplace` mangles already-encoded values; diff 5 lines before mass use.
-- `unfurl` stdin only.
-- Sorting after `anew` loses first-seen ordering — choose deliberately.
+- `unfurl` is stdin-only.
+- Sorting after `anew` loses first-seen order; choose deliberately.
+- `grep -i` on paths collapses case-sensitive routes; use case-sensitive counts for API paths.
+- Dynamic-segment templating must run before dedupe, otherwise `/users/1` and `/users/2` look unique.
 
 ## OUTPUT
 ```
-$O/urls/clean.txt   canonical test corpus
-$O/urls/api.txt     API-only corpus (deep fuzz target)
-$O/urls/js.txt      bundle corpus
-$O/urls/ws.txt      socket corpus
-$O/state/params.txt parameter surface
-$O/state/coverage.tsv per-round growth
+$O/urls/all.txt              append-only pristine union
+$O/urls/clean.txt            canonical test corpus
+$O/urls/api.txt              API corpus
+$O/urls/js.txt               bundle corpus
+$O/urls/ws.txt               socket corpus
+$O/urls/auth.txt             auth surface
+$O/urls/upload.txt           upload surface
+$O/urls/graphql.txt          graphql surface
+$O/state/params.txt          parameter surface
+$O/state/params_api.txt      API-only parameters
+$O/state/param_types.tsv     name, inferred type, sample
+$O/state/inject_queue.txt    FUZZ-stamped URLs
+$O/state/families.txt        path families
+$O/state/coverage.tsv        per-round accounting
 ```
+
+## HANDOFF
+`clean.txt` → crawl/fuzz; `api.txt` → `expansion-loop` matrix; `js.txt` → mining; `ws.txt` → websocket tests; `inject_queue.txt` → injection skills; `param_types.tsv` → IDOR and business-logic candidates.

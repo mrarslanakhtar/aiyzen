@@ -1,105 +1,198 @@
 ---
 name: osint-footprint
-description: "Company, personnel and breach/darkweb footprint: domains, emails, usernames, employees, leaked credentials, social accounts. Tools: theHarvester, spiderfoot, maigret, ghunt, holehe, h8mail, social-analyzer, blackbird, sherlock, socialscan, nexfil, instaloader, censys, photon, metagoofil, recon-ng, exiftool, usufy/mailfy/searchfy/phonefy (+ breach APIs). Use to expand scope (hosts derived from OSINT), find valid usernames/emails for auth testing, and locate leaked credentials tied to the target. 中文触发词：OSINT、情报收集、员工信息、邮箱枚举、泄露密码、暗网、社交媒体"
-version: 2.1.0
+description: "Aggressive company, personnel and breach footprint: subsidiary and domain graph, email-pattern discovery, employee and username enumeration, document metadata, code-repo and cloud leakage, breach corpora and single-attempt credential validation. 18 tools. Turns a company name into hosts, identities, login identifiers and usable credentials. 中文触发词：OSINT、情报收集、员工信息、邮箱枚举、泄露密码、暗网、社交媒体"
+version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# osint-footprint
+# osint-footprint (v3 — identity graph, not a people list)
 
 ## MISSION
-Convert a company name into: hosts, employee identities, valid login identifiers, and leaked credentials — all attributed to the target, all usable by later skills.
+Convert a company name into a defensible identity graph: domains, subsidiaries, hosts, employees, email patterns, usernames, accounts, documents and leaked credentials, each attributed to the target and each usable by a later skill. OSINT is scope expansion and authentication surface, not trivia collection.
+
+## AGGRESSION DOCTRINE
+1. **Attribution before action.** Every artifact ties to the target by domain, MX, ASN, certificate, document or employee list. Unattributed data is noise and a legal risk.
+2. **Email patterns are discovered, then generated.** Two real addresses reveal the pattern; the pattern produces the census.
+3. **Every username is a pivot:** username → email → account → breach → valid login.
+4. **Documents leak more than people:** metadata names authors, software, internal paths, printers and org structure.
+5. **Code and cloud are OSINT.** Public repos, package names, bucket names and CI files reveal infrastructure faster than social media.
+6. **No early exit:** every discovered identity is `accounts=checked`, `breach=checked`, `pattern=tested`; two passes with no new identity.
+7. **Credentials are tested once per account, lockout-aware.** A locked account is a finding too.
 
 ## IRON RULES
-1. **Attribution before action.** Every artifact must tie to the target (domain, MX, ASN, employee list). Unattributed data is noise and a legal risk.
-2. **Emails are for auth testing only** (registration, reset, username enumeration) — never for spam/phishing outside an approved social-engineering scope.
-3. **Leaked credentials must be tested against the target's own login** with a single attempt per account, respecting lockout policy.
-4. **Dark web = breach corpus via APIs** (HIBP/IntelX/DeHashed keys), not illegal marketplace crawling. If no key, document the gap.
-5. **Recurse:** every employee username feeds `maigret`/`sherlock`; every discovered host feeds `asset-harvest`.
+1. Emails are for auth testing only (registration, reset, username enumeration), never for unsolicited mail outside approved scope.
+2. Leaked credentials are tested against the target's own login with a single attempt per account, respecting lockout policy.
+3. Dark web means breach corpus via APIs (HIBP/IntelX/DeHashed), not marketplace crawling. No key means a documented gap, not "no leaks".
+4. Every profile claim needs two independent signals or it is a maybe.
+5. Every OSINT-derived host enters `hosts.txt` and `host-coverage`.
+6. Every identity gets a confidence score and a provenance row.
+7. Personal data is redacted in notes; only the minimum sample is retained.
 
 ## DEPTH CONTRACT
-- **L1** org → **L2** domains + MX/ASN → **L3** emails/usernames → **L4** accounts on services (ghunt/holehe) → **L5** leaked credentials → **L6** valid session on target.
-- Exit: every discovered identity has `accounts=checked`, `breach=checked`, and every host derived from OSINT is in `hosts.txt`.
+- **L1** org → **L2** domains + subsidiaries + MX/NS/ASN → **L3** emails + patterns → **L4** employees + usernames → **L5** accounts on services → **L6** leaked credentials → **L7** valid session or working login on the target.
+- **Exhaustion:** every identity has `accounts`, `breach`, `pattern`, `host` status; every derived host is in `hosts.txt`; two passes with no new identity or host.
+- **Re-entry:** new employee, new email, new domain, new document, new repo, new breach hit, new host.
 
 ## TOOL MAP (verified)
 | Tool | Command | Output |
 |---|---|---|
 | theHarvester | `theHarvester -d D -b all -l 500 -f out` | hosts, emails, IPs |
-| spiderfoot | `spiderfoot -s D -t DOMAIN_NAME -u all -o json -q` | full OSINT graph |
+| spiderfoot | `spiderfoot -s D -t DOMAIN_NAME -u all -o json -q` | OSINT graph |
 | maigret | `maigret USER -a --with-domains --folderoutput out/` | accounts + domains |
-| ghunt | `ghunt email user@gmail.com` (after `ghunt login`) | Google account intel |
-| holehe | `holehe EMAIL --only-used -C` | services where email is registered |
-| h8mail | `h8mail -t EMAIL -c config.ini` | breach hits (needs API keys) |
+| ghunt | `ghunt email user@gmail.com` (after `ghunt login`) | Google intel |
+| holehe | `holehe EMAIL --only-used -C` | registered services |
+| h8mail | `h8mail -t EMAIL -c config.ini` | breach hits |
 | social-analyzer | `social-analyzer --username U --metadata --output json` | 900+ sites |
-| blackbird | `blackbird -u USER --csv` / `-e EMAIL --pdf` | accounts + reports |
-| breach APIs | `curl -s -H "hibp-api-key: $KEY" https://haveibeenpwned.com/api/v3/breachedaccount/$EMAIL` | breach names |
-
-| socialscan | `socialscan user@mail.com` / `socialscan USER` | email/username availability (uses API checks) |
-| nexfil | `nexfil -u USER -f out.txt` | username across ~350 sites |
-| instaloader | `instaloader PROFILE --no-pictures` | Instagram public profile metadata |
-| censys | `censys config` then `censys search 'services.http.response.headers: ...'` | Censys host/cert intel (needs API key) |
-| photon | `photon -u https://D -l 2 -o out/` | OSINT crawler: emails, keys, endpoints, DNS |
-| metagoofil | `metagoofil -d D -f links.txt -l 50` | public documents + metadata |
-| recon-ng | `recon-ng -w proj -r script.rc` | module framework (API-key driven) |
-| exiftool | `exiftool FILE` | document/image metadata (author, GPS, software) |
-| usufy | `usufy.py -n USER` | username -> profiles (OSRFramework) |
-| mailfy | `mailfy.py -n USER` | email-shape guessing from username |
-| searchfy | `searchfy.py -q "query"` | dork-style search across engines |
-| phonefy | `phonefy.py -n +91XXXXXXXXXX` | phone number footprint |
+| blackbird | `blackbird -u USER --csv` / `-e EMAIL --pdf` | accounts |
+| sherlock | `sherlock USER -o out.txt --print-found` | accounts |
+| nexfil | `nexfil -u USER -f out.txt` | accounts |
+| socialscan | `socialscan user@mail.com` / `socialscan USER` | availability |
+| instaloader | `instaloader PROFILE --no-pictures` | Instagram metadata |
+| censys | `censys search 'services.http.response.headers: ...'` | host/cert intel |
+| photon | `photon -u https://D -l 2 -o out/` | crawler: emails, keys |
+| metagoofil | `metagoofil -d D -f links.txt -l 50` | documents |
+| exiftool | `exiftool FILE` | document metadata |
+| recon-ng | `recon-ng -w proj -r script.rc` | module framework |
+| phonefy | `phonefy.py -n +91XXXXXXXXXX` | phone footprint |
+| usufy | `usufy.py -n USER` | username profiles |
+| mailfy | `mailfy.py -n USER` | email-shape guesses |
 
 ## PIPELINE
 ```bash
-D=target.tld; O=~/recon/$D; mkdir -p $O/osint
-# 1 org surface
-theHarvester -d $D -b all -l 500 -f $O/osint/harvester >/dev/null 2>&1
-jq -r '.[]?|select(.hosts)|.hosts[]?' $O/osint/harvester.json 2>/dev/null | sort -u >> $O/hosts.txt
-spiderfoot -s $D -t DOMAIN_NAME -u all -o json -q > $O/osint/sf.json 2>/dev/null
-# 2 identities
-grep -rhoE '[a-z0-9._%+-]+@'"$D" $O/osint/*.json 2>/dev/null | sort -u > $O/osint/emails.txt
-while read -r E; do holehe "$E" --only-used -C 2>/dev/null; done < $O/osint/emails.txt > $O/osint/holehe.txt
-while read -r E; do h8mail -t "$E" -c ~/.h8mail_config.ini 2>/dev/null; done < $O/osint/emails.txt > $O/osint/breach.txt
-# 3 usernames from emails
-cut -d@ -f1 $O/osint/emails.txt | sort -u > $O/osint/users.txt
+D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/osint" "$O/state"
+: > "$O/osint/emails.txt"; : > "$O/osint/users.txt"; : > "$O/state/identities.jsonl"
+
+# 1 org and domain surface
+theHarvester -d "$D" -b all -l 500 -f "$O/osint/harvester" >/dev/null 2>&1
+spiderfoot -s "$D" -t DOMAIN_NAME -u passive -o json -q > "$O/osint/sf.json" 2>/dev/null
+jq -r '.[]?|select(.hosts)|.hosts[]?' "$O/osint/harvester.json" 2>/dev/null | sort -u >> "$O/hosts.txt"
+
+# 2 domain graph: parent, subsidiaries, mail, DNS trust
+{
+  dig +short MX "$D"; dig +short NS "$D"; dig +short TXT "$D"
+  for ns in $(dig +short NS "$D"); do dig +short TXT "$D" @"$ns"; done
+} > "$O/state/domain_trust.txt" 2>/dev/null
+grep -oE 'include:[^ ]+' "$O/state/domain_trust.txt" | cut -d: -f2 | sort -u > "$O/state/spf_includes.txt"
+grep -oE 'rua=mailto:[^ ;]+' "$O/state/domain_trust.txt" | cut -d: -f2 | sort -u > "$O/state/dmarc_rua.txt"
+
+# 3 emails from harvest + crawler + documents
+grep -rhoE '[a-zA-Z0-9._%+-]+@'"$D" "$O/osint" 2>/dev/null | tr 'A-Z' 'a-z' | sort -u > "$O/osint/emails.txt"
+photon -u "https://$D" -l 2 -o "$O/osint/photon" >/dev/null 2>&1
+grep -rhoE '[a-zA-Z0-9._%+-]+@'"$D" "$O/osint/photon" 2>/dev/null | tr 'A-Z' 'a-z' | sort -u >> "$O/osint/emails.txt"
+sort -u "$O/osint/emails.txt" -o "$O/osint/emails.txt"
+
+# 4 email pattern discovery + census
+cut -d@ -f1 "$O/osint/emails.txt" | awk -F'[._-]' '{print NF}' | sort | uniq -c | sort -rn | head -5 > "$O/state/pattern_shape.txt"
+cut -d@ -f1 "$O/osint/emails.txt" | sort -u > "$O/osint/users.txt"
+# generate candidates from the dominant shape; keep the shape in pattern.txt
+awk -F'[._-]' 'NF==2{print $1"."$2}' "$O/osint/users.txt" | sort -u > /tmp/shape1
+awk -F'[._-]' 'NF==2{print $1$2}' "$O/osint/users.txt" | sort -u > /tmp/shape2
+awk -F'[._-]' 'NF==2{print substr($1,1,1)"."$2}' "$O/osint/users.txt" | sort -u > /tmp/shape3
+cat /tmp/shape1 /tmp/shape2 /tmp/shape3 | sort -u | sed "s/$/@$D/" > "$O/osint/email_candidates.txt"
+
+# 5 account and breach checks per real email
+while read -r E; do
+  [ -z "$E" ] && continue
+  holehe "$E" --only-used -C >> "$O/osint/holehe.txt" 2>/dev/null
+  h8mail -t "$E" -c "$HOME/.h8mail_config.ini" >> "$O/osint/breach.txt" 2>/dev/null
+done < "$O/osint/emails.txt"
+
+# 6 username pivots
 while read -r U; do
-  maigret "$U" -a --with-domains --folderoutput $O/osint/maigret/ >/dev/null 2>&1
+  [ -z "$U" ] && continue
+  maigret "$U" -a --with-domains --folderoutput "$O/osint/maigret/" >/dev/null 2>&1
   blackbird -u "$U" --csv >/dev/null 2>&1
+  sherlock "$U" -o "$O/osint/sherlock_$U.txt" --print-found >/dev/null 2>&1
   social-analyzer --username "$U" --metadata --output json >/dev/null 2>&1
-done < $O/osint/users.txt
+done < "$O/osint/users.txt"
+
+# 7 document metadata and code/cloud leakage
+metagoofil -d "$D" -f "$O/osint/docs.txt" -l 50 -o "$O/osint/docs" >/dev/null 2>&1
+find "$O/osint/docs" -type f 2>/dev/null -exec exiftool {} \; > "$O/osint/metadata.txt" 2>/dev/null
+curl -s "https://api.github.com/search/code?q=%22$D%22+in:file" -H "Accept: application/vnd.github+json" > "$O/osint/github_search.json" 2>/dev/null
+censys search "services.tls.certificates.leaf_data.subject.organization: \"${D%%.*}\"" > "$O/osint/censys.json" 2>/dev/null
+
+# 8 identity ledger
+while read -r E; do
+  [ -z "$E" ] && continue
+  printf '{"email":"%s","domain":"%s","source":"osint","accounts":"pending","breach":"pending"}\n' "$E" "${E#*@}" >> "$O/state/identities.jsonl"
+done < "$O/osint/emails.txt"
 ```
+
+## CREDENTIAL VALIDATION LADDER
+1. **Format pass:** discard malformed hashes, placeholders, and obviously old corpora.
+2. **Freshness pass:** prefer breaches within the password-policy lifetime; old hits are low value.
+3. **Pattern pass:** map hash to plaintext via known algorithms or crack only a small sample.
+4. **Single attempt:** one login per account, one password, record result. No spraying until policy is known.
+5. **Lockout probe:** one deliberate failure to observe lockout behavior and reset window.
+6. **MFA check:** if MFA is enforced, the credential is a username oracle, not an ATO.
+7. **Result ladder:** `valid`, `valid+mfa`, `locked`, `invalid`, `unknown`; only `valid` counts as access.
+8. **Reuse map:** same password across employees is a spray seed, not a finding by itself.
 
 ## RECURSION
 ```bash
 # hosts from OSINT -> asset-harvest -> host-coverage
-sort -u $O/hosts.txt -o $O/hosts.txt
-# usernames found on one service -> pivot to email guess -> holehe again
-grep -rhoE '[a-z0-9._-]{4,}' $O/osint/maigret 2>/dev/null | sort -u > $O/osint/users2.txt
-comm -13 $O/osint/users.txt $O/osint/users2.txt >> $O/osint/users.txt
-# leaked creds -> single-attempt validation against target SSO/login
-grep -iE 'password|hash' $O/osint/breach.txt | head -20 > $O/osint/creds.txt
+sort -u "$O/hosts.txt" -o "$O/hosts.txt"
+
+# usernames found on one service -> new email guesses -> holehe again
+grep -rhoE '[a-z0-9._-]{4,}' "$O/osint/maigret" 2>/dev/null | sort -u > "$O/osint/users2.txt"
+comm -13 "$O/osint/users.txt" "$O/osint/users2.txt" >> "$O/osint/users.txt"
+sort -u "$O/osint/users.txt" -o "$O/osint/users.txt"
+
+# every new username feeds the candidate generator
+sed "s/$/@$D/" "$O/osint/users2.txt" >> "$O/osint/email_candidates.txt"
+sort -u "$O/osint/email_candidates.txt" -o "$O/osint/email_candidates.txt"
+
+# leaked creds -> validation ladder (single attempt)
+grep -iE 'password|hash' "$O/osint/breach.txt" | head -50 > "$O/osint/creds.txt"
 ```
 
-## GATES
-- **A:** email domain ≠ target domain and MX ≠ target → discard (third party).
-- **B:** breach hit older than 2 years and password policy enforced MFA → low value; test once, note result.
-- **C:** username resolves to 20+ accounts → identity is public/high-profile; check for impersonation angle (`identity-impersonation`) instead of credential attacks.
-- **D:** no API keys for HIBP/IntelX → record `breach=unavailable` in the gap ledger, do not claim "no leaks".
-- **E:** every OSINT host must appear in `host-coverage` output, else scope is incomplete.
+## DECISION GATES (routing, never stopping)
+| Gate | Signal | Action |
+|---|---|---|
+| A | email domain ≠ target and MX ≠ target | third party; discard or attribute explicitly |
+| B | breach hit older than policy lifetime and MFA enforced | low value; test once, record result, keep as username oracle |
+| C | username on 20+ services | public/high-profile identity; pivot to impersonation angle |
+| D | no HIBP/IntelX key | record `breach=unavailable` in gap ledger; never claim "no leaks" |
+| E | email pattern found | generate census and test registration/reset behavior on the target |
+| F | document metadata names internal hosts or software | feed hosts to `asset-harvest`, software to `info-disclosure` |
+| G | repo/cloud hit | feed bucket/endpoint to `info-disclosure` and `js-endpoint-mining` |
+| H | every identity status filled and two passes with no new identity | hand off; keep re-entry armed |
+
+## FORCED PIVOTS (when OSINT looks thin)
+1. **Subsidiary domains:** brand + country TLD, acquired companies, product names.
+2. **SPF/DMARC domains:** include and rua hosts often belong to the same org.
+3. **Certificate organization:** search CT by company name, not only domain.
+4. **Employee naming:** LinkedIn/public directories → pattern → census.
+5. **Document trail:** PDFs, slide decks, press kits, investor files, job posts.
+6. **Code trail:** GitHub orgs, package registries, CI configs, Docker Hub.
+7. **Phone and address:** phonefy plus public records → new domains and people.
+8. **Conference and press:** speaker bios, author pages, team pages.
 
 ## PITFALLS (measured)
-- `spiderfoot` needs a long runtime; use `-u passive` first, `-u all` overnight.
+- `spiderfoot` needs long runtime; `-u passive` first, `-u all` overnight.
 - `ghunt` requires authenticated cookies (`ghunt login`); without them it exits.
-- `h8mail` without config silently returns nothing — verify key presence.
-- `social-analyzer` false-positives heavily; require 2+ independent tools to agree on a profile.
-- Instagram/LinkedIn scraping is rate-limited and ToS-bound; keep to public metadata.
+- `h8mail` without config silently returns nothing; verify key presence.
+- `social-analyzer` false-positives heavily; require 2+ independent tools.
+- Instagram/LinkedIn scraping is rate-limited and ToS-bound; public metadata only.
+- `theHarvester -b all` needs API keys for several sources; check per-source counts.
+- Email candidate generation can explode; cap by known employee count and validate via holehe.
 
 ## OUTPUT
 ```
-$O/osint/emails.txt     target-attributed emails
-$O/osint/users.txt      usernames
-$O/osint/holehe.txt     registered services per email
-$O/osint/breach.txt     leaked-credential hits
-$O/osint/maigret/       per-username account maps
-$O/hosts.txt            OSINT-derived hosts (fed back)
+$O/osint/emails.txt            target-attributed emails
+$O/osint/email_candidates.txt  generated pattern census
+$O/osint/users.txt             usernames
+$O/osint/holehe.txt            registered services per email
+$O/osint/breach.txt            leaked-credential hits
+$O/osint/maigret/              per-username account maps
+$O/osint/metadata.txt          document metadata
+$O/osint/github_search.json    code-repo hits
+$O/state/identities.jsonl      identity ledger with confidence
+$O/hosts.txt                   OSINT-derived hosts (fed back)
 ```
+
+## HANDOFF
+Emails → `identity-impersonation` (signup/reset tests); hosts → `asset-harvest`/`host-coverage`; usernames → social/brand checks; documents → `info-disclosure`; credentials → validation ladder; repos/buckets → `js-endpoint-mining` and `info-disclosure`.

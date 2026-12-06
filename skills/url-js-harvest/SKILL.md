@@ -1,106 +1,170 @@
 ---
 name: url-js-harvest
-description: "Recursive URL and JavaScript discovery across EVERY harvested host with 14 tools (gau waybackurls waymore waybackpack subjs getJS katana hakrawler gospider cariddi meg feroxbuster gobuster dirsearch). Use after asset-harvest, when a host is an SPA, when archives may hold deleted endpoints, or when a crawl stopped early. Crawl depth 3+, archive every host, fuzz every surviving path family. 中文触发词：URL收集、JS收集、深层爬取、目录爆破、历史存档"
-version: 2.0.0
+description: "Aggressive recursive URL and JavaScript discovery across EVERY host and port: archives, live crawl with JS execution, sitemap/robots/well-known, forms, websockets, API docs, path-family fuzzing, zero-yield diagnosis and per-host ledgers. 14 tools. Use after asset-harvest, on any SPA, when archives may hold deleted endpoints, or when a crawl ended early. 中文触发词：URL收集、JS收集、深层爬取、目录爆破、历史存档"
+version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# url-js-harvest (v2 — per-host, depth-first, looped)
+# url-js-harvest (v3 — every host, every protocol, every pass)
 
 ## MISSION
-For **each** host in `$O/hosts.txt`: every reachable URL and every JavaScript bundle, at depth ≥3, from archives + live crawl + fuzz. Then re-queue every new host and every new path family until the frontier drains.
+For **each** live host and port in scope, collect every reachable URL and every JavaScript asset at depth ≥3 from archives + crawl + metadata + fuzz, then re-queue every new host and path family until the frontier drains. A host with zero URLs is a diagnostic, not a completion.
+
+## AGGRESSION DOCTRINE
+1. **Loop over hosts, not the apex.** Every command is `while read H` shaped.
+2. **Protocols and ports are part of the host.** `http`, `https`, 8080, 8443 and every open port from `ports.txt` get their own pass.
+3. **Archives first, crawl second, fuzz third, but run them per host in one pass.** Ordering is priority, not a gate.
+4. **SPA detection is mandatory:** `<div id="root">`, `__NEXT_DATA__`, `ng-version`, `data-reactroot` means static crawl is worthless without `-jc`/render.
+5. **New host or new family mid-pass → append and queue immediately.** Breadth is never deferred.
+6. **Zero yield triggers diagnosis, not closure.** Empty archives, empty crawl and empty fuzz are three different bugs with three different fixes.
+7. **No early exit:** three full host passes adding <1% URLs, every host ledger `done`, and every family fuzzed once.
 
 ## IRON RULES
-1. **Loop over hosts, not the apex.** `while read h; do ... done < hosts.txt` is the default shape of every command here.
-2. **Archives first** (no target traffic), **crawl second** (JS executed), **fuzz last** (named paths only).
-3. **SPA check is mandatory:** if the HTML has `<div id="root">`/`__NEXT_DATA__`, static crawl is worthless — `katana -jc` or nothing.
-4. **New host found mid-crawl → append to `hosts.txt` and queue it.** Breadth expansion is not optional.
-5. **No stop until** 3 full host passes add <1% URLs.
+1. Resolve the URL set against the live host before fuzzing; dead hosts waste the budget.
+2. Download JS from every origin, including chunks referenced inside other JS.
+3. Keep role-separated corpora: navigation, API, asset, websocket, upload, auth.
+4. Respect soft-404: identical length/body 200s are not endpoints.
+5. Every discovered form is a parameter seed; every discovered script is a mining seed.
+6. Archive coverage includes deleted endpoints, old API versions and pre-migration paths.
+7. Every host gets a ledger row: `arch`, `crawl`, `fuzz`, `js`, `forms`, `ws`, `yield`.
 
 ## DEPTH CONTRACT
-- **L1 host** → **L2 path family** (`/api/v1/`, `/admin/`) → **L3 endpoint** → **L4 param/role** → **L5 second-order** (stored value, uploaded file, webhook).
-- Each L2 family gets its own fuzz run with a family-specific wordlist; do not fuzz `/api/` with a generic web wordlist.
-- Frontier file: `$O/state/urls.frontier` — append new URLs; a URL leaves the frontier only after crawl + probe.
-- Exit: frontier empty **and** every host has `archives=done crawl=done fuzz=done` in `$O/state/hosts.tsv`.
+- **L1** host/port → **L2** path family (`/api/v1/`, `/admin/`) → **L3** endpoint → **L4** parameter/role → **L5** second-order (stored value, uploaded file, webhook, socket message) → **L6** new host/API root discovered from an endpoint.
+- Each L2 family gets its own wordlist: `/api/` with API names, `/admin/` with admin names, `/assets/` with file extensions.
+- **Exhaustion:** `state/urls.frontier` empty, every host `arch=done crawl=done fuzz=done`, two passes <1% growth.
+- **Re-entry:** new host, new script, new path family, new API version, new form, new websocket, any later skill finding an unharvested path.
 
 ## TOOL MAP (verified)
-| Tool | Command |
-|---|---|
-| gau | `gau --threads 5 --providers wayback,commoncrawl,otx,urlscan H` |
-| waybackurls | `waybackurls H` |
-| waymore | `waymore -i H -mode U -oU out.txt` |
-| waybackpack | `waybackpack H --list` / `-d dir` |
-| subjs | `subjs -i urls.txt -c 10` |
-| getJS | `getJS --url https://H --complete` |
-| katana | `katana -u https://H -jc -d 3 -silent` |
-| hakrawler | `echo https://H \| hakrawler -d 2 -subs` |
-| gospider | `gospider -s https://H -d 3 --js --robots` |
-| cariddi | `cat urls.txt \| cariddi -cache -e -err -s` |
-| meg | `meg paths.txt hosts.txt out` (paths first, `https://` in hosts) |
-| feroxbuster | `feroxbuster -u https://H -w words.txt -x js,json -d 2 -C 404` |
-| gobuster | `gobuster dir -u https://H -w words.txt -x js` |
-| dirsearch | `dirsearch -u https://H -e js,json -r` |
+| Tool | Command | Use |
+|---|---|---|
+| gau | `gau --threads 5 --providers wayback,commoncrawl,otx,urlscan H` | archives |
+| waybackurls | `waybackurls H` | archives |
+| waymore | `waymore -i H -mode U -oU out.txt` | archives + crawl |
+| waybackpack | `waybackpack H --list` / `-d dir` | snapshots |
+| subjs | `subjs -i urls.txt -c 10` | JS extraction |
+| getJS | `getJS --url https://H --complete` | JS URLs |
+| katana | `katana -u https://H -jc -d 3 -silent` | crawl + JS |
+| hakrawler | `echo https://H \| hakrawler -d 2 -subs` | crawl |
+| gospider | `gospider -s https://H -d 3 --js --robots --sitemap -q` | crawl |
+| cariddi | `cat urls.txt \| cariddi -cache -e -err -s` | secrets/endpoints |
+| meg | `meg paths.txt hosts.txt out` | batch probe |
+| feroxbuster | `feroxbuster -u https://H -w words.txt -x js,json -d 2 -C 404` | fuzz |
+| gobuster | `gobuster dir -u https://H -w words.txt -x js` | fuzz |
+| dirsearch | `dirsearch -u https://H -e js,json -r` | fuzz |
 
 ## PIPELINE
 ```bash
-D=target.tld; O=~/recon/$D; mkdir -p $O/state $O/urls
-: > $O/urls/all.txt
+D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/state" "$O/urls"
+: > "$O/urls/all.txt"; : > "$O/state/hosts.tsv"; : > "$O/state/new_hosts.txt"
+
+# build the host:port list from every surface
+{
+  cat "$O/hosts.txt" 2>/dev/null
+  awk -F: '{print $1":"$2}' "$O/state/ports.txt" 2>/dev/null
+} | sort -u > "$O/state/surfaces.txt"
+
 while read -r H; do
   [ -z "$H" ] && continue
-  tag=$(echo "$H" | tr '.' '_')
-  # 1 archives (no target traffic)
-  gau --threads 5 --providers wayback,commoncrawl,otx,urlscan "$H"    > $O/urls/$tag.arch
-  waybackurls "$H"                                                  >> $O/urls/$tag.arch
-  # 2 live crawl, JS executed
-  katana -u "https://$H" -jc -d 3 -silent                            > $O/urls/$tag.crawl
-  echo "https://$H" | hakrawler -d 2 -subs                          >> $O/urls/$tag.crawl
-  gospider -s "https://$H" -d 3 --js --robots -q                    >> $O/urls/$tag.crawl
-  # 3 JS set + new hosts (feedback)
-  cat $O/urls/$tag.arch $O/urls/$tag.crawl | grep -Ei '\.js(\?|$)' | sort -u > $O/urls/$tag.js
-  cat $O/urls/$tag.arch $O/urls/$tag.crawl | unfurl domains | grep "\.$D$" >> $O/state/new_hosts.txt
-  # 4 fuzz surviving path families
-  feroxbuster -u "https://$H" -w words.txt -x js,json -d 2 -C 404 -o $O/urls/$tag.ferox
-  cat $O/urls/$tag.* | grep -E '^https?://'                              >> $O/urls/all.txt
-  printf '%s\tarchives=done\tcrawl=done\tfuzz=done\n' "$H"            >> $O/state/hosts.tsv
-done < $O/hosts.txt
-# 5 global normalize + JS union
-uro -i $O/urls/all.txt -o $O/urls/clean.txt
-cat $O/urls/*.js | sort -u > $O/urls/js.txt
+  tag=$(echo "$H" | tr '.:' '__')
+  # 1 archives
+  gau --threads 5 --providers wayback,commoncrawl,otx,urlscan "$H" > "$O/urls/$tag.arch" 2>/dev/null
+  waybackurls "$H" >> "$O/urls/$tag.arch" 2>/dev/null
+  # 2 metadata: robots, sitemap, well-known
+  for p in robots.txt sitemap.xml sitemap_index.xml .well-known/security.txt .well-known/openid-configuration; do
+    curl -skL --max-time 10 "https://$H/$p" >> "$O/urls/$tag.meta" 2>/dev/null
+  done
+  # 3 live crawl with JS execution
+  katana -u "https://$H" -jc -d 3 -silent > "$O/urls/$tag.crawl" 2>/dev/null
+  echo "https://$H" | hakrawler -d 2 -subs >> "$O/urls/$tag.crawl" 2>/dev/null
+  gospider -s "https://$H" -d 3 --js --robots --sitemap -q >> "$O/urls/$tag.crawl" 2>/dev/null
+  # 4 JS corpus (all extensions and chunks)
+  cat "$O/urls/$tag.arch" "$O/urls/$tag.crawl" 2>/dev/null | grep -Ei '\.(js|mjs|jsx|ts)(\?|$)' | sort -u > "$O/urls/$tag.js"
+  # 5 forms and sockets are first-class endpoints
+  grep -oiE '<form[^>]+action="[^"]+"' "$O/urls/$tag.crawl" 2>/dev/null > "$O/urls/$tag.forms"
+  grep -oE 'wss?://[^"'"'"' <>]+' "$O/urls/$tag.arch" "$O/urls/$tag.crawl" 2>/dev/null | sort -u > "$O/urls/$tag.ws"
+  # 6 new hosts feed breadth immediately
+  cat "$O/urls/$tag.arch" "$O/urls/$tag.crawl" 2>/dev/null | unfurl domains 2>/dev/null | grep -E "\.$D$" >> "$O/state/new_hosts.txt"
+  # 7 fuzz surviving families
+  feroxbuster -u "https://$H" -w words.txt -x js,json -d 2 -C 404 -o "$O/urls/$tag.ferox" 2>/dev/null
+  # 8 ledger
+  printf '%s\tarch=%s\tcrawl=%s\tfuzz=%s\tjs=%s\tws=%s\n' "$H" \
+    "$(wc -l < "$O/urls/$tag.arch" 2>/dev/null)" "$(wc -l < "$O/urls/$tag.crawl" 2>/dev/null)" \
+    "$(wc -l < "$O/urls/$tag.ferox" 2>/dev/null)" "$(wc -l < "$O/urls/$tag.js" 2>/dev/null)" \
+    "$(wc -l < "$O/urls/$tag.ws" 2>/dev/null)" >> "$O/state/hosts.tsv"
+  cat "$O/urls/$tag."* 2>/dev/null | grep -E '^https?://' >> "$O/urls/all.txt"
+done < "$O/state/surfaces.txt"
+
+# global normalize + JS union
+uro -i "$O/urls/all.txt" -o "$O/urls/clean.txt" 2>/dev/null
+cat "$O"/urls/*.js 2>/dev/null | sort -u > "$O/urls/js.txt"
 ```
 
 ## RECURSION
 ```bash
 # new hosts discovered in URLs -> back to asset-harvest, then this skill
-sort -u $O/state/new_hosts.txt >> $O/hosts.txt; sort -u $O/hosts.txt -o $O/hosts.txt
-# path families discovered -> family-specific fuzz (deeper, not wider)
-unfurl paths < $O/urls/clean.txt | awk -F/ 'NF>2{print "/"$2"/"$3"/"}' | sort -u > $O/state/families.txt
+sort -u "$O/state/new_hosts.txt" >> "$O/hosts.txt"
+sort -u "$O/hosts.txt" -o "$O/hosts.txt"
+
+# path families -> family-specific fuzz, deeper not wider
+unfurl paths < "$O/urls/clean.txt" 2>/dev/null | awk -F/ 'NF>2{print "/"$2"/"$3"/"}' | sort -u > "$O/state/families.txt"
 while read -r F; do
-  feroxbuster -u "https://$D$F" -w family_words.txt -d 2 -C 404 -o $O/urls/fam_$(echo $F|tr '/' '_').txt
-done < $O/state/families.txt
-# repeat until: wc -l diff between passes < 1%
+  [ -z "$F" ] && continue
+  feroxbuster -u "https://$D$F" -w family_words.txt -d 2 -C 404 -o "$O/urls/fam_$(echo "$F" | tr '/' '_').txt" 2>/dev/null
+done < "$O/state/families.txt"
+
+# JS-referenced chunks are new JS; loop until the chunk graph closes
+grep -rhoE '"[^"]+\.(js|mjs|css)"' "$O/urls/clean.txt" 2>/dev/null | tr -d '"' | sort -u > "$O/state/chunks.txt"
+comm -13 "$O/urls/js.txt" "$O/state/chunks.txt" >> "$O/urls/js.txt"
+
+# growth ledger; two passes with <1% new URLs closes the skill
+printf '%s\turls=%s\tjs=%s\thosts=%s\n' "$(date -Is)" "$(wc -l < "$O/urls/clean.txt")" "$(wc -l < "$O/urls/js.txt")" "$(wc -l < "$O/hosts.txt")" >> "$O/state/growth.tsv"
 ```
 
-## GATES
-- **A:** host returns 200 but crawl sees no `.js` and page source has `.js` → `-jc` missing.
-- **B:** every fuzz hit is 200 with identical length → soft-404; add `-C 404 --filter-lines N` or stop fuzzing that host.
-- **C:** katana output has API paths but no HTML links → app is JSON-only; switch to API fuzzing with `kiterunner`/`feroxbuster -x json`.
-- **D:** archive set empty on a 5+ year domain → provider list wrong (gau `--providers`), not a clean target.
-- **E:** new host ratio ≥1% per pass → queue and loop; do not "finish" the skill.
+## DECISION GATES (routing, never stopping)
+| Gate | Signal | Action |
+|---|---|---|
+| A | 200 page source has `.js` but crawl sees none | render mode missing; re-crawl with `-jc`, check inline scripts |
+| B | every fuzz hit is 200 with identical length | soft-404; add `-C 404 --filter-lines` and re-fuzz |
+| C | katana returns API paths but no links | JSON-only app; switch to API wordlists and JS mining |
+| D | archive set empty on a 5+ year domain | wrong providers or blocked; try waymore + waybackpack + urlscan before closing |
+| E | crawl yield zero but `httpx` shows 200 | bot block or JS-only render; add UA, cookies, `-jc`, headless pass |
+| F | new host ratio ≥1% | queue and loop; do not hand off |
+| G | new family discovered | family fuzz before global fuzz; deeper beats wider |
+| H | all hosts ledger done and two passes <1% | hand `clean.txt`, `js.txt`, `ws.txt` to mining/normalization; keep re-entry armed |
+
+## FORCED PIVOTS (when the URL set looks thin)
+1. **Alternate ports:** repeat crawl on 8080/8443/8000/3000/5000/9000 surfaces.
+2. **HTTP vs HTTPS:** a host may serve different apps on each scheme.
+3. **Wayback timeline:** download snapshots at 3 different years; old paths expose retired APIs.
+4. **CommonCrawl index:** query the index directly for the domain, not only through gau.
+5. **JS-only routes:** mine `path:` strings from bundles, then request them.
+6. **Form actions and redirects:** follow every `action=`, `Location:` and meta-refresh.
+7. **Sitemap/robots/OpenAPI:** parse all three before fuzzing; they name real routes.
+8. **Mobile strings:** APK endpoints from `identity-impersonation`/JS skills are URL seeds.
 
 ## PITFALLS (measured)
-- `meg`: **paths file first**, host lines with `https://`; bare host → `unsupported protocol scheme ""`; output dir must exist.
+- `meg`: **paths file first**, host lines with `https://`; output dir must exist.
 - `cariddi` reads stdin only in this build (no `-l`).
 - `waybackpack --list` lists snapshots; `-d` downloads.
-- `dirsearch -r` + login-gated host = every hit is the login page; add `-C 302`.
-- `getJS --complete` required for absolute paths.
+- `dirsearch -r` behind a login returns the login page for every hit; add `-C 302`.
+- `getJS --complete` is required for absolute paths.
+- katana without `-jc` misses every SPA route.
+- `gospider` output is noisy; dedupe with `uro` before counting.
 
 ## OUTPUT
 ```
-$O/urls/all.txt   every URL seen (pre-dedupe)
-$O/urls/clean.txt post-uro unique set
-$O/urls/js.txt    every JS bundle URL
-$O/state/hosts.tsv per-host pass status
+$O/urls/all.txt       every URL seen (pre-dedupe)
+$O/urls/clean.txt     post-uro unique set
+$O/urls/js.txt        every JS bundle URL
+$O/urls/ws.txt        websocket URLs
+$O/urls/*.forms       form actions per host
+$O/state/hosts.tsv    per-host arch/crawl/fuzz/js/ws ledger
+$O/state/families.txt path families
 $O/state/new_hosts.txt feedback to asset-harvest
+$O/state/growth.tsv   per-pass growth
 ```
+
+## HANDOFF
+`clean.txt` → `url-normalization`; `js.txt` → `js-endpoint-mining` and `js-deobfuscation`; `ws.txt` → websocket testing; `new_hosts.txt` → `asset-harvest`; `families.txt` → deeper fuzz. Any later skill that finds a path absent from `clean.txt` re-opens this skill for that host.

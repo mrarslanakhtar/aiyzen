@@ -1,113 +1,205 @@
 ---
 name: asset-harvest
-description: "Exhaustive host/asset acquisition across the whole estate, not the apex: CT logs, crt.sh, CertSpotter, ASN/CIDR, DNS brute, permutations, JS-derived hosts, OSINT and breach-derived hostnames, 18 tools (subfinder amass assetfinder chaos findomain dnsgen alterx puredns shuffledns massdns dnsx tlsx asnmap cdncheck mapcidr naabu uncover urlfinder). Use at the start of every engagement and again after every new host is found. 中文触发词：子域名枚举、资产收集、CT日志、ASN、攻击面、递归枚举"
-version: 2.0.0
+description: "Aggressive whole-estate asset acquisition, not the apex: CT logs, crt.sh, CertSpotter, OTX, ASN/CIDR, DNS brute, permutations, certificate SANs, PTR, vhosts, JS-derived hosts, OSINT and breach-derived hostnames. 18 tools, source-parity ledger, recursive to 4+ labels. Use at the start of every engagement and again after every new host is found. 中文触发词：子域名枚举、资产收集、CT日志、ASN、攻击面、递归枚举"
+version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# asset-harvest (v2 — recursive, no host left behind)
+# asset-harvest (v3 — the estate, not the apex)
 
 ## MISSION
-Produce `hosts.txt` containing **every resolvable host of the target estate**, then keep expanding until the list stops growing. Testing only `www` is a failed engagement.
+Map every name, address and port that belongs to the target before any other skill runs, and keep re-expanding until the discovery graph saturates. A campaign that starts at `www` and ends at `www` has failed before it began.
+
+## AGGRESSION DOCTRINE
+1. **The apex is a seed, never a scope.** Scope is every name that resolves to, certifies for, or routes to the target.
+2. **Every source is mandatory.** A source returning zero is a broken source until proven otherwise. Parity is checked per source, not in aggregate.
+3. **Every discovered name is a new root.** Re-query CT, re-resolve, re-brute, re-permute from it. Recursion is the default action.
+4. **SANs, PTR records and vhost behaviour are hostname sources.** Certificates and reverse DNS leak namespaces that brute force never finds.
+5. **CDN edges are routing; origin IPs are the target.** Always separate edge from origin and prefer origin for later testing.
+6. **No early exit.** Growth below 1% is a signal to mutate the source set, not to close the skill. Close only when every source is `done`, every namespace re-queried, and two consecutive full passes add nothing.
+7. **Unfiltered wildcard output is fiction.** Resolve, filter, then count.
 
 ## IRON RULES
-1. **Apex is one host.** Scope expansion is the default action, not an extra step.
-2. **Never trust a single source.** Union at minimum: CT (crt.sh/CertSpotter), passive DNS, ASN, brute, permutations, JS-derived, OSINT.
-3. **Every discovered host is recursively enumerated** for its own subdomains, up to 4 label levels (`a.b.c.target.tld`).
-4. **Wildcard before brute.** Unfiltered results are hallucinated hosts and wasted requests.
-5. **No stop while new hosts appear.** Loop until a full pass adds <1%.
+1. Never test a single host when the certificate history names forty.
+2. Union at minimum: CT (crt.sh + CertSpotter), passive DNS (OTX), aggregators (subfinder/amass/assetfinder/chaos/findomain), brute, permutations, SANs, PTR, vhost, JS-derived, OSINT.
+3. Recursively enumerate every namespace up to 4 label levels and every PTR-discovered name.
+4. Wildcard detection precedes brute; brute without wildcard filtering is wasted requests and fake hosts.
+5. Ports belong to assets: a DNS name with a non-HTTP service is still an in-scope host.
+6. Every pass appends counters; every host keeps provenance (`source` column) so a bad source can be removed later.
+7. Hand off `hosts.txt` only after the coverage algebra in `host-coverage` can close.
 
 ## DEPTH CONTRACT
-- **L0** apex domain → **L1** host (`api.target.tld`) → **L2** sub-host (`admin.api.target.tld`) → **L3** vhost/port → **L4** alternate origin (ASN, direct IP, non-CDN).
-- Each L1..L4 node re-enters this skill's pipeline as a new root (recursive call), not a dead end.
-- Exit gate: `state/expansion.jsonl` shows a pass with `new_hosts / total < 0.01` **and** every source marked `done`.
+- **L0** apex domain → **L1** host (`api.target.tld`) → **L2** sub-host (`admin.api.target.tld`) → **L3** vhost/port → **L4** alternate origin (ASN, direct IP, non-CDN) → **L5** cloud/third-party names (bucket, app service, CDN alias).
+- Every L1..L5 node re-enters the pipeline as a new root, not a dead end.
+- **Exhaustion is evidence, not a timer:** all sources `done`, every namespace re-queried, two full passes with `new/total < 0.01`, and no unprocessed `new_hosts.txt` rows.
+- **Re-entry triggers:** a new SAN, a new PTR, a new JS-derived host, a new ASN, a new certificate on an existing host, a new OSINT artifact.
 
 ## TOOL MAP (verified)
-| Tool | Command |
-|---|---|
-| crt.sh | `curl -s "https://crt.sh/?q=%25.D&output=json" \| jq -r '.[].name_value'` |
-| CertSpotter | `curl -s "https://api.certspotter.com/v1/issuances?domain=D&include_subdomains=true&expand=dns_names"` |
-| OTX | `curl -s "https://otx.alienvault.com/api/v1/indicators/domain/D/passive_dns" \| jq -r '.passive_dns[].hostname'` |
-| subfinder | `subfinder -d D -all -silent` |
-| amass | `amass enum -passive -d D -o amass.txt` |
-| assetfinder | `assetfinder --subs-only D` |
-| chaos | `chaos -d D -silent` |
-| findomain | `findomain -t D -q` |
-| dnsgen | `cat subs.txt \| dnsgen -` |
-| alterx | `alterx -l subs.txt -silent` |
-| puredns | `puredns resolve perm.txt --resolvers resolvers.txt --write resolved.txt` |
-| shuffledns | `shuffledns -d D -w words.txt -r resolvers.txt` |
-| dnsx | `dnsx -l subs.txt -a -cname -resp -silent` |
-| tlsx | `tlsx -l subs.txt -san -cn -silent` |
-| asnmap | `asnmap -d D -silent` |
-| mapcidr | `mapcidr -cl 10.0.0.0/24` |
-| naabu | `naabu -l live.txt -top-ports 100 -silent` |
-| cdncheck | `cdncheck -i live.txt -silent` |
-| uncover | `uncover -q 'ssl:"D"' -silent` |
-| urlfinder | `urlfinder -d D -all` |
+| Tool | Command | Role |
+|---|---|---|
+| crt.sh | `curl -s "https://crt.sh/?q=%25.D&output=json" \| jq -r '.[].name_value, .[].common_name'` | CT |
+| CertSpotter | `curl -s "https://api.certspotter.com/v1/issuances?domain=D&include_subdomains=true&expand=dns_names"` | CT |
+| OTX | `curl -s "https://otx.alienvault.com/api/v1/indicators/domain/D/passive_dns" \| jq -r '.passive_dns[].hostname'` | passive DNS |
+| subfinder | `subfinder -d D -all -silent` | aggregator |
+| amass | `amass enum -passive -d D -o amass.txt` | aggregator |
+| assetfinder | `assetfinder --subs-only D` | aggregator |
+| chaos | `chaos -d D -silent` | aggregator |
+| findomain | `findomain -t D -q` | aggregator |
+| dnsgen | `cat subs.txt \| dnsgen -` | permutations |
+| alterx | `alterx -l subs.txt -silent` | permutations |
+| puredns | `puredns resolve perm.txt --resolvers resolvers.txt --write resolved.txt` | resolve |
+| shuffledns | `shuffledns -d D -w words.txt -r resolvers.txt` | brute |
+| massdns | `massdns -r resolvers.txt -t A -o S subs.txt` | mass resolve |
+| dnsx | `dnsx -l subs.txt -a -cname -ptr -resp -silent` | DNS intel |
+| tlsx | `tlsx -l subs.txt -san -cn -silent` | SAN mining |
+| asnmap | `asnmap -d D -silent` | ASN/CIDR |
+| mapcidr | `mapcidr -cl 10.0.0.0/24` | CIDR math |
+| naabu | `naabu -l live.txt -top-ports 100 -silent` | ports |
+| cdncheck | `cdncheck -i live.txt -silent` | edge vs origin |
+| uncover | `uncover -q 'ssl:"D"' -silent` | engine sweep |
+| urlfinder | `urlfinder -d D -all` | url-derived hosts |
 
 ## PIPELINE (run per root, then recurse)
 ```bash
-D=target.tld; O=~/recon/$D; mkdir -p $O/state
-# pass 1: CT + passive DNS (cheapest, highest yield)
-{ curl -s "https://crt.sh/?q=%25.$D&output=json" | jq -r '.[].name_value'
-  curl -s "https://crt.sh/?q=%25.$D&output=json" | jq -r '.[].common_name'
-  curl -s "https://api.certspotter.com/v1/issuances?domain=$D&include_subdomains=true&expand=dns_names" | jq -r '.[].dns_names[]'
-  curl -s "https://otx.alienvault.com/api/v1/indicators/domain/$D/passive_dns" | jq -r '.passive_dns[].hostname'
-} 2>/dev/null | tr ',' '\n' | sed 's/\*\.//' | grep -E "\.$D$" | sort -u > $O/state/ct.txt
-# pass 2: aggregators
-subfinder -d $D -all -silent >> $O/state/agg.txt
-assetfinder --subs-only $D >> $O/state/agg.txt
-findomain -t $D -q >> $O/state/agg.txt
-chaos -d $D -silent >> $O/state/agg.txt
-amass enum -passive -d $D -o $O/state/amass.txt 2>/dev/null
-# pass 3: permutations of everything known (not just apex)
-cat $O/state/*.txt | sort -u > $O/state/known.txt
-alterx -l $O/state/known.txt -silent > $O/state/perm.txt
-cat $O/state/known.txt | dnsgen - >> $O/state/perm.txt
-puredns resolve $O/state/perm.txt --resolvers resolvers.txt --write $O/state/resolved.txt
-# pass 4: liveness + certificate expansion (SANs feed back into pass 3)
-dnsx -l $O/state/resolved.txt -a -cname -resp -silent > $O/state/live.txt
-tlsx -l $O/state/resolved.txt -san -cn -silent | grep -oE '[a-z0-9*._-]+\.'$D >> $O/state/known.txt
-# pass 5: network surface (origin discovery, not CDN edges)
-asnmap -d $D -silent > $O/state/asn.txt
-cdncheck -i $O/state/live.txt -silent > $O/state/edge.txt
-naabu -l $O/state/live.txt -top-ports 100 -silent > $O/state/ports.txt
-# pass 6: OSINT/JS-derived hosts (feeds from other skills)
-cat ~/recon/$D/urls/js.txt 2>/dev/null | unfurl domains | grep ".$D$" >> $O/state/known.txt
+D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/state"
+: > "$O/state/known.txt"
+
+# pass 1: certificate transparency + passive DNS
+{
+  curl -s "https://crt.sh/?q=%25.$D&output=json" | jq -r '.[].name_value, .[].common_name' 2>/dev/null
+  curl -s "https://api.certspotter.com/v1/issuances?domain=$D&include_subdomains=true&expand=dns_names" | jq -r '.[].dns_names[]' 2>/dev/null
+  curl -s "https://otx.alienvault.com/api/v1/indicators/domain/$D/passive_dns" | jq -r '.passive_dns[].hostname' 2>/dev/null
+} | tr ',' '\n' | sed 's/\*\.//; s/^ *//; s/ *$//' | grep -E "\.$D$" | sort -u > "$O/state/ct.txt"
+
+# pass 2: aggregators, counted per source
+: > "$O/state/agg.txt"
+for cmd in "subfinder -d $D -all -silent" "assetfinder --subs-only $D" "findomain -t $D -q" "chaos -d $D -silent"; do
+  before=$(wc -l < "$O/state/agg.txt")
+  eval "$cmd" >> "$O/state/agg.txt" 2>/dev/null
+  after=$(wc -l < "$O/state/agg.txt")
+  printf '%s\t%s\n' "$cmd" "$((after - before))" >> "$O/state/sources.tsv"
+done
+amass enum -passive -d "$D" -o "$O/state/amass.txt" 2>/dev/null
+
+# pass 3: permutations of everything known, resolved before inventory
+cat "$O/state/ct.txt" "$O/state/agg.txt" "$O/state/amass.txt" 2>/dev/null | sort -u > "$O/state/known.txt"
+alterx -l "$O/state/known.txt" -silent > "$O/state/perm.txt" 2>/dev/null
+dnsgen "$O/state/known.txt" >> "$O/state/perm.txt" 2>/dev/null
+puredns resolve "$O/state/perm.txt" --resolvers resolvers.txt --write "$O/state/resolved.txt" 2>/dev/null
+
+# pass 4: liveness, SAN feedback, PTR feedback
+dnsx -l "$O/state/resolved.txt" -a -cname -resp -silent > "$O/state/live.txt"
+tlsx -l "$O/state/resolved.txt" -san -cn -silent 2>/dev/null | grep -oE '[a-z0-9*._-]+\.'"$D" >> "$O/state/known.txt"
+awk '{print $2}' "$O/state/live.txt" | grep -E '^[0-9.]+$' | sort -u > "$O/state/ips.txt"
+dnsx -l "$O/state/ips.txt" -ptr -resp -silent 2>/dev/null | grep -oE '[a-z0-9*._-]+\.'"$D" >> "$O/state/known.txt"
+
+# pass 5: ASN, origin and port surface
+asnmap -d "$D" -silent > "$O/state/asn.txt" 2>/dev/null
+cdncheck -i "$O/state/live.txt" -silent > "$O/state/edge.txt" 2>/dev/null
+naabu -l "$O/state/live.txt" -top-ports 100 -silent > "$O/state/ports.txt" 2>/dev/null
+
+# pass 6: DNS and mail surface
+{
+  dig +short MX "$D"; dig +short NS "$D"; dig +short TXT "$D"; dig +short CAA "$D"
+  dig +short TXT _dmarc."$D"; dig +short TXT default._domainkey."$D"
+  dig +short SRV _sip._tcp."$D"; dig +short SRV _xmpp-server._tcp."$D"
+} >> "$O/state/dns.txt" 2>/dev/null
+for ns in $(dig +short NS "$D"); do dig +short AXFR "$D" @"$ns" >> "$O/state/axfr.txt" 2>/dev/null; done
+
+# pass 7: cross-skill feedback (URLs, JS, OSINT, buckets)
+cat "$O/urls/all.txt" "$O/urls/js.txt" 2>/dev/null | unfurl domains 2>/dev/null | grep -E "\.$D$" >> "$O/state/known.txt"
+cat "$O/osint/emails.txt" 2>/dev/null | cut -d@ -f2 | sort -u >> "$O/state/known.txt"
+grep -rhoE '[a-z0-9.-]+\.s3[.-][a-z0-9-]*\.amazonaws\.com' "$O/mine" 2>/dev/null >> "$O/state/known.txt"
+
+# publish
+sed 's/^\*\.//' "$O/state/known.txt" | grep -E "\.$D$" | sort -u > "$O/hosts.txt"
+```
+
+## WILDCARD AND VHOST HANDLING
+```bash
+# wildcard: probe random labels at every namespace level
+for ns in "$D" $(awk -F. 'NF>=4{print}' "$O/hosts.txt" | sed -E 's/^[^.]+\.//' | sort -u); do
+  rnd=$(head -c 8 /dev/urandom | base64 | tr -d '/+=' | tr 'A-Z' 'a-z')
+  rec=$(dnsx -d "$ns" -w <(printf '%s\n' "$rnd") -resp -silent 2>/dev/null)
+  [ -n "$rec" ] && printf '%s\t%s\n' "$ns" "$rec" >> "$O/state/wildcard.tsv"
+done
+
+# vhost: every known name against every origin IP; a new 200/30x is a new host
+while read -r ip; do
+  [ -z "$ip" ] && continue
+  while read -r name; do
+    [ -z "$name" ] && continue
+    code=$(curl -sk -o /dev/null -m 5 -w '%{http_code}' -H "Host: $name" "https://$ip/")
+    case "$code" in 2*|30*) printf '%s\t%s\t%s\n' "$ip" "$name" "$code" >> "$O/state/vhosts.tsv" ;; esac
+  done < "$O/state/known.txt"
+done < "$O/state/ips.txt"
 ```
 
 ## RECURSION
 ```bash
-# every new host that is itself a namespace (api.x.tld, admin.x.tld) becomes a new root
-awk -F. 'NF>=4' $O/state/known.txt | sed -E 's/^[^.]+\.//' | sort -u > $O/state/subroots.txt
-# then re-run the PIPELINE block above with D="$R" for each root
-# loop until hosts.raw grows <1% in a full pass
-```
-Track progress: `printf '%s %s\n' "$(date -Is)" "$(wc -l < $O/state/known.txt)" >> $O/state/expansion.jsonl`
+# every multi-label name is itself a namespace -> CT it again
+awk -F. 'NF>=4' "$O/state/known.txt" | sed -E 's/^[^.]+\.//' | sort -u > "$O/state/subroots.txt"
+while read -r R; do
+  curl -s "https://crt.sh/?q=%25.$R&output=json" | jq -r '.[].name_value' 2>/dev/null | tr ',' '\n' | sed 's/\*\.//' >> "$O/state/ct.txt"
+  sleep 2
+done < "$O/state/subroots.txt"
 
-## GATES
-- **A:** <20 hosts on a company with a certificate history → a source is failing silently (chaos/uncover need keys) — fix sources, never compensate with brute.
-- **B:** puredns output ≈ input → wildcard DNS. Capture wildcard A record, filter, re-run; unfiltered results are fiction.
-- **C:** host in `edge.txt` **and** no target SAN in its cert → CDN noise; excluded from testing, kept in scope file as excluded.
-- **D:** after pass 6, compute `new/total`; if ≥1% → loop again from pass 3 with the larger `known.txt`.
-- **E:** all sources `done` and ratio <1% → hand off to `host-coverage` for the per-host completeness audit, then `url-js-harvest`.
+# pass ledger: growth per pass, per source, per level
+printf '%s\tpass=%s\tknown=%s\tlive=%s\n' "$(date -Is)" "$(wc -l < "$O/state/passes.tsv" 2>/dev/null)" "$(wc -l < "$O/state/known.txt")" "$(wc -l < "$O/state/live.txt")" >> "$O/state/expansion.jsonl"
+
+# stop only when two consecutive passes add <1% AND sources.tsv shows every source ran
+sort -u "$O/state/known.txt" -o "$O/state/known.txt"
+```
+
+## DECISION GATES (routing, never stopping)
+| Gate | Signal | Action |
+|---|---|---|
+| A | <20 hosts on a company with certificate history | a source failed silently; fix source parity before brute |
+| B | puredns output ≈ input | wildcard DNS; capture the A record, filter, re-run |
+| C | host in `edge.txt` with no target SAN | CDN noise; exclude from path testing, keep for takeover/DNS checks |
+| D | pass adds ≥1% new hosts | re-enter at permutations with the larger corpus, no handoff yet |
+| E | pass adds <1% but a source is `done=0` | source is broken (keys/quota); fix and re-run before closing |
+| F | PTR, SAN or vhost produced a new name | new root; re-enter pipeline from pass 3 |
+| G | origin IP differs from CDN edge | promote origin to primary test queue, keep edge for routing |
+| H | all sources done and two passes <1% | hand to `host-coverage`; schedule passive re-check, do not close permanently |
+
+## FORCED PIVOTS (when the estate looks small)
+1. **ASN sweep:** every CIDR from `asnmap` → `mapcidr` → `naabu` → reverse DNS → new names.
+2. **Certificate archaeology:** expired and old certs on every host, not just current ones.
+3. **Acquisition hunt:** MX/NS for subsidiary domains, brand + country TLDs.
+4. **Cloud naming:** bucket and app-service names from brand, product, environment and region permutations.
+5. **Third-party embeds:** JS bundles, status pages, docs portals, CDN aliases, support desks.
+6. **Mail infrastructure:** SPF includes and redirects, DMARC rua domains, DKIM selectors.
+7. **Port-first discovery:** every IP on 80/443/8080/8443/9443 with Host brute from `known.txt`.
+8. **Reverse whois / reverse NS:** hosts sharing the target's nameservers or registrant.
 
 ## PITFALLS (measured)
-- `dnsgen`/`alterx` output is enormous on >50k hosts — always resolve, never inventory blindly.
+- `dnsgen`/`alterx` explode on >50k hosts; always resolve before inventory.
 - `tlsx` on IPs returns nothing; resolve first.
-- `naabu` against CDN ranges is a scope violation and yields nothing.
-- `uncover`/`chaos` fail silently without API keys — verify output lines, not exit codes.
-- crt.sh rate-limits hard: one request per 5-10 s, cache to `state/ct.txt` and never re-fetch in a loop.
+- `naabu` against CDN ranges is scope noise and yields nothing.
+- `uncover`/`chaos` fail silently without API keys; check line counts, not exit codes.
+- crt.sh rate-limits hard: 1 request per 5-10 s, cache per host, never loop unbounded.
+- `dig AXFR` rarely succeeds; when it does, it is the cheapest complete zone.
+- Wildcard filtering must run per namespace; a filter learned at the apex does not apply two levels down.
 
 ## OUTPUT
 ```
-$O/hosts.txt              final in-scope hosts
-$O/state/known.txt        all discovered names (append-only)
+$O/hosts.txt              final in-scope hosts (union, filtered)
+$O/state/known.txt        all discovered names (append-only, provenance in sources)
 $O/state/live.txt         host + A/CNAME
+$O/state/ips.txt          unique A records
 $O/state/ports.txt        host:port
+$O/state/asn.txt          ASN + CIDR
 $O/state/edge.txt         CDN/WAF classification
-$O/state/expansion.jsonl  per-pass growth counters
+$O/state/dns.txt          MX/NS/TXT/SRV/CAA/DMARC/DKIM
+$O/state/axfr.txt         zone transfer output (if any)
+$O/state/wildcard.tsv     wildcard per namespace
+$O/state/vhosts.tsv       IP + Host + status
+$O/state/sources.tsv      per-source yield (parity ledger)
+$O/state/expansion.jsonl  per-pass growth
 ```
+
+## HANDOFF
+Hand `hosts.txt`, `ports.txt`, `edge.txt` and `ips.txt` to `host-coverage` for the completeness audit, then `url-js-harvest`. Any new host discovered by any later skill re-enters this pipeline at pass 3.

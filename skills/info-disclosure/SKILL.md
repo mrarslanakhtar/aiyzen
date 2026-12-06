@@ -1,27 +1,39 @@
 ---
 name: info-disclosure
-description: "Hunt sensitive-data exposure across every host: .git repos, sourcemaps, backups, .env, swagger/OpenAPI, debug endpoints, stack traces, logs, directory listings, cloud buckets, APK keys, and support-desk ticket leakage. Tools: gitjacker git-dumper trufflehog gitleaks noseyparker s3scanner cloud_enum apkleaks jsmine sourcemapper retire pdfinfo. VRT-mapped, evidence-first, chain-aware. 中文触发词：信息泄露、敏感数据、源码泄露、备份文件、云存储、调试接口、工单泄露"
-version: 2.0.0
+description: "Aggressive sensitive-data exposure hunt across every host: VCS repos, sourcemaps, backups, env files, CI/IaC, debug and actuator endpoints, API docs, directory listings, logs, cloud buckets, APK keys and support-desk leakage. 12 tools. Veracity-classified, blast-radius quantified, always chained into access. 中文触发词：信息泄露、敏感数据、源码泄露、备份文件、云存储、调试接口、工单泄露"
+version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# info-disclosure
+# info-disclosure (v3 — real data, blast radius, chain)
 
 ## MISSION
-Find data the target did not mean to publish, prove it is **real** (not placeholder), then chain it into access. A leaked `.env` alone is P3; a leaked `.env` + a working key is P1.
+Find data the target did not mean to publish, prove it is real rather than placeholder, quantify who is exposed, then chain it into access. A leaked `.env` alone is P3; a leaked `.env` with a working key is P1. The deliverable is a capability, not a file listing.
+
+## AGGRESSION DOCTRINE
+1. **Real data or it is not a finding.** Placeholder (`changeme`, `example.com`, `AKIAIOSFODNN7EXAMPLE`) is noise.
+2. **Every artifact is classified:** soft-404, SPA shell, placeholder, real, or unknown with evidence.
+3. **Redact before reporting.** Prove access, never paste customer PII; use the first records and mask identifiers.
+4. **Every leak gets a blast-radius statement:** how many, whose, what next.
+5. **Chain or downgrade.** No pivot attempted means the finding is unfinished.
+6. **Test every host and every port.** The forgotten `dev-`, `staging-`, `admin-`, `jenkins-` host leaks; the apex does not.
+7. **Parallel tracks, not stop signs.** A recovered repo accelerates JS work; it does not end other tests.
 
 ## IRON RULES
-1. **Real data or it is not a finding.** Placeholder (`changeme`, `example.com`, `AKIAIOSFODNN7EXAMPLE`) is noise.
-2. **Redact before reporting.** Prove access, never paste customer PII; use the first 20 records and mask identifiers.
-3. **Every leak gets a blast-radius statement:** how many records, whose, what an attacker can do next.
-4. **Chain or downgrade.** Info disclosure without a pivot is usually P3/P4; document the pivot attempt.
-5. **Test all hosts.** The forgotten `dev-`, `staging-`, `admin-` host leaks; the apex does not.
+1. Probe a baseline soft-404 first; compare every hit to it.
+2. Fetch and inspect bodies, never trust status codes alone.
+3. `.git` beats every other artifact on the same host: clone it first, keep probing others.
+4. Secrets are verified against their issuing service before being called live.
+5. Directory listings are mined recursively; a listing is a map, not a page.
+6. Buckets are checked for list, read, write and versioning separately.
+7. Every host gets a path-class status: `repo backup config docs debug log bucket trace` marked.
 
 ## DEPTH CONTRACT
-- **L2** host → **L3** path class (repo/backup/config/docs/debug/log/bucket) → **L4** artifact → **L5** credential/session → **L6** downstream data access.
-- Exit: every host has `repo backup config docs debug bucket` marked; every artifact has `placeholder|real|redacted` verdict.
+- **L2** host → **L3** path class (repo/backup/config/docs/debug/log/bucket) → **L4** artifact → **L5** credential/session → **L6** downstream data access → **L7** new host or service.
+- **Exhaustion:** every host has every class marked; every artifact has a veracity verdict; every real secret has a verification attempt; every bucket has read/write/list status.
+- **Re-entry:** new host, new path class hit, recovered credential, new bucket name from JS, new document metadata, new repo.
 
 ## TOOL MAP (verified)
 | Class | Command |
@@ -35,61 +47,140 @@ Find data the target did not mean to publish, prove it is **real** (not placehol
 | APK | `apkleaks -f app.apk -o out.txt` |
 | deps | `retire --path out/` |
 | PDF metadata | `pdfinfo doc.pdf`; `pdftotext doc.pdf -` |
+| DNS TXT verify | `dig +short TXT H` |
 
-## PIPELINE (per host)
+## ARTIFACT MATRIX (probe order: cheapest first, all classes)
+| Class | Paths |
+|---|---|
+| VCS | `.git/HEAD`, `.git/config`, `.svn/entries`, `.hg/requires`, `.bzr/README` |
+| env/config | `.env`, `.env.local`, `.env.prod`, `.env.bak`, `config.json`, `config.php.bak`, `settings.py`, `application.yml` |
+| backups | `backup.zip`, `backup.tar.gz`, `backup.sql`, `db.sql`, `dump.sql`, `site.zip`, `www.zip`, `*.old`, `*.save` |
+| docs/API | `swagger.json`, `openapi.json`, `api-docs`, `v2/api-docs`, `v3/api-docs`, `graphql`, `redoc` |
+| debug | `actuator`, `actuator/env`, `actuator/heapdump`, `actuator/mappings`, `actuator/configprops`, `debug.log`, `logs/error.log`, `phpinfo.php`, `server-status` |
+| repo meta | `.DS_Store`, `.idea/workspace.xml`, `.vscode/settings.json`, `.github/workflows/`, `.gitlab-ci.yml`, `Jenkinsfile`, `Dockerfile`, `docker-compose.yml`, `k8s/`, `helm/` |
+| package | `package.json`, `package-lock.json`, `composer.json`, `requirements.txt`, `pom.xml`, `Gemfile.lock` |
+| exports | `/export`, `/download`, `/backup`, `/dump`, `/report`, `/invoice` |
+| well-known | `.well-known/security.txt`, `.well-known/openid-configuration`, `sitemap.xml` |
+| temp | `*.tmp`, `*.swp`, `*.orig`, `~*`, `.bak`, `.old`, `.zip` appended to a live path |
+
+## PIPELINE (per host, all classes)
 ```bash
-D=target.tld; O=~/recon/$D; mkdir -p $O/disclosure
+D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/disclosure" "$O/state"
+
+# baseline soft-404 for honest comparison
+mkdir -p "$O/disclosure"
+rnd=$(head -c 8 /dev/urandom | base64 | tr -d '/+=' | tr 'A-Z' 'a-z')
+curl -sk "https://$D/$rnd" -o "$O/disclosure/baseline.body"
+base_sum=$(md5sum "$O/disclosure/baseline.body" | cut -d' ' -f1)
+
 while read -r H; do
-  # 1 repo + common artifacts
-  curl -sk -o /dev/null -w '%{http_code} .git/HEAD\n' "https://$H/.git/HEAD"
-  for p in .env .env.bak config.json config.php.bak backup.zip backup.sql db.sql .DS_Store \
-           swagger.json openapi.json api-docs v2/api-docs actuator/env actuator/heapdump \
-           phpinfo.php server-status debug.log logs/error.log .well-known/security.txt; do
-    printf '%s %s\n' "https://$H/$p" "$(curl -sk -o /dev/null -w '%{http_code} %{size_download} %{content_type}' "https://$H/$p")"
-  done > $O/disclosure/$H.paths
-  # 2 debug/profile endpoints (JSON body = usually live)
-  grep -E '^(.*) (200|401|403) ' $O/disclosure/$H.paths | awk '{print $1}' > $O/disclosure/$H.cands
-  # 3 fetch and classify
-  while read -r U; do
-    B=$O/disclosure/$(echo "$U"|md5sum|cut -c1-8).body
-    curl -skL "$U" -o "$B"
-    grep -qiE 'SQLSTATE|Traceback|stack trace|Exception in thread|root:|password|secret' "$B" \
-      && echo "LEAK $U $(wc -c < "$B")B" >> $O/disclosure/hits.txt
-  done < $O/disclosure/$H.cands
-done < $O/hosts.txt
-# 4 buckets from keywords/domains
-cloud_enum -k "${D%%.*}" -l $O/disclosure/buckets.txt >/dev/null 2>&1
-awk '/open|public/{print $0}' $O/disclosure/buckets.txt
-# 5 APK + docs metadata
-apkleaks -f app.apk -o $O/disclosure/apk.txt 2>/dev/null
+  [ -z "$H" ] && continue
+  tag=$(echo "$H" | tr '.:' '__')
+  : > "$O/disclosure/$tag.paths"
+  for p in .git/HEAD .git/config .svn/entries .hg/requires .bzr/README \
+           .env .env.local .env.prod .env.bak config.json config.php.bak settings.py application.yml \
+           backup.zip backup.tar.gz backup.sql db.sql dump.sql site.zip www.zip \
+           swagger.json openapi.json api-docs v2/api-docs v3/api-docs graphql redoc \
+           actuator actuator/env actuator/heapdump actuator/mappings actuator/configprops \
+           debug.log logs/error.log phpinfo.php server-status \
+           .DS_Store .idea/workspace.xml .vscode/settings.json .gitlab-ci.yml Jenkinsfile \
+           Dockerfile docker-compose.yml package.json package-lock.json composer.json \
+           requirements.txt pom.xml Gemfile.lock .well-known/security.txt \
+           .well-known/openid-configuration sitemap.xml; do
+    out=$(curl -sk -m 8 -o /dev/null -w '%{http_code} %{size_download} %{content_type}' "https://$H/$p")
+    printf '%s\t%s\n' "$p" "$out" >> "$O/disclosure/$tag.paths"
+  done
+
+  # fetch candidates that are not the baseline and classify
+  awk '$2 ~ /^(200|301|302|401|403)$/ {print $1}' "$O/disclosure/$tag.paths" | while read -r p; do
+    b="$O/disclosure/$tag.$(echo "$p" | tr '/' '_').body"
+    curl -skL -m 10 "https://$H/$p" -o "$b"
+    sum=$(md5sum "$b" | cut -d' ' -f1)
+    [ "$sum" = "$base_sum" ] && continue
+    cls="unknown"
+    grep -qiE 'SQLSTATE|Traceback|stack trace|Exception in thread|root:|password|secret|api[_-]?key|BEGIN (RSA|EC|OPENSSH)' "$b" && cls="real"
+    grep -qiE 'changeme|example\.com|AKIAIOSFODNN7EXAMPLE|your[_-]?(key|token)|xxx+' "$b" && cls="placeholder"
+    grep -qiE '<html|<!doctype html' "$b" && cls="shell"
+    printf '%s\t%s\t%s\t%s\n' "$H" "$p" "$(wc -c < "$b")" "$cls" >> "$O/disclosure/classified.tsv"
+  done
+done < "$O/hosts.txt"
+
+# repositories: clone every exposed one
+while read -r H; do
+  [ -z "$H" ] && continue
+  gitjacker "https://$H" -o "$O/disclosure/git_$H" >/dev/null 2>&1 || git-dumper "https://$H/.git" "$O/disclosure/git_$H" >/dev/null 2>&1
+done < <(awk -F'\t' '$2==".git/HEAD" && $3 ~ /^200/ {print $1}' "$O/disclosure"/*.paths 2>/dev/null | sort -u)
+
+# cloud buckets from keywords, JS and debrided names
+cloud_enum -k "${D%%.*}" -l "$O/disclosure/buckets.txt" >/dev/null 2>&1
+grep -rhoE '[a-z0-9.-]+\.s3[.-][a-z0-9-]*\.amazonaws\.com' "$O/mine" 2>/dev/null | sort -u | \
+  sed -E 's#.*//?([a-z0-9.-]+)\..*#\1#' | while read -r B; do s3scanner scan --bucket "$B"; done
+
+# APK and document metadata
+find "$O" -name '*.apk' -exec apkleaks -f {} -o {}.txt \; 2>/dev/null
 ```
+
+## VERACITY AND BLAST RADIUS
+| Verdict | Test | Next action |
+|---|---|---|
+| `shell` | body matches the SPA baseline | reject; not the artifact |
+| `placeholder` | sample keys, docs values, example domains | informational; do not report as live |
+| `real` | stack trace, credentials, keys, records, internal paths | count records, classify data, verify secrets |
+| `unknown` | body differs but no pattern | open manually; never assume |
+
+Blast radius must state: **record count**, **data classes** (PII, credentials, internal, financial), **access level** (read/write/admin), **who is exposed** (customers, employees, tenants), and **next capability** (login, DB read, cloud write, ticket access).
 
 ## RECURSION
 ```bash
-# any recovered repo/env -> search for more credentials -> test them (single attempt)
-noseyparker scan $O/disclosure --datastore $O/disclosure/np.db >/dev/null && noseyparker report --datastore $O/disclosure/np.db
-trufflehog filesystem $O/disclosure --only-verified
-# bucket names found in JS -> enumerate again (buckets are recursive: list -> objects -> versions)
-grep -rhoE '[a-z0-9.-]+\.s3[.-][a-z0-9-]*\.amazonaws\.com' $O/mine/*.js 2>/dev/null | sort -u | \
-  sed -E 's#.*//?([a-z0-9.-]+)\..*#\1#' | while read -r B; do s3scanner scan --bucket "$B"; done
+# every recovered repo/env -> search for more credentials -> verify
+noseyparker scan "$O/disclosure" --datastore "$O/disclosure/np.db" >/dev/null 2>&1
+noseyparker report --datastore "$O/disclosure/np.db" > "$O/disclosure/np.txt" 2>/dev/null
+trufflehog filesystem "$O/disclosure" --only-verified >> "$O/disclosure/np.txt" 2>/dev/null
+gitleaks detect -s "$O/disclosure/git" --no-git -v >> "$O/disclosure/np.txt" 2>/dev/null
+
+# every bucket found -> list, read, write, versions
+while read -r B; do
+  s3scanner scan --bucket "$B" >> "$O/disclosure/bucket_scan.txt" 2>/dev/null
+done < <(awk '{print $1}' "$O/disclosure/buckets.txt" 2>/dev/null | sort -u)
+
+# directory listings -> recurse one level
+grep -l 'Index of /' "$O"/disclosure/*.body 2>/dev/null | while read -r L; do
+  grep -oE 'href="[^"?]+/"' "$L" | sed 's/href="//; s/"$//' >> "$O/disclosure/dirs.txt"
+done
 ```
 
-## GATES
-- **A:** `.git/HEAD` 200 → stop everything else on that host; clone first (`gitjacker`), secrets are in history.
-- **B:** `200` but body is the SPA shell/`<html>` for `.env` → soft-404; reject.
-- **C:** secret found → `--only-verified` or replay against its service. Fail = informational.
-- **D:** bucket listing works but objects are placeholders → P4; objects contain real user data → P1/P2 with count + sample.
-- **E:** debug endpoint exposes env vars → check for DB/cloud creds, then attempt one read; no attempt = no impact claim.
-- **F:** Ticket/helpdesk data visible (support portal, SSO confusion) → see `identity-impersonation`; this is the highest-value disclosure class in your corpus.
+## DECISION GATES (routing, never stopping)
+| Gate | Signal | Action |
+|---|---|---|
+| A | `.git/HEAD` 200 | clone now, mine history, keep other classes running in parallel |
+| B | 200 but body is SPA shell for `.env` | soft-404; reject and continue |
+| C | secret found | verify with its service; fail = informational |
+| D | bucket list works but objects are placeholders | P4; real user data = P1/P2 with count + sample |
+| E | debug endpoint exposes env vars | check DB/cloud creds, attempt one read, record capability |
+| F | directory listing | recurse one level, enqueue every child path |
+| G | ticket/helpdesk data visible | pivot to `identity-impersonation`; highest-value disclosure class |
+| H | every host/class marked and every secret verified/attempted | hand off; keep re-entry armed |
+
+## FORCED PIVOTS (when disclosure looks empty)
+1. **Backup naming:** `host`, `app`, `www`, `db`, date-stamped, environment-suffixed.
+2. **Archive extensions:** `.zip .tar.gz .tgz .rar .7z .sql .bak .old .orig .save`.
+3. **Temp files:** editor swap files next to known scripts (`index.php~`, `.index.php.swp`).
+4. **CI artifacts:** build logs, coverage reports, test results, artifact directories.
+5. **API docs:** Swagger UI often references a hidden spec host or version.
+6. **Error-triggered traces:** malformed input reveals framework, ORM and file paths.
+7. **Cloud aliases:** `storage.`, `assets.`, `cdn.`, `static.`, `files.` hostnames.
+8. **Mobile and desktop clients:** APK/EXE strings carry endpoints and keys absent from web.
 
 ## PITFALLS (measured)
-- `s3scanner scan --bucket` is read-only unless `--dangerous`; never enable `--dangerous` on production scope.
-- `cloud_enum` needs `-l` for a logfile or output is console-only.
-- `apkleaks` requires `-f` and writes plaintext secrets to the output file; store it outside the repo.
-- `gitleaks detect -s` scans history only if the dir is a git repo; bare dumps need `--no-git`.
-- `pdfinfo`/`pdftotext` (poppler) are the working metadata path; `metagoofil` upstream is Python 2 and does not run here.
+- `s3scanner scan --bucket` is read-only unless `--dangerous`; never enable it on production scope.
+- `cloud_enum` needs `-l` or output is console-only.
+- `apkleaks` requires `-f` and writes plaintext secrets; store output outside the repo.
+- `gitleaks detect -s` scans history only in a git repo; bare dumps need `--no-git`.
+- `pdfinfo`/`pdftotext` (poppler) are the working metadata path; `metagoofil` upstream is Python 2.
+- A 200 on every path means catch-all; baseline comparison is mandatory.
+- A large file is not a finding; content class and record count decide severity.
 
-## VRT MAPPING (from your corpus)
+## VRT MAPPING
 | Evidence | VRT category | Typical priority |
 |---|---|---|
 | repo/env with live creds | Sensitive Data Exposure > Credentials | P1-P2 |
@@ -101,8 +192,15 @@ grep -rhoE '[a-z0-9.-]+\.s3[.-][a-z0-9-]*\.amazonaws\.com' $O/mine/*.js 2>/dev/n
 
 ## OUTPUT
 ```
-$O/disclosure/hits.txt     LEAK lines with URL + size
-$O/disclosure/*.body       fetched artifacts (redact before sharing)
-$O/disclosure/buckets.txt  cloud enumeration log
-$O/disclosure/apk.txt      mobile secrets
+$O/disclosure/*.paths        per-host probe results
+$O/disclosure/classified.tsv host path size verdict
+$O/disclosure/hits.txt       real artifacts only
+$O/disclosure/git_*/         recovered repositories
+$O/disclosure/buckets.txt    cloud enumeration log
+$O/disclosure/bucket_scan.txt bucket access matrix
+$O/disclosure/np.txt         verified secrets
+$O/disclosure/apk.txt        mobile secrets
 ```
+
+## HANDOFF
+Verified credentials → `expansion-loop` (auth cell) and validation ladder; repos → `js-endpoint-mining`; buckets → data-class quantification; paths → `url-js-harvest`; ticket data → `identity-impersonation`; new hosts → `asset-harvest`.

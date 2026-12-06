@@ -1,98 +1,182 @@
 ---
 name: js-deobfuscation
-description: "Recover readable source from every bundled/minified/obfuscated JS asset, recursively: sourcemap ladder, webpack/vite unpacking, beautify, AST deobfuscation, dependency CVE triage with 6 tools (unwebpack-sourcemap sourcemapper js-beautify synchrony webcrack retire). Use on any unreadable bundle, when a .js.map may be exposed, before version-disclosure or dependency-CVE reporting, or when mining stalled on a single-line blob. 中文触发词：JS反混淆、sourcemap、解包、美化、依赖漏洞"
-version: 2.0.0
+description: "Aggressive source recovery from every bundle: eight-rung sourcemap ladder, webpack/vite/rollup unpacking, beautify, AST rename, string-table extraction, chunk-graph recursion, dependency CVE triage and re-mining of recovered source. 6 tools. No ROI exit; every bundle is either mapped, unpacked and read, or documented with the exact rung that failed. 中文触发词：JS反混淆、sourcemap、解包、美化、依赖漏洞"
+version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# js-deobfuscation (v2 — map ladder, then unpack, then recurse)
+# js-deobfuscation (v3 — map ladder, then unpack, then recurse)
 
 ## MISSION
-Convert opaque bundles into module trees and readable code, per host, then feed recovered source back into `js-endpoint-mining`. One pass per bundle is not enough: maps hide maps.
+Convert opaque bundles into module trees and readable code, per host, then feed recovered source back into `js-endpoint-mining`. One pass per bundle is never enough: maps hide maps, chunks hide chunks, and a failed map is a routing decision, not a dead end.
+
+## AGGRESSION DOCTRINE
+1. **Map ladder before deobfuscation:** inline comment → header → `.map` probe variants → archived map → CDN variant → framework chunk → error-triggered dev build → CSS map.
+2. **Unpack before deobfuscate.** Renaming a 2 MB blob yields plausible garbage.
+3. **Every recovered tree is re-mined** for routes, secrets, env names, feature flags and API versions.
+4. **A single-module unpack means wrong tool, not a clean bundle.** Switch tools and keep going.
+5. **Dependency triage only after real package names and versions are known.** A guessed version is not a CVE.
+6. **No ROI exit.** A bundle is closed only when every ladder rung is marked `try/hit/miss`, every unpack tool attempted, and the resulting artifact is either readable or explicitly classified `saturated` with evidence.
+7. **Chunks are a graph.** Every chunk reference is a new URL, every worker is a new bundle, every CSS map can name the source tree.
 
 ## IRON RULES
-1. **Map ladder before any deobfuscation:** sourceMappingURL → `X-SourceMap`/`SourceMap` header → `.map` probe → archived bundle → CDN cache. Five rungs, in order.
-2. **Unpack before deobfuscate.** Renaming a 2 MB blob yields plausible garbage.
-3. **Every recovered tree is re-mined** (routes, secrets, env names).
-4. **`retire` only after real package names are known.**
-5. **No stop while** any bundle in `js.txt` lacks `mapped|unpacked|read` status.
+1. Download each bundle once; hash it and track changes per pass.
+2. Try the cheapest map rung first, but never skip a rung because an earlier one failed.
+3. Preserve the original bundle; all derived artifacts live under `$O/deob/<tag>/`.
+4. Recovered source is authoritative: re-mine it before trusting the minified string list.
+5. `retire` hits require a reachable function, not just a package name.
+6. Every bundle gets a row in `state/deob.tsv`; no silent skips.
+7. Re-run the ladder on every chunk referenced inside a recovered map or bundle.
 
 ## DEPTH CONTRACT
-- **L2** bundle → **L3** map → **L4** module → **L5** dependency/version → **L6** CVE applicability (is the vulnerable function reachable?).
-- Exit: `state/deob.tsv` marks every bundle `map=try|hit|miss`, `unpack=done`, and every `retire` hit checked against reachable code.
+- **L2** bundle → **L3** map → **L4** module → **L5** dependency/version → **L6** CVE applicability (is the vulnerable function reachable?) → **L7** credential/route recovery.
+- **Exhaustion:** every bundle `map=hit|miss`, `unpack=done`, `read=done|saturated`, and every chunk discovered from it processed.
+- **Re-entry:** new bundle, new chunk hash, new source map, new framework version, new host serving the same app.
 
 ## TOOL MAP (verified)
-| Tool | Command |
-|---|---|
-| unwebpack-sourcemap | `unwebpack-sourcemap -l --make-directory map.json out/` |
-| unwebpack detect | `unwebpack-sourcemap -d --make-directory https://H out/` |
-| sourcemapper | `sourcemapper -jsurl https://H/app.js -output out/` |
-| sourcemapper bulk | `sourcemapper -dir maps/ -output out/` |
-| js-beautify | `js-beautify -o clean.js bundle.js` |
-| synchrony | `synchrony bundle.js --rename` |
-| webcrack | `webcrack bundle.js -o out/` |
-| retire | `retire --path out/` |
+| Tool | Command | Use |
+|---|---|---|
+| unwebpack-sourcemap | `unwebpack-sourcemap -l --make-directory map.json out/` | map → tree |
+| unwebpack detect | `unwebpack-sourcemap -d --make-directory https://H out/` | auto-detect |
+| sourcemapper | `sourcemapper -jsurl https://H/app.js -output out/` | remote map |
+| sourcemapper bulk | `sourcemapper -dir maps/ -output out/` | local maps |
+| js-beautify | `js-beautify -o clean.js bundle.js` | readability |
+| synchrony | `synchrony bundle.js --rename` | identifier rename |
+| webcrack | `webcrack bundle.js -o out/` | unpack + unminify |
+| retire | `retire --path out/` | dependency CVEs |
 
 ## PIPELINE
 ```bash
-D=target.tld; O=~/recon/$D; mkdir -p $O/deob
+D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/deob"
+: > "$O/state/deob.tsv"
+
 while read -r U; do
-  tag=$(echo "$U"|md5sum|cut -c1-8)
-  B=$O/deob/$tag.js
-  curl -skL "$U" -o "$B"; js-beautify -o $O/deob/$tag.clean.js "$B" 2>/dev/null
-  # rung 1: inline map comment
-  MAP=$(tail -c 400 "$B" | grep -oE 'sourceMappingURL=[^ ]+' | cut -d= -f2)
-  # rung 2: headers
+  [ -z "$U" ] && continue
+  tag=$(echo "$U" | md5sum | cut -c1-8)
+  B="$O/deob/$tag.js"
+  [ -s "$B" ] || curl -skL --max-time 30 "$U" -o "$B"
+  [ -s "$B" ] || { printf '%s\tfetch=fail\n' "$U" >> "$O/state/deob.tsv"; continue; }
+  js-beautify -o "$O/deob/$tag.clean.js" "$B" 2>/dev/null
+
+  MAP=""
+  # rung 1: inline comment
+  MAP=$(tail -c 500 "$B" | grep -oE 'sourceMappingURL=[^[:space:]]+' | cut -d= -f2)
+  # rung 2: response headers
   [ -z "$MAP" ] && MAP=$(curl -sI "$U" | grep -iE '^(x-)?sourcemap:' | tr -d '\r' | awk '{print $2}')
-  # rung 3: blind .map probe
-  [ -z "$MAP" ] && for m in "$U".map "$(echo "$U"|sed 's/\.js.*/.js.map/')"; do
-      [ "$(curl -sk -o /dev/null -w '%{http_code}' "$m")" = 200 ] && MAP="$m" && break; done
-  # rung 4: archived bundle map
-  [ -z "$MAP" ] && MAP=$(curl -s "http://archive.org/wayback/available?url=$U" | jq -r '.archived_snapshots.closest.url // empty' | sed 's|$|.map|')
-  # expand
-  if [ -n "$MAP" ]; then
-    curl -skL "$MAP" -o $O/deob/$tag.map.json
-    unwebpack-sourcemap -l --make-directory $O/deob/$tag.map.json $O/deob/$tag.src
-    printf '%s\tmap=hit\t%s\n' "$U" "$MAP" >> $O/state/deob.tsv
-  else
-    webcrack "$B" -o $O/deob/$tag.unpack
-    synchrony $O/deob/$tag.clean.js --rename > $O/deob/$tag.renamed.js 2>/dev/null
-    printf '%s\tmap=miss\tunpack=done\n' "$U" >> $O/state/deob.tsv
+  # rung 3: blind .map variants
+  if [ -z "$MAP" ]; then
+    for m in "$U".map "$(echo "$U" | sed 's/\.js.*/.js.map/')" "$(echo "$U" | sed 's/\.mjs.*/.mjs.map/')" "$(echo "$U" | sed 's#/static/js/#/static/js/#; s#\.js#.js.map#')"; do
+      [ "$(curl -sk -o /dev/null -m 8 -w '%{http_code}' "$m")" = "200" ] && MAP="$m" && break
+    done
   fi
-done < $O/urls/js.txt
-retire --path $O/deob
+  # rung 4: archived map
+  [ -z "$MAP" ] && MAP=$(curl -s "http://archive.org/wayback/available?url=$U" | jq -r '.archived_snapshots.closest.url // empty' 2>/dev/null | sed 's|$|.map|')
+  # rung 5: CDN / asset host variant (same path, different base)
+  if [ -z "$MAP" ]; then
+    path=$(echo "$U" | sed -E 's#^https?://[^/]+##')
+    for base in $(awk '{print $1}' "$O/state/edge.txt" 2>/dev/null | head -3); do
+      [ "$(curl -sk -o /dev/null -m 8 -w '%{http_code}' "https://$base$path.map")" = "200" ] && MAP="https://$base$path.map" && break
+    done
+  fi
+  # rung 6: framework chunk map (Next/Vite)
+  [ -z "$MAP" ] && MAP=$(grep -oE '/_next/static/[^"]+\.js\.map|/assets/[^"]+\.js\.map' "$B" 2>/dev/null | head -1)
+
+  if [ -n "$MAP" ]; then
+    curl -skL --max-time 30 "$MAP" -o "$O/deob/$tag.map.json"
+    if head -c 20 "$O/deob/$tag.map.json" | grep -q '"version"'; then
+      unwebpack-sourcemap -l --make-directory "$O/deob/$tag.map.json" "$O/deob/$tag.src" >/dev/null 2>&1
+      printf '%s\tmap=hit\t%s\n' "$U" "$MAP" >> "$O/state/deob.tsv"
+    else
+      printf '%s\tmap=invalid\t%s\n' "$U" "$MAP" >> "$O/state/deob.tsv"
+      MAP=""
+    fi
+  fi
+
+  if [ -z "$MAP" ]; then
+    webcrack "$B" -o "$O/deob/$tag.unpack" >/dev/null 2>&1
+    synchrony "$O/deob/$tag.clean.js" --rename > "$O/deob/$tag.renamed.js" 2>/dev/null
+    printf '%s\tmap=miss\tunpack=done\n' "$U" >> "$O/state/deob.tsv"
+  fi
+done < "$O/urls/js.txt"
+
+retire --path "$O/deob" > "$O/state/retire.txt" 2>/dev/null
 ```
+
+## UNPACK AND READ LADDER (when the map misses)
+1. **webcrack** → module split; if one module, the bundle is not webpack.
+2. **synchrony --rename** → identifier normalization for reading routes and env names.
+3. **js-beautify** → structural read; grep `fetch(`, `axios`, `path:`, `query`, `mutation`.
+4. **JSA** → interactive unpack when installed and run in a TTY.
+5. **String-table extraction** → top-of-file string arrays and index references; resolve manually or with a small Node/Python pass.
+6. **Differential read** → compare two versions of the same bundle; new strings are recent features and often unreleased routes.
+7. **Framework heuristics** → `__webpack_require__`, `import(`, `define(`, `System.register`, `parcelRequire`; each names its own unpack path.
+8. **Saturation rule** → only after rungs 1-7 are attempted; record the exact failure for each.
 
 ## RECURSION
 ```bash
 # recovered sources are new bundles for mining
-find $O/deob -path '*src*' -name '*.js' -exec jsluice urls {} \; >> $O/mine/raw2.txt
-find $O/deob -name '*.js' | xargs -r grep -hoE 'process\.env\.[A-Z0-9_]+' | sort -u > $O/state/envnames.txt
-# if a map was found, re-run the ladder on every chunk referenced inside it (webpack split points)
-grep -oE '"[0-9]+":"[a-z0-9]+"' $O/deob/*/*.js 2>/dev/null | head -50 > $O/state/chunks.txt
+find "$O/deob" -path '*src*' -name '*.js' -type f 2>/dev/null -exec jsluice urls {} \; >> "$O/mine/raw2.txt"
+find "$O/deob" -name '*.js' -type f 2>/dev/null | xargs -r grep -hoE 'process\.env\.[A-Z0-9_]+' | sort -u > "$O/state/envnames.txt"
+
+# chunk graph: every referenced chunk is a new bundle
+grep -rhoE '[a-zA-Z0-9_-]{4,}\.(js|mjs)' "$O/deob" 2>/dev/null | sort -u > "$O/state/chunks.txt"
+while read -r C; do
+  [ -z "$C" ] && continue
+  for base in "https://$D" $(head -3 "$O/hosts.txt" 2>/dev/null | sed 's|^|https://|'); do
+    code=$(curl -sk -o /dev/null -m 8 -w '%{http_code}' "$base/$C")
+    [ "$code" = "200" ] && printf '%s\t%s\n' "$base/$C" "$code" >> "$O/state/chunks_live.tsv"
+  done
+done < "$O/state/chunks.txt"
+
+# dependency versions -> npm registry check
+grep -rhoE '"[a-zA-Z0-9@/_-]+"\s*:\s*"[0-9]+\.[0-9]+\.[0-9]+"' "$O/deob" 2>/dev/null | sort -u > "$O/state/deps.txt"
 ```
 
-## GATES
-- **A:** map 200 with `{"version":3` → you own source; skip beautify/unpack for that bundle.
-- **B:** map returns HTML shell → path rewrite; probe exact bundle path + `.map` only.
-- **C:** `webcrack` modules == 1 → not webpack; use synchrony/beautify and read routes.
-- **D:** `retire` hit with no version string in source → confirm version before reporting.
-- **E:** `process.env.*` names found → grep the public bundle for inlined values of those names; that is where keys leak.
-- **F:** no map, no unpack, control-flow flattened → stop; ROI gone, move to a host with a map.
+## DECISION GATES (routing, never stopping)
+| Gate | Signal | Action |
+|---|---|---|
+| A | map 200 with `{"version":3` | you own source; unpack, re-mine, skip beautify for that bundle |
+| B | map returns HTML shell | path rewrite; probe exact bundle path + `.map` only |
+| C | `webcrack` modules == 1 | not webpack; synchrony + beautify + route grep |
+| D | `retire` hit with no version string | confirm version from source or registry before reporting |
+| E | `process.env.*` names found | grep the bundle for inlined values of those names |
+| F | map invalid/missed but source is one line | continue unpack ladder; read ladder is mandatory |
+| G | chunk reference found | enqueue chunk and re-run ladder on it |
+| H | every rung failed and code flattened | classify `saturated` with evidence, then move to the next bundle; re-entry stays armed |
+| I | recovered source yields routes | feed `js-endpoint-mining` before leaving this skill |
+
+## FORCED PIVOTS (when a bundle looks unreadable)
+1. **Old deployment:** Wayback snapshot of the same bundle from 6-24 months ago often has a map.
+2. **Alternate host:** `dev-`, `staging-`, `beta-` may serve an unminified build.
+3. **Alternate protocol/port:** same path over http or 8080 may expose the developer build.
+4. **Source map in CSS:** `.css.map` names the source folder even when JS maps are stripped.
+5. **Worker bundles:** `new Worker(...)` URLs are separate files with their own maps.
+6. **Error page:** trigger a JS error; stack traces often name original files and line numbers.
+7. **SRI/hash metadata:** integrity attributes and asset manifests map chunks to names.
+8. **APK parity:** the mobile bundle is frequently less protected and names the same modules.
 
 ## PITFALLS (measured)
-- `unwebpack-sourcemap -l` needs the output dir to exist unless `--make-directory`.
+- `unwebpack-sourcemap -l` needs the output dir unless `--make-directory`.
 - `unwebpack -h` exits 1 (argv guard); read usage with no args.
 - `sourcemapper` requires `-output`.
-- `synchrony` is `synchrony <command> file`; `--rename` without a file = no-op.
+- `synchrony` is `synchrony <command> file`; `--rename` without a file is a no-op.
 - `retire --path` needs a directory, not a glob.
+- A 200 `.map` can be the SPA HTML; validate the JSON before unpacking.
+- Maps can be huge; unpack per bundle, not all at once.
 
 ## OUTPUT
 ```
-$O/deob/<tag>.src/      recovered source (map hit)
-$O/deob/<tag>.unpack/   modules (map miss)
-$O/state/deob.tsv       per-bundle status
-$O/state/envnames.txt   secret-name surface
+$O/deob/<tag>.src/       recovered source (map hit)
+$O/deob/<tag>.unpack/    modules (map miss)
+$O/deob/<tag>.renamed.js readable renamed bundle
+$O/state/deob.tsv        per-bundle ladder status
+$O/state/envnames.txt    secret-name surface
+$O/state/deps.txt        package/version candidates
+$O/state/chunks_live.tsv live chunk graph
+$O/state/retire.txt      dependency CVE hits
 ```
+
+## HANDOFF
+Recovered source → `js-endpoint-mining` (routes, params, secrets) and `info-disclosure` (env keys, build metadata). Dependency hits → version-confirmed CVE triage. Live chunks → `url-js-harvest`. Any new chunk or map re-opens this skill.
