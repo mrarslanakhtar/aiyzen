@@ -2,9 +2,9 @@
 
 An offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, audit, evidence and reporting, with the scope enforced before every request.
 
-The repository ships **93 skills** with one clear entry point for each part of the work:
+The repository ships **94 skills** with one clear entry point for each part of the work:
 
-- **19 engine skills** for scope, campaign control, recon, surface mining, identity, audit, memory, evidence and reporting.
+- **20 engine skills** for scope, campaign control, recon, surface mining, identity, audit, memory, evidence and reporting.
 - **74 vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and hardened for exhaustive testing. They cover 54 vulnerability classes, 9 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
 - **Two report standards**, HackerOne and Bugcrowd, built around a fixed Summary and Impact backbone.
 
@@ -136,6 +136,7 @@ Every audit writes `audit/round-N.md`, `audit/round-N.json` and `audit/followups
 | `info-disclosure` | sensitive-data exposure and blast radius |
 | `osint-footprint` | company, people, documents, breach, credentials |
 | `identity-impersonation` | helpdesk, SSO, mail, token, brand identity |
+| `zendesk-hunt` | identity trust and ticket exposure in Zendesk portals |
 | `expansion-loop` | 20-cell matrix, priority scoring, forced pivots |
 | `what-did-imiss` | per-round and final adversarial audit |
 | `evidence-pack` | capture, redact, hash, clean-sandbox package |
@@ -164,6 +165,7 @@ Each part of the work has one owner. Load the owner, not a duplicate.
 | Data exposure | `info-disclosure` |
 | People and breach intelligence | `osint-footprint` |
 | Identity and SSO abuse | `identity-impersonation` |
+| Zendesk ticket exposure | `zendesk-hunt` |
 | Depth matrix and pivots | `expansion-loop` |
 | Per-round and final audit | `what-did-imiss` |
 | Evidence and packaging | `evidence-pack` |
@@ -358,6 +360,17 @@ Draft one report per root cause with report-director and package it.
 Run hunt-idor on api.acme.com with the identity ladder.
 Record every test with state-log. Prove the strongest object read, then chain it
 to a write or an account takeover if the state allows. Run the audit before closing.
+```
+
+### Zendesk support portal
+
+```text
+Use zendesk-hunt on target.tld.
+Confirm the Zendesk Guide host and the registration endpoint.
+Run Playbook A. If signup verifies email, run Playbook B.
+Test five high-value identities with a clean session each.
+Record every Guide view, capture twenty real screenshots, dump the tickets,
+then hand the evidence to report-director.
 ```
 
 ### Report rewrite
