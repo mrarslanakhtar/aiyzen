@@ -22,11 +22,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {".git", "dist", "recon", "__pycache__", ".venv", "venv"}
 TEXT_EXT = {".md", ".py", ".sh", ".json", ".yml", ".yaml", ".txt", ""}
 
-PRIVATE_STRINGS = [
-    "$HOME",
-    "corpus_project",
-    "corpus_path",
-]
+# Keep this list empty in the public tree. Add project-specific strings in a
+# local, untracked override if needed; the manual review in PUBLIC_CONTENT.md
+# covers names that must not be written down here.
+PRIVATE_STRINGS = []
 
 # Add project-specific program names here if they must never appear in a native
 # skill. Keep this list out of the repository when the names themselves are
