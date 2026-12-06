@@ -1,6 +1,6 @@
 # arsenal-skills
 
-Ten aggressive recon skills for AI coding agents, built from a locally installed arsenal of **97 verified binaries**. The point is simple: an agent should not stop at the apex, should not stop because a crawler returned, and should not confuse a quiet page with a finished engagement.
+Eleven aggressive recon and audit skills for AI coding agents, built from a locally installed arsenal of **97 verified binaries**. The point is simple: an agent should not stop at the apex, should not stop because a crawler returned, and should not confuse a quiet page with a finished engagement.
 
 Version 3 removes the early-exit rules that made v2 polite. Skills now end on **evidence of exhaustion** (every source done, every host dispositioned, every cell marked, growth saturated) rather than on a timer, a tool default, or a "diminishing returns" feeling. Where v2 said "stop", v3 says "mutate the frontier and re-enter".
 
@@ -33,6 +33,7 @@ Version 3 removes the early-exit rules that made v2 polite. Skills now end on **
 | `info-disclosure` | 3.0.0 | sensitive-data exposure | L2-L7 | `disclosure/classified.tsv`, `hits.txt` |
 | `osint-footprint` | 3.0.0 | company, people, breach, documents | L1-L7 | `osint/*`, `state/identities.jsonl` |
 | `identity-impersonation` | 4.0.0 | helpdesk, SSO, mail, token, brand identity | L1-L7 | `identity/*`, `registrations.tsv`, `tokens/` |
+| `what-did-imiss` | 1.0.0 | post-hunt coverage audit and gap ledger | A1-A6 | `audit/MISSED.md`, `audit/gaps_audit.tsv` |
 
 Every skill keeps the same four anchors: **MISSION**, **IRON RULES**, **DEPTH CONTRACT**, **OUTPUT**, plus decision gates and handoff. That structure is machine-validated.
 
@@ -53,6 +54,8 @@ expansion-loop  (drives everything; growth <1% mutates, never exits)
    |
    +-> osint-footprint ----> identity-impersonation ----> accounts, sessions, tickets
    +-> info-disclosure  ----> credentials ----> expansion-loop auth/session cells
+   |
+   +-> what-did-imiss  (after every hunt: rebuild coverage, emit prioritized follow-ups)
 ```
 
 Chain order matters:
@@ -62,6 +65,7 @@ Chain order matters:
 3. `osint-footprint` → `identity-impersonation` → `expansion-loop` identity cells.
 4. `info-disclosure` runs in parallel on every host and chains discovered credentials into `expansion-loop`.
 5. Any new host from any skill re-enters `asset-harvest`; any new endpoint re-enters `url-normalization`; any new bundle re-enters `js-deobfuscation`.
+6. `what-did-imiss` runs after every hunt and before the final report; each follow-up it emits goes back to the owning skill.
 
 ## Install
 
@@ -129,6 +133,8 @@ T=example.com
 ~/arsenal-skills/scripts/campaign-shard.sh status "$T"
 ```
 
+Close the campaign with the `what-did-imiss` audit before writing anything up.
+
 | Mode | What it does | Model needed |
 |---|---|---|
 | `probe` | liveness + status + title + tech for every host, sharded, resumable | no |
@@ -189,6 +195,20 @@ method swap, parameter pollution, header tenancy, race, notification loop.
 Do not declare nothing found until every pivot has a killing request.
 ```
 
+### 6. Post-hunt audit
+
+```text
+Use what-did-imiss on ~/recon/<target>/.
+Read state files first, then the report. Rebuild host, endpoint, parameter, bundle,
+identity and cell coverage from artifacts. Find untested surface, weak evidence,
+tool failures and unwalked chains. Do not repeat tests that already have the same
+identity and outcome. Write audit/MISSED.md and audit/gaps_audit.tsv, then hand
+each follow-up to its owning skill. If nothing meaningful was missed, say so and
+show the coverage numbers that justify it.
+```
+
+Run this after every hunt and before the final report. It is read-only by default: it recommends, it does not re-run the campaign.
+
 ## Output and state contract
 
 All skills write under `~/recon/<target>/`:
@@ -213,6 +233,10 @@ disclosure/               artifacts and classification
 osint/                    identities, emails, documents
 identity/                 signup, sessions, tokens, tickets
 findings/                 one file per proven finding
+audit/MISSED.md           post-hunt audit report
+audit/gaps_audit.tsv      machine-readable gap ledger
+audit/host_coverage.tsv   hosts discovered vs tested
+audit/tool_failures.tsv   zero-yield sources, failed fetches, invalid maps
 ```
 
 Resume from state files, never from zero. `loop.jsonl` and `gaps.tsv` are the campaign's memory; `findings/` is the deliverable.

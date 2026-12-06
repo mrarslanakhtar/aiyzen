@@ -1,0 +1,254 @@
+---
+name: what-did-imiss
+description: "Post-hunt adversarial audit. Reconstructs what was actually tested from state files, then finds the endpoints, parameters, cells, identities, tool failures and unfinished chains the hunt skipped. Evidence-anchored, no invented bugs, no generic checklists, prioritized follow-ups. Run after every completed hunt and before writing the final report. 中文触发词：复盘、遗漏审计、覆盖率、收尾检查、what did we miss"
+version: 1.0.0
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# what-did-imiss (post-hunt audit)
+
+## MISSION
+After a hunt is declared finished, independently answer one question with evidence: **what did we miss, and what is the cheapest test that would prove or kill it?** The audit reconstructs the hunt from its artifacts instead of trusting its summary. It is read-only by default: it produces a gap ledger and prioritized follow-ups, then hands them back to the owning skills.
+
+## AGGRESSION DOCTRINE
+1. **The summary is a claim, not evidence.** Rebuild coverage from `state/`, `urls/`, `mine/`, `disclosure/` and `findings/`.
+2. **A quiet result is a hypothesis.** Zero-yield tools, empty files and `n/a` cells are audited before they are accepted.
+3. **Every gap needs an anchor.** "Could be IDOR" is not a task; "endpoint `/api/v2/invoices/{id}` returned 200 anon but was never replayed as user B" is.
+4. **Do not repeat work.** A gap is only real if the existing test was absent, single-state, weakly evidenced, or broken by a tool failure.
+5. **Challenge conclusions once, with the exact request.** Attack the evidence, not the author.
+6. **No invention.** Every missed opportunity must trace to a discovered artifact or a documented absence.
+7. **The audit ends on coverage of the audit, not on a feeling.** Every artifact reviewed, every untested item classified, every follow-up has an owner and a command.
+
+## IRON RULES
+1. Read the state files before reading any prose report.
+2. Cite file and row for every claim (`state/gaps.tsv:14`, `mine/proof.tsv:203`).
+3. Separate `not tested` from `tested and failed` from `tested and passed`. These are different gaps.
+4. A cell marked `n/a` without a reason and a request is `not tested`.
+5. A finding without a request/response pair is a lead, not a result.
+6. Do not duplicate an existing follow-up; merge by root cause.
+7. Do not propose a test that already exists in `loop.jsonl` with the same identity and outcome.
+8. Stay inside the original scope; a scope expansion is a recommendation, not an audit finding.
+9. Never paste customer PII into the audit; reference the artifact.
+10. The audit does not execute follow-ups except cheap read-only confirmations; execution belongs to the owning skill.
+
+## DEPTH CONTRACT
+- **A1 inventory:** every artifact class located and read.
+- **A2 coverage:** surface discovered vs surface tested, per host, endpoint, parameter, bundle, identity and cell.
+- **A3 evidence:** every finding and every `n/a` checked for a request/response anchor.
+- **A4 failures:** every tool/source that returned zero unexpectedly, errored, or was never run is logged.
+- **A5 reasoning:** every prior conclusion is tested for a leap (single observation, wrong identity, stale state, version drift).
+- **A6 synthesis:** every gap classified, deduplicated, scored, and assigned to one owning skill with the next command.
+- **Exhaustion:** all six stages complete, `audit/gaps_audit.tsv` fully dispositioned, and the final verdict answers coverage, meaningful gaps and follow-up count.
+- **Re-entry:** the audit re-opens itself when a follow-up produces a new host, endpoint, identity or token stage.
+
+## INPUT MAP
+| Artifact | What it proves | What it does not prove |
+|---|---|---|
+| `state/loop.jsonl` | which nodes were tested, in which identity, with what result | which cells were skipped |
+| `state/gaps.tsv` | which cells are still pending | whether a pending row was silently copied forward |
+| `mine/proof.tsv` | endpoint status/size/type/hash | authorization across identities |
+| `mine/urls.txt` | discovered endpoints | that any were tested |
+| `state/params.txt` | parameter surface | that any parameter was fuzzed |
+| `urls/js.txt` + `state/deob.tsv` | bundle corpus and map status | that recovered source was re-mined |
+| `disclosure/classified.tsv` | artifact veracity | blast radius or chaining |
+| `osint/identities.jsonl` | identity census | that accounts or breaches were checked |
+| `identity/registrations.tsv` | identity stages | cross-host replay |
+| `findings/` | claimed results | evidence quality |
+| `state/sources.tsv` | per-source yield | that a zero is genuine |
+
+## AUDIT PIPELINE
+```bash
+D=target.tld; O="$HOME/recon/$D"; A="$O/audit"; mkdir -p "$A"
+: > "$A/gaps_audit.tsv"; : > "$A/tool_failures.tsv"
+
+# A1 inventory: what exists, what is missing
+find "$O" -maxdepth 3 -type f 2>/dev/null | sed "s#$O/##" | sort > "$A/inventory.txt"
+for f in state/loop.jsonl state/gaps.tsv mine/proof.tsv mine/urls.txt state/params.txt \
+         urls/js.txt state/deob.tsv disclosure/classified.tsv osint/identities.jsonl \
+         identity/registrations.tsv; do
+  [ -e "$O/$f" ] && printf 'present\t%s\n' "$f" >> "$A/presence.tsv" || printf 'MISSING\t%s\n' "$f" >> "$A/presence.tsv"
+done
+
+# A2a hosts: discovered vs touched vs never tested
+sort -u "$O/hosts.txt" 2>/dev/null > "$A/hosts.sorted"
+awk -F'\t' 'NF>=3{print $3}' "$O/state/loop.jsonl" 2>/dev/null | sort -u > "$A/hosts.tested"
+comm -23 "$A/hosts.sorted" "$A/hosts.tested" > "$A/hosts.untested"
+printf 'hosts_total\t%s\nhosts_tested\t%s\nhosts_untested\t%s\n' \
+  "$(wc -l < "$A/hosts.sorted")" "$(wc -l < "$A/hosts.tested")" "$(wc -l < "$A/hosts.untested")" > "$A/host_coverage.tsv"
+
+# A2b endpoints: discovered vs proved
+sed -E 's#^https?://[^/]+##; s#\?.*##' "$O/mine/urls.txt" 2>/dev/null | sort -u > "$A/endpoints.discovered"
+sed -E 's#^https?://[^/]+##; s#\?.*##' "$O/mine/proof.tsv" 2>/dev/null | awk '{print $2}' | sort -u > "$A/endpoints.proved"
+comm -23 "$A/endpoints.discovered" "$A/endpoints.proved" > "$A/endpoints.unproved"
+
+# A2c parameters: surface vs inject queue coverage
+sort -u "$O/state/params.txt" 2>/dev/null > "$A/params.sorted"
+grep -oE '[?&][a-zA-Z0-9_]+=' "$O/state/inject_queue.txt" 2>/dev/null | tr -d '?&=' | sort -u > "$A/params.queued"
+comm -23 "$A/params.sorted" "$A/params.queued" > "$A/params.unqueued"
+
+# A2d bundles: corpus vs deobfuscation status
+wc -l < "$O/urls/js.txt" 2>/dev/null > "$A/js.total"
+grep -c 'map=hit\|unpack=done' "$O/state/deob.tsv" 2>/dev/null > "$A/js.done"
+
+# A3 evidence: findings without a request/response pair
+for f in "$O"/findings/*; do
+  [ -f "$f" ] || continue
+  req=$(grep -cE '^(GET|POST|PUT|PATCH|DELETE|OPTIONS) |HTTP/[0-9]|curl ' "$f" 2>/dev/null)
+  [ "$req" -eq 0 ] && printf 'no-request\t%s\n' "$f" >> "$A/findings.weak"
+done
+
+# A4 failures: zero-yield sources, failed fetches, missing maps
+awk -F'\t' '$2==0{print "source-zero\t"$1}' "$O/state/sources.tsv" 2>/dev/null >> "$A/tool_failures.tsv"
+grep -E 'fetch=fail|map=invalid' "$O/state/deob.tsv" 2>/dev/null | cut -f1 | sed 's/^/bundle\t/' >> "$A/tool_failures.tsv"
+grep -E '\tpending\t' "$O/state/gaps.tsv" 2>/dev/null | cut -f1,2 | sed 's/^/cell-pending\t/' >> "$A/gaps_audit.tsv"
+grep -E '"accounts":"pending"|"breach":"pending"' "$O/state/identities.jsonl" 2>/dev/null | sed 's/^/identity-pending\t/' >> "$A/gaps_audit.tsv"
+
+# A5 reasoning: unmatched discoveries that never entered a test
+grep -E '/(admin|internal|debug|private|v[0-9]+)/' "$A/endpoints.unproved" 2>/dev/null | head -50 > "$A/priority_unproved.txt"
+```
+
+## GAP TAXONOMY
+| Type | Definition | Example anchor |
+|---|---|---|
+| `surface_gap` | discovered asset/endpoint/parameter never tested | URL in `mine/urls.txt`, absent from `proof.tsv` |
+| `cell_gap` | matrix cell unmarked or `n/a` without evidence | row in `gaps.tsv` |
+| `identity_gap` | tested in one state only (anon, user A, one tenant) | endpoint in `loop.jsonl` with one identity |
+| `evidence_gap` | conclusion rests on status only, or no response pair | finding without request |
+| `tool_gap` | tool failed, timed out, or returned zero unexpectedly | `sources.tsv` zero, `deob.tsv` fetch=fail |
+| `chain_gap` | a lead suggested a second step that was never walked | finding mentions a follow-up but no node |
+| `scope_gap` | exclusion is stale or unsupported | `excluded.tsv` without evidence |
+
+## EVIDENCE STANDARD
+Every audit claim carries one label and one anchor:
+
+- `OBSERVED`: reproducible request/response or file row.
+- `DERIVED`: deterministic from observed rows (coverage math).
+- `INFERRED`: interpretation supported by one or more observations.
+- `HYPOTHESIS`: untested opportunity with a concrete trigger.
+
+A missed opportunity is reportable only as `OBSERVED` surface plus `HYPOTHESIS` impact plus a named next test. No anchor, no task.
+
+## RE-TEST GATE
+Re-test a path only when at least one is true:
+
+1. **New identity:** a role, tenant or account that did not exist during the test.
+2. **New state:** the object changed (paid, approved, archived, expired).
+3. **New version/host:** `/v2`, mobile build, sibling host, new port.
+4. **Weak evidence:** the original test had no response pair, one status code, or a single observation.
+5. **Tool failure:** the original run errored, timed out, or returned zero unexpectedly.
+6. **Chain unlocked:** a later finding makes the earlier path reachable.
+
+If none apply, reference the existing node and do not create a duplicate task.
+
+## PRIORITY MODEL
+```text
+priority = impact(1-5) x reachability(1-5) x evidence_weakness(1-3) / effort(1-3)
+```
+- `impact`: money, auth, admin, PII, cross-tenant > internal data > content.
+- `reachability`: anon > user > staff > admin-only.
+- `evidence_weakness`: no test (3), single-state (2), tested with weak proof (1).
+- `effort`: one request (1), a small matrix (2), new setup/account (3).
+
+P1 >= 20, P2 10-19, P3 < 10. Round and order within tiers by chain potential.
+
+## ASSUMPTION CHALLENGE (run on every prior conclusion)
+For each finding or "nothing found" claim, answer:
+
+1. What is the exact request that supports it?
+2. Was it replayed as a second identity and a second tenant?
+3. Did any tool in that path return zero or error?
+4. Is the conclusion based on one observation, one page, or one role?
+5. Was the tested version/host the same as the one users actually use?
+6. Did a later discovery change the premises (new host, endpoint, token, role)?
+7. If the claim were false, what would the evidence look like? Was that checked?
+8. What is the cheapest request that could overturn it?
+
+A claim that fails 2, 3, 4 or 6 becomes a follow-up, not a fact.
+
+## OUTPUT
+Write `$O/audit/MISSED.md` in exactly this shape, plus `gaps_audit.tsv` for machine use.
+
+```markdown
+# What Did We Miss?
+
+## Audit scope
+Artifacts read, date, coverage numbers (hosts, endpoints, params, bundles, identities, cells).
+If an artifact is missing, say so and mark the audit `limited`.
+
+## 1. Missed Opportunities
+Each item: what was overlooked, the artifact anchor, why it matters, the cheapest next test.
+Ordered by priority. No item without a row or URL.
+
+## 2. Untested Areas
+Surface gaps, cell gaps, identity gaps. Name the class and the exact untested combination.
+No generic vulnerability checklists; only combinations present in the artifacts.
+
+## 3. Suspicious Evidence
+Observations that deserve another look: odd status/size, inconsistent auth, unexpected
+zero from a tool, a finding with one observation, a chain suggested but not walked.
+State what would confirm and what would kill it.
+
+## 4. Recommended Actions
+- P1: high-value, concrete command, owning skill, expected signal
+- P2: worth investigating
+- P3: low-priority, cheap
+Each item: `anchor -> action -> owner -> success signal`.
+
+## 5. Final Verdict
+- Hunt coverage: Good / Incomplete
+- Meaningful gaps: Yes / No
+- Follow-up tasks: N (P1 x, P2 y, P3 z)
+- Audit confidence: High / Medium / Low (with reason)
+
+## Appendix
+Coverage table, tool failures, challenged claims, dedupe log.
+```
+
+## DECISION GATES (routing, never stopping)
+| Gate | Signal | Action |
+|---|---|---|
+| A | state files missing or empty | mark audit `limited`; audit the summary and report the missing evidence as a gap |
+| B | host in `hosts.txt` absent from `loop.jsonl` | `surface_gap`; assign to `expansion-loop` with a first request |
+| C | endpoint in `urls/` or `mine/urls.txt` absent from `proof.tsv` | `surface_gap`; probe method x host, then identity |
+| D | parameter in `params.txt` absent from `inject_queue.txt` | `surface_gap`; stamp and fuzz before closing |
+| E | cell `n/a` without reason/request | reclassify as `not tested`; reopen the cell |
+| F | finding without request pair | `evidence_gap`; reproduce or demote |
+| G | source/tool zero or error | `tool_gap`; rerun with parity check before accepting |
+| H | one identity only | `identity_gap`; replay with second user/tenant |
+| I | every gap dispositioned and no P1 open | verdict; hand off follow-ups; audit complete |
+
+## FORCED PIVOTS (when the hunt looks complete)
+1. Read the least-visited artifact class: usually `disclosure/`, `osint/` or `identity/`.
+2. Take the highest-score endpoint with the fewest tests and replay it in one new identity.
+3. Walk every "next step" sentence in `findings/` and check whether a node exists.
+4. Compare the earliest and latest `loop.jsonl` rows for the same endpoint; state drift is a lead.
+5. Re-read every `n/a` and ask what request would have decided it.
+6. Look for endpoints that returned 200 but never appeared in a matrix cell.
+7. Check the newest host: it often has the oldest auth model.
+8. Ask what a second, independent hunter would test first, then check if it was tested.
+
+## PITFALLS
+- Auditing the report instead of the state files produces confident nonsense.
+- Counting a URL in `urls/` as tested because it was crawled.
+- Treating `n/a` as coverage.
+- Re-running a test that already has the same identity and outcome; merge instead.
+- Generating a generic OWASP list; use only combinations the artifacts support.
+- Inventing impact to justify a task; anchor first, then score.
+- Ignoring tool failures because the rest of the hunt looked productive.
+- Turning the audit into a second hunt; it recommends, it does not execute.
+
+## HANDOFF
+Each follow-up names one owner:
+
+- surface/cell gaps → `expansion-loop`
+- new hosts → `asset-harvest` / `host-coverage`
+- unproved endpoints → `url-normalization` then the matching hunt
+- unqueued parameters → injection skills
+- bundles without maps → `js-deobfuscation`
+- unclassified artifacts → `info-disclosure`
+- pending identities → `osint-footprint` / `identity-impersonation`
+- unexplored chains → `bug-chaining` or the relevant skill
+
+The audit is complete when `MISSED.md`, `gaps_audit.tsv` and the handoff list exist, and the verdict is explicit. If nothing meaningful was missed, say so directly and show the coverage numbers that justify it.
