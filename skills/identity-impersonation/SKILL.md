@@ -1,104 +1,162 @@
 ---
 name: identity-impersonation
-description: "Brand and human identity impersonation: typosquats and homographs, SPF/DKIM/DMARC spoofability with proof-of-delivery, lookalike social accounts, and helpdesk/SSO identity confusion that exposes internal tickets (your proven Ticket Trick P1 pattern). Tools: dnstwist, sherlock, blackbird, social-analyzer, maigret, ghunt, holehe, dig, curl. Evidence-first, VRT-mapped. 中文触发词：身份冒用、仿冒域名、钓鱼、邮箱伪造、品牌保护、工单泄露、SSO"
-version: 2.0.0
+description: "Identity impersonation and helpdesk/SSO identity-trust abuse, built from 7 years and 93 filed reports (61 H1 + 32 Bugcrowd, 40+ programs): Ticket Trick (unverified signup -> org-wide support tickets), SSO/IdP domain trust, email alias/parser confusion, password-reset rerouting, dangling-CNAME brand takeover, typosquat/homograph and SPF/DMARC spoof proof. Tools: dnstwist, sherlock, blackbird, social-analyzer, maigret, ghunt, holehe, dig, curl, whois. Use when a target runs Zendesk/Freshdesk/ServiceNow/Jira SM, SSO signups, or brand protection. 中文触发词：身份冒用、工单泄露、Ticket Trick、SSO绕过、邮箱伪造、仿冒域名、品牌保护"
+version: 3.0.0
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# identity-impersonation
+# identity-impersonation (v3 — corpus-grounded)
 
 ## MISSION
-Prove an attacker can **act as the target** — to its users, its support desk, or its mail system — and that the impersonation yields data or access. Cosmetic lookalike registration is P4; delivered spoof + ticket access is P1.
+Become the target: its support desk, its SSO, its mail domain, or its brand. Impact is measured in **someone else's tickets, sessions, or money**, not in a parked lookalike domain.
+
+## WHAT ACTUALLY PAID (your corpus)
+
+61 H1 reports / 40 programs + 32 Bugcrowd submissions. Title distribution: **36 auth, 15 support, 10 SSO, 8 ticket** — the money is in the identity-trust chain, not in typo domains:
+
+| Case | Sector | Pattern | Outcome |
+|---|---|---|---|
+| Case A | developer platform | Keycloak signup `client_id=sonatype.zendesk.com`, **no email verification** → Zendesk *Organization requests* | resolved/paid |
+| Case B | SaaS vendor | signup with `@<target>` → `/hc/en-us/requests/ccd` (CC'd tickets) | high |
+| Case C | travel marketplace | `@booking.com` / subsidiary email → `/requests/ccd` "My requests / CC'd" | medium |
+| Case D | IT management SaaS | no verification → internal dashboards + tickets + legal docs | critical |
+| Case E | link shortener | unrestricted SSO signups → support portal access | resolved |
+| Case F | financial platform | dangling CNAME `ads.<target>` → **full brand impersonation**, CVSS 9.3 | critical |
+
+Rule of thumb from the corpus: **a public signup that trusts an unverified email is a P1/P2 the moment the support portal shows org-wide tickets.** A registered typo domain with no mail and no content is P4.
 
 ## IRON RULES
-1. **Registration is not impact.** A typosquat domain parked with no MX and no content is not a finding.
-2. **Email spoof claim requires delivery proof:** `SPF fail/none`, `DMARC none`, message accepted by a real inbox, `Received` headers showing the forged envelope. Screenshot the inbox.
-3. **Only test delivery to mailboxes you control** (your own account, a program-supplied test inbox). Never mail real employees.
-4. **Identity confusion beats phishing kits.** SSO/helpdesk flows that trust an unverified email domain are the highest-yield class in your corpus (Ticket Trick: register `@target.com`-shaped address → receive internal tickets).
-5. **All impersonation tests stay inside the program's social-engineering policy.** If the policy forbids SE, report the *configuration* (spoofable domain, unverified signup) without exploitation.
+1. **Identity trust > phishing kits.** Test signup → portal, not credential harvesting.
+2. **Only mailboxes you control.** Never mail employees; delivery proof goes to your own inbox.
+3. **One ticket sample, then stop.** Read the minimum needed (1-2 tickets, redacted) to prove org-wide exposure.
+4. **Registration ≠ impact.** No portal access, no MX, no content → P4, log and move on.
+5. **Corpus titles pay.** Frame as "Authentication Bypass using Ticket Trick", "Unrestricted SSO signups allowing access to support portal", "Confidential Support Tickets Exposure".
 
 ## DEPTH CONTRACT
-- **L1** brand → **L2** domains (typo/homograph/TLD) → **L3** mail capability (MX, SPF, DKIM, DMARC) → **L4** delivery proof → **L5** identity confusion (SSO/helpdesk) → **L6** data obtained.
-- Exit: every generated domain has `mx=checked spoof=tested`; every impersonation channel has a documented verdict.
+- **L1** brand → **L2** helpdesk/SSO endpoints → **L3** unverified identity → **L4** portal session → **L5** org-wide tickets / admin CSV → **L6** downstream data (customers, invoices, secrets).
+- Exit: each of the 5 playbooks below marked `tested`, `n/a + reason`, or `blocked + evidence`.
 
 ## TOOL MAP (verified)
 | Purpose | Command |
 |---|---|
-| typosquats | `dnstwist --registered -f csv -o out.csv D` |
-| DNS/TXT | `dig +short MX D`; `dig +short TXT D`; `dig +short TXT _dmarc.D`; `dig +short TXT default._domainkey.D` |
-| usernames | `sherlock BRAND -o out.txt --print-found` |
-| accounts | `blackbird -u BRAND --csv`; `social-analyzer --username BRAND --metadata --output json` |
+| permutations | `dnstwist --registered -f json D`; `dnstwist --registered -f list D` |
+| DNS/mail posture | `dig +short MX D`; `dig +short TXT D`; `dig +short TXT _dmarc.D`; `dig +short TXT default._domainkey.D` |
+| certificates on lookalikes | `curl -s "https://crt.sh/?q=%25.$X&output=json" \| jq -r '.[].name_value'` |
+| accounts | `sherlock BRAND -o out.txt --print-found`; `blackbird -u BRAND --csv`; `social-analyzer --username BRAND --metadata --output json` |
 | person pivot | `maigret USER -a --with-domains` |
-| Google identity | `ghunt email x@gmail.com` (after login) |
-| email registration | `holehe EMAIL --only-used -C` |
+| email intel | `holehe EMAIL --only-used -C`; `h8mail -t EMAIL -c cfg.ini`; `ghunt email X@gmail.com` |
+| helpdesk fingerprint | `curl -sk -o /dev/null -w '%{http_code} %{url_effective}\n' https://D/hc/ https://support.D/ https://help.D/` |
 
-## PIPELINE
+---
+
+## PLAYBOOK A — Ticket Trick (the corpus's #1 P1)
+
+**A1. Find the desk and its identity model.**
 ```bash
-D=target.tld; B=${D%%.*}; O=~/recon/$D; mkdir -p $O/identity
-# 1 domain permutations, registered only
-dnstwist --registered -f list "$D" | sort -u > $O/identity/domains.txt
-dnstwist --registered -f csv -o $O/identity/typos.csv "$D"   # audit copy
-# 2 which ones can receive mail (real impersonation capability)
-while read -r X; do
-  mx=$(dig +short MX "$X" | head -1)
-  [ -n "$mx" ] && printf '%s\t%s\n' "$X" "$mx" >> $O/identity/mailcapable.tsv
-done < $O/identity/domains.txt
-# 3 spoofability of the real domain
-{ echo "== SPF";   dig +short TXT "$D" | grep -i spf
-  echo "== DMARC"; dig +short TXT "_dmarc.$D"
-  echo "== DKIM";  dig +short TXT "default._domainkey.$D"; } | tee $O/identity/mail_auth.txt
-# 4 brand accounts / lookalikes
-sherlock "$B" -o $O/identity/sherlock.txt --print-found >/dev/null 2>&1
-blackbird -u "$B" --csv >/dev/null 2>&1
-social-analyzer --username "$B" --metadata --output json >/dev/null 2>&1
+D=target.tld
+for h in "$D" "support.$D" "help.$D" "desk.$D" "servicedesk.$D"; do
+  printf '%s ' "$h"; dig +short CNAME "$h" | tr '\n' ' '; echo
+done
+curl -sk -o /dev/null -w '%{http_code}\n' "https://$D/hc/en-us/requests"
 ```
+Signals: `*.zendesk.com` / `zdassets.com` / `freshdesk.com` / `kayako.com` / `intercom.help` / `service-now.com` / `atlassian.net` CNAME, `/hc/` paths, `?client_id=...zendesk.com` on the registration URL (Keycloak pattern from Case A).
 
-## TICKET / SSO IDENTITY CONFUSION (your corpus's P1 pattern)
-Checklist, in order, against the support portal / SSO / invite flow:
-1. **Unverified signup:** register with `anything@target.tld` (or `target.tld@attacker.tld` if the parser splits on the wrong `@`) — does the app accept without DNS/email verification?
-2. **Domain-trusting SSO:** does the IdP auto-link an account by email domain? Register the lookalike domain, email `ceo@target.tld` shape, observe role granted.
-3. **Ticket routing:** does a support ticket created from a `@target.tld` address land in the internal queue and get echoed back (subject/body/attachments)?
-4. **Alias collision:** `support@`, `admin@`, `it@` aliases on a lookalike domain; check catch-all MX.
-5. **Reply path:** does the desk reply from an internal address to the attacker-chosen address (thread hijack)?
-Evidence: signup request, unverified state, ticket id + content screenshot, identity of internal users visible.
+**A2. Locate the identity entry point.** Registration/SSO URLs seen in corpus:
+`/signup`, `/register`, `/auth/realms/<realm>/login-actions/registration?client_id=<brand>.zendesk.com`, `/authorize?...`, `/join`, `/partners/signup`.
+
+**A3. Test unverified identity (one address per domain, minimal repeats).**
+Try in this order and record which are accepted without mail loop:
+```
+anything@target.tld            # does it accept non-existent local parts?
+target.tld@attacker.tld        # parser splits on last @ vs first @
+anything@sub.target.tld        # wildcard/legacy domain trust
+user+tag@target.tld            # sub-addressing normalisation
+"user@target.tld"@attacker.tld # quoted local part
+```
+**A3b. Admin/role aliases** (corpus used `billingsupport@<target>`): `admin@`, `billing@`, `support@`, `security@`, `privacy@`, `it@` — these become CC targets for future tickets.
+
+**A4. Portal-side proof (the actual vuln).** After login, hit every Zendesk view:
+```
+/hc/en-us/requests              # My requests
+/hc/en-us/requests/ccd          # Requests I'm CC'd on   (SaaS vendor/Booking)
+/hc/en-us/requests/organization # Organization requests  (developer platform — org-wide)
+/hc/en-us/organizations         # org membership / other users
+```
+Also try `?sort_by=updated_at`, `/requests/<id>`, `/requests/new`, attachment download, comment POST (only if policy allows; otherwise read-only proof).
+
+**A5. Escalation conditions.** Org view visible → count tickets + capture 1 redacted sample. Admin/agent UI or CSV export reachable → stop, screenshot the export button + one row, do not download bulk.
+
+**A6. Evidence set.** signup request/response (no verification), portal URL + ticket count, one redacted ticket with id/thread, identity used (`x@target.tld`), timestamp. Mitigation line from corpus: enforce one-time verification or block `@target.tld` signups.
+
+---
+
+## PLAYBOOK B — SSO / IdP domain trust
+1. Map IdP: `/auth/realms/*` (Keycloak), `/oauth2/`, `login.microsoftonline.com/<tenant>`, `*.okta.com`, `accounts.google.com`.
+2. JIT provisioning test: register with target-domain email, observe whether account is created and auto-linked to the org/tenant.
+3. Domain-capture / invite test: invite `x@target.tld` from a test tenant → accept through the target IdP.
+4. SAML: `NameID` = email; check whether SP trusts NameID domain without signature/audience validation (pair with `hunt-saml`).
+5. Impact gate: session lands in target workspace/portal → P1; only a "registration accepted" → P3.
+
+## PLAYBOOK C — email parser / alias confusion
+Find where the app **displays or trusts** an email: profile, invite, ticket requester, billing. Then test normalization differences (`A@` vs `a@`, dots, `+tag`, `target.tld@attacker.tld`, trailing dot, IDN) to reach a second identity or an admin alias. Success = access to data bound to another address, not merely a duplicate account.
+
+## PLAYBOOK D — password reset / magic link rerouting
+1. Register lookalike domain with working MX (catch-all).
+2. In target app set contact email to victim-shaped address on **your** domain (`ceo@target-corp.co` where `.co` is yours) if the UI allows unverified contact changes.
+3. Trigger reset/magic link → mail lands in your catch-all → prove the token/link works.
+4. Or exploit reset to an **alias that already routes** to you (sub-addressing) — corpus pattern: identity built on email, ticket CC future-tense.
+
+## PLAYBOOK E — brand impersonation & spoof
+1. **Dangling CNAME first** (corpus Case F): `dig CNAME ads.D` → unclaimed provider (`pageserve.co`, `instapage`, `herokudns`, `vercel-dns`, `s3`, `github.io`). If claimable → host a benign proof page, do **not** phish; screenshot DNS + claimed page + impact (brand, CVSS 9.3 style).
+2. **Permutations:** `dnstwist --registered -f json D`; filter by MX + HTTP.
+```bash
+jq -r '.[] | select(.dns_a!="" or .dns_mx!="") | [.domain,.dns_a,.dns_mx] | @tsv' out.json
+```
+3. **Homograph/IDN:** check punycode rows, certificate issuance on lookalikes via crt.sh, and `whois` creation date (fresh = higher risk).
+4. **Spoof proof:** `dig TXT _dmarc.D` = `p=none`/missing + SPF `~all`/missing + DKIM absent → send a test to **your own** mailbox from `ceo@D` via an open relay/legit SMTP, save `Received` headers + inbox screenshot. `p=reject` + aligned DKIM = do not report spoof.
+5. **Lookalike accounts:** `sherlock BRAND`, `blackbird -u BRAND --csv`, `social-analyzer --username BRAND --metadata`. Require 2+ signals (brand name in bio, logo, post history) or it is a false positive.
+
+---
 
 ## RECURSION
-```bash
-# every lookalike that resolves -> same pipeline as the real domain
-while read -r X; do dnstwist --registered -f csv -o /tmp/$X.csv "$X"; done < $O/identity/domains.txt
-# every discovered employee handle -> maigret/sherlock, then holehe on guessed emails
-```
+- Every lookalike domain that resolves → run Playbook A against it (helpdesk identity of the impersonator is also abuse).
+- Every employee handle found → `maigret`/`holehe` → new auth identifiers → Playbook A/B.
+- Every helpdesk found on one host → check all hosts (support on `dev-`, `staging-` often unverified).
 
-## GATES
-- **A:** domain registered, no MX, no content, no history → P4; log and move on.
-- **B:** SPF present **and** DMARC `p=reject` **and** DKIM aligned → spoof claim invalid; do not report.
-- **C:** SPF `~all` + DMARC `p=none` + delivered to your inbox with `Received` → valid finding (P3-P4 alone, chains to P1 if used in reset/SSO).
-- **D:** unverified domain signup on support/SSO → test ticket visibility immediately; that is the P1.
-- **E:** any test requires mailing a real employee → stop, report configuration only.
-
-## PITFALLS (measured)
-- `dnstwist` needs `--registered` to filter; without it you get hundreds of unregistered names.
-- `sherlock` false-positives on generic handles; confirm profile content/branding before claiming impersonation.
-- Lookalike detection tools do not check MX; capability comes from `dig MX`, not from registration.
-- `holehe` output is "registered/not registered", not authentication — never phrase it as account takeover.
-- Zendesk/helpdesk subdomain takeover is a separate class (dangling `*.zendesk.com` CNAME) — pair with `host-coverage`.
-
-## VRT MAPPING
+## SEVERITY (corpus-calibrated)
 | Evidence | VRT | Priority |
 |---|---|---|
-| spoof + delivered + used for reset/SSO | Broken Authentication / Social Engineering | P1-P2 |
-| unverified signup exposes internal tickets | Broken Authentication and Session Management | P1 |
-| lookalike domain with MX serving credential page | Social Engineering > Phishing | P2-P3 |
-| registered typosquat, no service | Brand/Impersonation | P4 |
-| spoofable domain (no delivery test) | Email Security Misconfiguration | P3 |
+| unverified signup → org-wide tickets / internal comms | Broken Authentication & Session Management | **P1** |
+| unverified signup → own-domain tickets only | Broken Authentication | P2 |
+| SSO JIT into target workspace | Broken Authentication > SSO | P1-P2 |
+| dangling CNAME claimable, brand page hosted | Brand/Subdomain takeover | P1-P2 (CVSS ~9.3) |
+| spoofable domain + delivered to inbox, unused | Email Security Misconfiguration | P3 |
+| reset token to attacker-controlled lookalike | Account Takeover primitive | P2-P3 |
+| registered typo domain, nothing hosted | Brand/Impersonation | P4 |
+
+## EVIDENCE & REPORTING
+- Title formula that paid: `Authentication Bypass using Ticket Trick`, `[Brand] Unrestricted SSO signups allowing access to support portal`, `Confidential Support Tickets Exposure`.
+- CVSS style from corpus: `AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:L/A:N` (9.3) when brand/CIA scope is crossed.
+- Include: exact signup URL, identity used, portal path, ticket count, 1 redacted sample, mitigation (verification or domain block).
+- Never paste customer PII; redact emails/attachments; say "minimal sample captured to prove scope".
+
+## PITFALLS (measured)
+- Zendesk org view only exists when the requester's domain matches a verified organization — that mismatch is the bug; if org view 403s, try `ccd` and `my requests`.
+- Keycloak registration accepts `client_id` from the URL — always read it; it reveals which portal the identity feeds.
+- `holehe` says "registered", not "authenticated" — never phrase as ATO.
+- `dnstwist` needs `--registered`; unregistered permutations are noise.
+- Social tools false-positive on generic handles; confirm brand content.
+- Do not send spoof test mail to the program's own users; your inbox only.
+- A portal that shows only the attacker's own tickets is not a finding — prove another identity's data.
 
 ## OUTPUT
 ```
-$O/identity/typos.csv        permutations + DNS status
-$O/identity/mailcapable.tsv  lookalikes that can receive mail
-$O/identity/mail_auth.txt    SPF/DKIM/DMARC evidence
-$O/identity/sherlock.txt     brand handles
-$O/identity/ticket_proof/    signup request, ticket screenshot, headers
+$O/identity/helpdesk.txt     desk URLs + CNAMEs
+$O/identity/signup.txt       signup/SSO endpoints + client_id
+$O/identity/portal_proof/    portal response, ticket counts, redacted sample
+$O/identity/typos.csv        dnstwist + DNS/MX enrichment
+$O/identity/mail_auth.txt    SPF/DMARC/DKIM + delivery headers
+$O/identity/accounts.txt     lookalike social accounts with confidence
 ```
