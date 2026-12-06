@@ -24,6 +24,7 @@ The pattern repeats across years and programs:
 - An admin or agent identity exposes the Zendesk agent panel, CSV export and every ticket in the instance.
 - When signup verification exists, the bypass moves to the account email-change flow: verify the initial mailbox, then change the address to the target domain without verification.
 - Duplicate and informative outcomes cluster around three mistakes: only own tickets were shown, the same root cause was filed as several paths, or the report claimed impact the screenshots did not prove.
+- When no public program exists, the same finding is sent by email to the support address, the Zendesk mail address, security contacts and named staff. The thread is followed up, bounced addresses are replaced, and the report is attached as a PDF.
 
 Treat those as design requirements, not history.
 
@@ -112,6 +113,8 @@ Registration signals:
 ```
 
 The `client_id` usually names the downstream Zendesk instance. Read it before registering.
+
+Check the portal footer, ticket headers and mail replies for a Zendesk mail address such as `support+id<number>@<subdomain>.zendesk.com`. That address is the cleanest outreach channel when no public program exists.
 
 ## PLAYBOOK A: unverified signup
 
@@ -251,6 +254,107 @@ Quantify:
 - whether the identity persists after logout or reset;
 - whether a subsidiary or acquisition domain widens the scope.
 
+## DISCLOSURE OUTREACH
+
+When the target has no public bounty program, close the loop by email. The report stays the same; only the delivery changes.
+
+### Contact map
+
+Collect, in order:
+
+1. the Zendesk mail address seen in the portal or ticket headers, for example `support+id<number>@<subdomain>.zendesk.com`;
+2. `security@`, `abuse@`, `support@`, `info@`, `privacy@` on the target domain;
+3. a named security, trust or platform contact from OSINT;
+4. the contact form, trust page or security.txt;
+5. a professional network message to the same named contact.
+
+Use the Zendesk mail address when it exists. A ticket opened there reaches the support team directly and creates a trackable thread.
+
+If the program is on a public platform, submit there first and use email only for routing or when the platform path is unavailable. Use a dedicated researcher mailbox and a consistent signature; never mix two targets in one thread.
+
+### Initial email
+
+Two valid shapes. Choose one, not both.
+
+**Short introduction.** Use when the security contact is unknown.
+
+```text
+Subject: Critical Security Vulnerability Alert - <target>
+
+Hello,
+
+I am a security researcher and I found a critical authentication bypass in
+<target>'s support portal. The issue lets an external user claim a staff-shaped
+email address and read support requests that are not theirs.
+
+Do you have a security contact or a reward program? I can send the full report,
+reproduction steps and redacted evidence.
+
+Thank you.
+```
+
+**Full report.** Use when the security contact or the Zendesk mail address is known.
+
+```text
+Subject: Authentication Bypass in Support Portal - <target>
+
+Hello <team>,
+
+I am reporting an authentication bypass in <target>'s support portal.
+
+- Registration: <url>
+- Support portal: <url>
+- Identity used: <redacted address>
+- Exposure: <n> requests across <n> organizations
+
+The signup or email-change flow does not verify ownership of the address, and the
+product session is accepted by Zendesk Guide. The attached report contains the
+reproduction, the verification ladder and the redacted evidence.
+
+Please confirm receipt and the correct security contact.
+
+Thank you.
+```
+
+Rules:
+
+- subject under about 70 characters, with the target name;
+- one clear ask: confirm receipt, route to security, or open a report;
+- attach the PDF report and a small preview of two redacted screenshots;
+- no emojis, no em dashes, no marketing language;
+- no customer data in the email body; the report holds the redacted sample;
+- if a reward expectation is relevant and no public program exists, state it once, neutrally, and never repeat it in follow-ups;
+- offer an NDA on request, but do not send sensitive attachments before the contact is established.
+
+### Follow-up ladder
+
+| Day | Action |
+|---|---|
+| 0 | Initial email |
+| 3 | Reply in the same thread, one short paragraph |
+| 7 | Alternate contact or the Zendesk mail address |
+| 14 | Final follow-up, then the contact form or a professional network message |
+
+One target, one thread. Do not start a second thread with a new subject. Do not send more than three follow-ups. A bounce is not a follow-up; replace the address and continue the thread.
+
+### Bounce handling
+
+- Read the Delivery Status Notification for the failing recipient.
+- Check the domain MX before resending.
+- Try the Zendesk mail address, then `security@`, then `abuse@`, then the contact form.
+- Do not resend the same address more than twice.
+- Record the bounce and the replacement.
+
+### Outreach ledger
+
+```text
+date	target	recipient	channel	subject	message_id	status	next_action
+```
+
+Status values: `sent`, `delivered`, `bounced`, `replied`, `routed`, `submitted`, `closed`.
+
+The loop is complete when every target has a reply, a platform submission, or three documented follow-ups with no response.
+
 ## REPORTING
 
 Use `report-director`, then `hackerone-report` or `bugcrowd-report`.
@@ -317,6 +421,7 @@ $O/zendesk/identities.tsv
 $O/zendesk/registration/
 $O/zendesk/screenshots/
 $O/zendesk/tickets/
+$O/zendesk/outreach.tsv
 $O/zendesk/findings/
 ```
 
@@ -327,4 +432,5 @@ $O/zendesk/findings/
 - Ticket attachments and document metadata -> `info-disclosure`.
 - Evidence packaging -> `evidence-pack`.
 - Report -> `report-director`, `hackerone-report` or `bugcrowd-report`.
+- Email outreach, bounce handling and follow-up ledger -> the DISCLOSURE OUTREACH section of this skill.
 - Coverage and dead ends -> `what-did-imiss`.

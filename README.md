@@ -371,6 +371,8 @@ Run Playbook A. If signup verifies email, run Playbook B.
 Test five high-value identities with a clean session each.
 Record every Guide view, capture twenty real screenshots, dump the tickets,
 then hand the evidence to report-director.
+If there is no public program, run the disclosure outreach section, log every
+recipient and follow-up in outreach.tsv, and replace bounced addresses.
 ```
 
 ### Report rewrite
