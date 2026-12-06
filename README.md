@@ -10,7 +10,9 @@ The repository contains **105 skills**:
 
 The engine is built from **97 verified local tools**. Every native command block passes `bash -n`. Imported skills keep their upstream body and receive an aggressive exhaustion overlay.
 
-Operator runbook: [`docs/ENGINE.md`](docs/ENGINE.md). Imported skill catalogue: [`docs/imported-skills.md`](docs/imported-skills.md). Version: `4.0.0`.
+Operator runbook: [`docs/ENGINE.md`](docs/ENGINE.md). Imported skill catalogue: [`docs/imported-skills.md`](docs/imported-skills.md). Public-content policy: [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md). Version: `4.0.0`.
+
+The native corpus is anonymized: no client names, private report ids, personal data, passwords or local paths. Imported skills keep public upstream report references with provenance in frontmatter and notice files.
 
 ## What makes this an engine
 
@@ -363,7 +365,15 @@ If nothing meaningful was missed, say so and show the coverage numbers.
 python3 scripts/validate-skills.py
 ```
 
-Native skills: frontmatter, required sections, gate block. Imported skills: provenance, aggression overlay, exhaustion contract, evidence contract, upstream markers. Both: referenced tools on `PATH` and `bash -n` on code blocks. Imported syntax issues are warnings because 21 upstream snippets use illustrative placeholders. CI runs the same script on push and pull request.
+Native skills: frontmatter, required sections, gate block. Imported skills: provenance, aggression overlay, exhaustion contract, evidence contract, upstream markers. Both: referenced tools on `PATH` and `bash -n` on code blocks. Imported syntax issues are warnings because 21 upstream snippets use illustrative placeholders.
+
+Public-content guard:
+
+```bash
+python3 scripts/check_public.py
+```
+
+It scans tracked text files for private corpus strings, local paths, native-skill program names and report links, literal passwords, key shapes and unexpected email domains. CI runs both the skill validator and the public-content guard on every push and pull request.
 
 ## Tools
 

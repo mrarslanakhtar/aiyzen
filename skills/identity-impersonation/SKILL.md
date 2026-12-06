@@ -23,16 +23,18 @@ Become the target: its support desk, its SSO, its mail domain, its invite flow, 
 8. **No hard stop:** a failed playbook moves to the next identity surface, not to the end of the skill.
 
 ## WHAT ACTUALLY PAID (corpus)
-61 H1 reports / 40 programs + 32 Bugcrowd submissions. Title distribution: **36 auth, 15 support, 10 SSO, 8 ticket** — the money is in the identity-trust chain, not typo domains.
+61 H1 reports / 40 programs + 32 Bugcrowd submissions. Title distribution: **36 auth, 15 support, 10 SSO, 8 ticket**. The money is in the identity-trust chain, not typo domains.
+
+Programs and report identifiers are anonymized. The mechanisms are the evidence.
 
 | Case | Sector | Pattern | Outcome |
 |---|---|---|---|
-| Case A | developer platform | Keycloak signup `client_id=sonatype.zendesk.com`, **no email verification** → Zendesk *Organization requests* | resolved/paid |
-| Case B | SaaS vendor | signup with `@<target>` → `/hc/en-us/requests/ccd` (CC'd tickets) | high |
-| Case C | travel marketplace | `@booking.com` / subsidiary email → `/requests/ccd` | medium |
-| Case D | IT management SaaS | no verification → internal dashboards + tickets + legal docs | critical |
-| Case E | link shortener | unrestricted SSO signups → support portal access | resolved |
-| Case F | financial platform | dangling CNAME `ads.<target>` → **full brand impersonation**, CVSS 9.3 | critical |
+| A | developer platform | Keycloak signup `client_id=<brand>.zendesk.com`, no email verification, then Zendesk Organization requests | paid |
+| B | SaaS vendor | signup with `@<target>` then `/hc/en-us/requests/ccd` (CC'd tickets) | high |
+| C | travel marketplace | `@<target>` or subsidiary email then `/requests/ccd` | medium |
+| D | IT management SaaS | no verification, then internal dashboards, tickets and legal docs | critical |
+| E | link shortener | unrestricted SSO signups, then support portal access | resolved |
+| F | financial platform | dangling CNAME `ads.<target>` then full brand impersonation, CVSS 9.3 | critical |
 
 Rule of thumb: **a public signup that trusts an unverified email is P1/P2 the moment the support portal shows org-wide tickets.** A registered typo domain with no mail and no content is P4.
 
@@ -87,7 +89,7 @@ user+tag@target.tld            # sub-addressing normalisation
 "user@target.tld"@attacker.tld # quoted local part
 ```
 
-**A3b. Role aliases** (corpus used `billingsupport@<target>`): `admin@ billing@ support@ security@ privacy@ it@ hr@ legal@ press@ sales@ noc@`.
+**A3b. Role aliases** (the corpus used a billing-support address): `admin@ billing@ support@ security@ privacy@ it@ hr@ legal@ press@ sales@ noc@`.
 
 **A4. Portal-side proof (the actual vuln).** After login hit every view:
 ```
@@ -130,7 +132,7 @@ Find where the app displays or trusts an email: profile, invite, ticket requeste
 ---
 
 ## PLAYBOOK E — brand impersonation and spoof
-1. **Dangling CNAME first** (corpus Case F): `dig CNAME ads.D` → unclaimed provider (`pageserve.co`, `instapage`, `herokudns`, `vercel-dns`, `s3`, `github.io`). If claimable, host a benign proof page, do not phish.
+1. **Dangling CNAME first** (corpus case F): `dig CNAME ads.D` → unclaimed provider (`pageserve.co`, `instapage`, `herokudns`, `vercel-dns`, `s3`, `github.io`). If claimable, host a benign proof page, do not phish.
 2. **Permutations:** `dnstwist --registered -f json D`; filter by MX + HTTP.
 ```bash
 jq -r '.[] | select(.dns_a!="" or .dns_mx!="") | [.domain,.dns_a,.dns_mx] | @tsv' out.json
@@ -269,7 +271,7 @@ At each stage record issued identifiers, role claims, accepted domains, and whet
 ## NUTSHELL — the signup identity-trust loop (run first, every target)
 1. **Find registration.** Probe `D`, `auth.D`, `accounts.D`, `partners.D`, `id.D` for `/signup`, `/register`, `/join`, `/auth/realms/*/login-actions/registration?client_id=...`, `/authorize`, `/invite`. Read the `client_id`.
 2. **Pick identities.** OSINT emails first (`theHarvester -d D -b all`, `holehe`, `maigret BRAND`), then role aliases: `support@ press@ info@ contact@ admin@ billing@ sales@ legal@ privacy@ security@ it@ hr@ jobs@ careers@ marketing@ help@ abuse@ noc@` plus `anything@target.tld`.
-3. **Register with the standing lab password** `PW='<lab-password>'` (same across targets; repo private; never reuse on real accounts).
+3. **Register with a disposable lab password** `PW='<lab-password>'` (one per engagement, stored in an environment variable or a local untracked file, never committed to this repository, never reused on real accounts).
 4. **Log every registration** to `$O/identity/registrations.tsv`: `ts email endpoint verification_required cookie_jar role_seen notes`.
 5. **Capture the privilege delta:** `anon` → `@company.com` registration → `employee` (OSINT person, never their own account). Record what the `@company.com` identity unlocks.
 6. **Replay the session on every host.**
