@@ -1,6 +1,8 @@
 # arsenal-skills
 
-An offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, audit, evidence and reporting, with the scope enforced before every request.
+AIYS is an offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, chaining, audit, evidence and reporting, with the scope enforced before every request.
+
+AIYS ships as a CLI. Install it once, then drive the whole engine with `aiys init`, `aiys run`, `aiys status` and `aiys gate`.
 
 The repository ships **121 skills** with one clear entry point for each part of the work:
 
@@ -10,7 +12,7 @@ The repository ships **121 skills** with one clear entry point for each part of 
 
 The skills are grounded in **97 local tools** and written to be safe for public use. Native content is anonymized: no client names, private report ids, personal data, passwords or local paths. Imported skills keep public upstream references with provenance.
 
-Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) · [Report standards](#report-engine) · [Install](#install). Deeper references: [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/imported-skills.md`](docs/imported-skills.md), [`docs/imported-extras.md`](docs/imported-extras.md), [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
+Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) · [Report standards](#report-engine) · [Install AIYS](#install-aiys). Deeper references: [`docs/AIYS.md`](docs/AIYS.md), [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/ENGINE-LANDSCAPE.md`](docs/ENGINE-LANDSCAPE.md), [`docs/imported-skills.md`](docs/imported-skills.md), [`docs/imported-extras.md`](docs/imported-extras.md), [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
 
 ## Why use this engine
 
@@ -84,23 +86,14 @@ Create a scope file:
 Then run:
 
 ```bash
-# 1 scope contract
-python3 ~/arsenal-skills/scripts/scope_check.py init \
-  --input scope.md --name acme \
-  --out ~/recon/acme/state/scope.json
-
-# 2 campaign
-python3 ~/arsenal-skills/scripts/campaign_loop.py init \
-  --scope ~/recon/acme/state/scope.json --target acme --max-rounds 6
-
-# 3 run, or inspect first
-python3 ~/arsenal-skills/scripts/campaign_loop.py status --target acme
-python3 ~/arsenal-skills/scripts/campaign_loop.py next   --target acme
-python3 ~/arsenal-skills/scripts/campaign_loop.py run    --target acme --max-rounds 6
-
-# 4 report and package
-python3 ~/arsenal-skills/scripts/report_pack.py lint --report REPORT.md --platform hackerone
+aiys doctor
+aiys init --scope scope.md --target acme --platform hackerone
+aiys run --target acme
+aiys status --target acme
+aiys gate --target acme
 ```
+
+The scripts remain available for manual control; the command reference is in [`docs/ENGINE.md`](docs/ENGINE.md).
 
 In a harness with the skills installed, the same flow is one prompt:
 
@@ -290,7 +283,29 @@ dist/                      packaged reports
 
 Resume from state, never from zero. A new session reads `state/campaign.json`, `audit/followups.jsonl` and the vault overview, then continues.
 
-## Install
+## Install AIYS
+
+```bash
+git clone https://github.com/mrarslanakhtar/arsenal-skills.git
+cd arsenal-skills
+./install.sh
+```
+
+Or:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/arsenal-skills/master/install.sh | bash
+```
+
+Then:
+
+```bash
+aiys doctor
+aiys init --scope scope.md --target acme
+aiys run --target acme
+```
+
+## Install the skills only
 
 ```bash
 git clone https://github.com/mrarslanakhtar/arsenal-skills.git ~/arsenal-skills
@@ -331,6 +346,18 @@ python3 ~/arsenal-skills/scripts/import_recon_skills.py --src /path/to/recon-ski
 The importer keeps the upstream body intact, refreshes the hardening overlay, and records provenance. Maintenance details are in [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md).
 
 ## Usage
+
+### AIYS CLI
+
+```bash
+aiys init --scope scope.md --target acme
+aiys run --target acme
+aiys status --target acme
+aiys audit --target acme
+aiys chain --target acme
+aiys advise --target acme
+aiys gate --target acme
+```
 
 ### OpenCode
 

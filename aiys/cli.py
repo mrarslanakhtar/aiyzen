@@ -1,0 +1,191 @@
+"""AIYS command line."""
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from . import config, engine
+
+
+def cmd_init(args):
+    cfg = config.load()
+    base = args.base or cfg["base"]
+    meta = engine.init_target(args.scope, args.target, args.platform,
+                              args.max_rounds, args.max_minutes, base)
+    print(f"initialized {args.target}")
+    print(f"scope: {meta['scope']}")
+    print(f"campaign: {config.target_dir(args.target, base)}")
+    print(f"next: aiys run --target {args.target}")
+    return 0
+
+
+def cmd_run(args):
+    cfg = config.load()
+    base = args.base or cfg["base"]
+    agent = args.agent_cmd or cfg.get("agent_cmd")
+    rounds = args.max_rounds if args.max_rounds is not None else cfg.get("max_rounds")
+    minutes = args.max_minutes if args.max_minutes is not None else cfg.get("max_minutes")
+    return engine.run_campaign(args.target, agent, rounds, minutes,
+                               args.dry_run, args.once, base)
+
+
+def cmd_status(args):
+    cfg = config.load()
+    return engine.status(args.target, args.base or cfg["base"])
+
+
+def cmd_audit(args):
+    cfg = config.load()
+    return engine.audit(args.target, args.base or cfg["base"], args.round)
+
+
+def cmd_chain(args):
+    cfg = config.load()
+    return engine.chain(args.target, args.base or cfg["base"])
+
+
+def cmd_advise(args):
+    cfg = config.load()
+    return engine.advise(args.target, args.base or cfg["base"])
+
+
+def cmd_gate(args):
+    cfg = config.load()
+    return engine.gate(args.target, args.base or cfg["base"], args.report)
+
+
+def cmd_reports(args):
+    cfg = config.load()
+    packs = engine.reports(args.target, args.base or cfg["base"])
+    if not packs:
+        print("no packages yet")
+        return 0
+    for pack in packs:
+        report = pack / "REPORT.md"
+        print(f"{pack}  report={'yes' if report.exists() else 'no'}")
+    return 0
+
+
+def cmd_doctor(args):
+    return engine.doctor(args.base)
+
+
+def cmd_skills(args):
+    skills = sorted((config.home() / "skills").glob("*/SKILL.md"))
+    for path in skills:
+        print(path.parent.name)
+    print(f"total={len(skills)}")
+    return 0
+
+
+def cmd_update(args):
+    home = config.home()
+    if (home / ".git").exists():
+        r = subprocess.run(["git", "-C", str(home), "pull", "--ff-only"])
+        if r.returncode != 0:
+            return r.returncode
+    link = home / "scripts" / "link.sh"
+    if link.exists():
+        subprocess.run([str(link)])
+    cmds = home / "scripts" / "opencode-commands.sh"
+    if cmds.exists():
+        subprocess.run([str(cmds)])
+    print("updated")
+    return 0
+
+
+def cmd_config(args):
+    cfg = config.load()
+    if args.key and args.value is not None:
+        cfg[args.key] = args.value
+        config.save(cfg)
+        print(f"{args.key}={args.value}")
+        return 0
+    if args.key:
+        print(cfg.get(args.key, ""))
+        return 0
+    print(json.dumps(cfg, indent=2, sort_keys=True))
+    return 0
+
+
+def build_parser():
+    ap = argparse.ArgumentParser(prog="aiys", description="AIYS autonomous offensive security engine")
+    ap.add_argument("--base", help="recon base directory (default ~/recon)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("init", help="create a target from a scope file")
+    p.add_argument("--scope", required=True)
+    p.add_argument("--target", required=True)
+    p.add_argument("--platform", default="hackerone")
+    p.add_argument("--max-rounds", type=int, default=6)
+    p.add_argument("--max-minutes", type=int, default=240)
+    p.set_defaults(func=cmd_init)
+
+    p = sub.add_parser("run", help="run the autonomous campaign")
+    p.add_argument("--target", required=True)
+    p.add_argument("--agent-cmd")
+    p.add_argument("--max-rounds", type=int)
+    p.add_argument("--max-minutes", type=int)
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--once", action="store_true")
+    p.set_defaults(func=cmd_run)
+
+    p = sub.add_parser("status", help="show campaign, chain and advisor state")
+    p.add_argument("--target", required=True)
+    p.set_defaults(func=cmd_status)
+
+    p = sub.add_parser("audit", help="run the deterministic round audit")
+    p.add_argument("--target", required=True)
+    p.add_argument("--round", type=int)
+    p.set_defaults(func=cmd_audit)
+
+    p = sub.add_parser("chain", help="show the attack-chain ledger")
+    p.add_argument("--target", required=True)
+    p.set_defaults(func=cmd_chain)
+
+    p = sub.add_parser("advise", help="show the advisor checkpoint decision")
+    p.add_argument("--target", required=True)
+    p.set_defaults(func=cmd_advise)
+
+    p = sub.add_parser("gate", help="run the hostile gate on the latest package")
+    p.add_argument("--target", required=True)
+    p.add_argument("--report")
+    p.set_defaults(func=cmd_gate)
+
+    p = sub.add_parser("reports", help="list report packages")
+    p.add_argument("--target", required=True)
+    p.set_defaults(func=cmd_reports)
+
+    p = sub.add_parser("doctor", help="check the environment")
+    p.set_defaults(func=cmd_doctor)
+
+    p = sub.add_parser("skills", help="list installed skills")
+    p.set_defaults(func=cmd_skills)
+
+    p = sub.add_parser("update", help="pull and relink")
+    p.set_defaults(func=cmd_update)
+
+    p = sub.add_parser("config", help="show or set configuration")
+    p.add_argument("key", nargs="?")
+    p.add_argument("value", nargs="?")
+    p.set_defaults(func=cmd_config)
+    return ap
+
+
+def main(argv=None):
+    ap = build_parser()
+    args = ap.parse_args(argv)
+    try:
+        return args.func(args)
+    except KeyboardInterrupt:
+        print("\nstopped")
+        return 130
+    except Exception as exc:
+        print(f"aiys: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
