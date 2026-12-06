@@ -1,0 +1,159 @@
+---
+name: advisor-consult
+description: "Hire an independent advisor subagent at checkpoints to challenge the campaign: what did we miss, which findings share a root cause, which chain is forced, what is the total-kill path, and what would you test next. Feeds anchored advice back into the campaign without leaking the chat. Use after the first chain set, after two stagnant rounds, before the report, and before the hostile gate. 中文触发词：顾问、子代理、深度思考、挑战、遗漏、攻击链、总杀"
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# advisor-consult: independent thinking pass
+
+## MISSION
+
+Make the engine stop and think from outside itself. An advisor subagent receives a compact, factual snapshot and answers one question: what is the strongest path to total impact, and what is the team missing?
+
+The advisor is not a cheerleader and not a second author. It is a senior red-team lead with no attachment to the current plan.
+
+## WHEN TO CONSULT
+
+Run one advisor pass:
+
+- after the first confirmed chain set;
+- after two rounds with no new host, finding or chain edge;
+- before the report is drafted;
+- before the hostile gate;
+- when every chain is inferred or blocked;
+- when the top chain has a high kill potential but a weak edge.
+
+Do not run it every round. One good independent pass beats ten generic ones.
+
+## IRON RULES
+
+1. **Facts only.** Send the state summary, findings, chains, open questions and dead ends. Do not send the chat transcript.
+2. **No leading answer.** Ask open questions; do not tell the advisor what conclusion to reach.
+3. **Anchor every piece of advice.** A recommendation without an anchor and a next test is an opinion.
+4. **Advisor is not evidence.** Merge advice into the ledger only as a hypothesis with an owner.
+5. **Conflict is useful.** If the advisor disagrees with `chain-hunt` or `what-did-imiss`, record both and test the cheaper claim.
+6. **No scope expansion.** Advice outside the contract is a recommendation, not a task.
+7. **One pass, one artifact.** Write the advice to `state/advisor/`; do not leave it in the transcript.
+8. **The operator files.** The advisor never submits, sends or shares anything.
+
+## DEPTH CONTRACT
+
+- **A1 snapshot:** build a compact factual package.
+- **A2 isolate:** spawn a subagent with no inherited chat context.
+- **A3 ask:** five questions plus the total-kill question.
+- **A4 capture:** record every answer with an anchor, owner, confidence and next test.
+- **A5 merge:** add only anchored advice to `audit/followups.jsonl` or `state/chains.jsonl`.
+- **A6 re-enter:** run the owning skill, then the audit, then re-consult only if the advice changed the map.
+
+## SNAPSHOT
+
+Give the advisor:
+
+```text
+scope contract
+round and phase
+hosts tested / total
+confirmed findings with one-line evidence
+candidate and confirmed chains with root cause and transition
+top five unowned gaps
+dead ends with the killing request
+the current total-kill hypothesis
+the three assumptions most likely to be wrong
+```
+
+Do not give it the full `loop.jsonl`. Summarize and cite paths.
+
+## SUBAGENT PROTOCOL
+
+Use the harness subagent or task tool when available:
+
+```text
+spawn a subagent named "advisor" with:
+  role: senior offensive security lead, hostile but constructive
+  input: the snapshot only
+  output: JSON rows with question, advice, anchor, owner, confidence, next_test
+  constraints: no filing, no scope expansion, no invented evidence
+```
+
+If the harness has no subagent tool, run the same prompt as a separate model pass with a fresh context.
+
+## ADVISOR PROMPT
+
+```text
+You are a senior offensive security lead reviewing a live campaign. You have no
+attachment to the current plan. The snapshot is the only context you receive.
+
+Answer these questions, in order:
+
+1. Which two confirmed findings share one root cause or trust failure but are not
+   chained?
+2. Which current chain edge is forced, co-located, or merely correlated?
+3. What does the strongest confirmed edge enable next that the team has not tested?
+4. What is the strongest total-kill path: control, data, money or availability?
+5. What would you test first with ten requests, and what would each test prove?
+6. Which assumption, if false, changes the total-kill path?
+7. What did the team miss that is visible in the snapshot?
+
+Rules:
+- Every answer must cite an anchor: finding id, chain id, host, endpoint or file.
+- Do not invent findings.
+- Separate confirmed, inferred and speculative.
+- Do not repeat the existing report.
+- If nothing meaningful is missing, say so and explain why.
+
+Return JSON:
+{"advice":[{"question":"...","advice":"...","anchor":"...","owner":"...",
+"confidence":"high|medium|low","next_test":"..."}]}
+```
+
+## CONSUME ADVICE
+
+For each row:
+
+1. Check the anchor exists.
+2. Classify: `new_chain`, `missing_edge`, `forced_edge`, `missing_test`, `assumption`, `dead_end`, `noise`.
+3. Assign the owner skill.
+4. Add one follow-up with a concrete next test.
+5. Re-run `chain-hunt` or the owning hunt skill.
+6. Re-run `what-did-imiss`.
+7. Re-consult only if the map changed.
+
+Do not paste the advisor's prose into the report. Use it to change the worklist.
+
+## GATES (routing, never decorative)
+
+| Gate | Signal | Action |
+|---|---|---|
+| A | Snapshot contains chat narrative | strip to facts and cite paths |
+| B | Advice has no anchor | mark `noise`, do not act |
+| C | Advice repeats an existing task | merge by root cause |
+| D | Advice points outside scope | record as recommendation, not task |
+| E | Advisor says nothing is missing | record the coverage numbers that support it |
+| F | Advisor conflicts with an existing conclusion | test the cheaper claim, record both |
+| G | Advice changes the chain map | re-run `chain-hunt`, then the audit |
+| H | Advice reaches the report | go through `report-director`, not direct copy |
+
+## OUTPUT
+
+```text
+$O/state/advisor/<round>-<timestamp>.md
+$O/state/advisor/<round>-<timestamp>.json
+$O/audit/followups.jsonl        anchored advisor rows
+```
+
+## HANDOFF
+
+- New chain -> `chain-hunt`.
+- Missing coverage -> owning `hunt-*` skill or `expansion-loop`.
+- Missing evidence -> `evidence-pack`.
+- Report framing -> `report-director`.
+- Final challenge -> `hostile-triager`.
+- Re-audit -> `what-did-imiss`.
+
+## FILING RULE (hard)
+
+- The agent drafts. The operator files.
+- Never submit, send or share the report, an email, a message or a link.
+- Prepare the package and stop at READY_FOR_OPERATOR_REVIEW.

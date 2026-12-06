@@ -1,6 +1,6 @@
 ---
 name: campaign-autopilot
-description: "End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, chain, audit and report, run a fresh audit after every round, route gaps back to their owner skills, checkpoint on budget, and resume from state. This is the skill that makes the rest of the arsenal work as one engine. 中文触发词：自动化、端到端、总控、campaign、round、复盘、停止条件"
+description: "End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, chain, audit, advisor, report and hostile gate, run a fresh audit after every round, route gaps back to their owner skills, checkpoint on budget, and resume from state. This is the skill that makes the rest of the arsenal work as one engine. 中文触发词：自动化、端到端、总控、campaign、round、复盘、停止条件"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -40,6 +40,7 @@ recon -> rank -> surface -> hunt -> validate -> chain -> audit
 | validate | `triage-validation`, `evidence-hygiene` | candidates pass or are killed with a request |
 | chain | `chain-hunt` | every edge has evidence or is labeled inferred |
 | audit | `what-did-imiss` (per-round mode) | `audit/followups.jsonl` fully owned |
+| advisor | `advisor-consult` at a checkpoint | anchored advice merged or closed |
 | report | `report-director` plus platform standard | package lints and reproduces |
 
 ## COMMANDS
@@ -65,6 +66,7 @@ python3 ~/arsenal-skills/scripts/campaign_loop.py run --target target.tld --once
 # 5 manual round and audit
 python3 ~/arsenal-skills/scripts/campaign_loop.py round --target target.tld
 python3 ~/arsenal-skills/scripts/chain_log.py summary --target target.tld
+python3 ~/arsenal-skills/scripts/deep_check.py --target target.tld
 python3 ~/arsenal-skills/scripts/round_audit.py --target target.tld --round 1
 ```
 
@@ -135,10 +137,11 @@ If `state/campaign.json` is missing but `state/loop.jsonl` exists, rebuild the c
 | B | Phase artifact missing | repeat the phase; do not advance |
 | C | Round ends without an audit | run `what-did-imiss` per-round mode before the next round |
 | D | Follow-up has no owner | assign one from the corrective table |
-| E | Two rounds add nothing | checkpoint; do not invent work |
+| E | Two rounds add nothing | checkpoint; run `advisor-consult` once, then act on anchored advice |
 | F | Budget reached | checkpoint and resume from state |
 | G | P1 candidate is unvalidated | run `triage-validation` before report |
 | H | Confirmed finding is not a chain node | run `chain-hunt` before the audit |
+| I | `deep_check.py` says advisor due | run `advisor-consult` before report |
 
 ## OUTPUT
 ```
@@ -154,7 +157,7 @@ findings/                 evidence per finding
 ```
 
 ## HANDOFF
-`campaign-autopilot` drives; `chain-hunt` proves compound paths; `what-did-imiss` provides the per-round audit and the final adversarial audit; `report-director` produces the package. The operator reviews the checkpoint and decides whether to continue, change scope, or file.
+`campaign-autopilot` drives; `chain-hunt` proves compound paths; `what-did-imiss` provides the per-round audit and the final adversarial audit; `advisor-consult` challenges the plan; `report-director` produces the package. The operator reviews the checkpoint and decides whether to continue, change scope, or file.
 
 ## FILING RULE (hard)
 

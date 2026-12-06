@@ -56,6 +56,10 @@ The main importer:
 
 Do not hand-edit an imported `SKILL.md` body. Change the overlay template or the upstream source.
 
+## Advisor and hostile gates
+
+`deep_check.py` decides when an independent advisor pass is due. `advisor-consult` runs it as a subagent with a factual snapshot. `hostile-triager` is the final zero-context reproduction gate. Both feed anchored defects back to the owning skill.
+
 ## Attack chains
 
 `chain-hunt` owns compound-path reasoning. It writes `state/chains.jsonl` through `scripts/chain_log.py`, runs after validation in the campaign loop, and is audited by `round_audit.py` for orphan findings and unverified transitions.

@@ -1,6 +1,6 @@
 ---
 name: what-did-imiss
-description: "Adversarial audit in two modes. Per-round mode computes deterministic coverage and an owned worklist after every hunt round. Final mode reconstructs what was actually tested, then finds the endpoints, parameters, cells, identities, tool failures and unfinished chains the hunt skipped. Evidence-anchored, no invented bugs, prioritized follow-ups. 中文触发词：复盘、遗漏审计、覆盖率、每轮、收尾检查、what did we miss"
+description: "Adversarial audit in two modes. Per-round mode computes deterministic coverage and an owned worklist after every hunt round. Final mode reconstructs what was actually tested, then finds the endpoints, parameters, cells, identities, tool failures, same-root-cause clusters and unfinished chains the hunt skipped. Includes a recursive miss loop, advisor consult, total-kill test and coverage reconciliation. 中文触发词：复盘、遗漏审计、覆盖率、每轮、收尾检查、根因、顾问、总杀、what did we miss"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -72,6 +72,65 @@ Per-round mode differs from the final mode:
 
 Do not skip the final mode because the round audits passed. Do not run the full final mode every round.
 
+## DEEPER LOOPS
+
+The audit is not a single report. It is a loop that keeps asking until the map stops changing.
+
+### 1. Recursive miss loop
+
+After the per-round or final audit:
+
+1. Route every gap to its owner.
+2. Run `chain-hunt` on every confirmed finding that is not already a chain node.
+3. Run the owning hunt skill for every `surface_gap`, `cell_gap`, `identity_gap`, `tool_gap` and `evidence_gap`.
+4. Re-run the audit.
+5. Repeat until a full pass adds no new host, endpoint, parameter, identity, finding or chain edge.
+
+A gap that produces no new evidence is closed with the request that killed it. A gap that produces a new node re-opens the audit.
+
+### 2. Same root cause
+
+Before adding a new task, ask whether it shares a root cause with an existing finding:
+
+- unverified identity or domain trust;
+- tenant-blind query or missing owner filter;
+- unsafe fetch or server-side request;
+- client-side trust in a value;
+- missing authorization at one layer;
+- state machine or accounting error;
+- parser differential;
+- secret or source exposure.
+
+Findings with the same root cause are one report and one chain family. Do not split them into separate tasks because the paths differ.
+
+### 3. Total kill
+
+Ask the question the report must answer:
+
+> What is the strongest confirmed path from one weakness to total control, total data, or total money for this company?
+
+If the current findings only reach a sample, say so. If a chain reaches control, data or money at company scale, mark it as the top compound candidate and verify the final edge. Do not call a sample "total kill".
+
+### 4. Advisor consult
+
+At final audit, after two stagnant rounds, or when every chain is inferred, load `advisor-consult` once. Give it the snapshot, not the chat. Merge only anchored advice, then re-run the affected skill and the audit.
+
+### 5. Random adversarial sweep
+
+On a final pass, pick one area the threat model or current plan calls safe, low-risk or out of scope and test it without the existing assumptions. Pick randomly from the host or endpoint list; do not choose the comfortable area. This is the deliberate search for the angle the plan excluded.
+
+### 6. Coverage reconciliation
+
+Before the verdict, reconcile every coverage row:
+
+- every open row has an owner and a next test;
+- every resolved row has the request that resolved it;
+- every excluded row has a reason;
+- every confirmed finding is in a chain or documented as standalone;
+- every inferred chain edge has a stated reason.
+
+An open row sitting next to its own resolution is a defect.
+
 ## AUDIT PIPELINE
 ```bash
 D=target.tld; O="$HOME/recon/$D"; A="$O/audit"; mkdir -p "$A"
@@ -132,6 +191,9 @@ grep -E '/(admin|internal|debug|private|v[0-9]+)/' "$A/endpoints.unproved" 2>/de
 | `evidence_gap` | conclusion rests on status only, or no response pair | finding without request |
 | `tool_gap` | tool failed, timed out, or returned zero unexpectedly | `sources.tsv` zero, `deob.tsv` fetch=fail |
 | `chain_gap` | a lead suggested a second step that was never walked | finding mentions a follow-up but no node |
+| `root_cause_gap` | several findings share one root cause but are split or unchained | repeated pattern across findings |
+| `advisor_gap` | the final audit has no independent pass | no `state/advisor/` artifact |
+| `total_kill_gap` | no confirmed path to control, data or money is named | top chain missing or capped at a sample |
 | `scope_gap` | exclusion is stale or unsupported | `excluded.tsv` without evidence |
 
 ## EVIDENCE STANDARD
@@ -232,6 +294,10 @@ Coverage table, tool failures, challenged claims, dedupe log.
 | G | source/tool zero or error | `tool_gap`; rerun with parity check before accepting |
 | H | one identity only | `identity_gap`; replay with second user/tenant |
 | I | every gap dispositioned and no P1 open | verdict; hand off follow-ups; audit complete |
+| J | two findings share a root cause but are separate tasks | merge into one report and one chain family |
+| K | no total-kill candidate named | run the total-kill question and chain the strongest path |
+| L | no advisor pass at final | load `advisor-consult` once and merge anchored advice |
+| M | coverage row open but already resolved | reconcile the row before verdict |
 
 ## FORCED PIVOTS (when the hunt looks complete)
 1. Read the least-visited artifact class: usually `disclosure/`, `osint/` or `identity/`.
@@ -264,6 +330,7 @@ Each follow-up names one owner:
 - unclassified artifacts → `info-disclosure`
 - pending identities → `osint-footprint` / `identity-impersonation`
 - unexplored chains → `chain-hunt`
+- independent challenge → `advisor-consult`
 
 The audit is complete when `MISSED.md`, `gaps_audit.tsv` and the handoff list exist, and the verdict is explicit. If nothing meaningful was missed, say so directly and show the coverage numbers that justify it.
 

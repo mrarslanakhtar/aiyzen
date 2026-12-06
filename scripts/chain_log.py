@@ -80,6 +80,10 @@ def cmd_add(args):
         "status": args.status,
         "score": args.score,
         "impact": args.impact or "",
+        "root_cause": args.root_cause or "",
+        "root_cause_family": args.root_cause_family or "",
+        "kill_potential": args.kill_potential,
+        "next_question": args.next_question or "",
         "transition": args.transition or "",
         "evidence": [x.strip() for x in (args.evidence or "").split(",") if x.strip()],
         "created": now(),
@@ -102,7 +106,7 @@ def cmd_update(args):
     if not found:
         print(f"chain not found: {args.id}", file=sys.stderr)
         return 3
-    for field in ("status", "score", "impact", "transition", "name"):
+    for field in ("status", "score", "impact", "transition", "name", "root_cause", "root_cause_family", "kill_potential", "next_question"):
         value = getattr(args, field, None)
         if value is not None:
             found[field] = value
@@ -124,7 +128,8 @@ def cmd_summary(args):
         counts[row.get("status", "candidate")] = counts.get(row.get("status", "candidate"), 0) + 1
     print(f"target={args.target} chains={len(rows)} status={counts}")
     for row in rows:
-        print(f"{row.get('id')} [{row.get('status')}] score={row.get('score')} {row.get('name')} {row.get('transition', '')}")
+        print(f"{row.get('id')} [{row.get('status')}] score={row.get('score')} kill={row.get('kill_potential')} "
+              f"{row.get('name')} | root={row.get('root_cause_family')} | {row.get('transition', '')}")
     return 0
 
 
@@ -144,6 +149,10 @@ def main():
     p.add_argument("--status", choices=sorted(STATUS), default="candidate")
     p.add_argument("--score", type=float, default=0)
     p.add_argument("--impact", default="")
+    p.add_argument("--root-cause", default="")
+    p.add_argument("--root-cause-family", default="")
+    p.add_argument("--kill-potential", type=int, default=0)
+    p.add_argument("--next-question", default="")
     p.add_argument("--transition", default="")
     p.add_argument("--evidence", default="")
     p.set_defaults(func=cmd_add)
@@ -154,6 +163,10 @@ def main():
     p.add_argument("--status", choices=sorted(STATUS))
     p.add_argument("--score", type=float)
     p.add_argument("--impact")
+    p.add_argument("--root-cause")
+    p.add_argument("--root-cause-family")
+    p.add_argument("--kill-potential", type=int)
+    p.add_argument("--next-question")
     p.add_argument("--transition")
     p.add_argument("--evidence", default="")
     p.set_defaults(func=cmd_update)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """campaign_loop.py - end-to-end campaign state machine for arsenal.
 
-Phases: recon -> rank -> surface -> hunt -> validate -> chain -> audit -> report -> hostile -> done.
+Phases: recon -> rank -> surface -> hunt -> validate -> chain -> audit -> advisor? -> report -> hostile -> done.
 Each round runs hunt, then a deterministic audit; audit gaps become the next
 round's hunt input. The controller never files or submits anything.
 
@@ -25,7 +25,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
-PHASES = ["recon", "rank", "surface", "hunt", "validate", "chain", "audit", "report", "hostile", "done"]
+PHASES = ["recon", "rank", "surface", "hunt", "validate", "chain", "audit", "advisor", "report", "hostile", "done"]
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -179,6 +179,16 @@ def build_prompt(state, d):
             "Run the deterministic audit, read audit/round-*.md, then challenge its numbers.\n"
             "Confirm every gap has an owner and a concrete next command. Do not leave an unowned gap."
         )
+    if phase == "advisor":
+        return common + (
+            "\nPhase ADVISOR. Load advisor-consult once.\n"
+            "Build a factual snapshot: confirmed findings, chains with root cause and transition, "
+            "orphan findings, top gaps, dead ends, the total-kill hypothesis and the three weakest assumptions.\n"
+            "Spawn an advisor subagent with no inherited chat context, or run a fresh model pass. "
+            "Ask what we missed, which findings share one root cause, which edge is forced, "
+            "what the strongest edge enables next, and what ten requests would prove.\n"
+            "Write state/advisor/<round>-<timestamp>.json and merge only anchored advice into the worklist."
+        )
     if phase == "report":
         return common + (
             "\nPhase REPORT. Load report-director, then hackerone-report or bugcrowd-report.\n"
@@ -195,6 +205,15 @@ def build_prompt(state, d):
             "Do not mark the report ready until the gate passes."
         )
     return common + "\nPhase DONE. Produce the final coverage and findings summary."
+
+
+def run_deep_check(d):
+    cmd = [sys.executable, os.path.join(SCRIPT_DIR, "deep_check.py"), "--target", d, "--json"]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        return json.loads(p.stdout)
+    except json.JSONDecodeError:
+        return {"advisor_due": False, "reasons": []}
 
 
 def run_audit(d, round_no):
@@ -283,7 +302,14 @@ def cmd_run(args):
             if rc and state["round"] <= max_rounds:
                 state["phase"] = "hunt"
             else:
-                state["phase"] = "report"
+                due = run_deep_check(d)
+                if due.get("advisor_due") and state.get("advised_round") != state["round"]:
+                    state["phase"] = "advisor"
+                    state["advised_round"] = state["round"]
+                else:
+                    state["phase"] = "report"
+        elif phase == "advisor":
+            state["phase"] = "report"
         elif phase == "report":
             state["phase"] = "hostile"
         elif phase == "hostile":

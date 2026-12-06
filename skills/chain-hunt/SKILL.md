@@ -19,9 +19,10 @@ The output is a chain ledger that the engine can act on: candidate chains, teste
 ```text
 node   = one confirmed finding with evidence
 edge   = one proven transition: output A is accepted as input B
-chain  = ordered nodes plus edges
+chain  = ordered nodes plus edges that share the same root cause or trust failure
 status = candidate | testing | confirmed | inferred | blocked | dead
 score  = impact delta x transition strength x reachability / effort
+kill   = 1-5 measure of how close the chain is to total control, total data, or total money
 ```
 
 Record every chain in `state/chains.jsonl` through `scripts/chain_log.py`.
@@ -29,15 +30,17 @@ Record every chain in `state/chains.jsonl` through `scripts/chain_log.py`.
 ## IRON RULES
 
 1. **Co-location is not dependency.** Two findings on one host are separate until an output is reused.
-2. **Every arrow needs evidence.** The exact value, token, id, route or capability from node A must be accepted by node B.
-3. **A negative control is mandatory.** Show that the transition fails when the prerequisite is removed.
-4. **Confirmed, inferred and not tested are different.** Never let an inferred final step raise the severity of a confirmed prefix.
-5. **Test the cheapest edge first.** The best next test is the one that can kill or confirm the chain fastest.
-6. **One chain, one dependency path.** If two chains share a node but diverge, record them separately.
-7. **The chain cannot exceed its weakest evidence.** Label the ceiling.
-8. **No forced escalation.** If a prerequisite fails, the chain stops there; record the stopping edge.
-9. **Synthetic state only.** Use disposable objects, accounts, tokens and callbacks, and clean them up.
-10. **The report separates standalone from compound impact.** A chain adds a section, not a replacement for the component findings.
+2. **Same root cause or same trust failure.** A chain must share one root cause family (for example, unverified identity, tenant-blind query, unsafe fetch). If the findings only happen to sit on the same host, they are separate.
+3. **Every arrow needs evidence.** The exact value, token, id, route or capability from node A must be accepted by node B.
+4. **A negative control is mandatory.** Show that the transition fails when the prerequisite is removed.
+5. **Never force a finding into a chain.** If you have to add a "could" or "might" to make the edge fit, it does not fit.
+6. **Confirmed, inferred and not tested are different.** Never let an inferred final step raise the severity of a confirmed prefix.
+7. **Test the cheapest edge first.** The best next test is the one that can kill or confirm the chain fastest.
+8. **One chain, one dependency path.** If two chains share a node but diverge, record them separately.
+9. **The chain cannot exceed its weakest evidence.** Label the ceiling.
+10. **No forced escalation.** If a prerequisite fails, the chain stops there; record the stopping edge.
+11. **Synthetic state only.** Use disposable objects, accounts, tokens and callbacks, and clean them up.
+12. **The report separates standalone from compound impact.** A chain adds a section, not a replacement for the component findings.
 
 ## DEPTH CONTRACT
 
@@ -48,6 +51,8 @@ Record every chain in `state/chains.jsonl` through `scripts/chain_log.py`.
 - **C4 expand:** for every confirmed edge, ask what it enables next.
 - **C5 report:** write the chain narrative and the compound impact.
 - **C6 audit:** re-open when a new finding, identity, token or host appears.
+- **C7 recurse:** after every confirmed edge, ask what it enables next and return to C1. Repeat until no new edge survives.
+- **C8 advise:** at chain exhaustion or after two dead candidates, run `advisor-consult` once and feed its questions back into C1.
 
 A chain is closed when every edge is `confirmed`, `inferred` with a reason, or `dead` with the killing request. A chain is never closed because the first edge worked.
 
@@ -79,6 +84,67 @@ A chain is closed when every edge is `confirmed`, `inferred` with a reason, or `
 
 Add a template only when the edge can be tested with a concrete request.
 
+## TOTAL KILL
+
+The engine is not trying to collect findings. It is trying to answer one question:
+
+> What is the strongest path from one confirmed weakness to total control, total data, or total money for this company?
+
+For every candidate chain, record:
+
+1. **Control:** does it end in an admin action, a deploy, a support takeover, or an identity with authority?
+2. **Data:** does it end in the company's most sensitive store, not just a sample?
+3. **Money:** does it end in a transfer, refund, invoice, wallet, or billing action?
+4. **Availability:** does it end in a state the company cannot operate without?
+5. **Irreversibility:** once the step is taken, can the company undo it without the attacker's help?
+
+`kill_potential`:
+- 5: control, data or money at company scale, with a confirmed path.
+- 4: one business unit or one large tenant.
+- 3: one account class or a bounded dataset.
+- 2: a sample or a single record.
+- 1: a lead without a proven edge.
+
+The top three chains by `kill_potential x score` become the report's compound impact candidates. A chain with a high kill potential but an inferred edge is labeled as a hypothesis, not a result.
+
+## RECURSIVE LOOP
+
+After every confirmed edge:
+
+1. Ask what the new capability enables next.
+2. Add the candidate node and edge to `state/chains.jsonl`.
+3. Test the cheapest next edge.
+4. Re-score the chain.
+5. Re-open every other chain that could consume the new output.
+6. Run the loop again.
+
+Stop only when:
+- every confirmed finding is a node in at least one chain or is documented as a standalone dead end;
+- every edge is confirmed, inferred with a reason, or dead with the killing request;
+- a full pass adds no new node and no new edge;
+- `advisor-consult` has been run once at the checkpoint and its questions are answered or owned.
+
+A new finding, token, host, identity, or version re-opens the loop.
+
+## ADVISOR CONSULT
+
+At chain exhaustion, after two dead candidates, or when the top chain still has an inferred edge, load `advisor-consult` and give it only:
+
+- the confirmed findings list;
+- `state/chains.jsonl`;
+- the top three open questions;
+- the current total-kill candidate.
+
+Ask it:
+
+1. Which two findings share one root cause but are not chained?
+2. Which edge is forced or merely co-located?
+3. What does the strongest confirmed edge enable next?
+4. What would you test first with ten requests?
+5. What assumption, if false, changes the total-kill path?
+
+Merge only advice that names an anchor and a next test. Re-enter the loop.
+
 ## PIPELINE
 
 ```bash
@@ -92,7 +158,8 @@ python3 ~/arsenal-skills/scripts/chain_log.py init --target "$T"
 python3 ~/arsenal-skills/scripts/chain_log.py add \
   --target "$T" --id C1 --name "source leak to hidden API access" \
   --nodes F1,F2 --edges "F1>F2" --status candidate --score 9 \
-  --impact "authenticated data read" \
+  --impact "authenticated data read" --root-cause-family "unverified identity" \
+  --kill-potential 4 --next-question "does F2 expose an admin action?" \
   --evidence "findings/F1.md,findings/F2.md"
 
 # 3 test the transition and record it
@@ -168,6 +235,9 @@ A chain with a confirmed prefix and an inferred final step is scored on the conf
 | G | New finding arrives | re-open every chain that could consume its output |
 | H | Chain confirmed | feed compound impact to the report and the audit |
 | I | Chain dead | keep it in the ledger with the reason; do not delete |
+| J | Edge needs a "could" or "might" | it does not fit; do not add it |
+| K | Findings share a host but not a root cause | split the chain |
+| L | Chain pass adds nothing | run `advisor-consult`, then one more pass |
 
 ## OUTPUT
 

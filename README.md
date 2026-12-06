@@ -2,9 +2,9 @@
 
 An offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, audit, evidence and reporting, with the scope enforced before every request.
 
-The repository ships **120 skills** with one clear entry point for each part of the work:
+The repository ships **121 skills** with one clear entry point for each part of the work:
 
-- **32 engine skills** for scope, campaign control, recon, surface mining, identity, chaining, hostile review, audit, memory, evidence and reporting.
+- **33 engine skills** for scope, campaign control, recon, surface mining, identity, chaining, independent advice, hostile review, audit, memory, evidence and reporting.
 - **88 vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and [recon-skills](https://github.com/uphiago/recon-skills), and hardened for exhaustive testing. They cover 76 vulnerability classes, 11 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
 - **Two report standards**, HackerOne and Bugcrowd, built around a fixed Summary and Impact backbone.
 
@@ -18,7 +18,8 @@ Start here: [Quick start](#quick-start) Â· [Campaign loop](#the-campaign-loop) Â
 - **The hunt keeps moving.** A campaign controller sequences the phases, tracks rounds and budgets, checkpoints when needed, and resumes from state instead of from memory.
 - **Coverage is measured.** Each round ends with a deterministic audit that turns state files into a coverage report and an owned worklist. The next round works from that ledger, not from a summary.
 - **Findings arrive with proof.** Every test is recorded in one shared ledger, and every finding is packaged with the request, response, redaction, hashes and a reproduction that runs without your machine.
-- **Findings compose into paths.** `chain-hunt` tests whether one finding's output is another's input, scores the compound impact, and keeps inferred steps separate from confirmed ones.
+- **Findings compose into paths.** `chain-hunt` tests whether one finding's output is another's input under the same root cause, scores the compound impact, and keeps inferred steps separate from confirmed ones.
+- **The plan gets challenged.** `advisor-consult` brings an independent subagent at checkpoints to ask what was missed, which edge is forced, and what the strongest total-kill path is.
 - **Reports are written for the people who decide.** Summary and Impact follow a fixed three-part shape: a plain business explanation, a technical explanation, and a navigable chain from root cause to consequence. The voice stays neutral and evidence-led.
 - **The agent drafts. The operator files.** No report, email, message, comment or link is sent by the harness. Every skill stops at READY_FOR_OPERATOR_REVIEW and hands the package to the operator.
 - **Nothing is lost between sessions.** Campaign state remains authoritative in `~/recon`, and a readable mirror is written to Obsidian so a new session or a different operator can continue.
@@ -45,6 +46,7 @@ scope.md / policy.md
         |                    |
         |                    +--> next round worklist
         |
+        +--> advisor    advisor-consult -> state/advisor (checkpoint)
         +--> report     report-director -> hackerone-report | bugcrowd-report
         +--> hostile    hostile-triager -> PASS | defects -> owner -> re-gate
         |
@@ -119,10 +121,11 @@ the audit is covered and no P1 gap is open. Then draft the reports and package t
 | validate | 7-Question Gate and evidence contract | candidates pass or die with a request |
 | chain | verified transitions between findings | every edge has evidence or is labeled inferred |
 | audit | per-round coverage and gap ledger | every follow-up has an owner |
+| advisor | independent challenge at a checkpoint | anchored advice merged or closed |
 | report | platform standard, lint, package | package reproduces and lints |
 | hostile | zero-context sandbox reproduction and claim attack | PASS, PASS WITH NOTES, or owner defects |
 
-A round is one hunt pass, one validation pass, one audit. `campaign_loop.py run` handles the transitions. The controller stops on rounds, minutes, scope change, a P1 that needs confirmation, or two rounds with no new evidence.
+A round is one hunt pass, one validation pass, one chain pass, one audit. The advisor runs at a checkpoint, not every round. `campaign_loop.py run` handles the transitions. The controller stops on rounds, minutes, scope change, a P1 that needs confirmation, or two rounds with no new evidence.
 
 Every audit writes `audit/round-N.md`, `audit/round-N.json` and `audit/followups.jsonl`. The next round reads the ledger, not the chat.
 
@@ -145,6 +148,7 @@ Every audit writes `audit/round-N.md`, `audit/round-N.json` and `audit/followups
 | `zendesk-hunt` | identity trust and ticket exposure in Zendesk portals |
 | `chain-hunt` | verified compound paths and chain scoring |
 | `expansion-loop` | 21-cell matrix, priority scoring, forced pivots |
+| `advisor-consult` | independent checkpoint challenge and total-kill review |
 | `hostile-triager` | final hostile gate and sandbox reproduction |
 | `what-did-imiss` | per-round and final adversarial audit |
 | `evidence-pack` | capture, redact, hash, clean-sandbox package |
@@ -179,6 +183,7 @@ Each part of the work has one owner. Load the owner, not a duplicate.
 | Compound paths | `chain-hunt` |
 | Depth matrix and pivots | `expansion-loop` |
 | Per-round and final audit | `what-did-imiss` |
+| Independent challenge | `advisor-consult` |
 | Final draft gate | `hostile-triager` |
 | Evidence and packaging | `evidence-pack` |
 | Report routing | `report-director` |
