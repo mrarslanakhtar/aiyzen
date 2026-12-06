@@ -55,9 +55,10 @@ dnsx -d $D -w /tmp/rnd 2>/dev/null | grep -q . && echo "WILDCARD $D" | tee $O/st
 dnsx -l $O/hosts.raw.txt -a -cname -resp -silent > $O/state/live.txt
 tlsx -l $O/state/live.txt -san -cn -silent | grep -oE '[a-z0-9*._-]+\.'$D >> $O/state/ct2.txt
 httpx -l $O/state/live.txt -sc -title -td -silent > $O/state/http.txt
+httpx -l $O/state/live.txt -silent | sed -E 's#^https?://##; s#[:/].*##' | sort -u > $O/state/tested.txt
 naabu -l $O/state/live.txt -top-ports 100 -silent > $O/state/ports.txt
 # 4 build gaps: every known host without a tested mark
-awk 'NR==FNR{t[$1]=1;next} !($1 in t){print}' $O/state/http.txt $O/state/live.txt > $O/state/gaps.tsv
+awk 'NR==FNR{t[$1]=1;next} !($1 in t){print}' $O/state/tested.txt $O/state/live.txt > $O/state/gaps.tsv
 ```
 
 ## RECURSION

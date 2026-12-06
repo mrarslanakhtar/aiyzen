@@ -1,6 +1,6 @@
 # arsenal-skills
 
-Five aggressive, tool-grounded recon skills built from the installed local arsenal (56 binaries, all globally callable). One skill per harvest bucket. Each skill names the **verified** invocation for every tool it recommends — flags in these files were captured from `-h` on this machine, not guessed.
+Ten aggressive, tool-grounded recon skills built from the installed local arsenal (68 binaries, all globally callable). Five harvest buckets plus campaign orchestration, coverage audit, OSINT, disclosure and identity. Each skill names the **verified** invocation for every tool it recommends — flags in these files were captured from `-h` on this machine, not guessed.
 
 | Skill | Bucket | Tools | Depth |
 |---|---|---|---|

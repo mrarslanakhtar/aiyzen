@@ -38,8 +38,8 @@ Prove an attacker can **act as the target** — to its users, its support desk, 
 ```bash
 D=target.tld; B=${D%%.*}; O=~/recon/$D; mkdir -p $O/identity
 # 1 domain permutations, registered only
-dnstwist --registered -f csv -o $O/identity/typos.csv "$D"
-awk -F, 'NR>1{print $2}' $O/identity/typos.csv | sort -u > $O/identity/domains.txt
+dnstwist --registered -f list "$D" | sort -u > $O/identity/domains.txt
+dnstwist --registered -f csv -o $O/identity/typos.csv "$D"   # audit copy
 # 2 which ones can receive mail (real impersonation capability)
 while read -r X; do
   mx=$(dig +short MX "$X" | head -1)
@@ -83,7 +83,7 @@ while read -r X; do dnstwist --registered -f csv -o /tmp/$X.csv "$X"; done < $O/
 - `sherlock` false-positives on generic handles; confirm profile content/branding before claiming impersonation.
 - Lookalike detection tools do not check MX; capability comes from `dig MX`, not from registration.
 - `holehe` output is "registered/not registered", not authentication — never phrase it as account takeover.
-- Zendesk/helpdesk subdomain takeover is a separate class (dangling `*.zendesk.com` CNAME) — pair with `hunt-subdomain`.
+- Zendesk/helpdesk subdomain takeover is a separate class (dangling `*.zendesk.com` CNAME) — pair with `host-coverage`.
 
 ## VRT MAPPING
 | Evidence | VRT | Priority |
