@@ -28,7 +28,7 @@ Ten aggressive, tool-grounded recon skills built from the installed local arsena
 git clone <this repo> ~/arsenal-skills
 ~/arsenal-skills/scripts/link.sh            # symlink 10 skills into all 5 harness roots
 ~/arsenal-skills/scripts/opencode-commands.sh   # generate /skill slash commands for OpenCode
-~/arsenal-skills/scripts/campaign-shard.sh   # shard N-thousand hosts: probe -> triage -> agent
+~/arsenal-skills/scripts/campaign-shard.sh   # probe -> triage -> agent (deep subset) | agent-all (every host) | status
 ```
 
 `link.sh` symlinks each skill into every harness skill root, so one `git pull` updates all of them:

@@ -5,7 +5,8 @@
 # The rule: shell does volume, the model does judgment.
 #   probe  : deterministic, no LLM. Every host gets liveness + tech + title.
 #   triage : rank hosts by signals (login/api/swagger/dev), pick deep targets.
-#   agent  : one fresh OpenCode session per shard of deep hosts, skill-driven.
+#   agent  : one fresh OpenCode session per shard of deep hosts (triaged subset).
+#   agent-all : same, but EVERY host in hosts.txt — no triage shortcut.
 #   status : campaign coverage from state files.
 #
 # Usage: campaign-shard.sh <probe|triage|agent|status> <target.tld> [shard=25] [dry]
@@ -16,7 +17,7 @@ SHARD=${3:-25}
 DRY=${4:-}
 O="$HOME/recon/$T"
 
-die(){ echo "usage: $0 <probe|triage|agent|status> <target.tld> [shard=25] [dry]" >&2; exit 1; }
+die(){ echo "usage: $0 <probe|triage|agent|agent-all|status> <target.tld> [shard=25] [dry]" >&2; exit 1; }
 [ -n "$T" ] || die
 mkdir -p "$O/shards" "$O/state"
 
@@ -44,11 +45,12 @@ triage)
   echo "deep candidates: $(wc -l < "$O/deep.txt") of $(wc -l < "$O/hosts.txt")"
   echo "every host is still covered by probe; only this subset gets model time."
   ;;
-agent)
+agent|agent-all)
   # T2: skill-driven deep pass, one session per shard, resumable via marker files.
-  [ -s "$O/deep.txt" ] || { echo "missing $O/deep.txt (run triage first)" >&2; exit 1; }
-  split -l "$SHARD" -d --additional-suffix=.txt "$O/deep.txt" "$O/shards/deep_"
-  for f in "$O"/shards/deep_*.txt; do
+  if [ "$MODE" = agent-all ]; then SRC="$O/hosts.txt"; PRE=all; else SRC="$O/deep.txt"; PRE=deep; fi
+  [ -s "$SRC" ] || { echo "missing $SRC (run $([ "$PRE" = deep ] && echo triage || echo asset-harvest) first)" >&2; exit 1; }
+  split -l "$SHARD" -d --additional-suffix=.txt "$SRC" "$O/shards/${PRE}_"
+  for f in "$O"/shards/${PRE}_*.txt; do
     mark="${f%.txt}.done"
     [ -e "$mark" ] && continue
     prompt="Use the expansion-loop skill, then url-js-harvest, js-endpoint-mining, js-deobfuscation and info-disclosure.
