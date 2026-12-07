@@ -70,7 +70,7 @@ When no public program exists, the finding is prepared for email to the support 
 ### Stage 3: identity carry
 
 - Open the Guide in the same session.
-- Check `/requests`, `/requests/ccd`, `/requests/organization`, `/organizations`.
+- Check `/requests`, `/requests/ccd`, `/requests/organization`.
 - Compare with the anonymous session and with a second identity.
 - Record which identity class unlocks which view.
 
@@ -104,7 +104,7 @@ done
 while read -r h _; do
   [ -z "$h" ] && continue
   for p in /hc/en-us/requests /hc/en-us/requests/ccd /hc/en-us/requests/organization \
-           /hc/en-us/organizations /hc/en-us/requests/new; do
+           /hc/en-us/requests/new; do
     out=$(curl -sk -o /dev/null -m 8 -w '%{http_code} %{size_download} %{redirect_url}' "https://$h$p")
     printf '%s\t%s\t%s\n' "$h" "$p" "$out" >> "$Z/views.tsv"
   done
@@ -137,7 +137,7 @@ One registration can supply the identity to more than one Zendesk portal or tena
    - every brand, subsidiary, acquisition and legacy company with a support site;
    - every locale path (`/hc/en-us`, `/hc/fr-fr`, `/hc/en-gb`) on each host.
 2. **Register once.** Complete one signup with the target or related-domain identity. Do not register again for the second portal.
-3. **Open each portal in a separate tab.** Use the same session. Check `/requests`, `/requests/ccd`, `/requests/organization` and `/organizations` on each.
+3. **Open each portal in a separate tab.** Use the same session. Check `/requests`, `/requests/ccd` and `/requests/organization` on each. There is no separate `/organizations` Guide endpoint.
 4. **Record the portal matrix.** One row per portal: host, brand, locale, identity carried, my requests, CC'd requests, organization requests, ticket count.
 5. **Compare the identity.** The same claimed address should appear on both portals; ticket history may differ by tenant.
 6. **Test a second identity.** Repeat once with a clean browser state. If both identities carry to both portals, the multi-portal trust is confirmed.
@@ -156,8 +156,7 @@ portal	tenant	brand	locale	identity_carried	my_requests	ccd	organization	tickets
 5. **Read the views in order.**
    - `/requests` for My requests.
    - `/requests/ccd` for Requests I'm CC'd on.
-   - `/requests/organization` for Organization requests.
-   - `/organizations` for organization membership and other users.
+   - `/requests/organization` for Organization requests. This is the only org-wide request view in Zendesk Guide.
 6. **Compare with anonymous.** If anonymous sees the same page, the session is not the cause. If the new account sees more, identity carry is proven.
 7. **Repeat with a second identity.** The second identity must see the same organization scope from a different mailbox. That rules out a cache or a single account.
 8. **Open every portal.** List every Zendesk portal and tenant tied to the company, then open each one in a separate tab with the same session. Record which portals inherit the identity and which do not.

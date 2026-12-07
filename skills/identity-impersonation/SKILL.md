@@ -94,8 +94,7 @@ user+tag@target.tld            # sub-addressing normalisation
 ```
 /hc/en-us/requests              # My requests
 /hc/en-us/requests/ccd          # Requests I'm CC'd on
-/hc/en-us/requests/organization # Organization requests (org-wide)
-/hc/en-us/organizations         # org membership / other users
+/hc/en-us/requests/organization # Organization requests (org-wide; the only org view)
 ```
 Then try `?sort_by=updated_at`, `/requests/<id>`, `/requests/new`, attachment download, comment POST (read-only proof preferred).
 
