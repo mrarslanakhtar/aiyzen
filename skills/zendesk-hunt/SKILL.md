@@ -77,7 +77,7 @@ When no public program exists, the finding is prepared for email to the support 
 9. **One root cause, one report.** Alternate paths that reach the same trust failure are one finding.
 10. **Minimum footprint.** Use only the identities needed to prove scope, then stop testing that class.
 11. **The viewer decides severity.** Own tickets are not organization-wide tickets. Admin panel access is not the same as a staff ticket view.
-12. **An empty request list is not a finding, and a self-created request is not proof.** Identity carry alone proves only that the session is accepted. A request you create after registering, then read back, proves only the mechanism. A finding needs pre-existing data: a claimed identity that already held tickets, CCs or attachments from before you registered. Show that history. A controlled request is a setup step, not the evidence.
+12. **An empty request list is not a finding, and a self-created request is not proof.** Identity carry alone proves only that the session is accepted. A request you create after registering, then read back, proves only the mechanism. A finding needs pre-existing data: a claimed identity that already held tickets, CCs or attachments from before you registered. Show that history. A controlled request is a setup step, not the evidence. The full finding is a real employee address that carries a privileged identity, exposes private tickets, and can take a TOTP factor that locks the real holder out.
 13. **Verification is not proof until tested.** A verification screen can be client-side. Run the fast five, record the surface, and never assume the check is server-side.
 14. **Nothing private in the notes.** Redact customer names, emails, phone numbers, addresses, bank details and document contents.
 
@@ -264,6 +264,21 @@ Impact:
 3. Consequences: availability, identity takeover, cross-tenant scope, admin reset cost.
 
 Do not enroll a factor on a real employee without coordination. The test itself can lock the holder out.
+
+## THE TOTAL KILL
+
+The complete finding is one chain, repeated across high-value employee addresses.
+
+1. **Take a real employee address.** A named person from support, security, billing, operations, or an administrator. Not a role alias if a named person exists.
+2. **Set your own password and sign up.** No email verification, so the address is claimed without owning the mailbox.
+3. **Inherit the identity and role.** The claim attaches to the existing identity and inherits its agent or administrator role, or its organization scope.
+4. **Read the private data.** Every ticket, attachment, CC thread and internal reply the role can see. Dump it to disk and redact for the report.
+5. **Enroll TOTP on your authenticator.** The employee has no factor and no self-service recovery, so the account is permanently locked out.
+6. **Repeat across five or six high-value employees.** Each one adds data and a lockout.
+
+This is the total kill: confidentiality (private tickets read), integrity (state changed by the claim and the factor), and availability (the real holder is locked out). A single empty carry is not this. Pre-existing tickets under the claimed role are what make it.
+
+An empty request list is not a finding, and a request you created yourself is not proof. The evidence is the pre-existing history attached to a real identity.
 
 ## PLAYBOOK B: unverified email change
 
