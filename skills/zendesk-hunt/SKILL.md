@@ -14,19 +14,23 @@ Find the point where a support portal trusts an email domain as proof of identit
 
 The output is not "registration works". The output is a reproducible identity-trust finding with ticket counts, data classes, screenshots, the exact view that exposed another identity's requests, and a severity that matches what was actually visible.
 
-## WHAT THE CORPUS SHOWS
+## WHAT THIS SKILL TESTS
 
-The pattern repeats across years and programs:
+The issue sits in the gap between registration and the support portal:
 
 - A public signup accepts any address on the target domain, or a subsidiary, alias or acquisition domain, with no email verification.
 - The support portal runs Zendesk Guide. After signup, the same session opens `/hc/<locale>/requests`, `/requests/ccd` or `/requests/organization`.
-- The strongest paid cases expose organization-wide requests, not only the actor's own tickets.
+- Organization-wide requests are the strongest result; the actor's own tickets alone are weaker.
 - An admin or agent identity exposes the Zendesk agent panel, CSV export and every ticket in the instance.
 - When signup verification exists, the bypass moves to the account email-change flow: verify the initial mailbox, then change the address to the target domain without verification.
-- Duplicate and informative outcomes cluster around three mistakes: only own tickets were shown, the same root cause was filed as several paths, or the report claimed impact the screenshots did not prove.
-- When no public program exists, the same finding is sent by email to the support address, the Zendesk mail address, security contacts and named staff. The thread is followed up, bounced addresses are replaced, and the report is attached as a PDF.
 
-Treat those as design requirements, not history.
+The skill tests those conditions in order and treats three failure modes as report defects:
+
+- only the actor's own tickets are shown;
+- the same root cause is filed as several paths;
+- the report claims impact the screenshots do not prove.
+
+When no public program exists, the finding is prepared for email to the support address, the Zendesk mail address, security contacts and named staff. The operator sends and records the outcome.
 
 ## IRON RULES
 
