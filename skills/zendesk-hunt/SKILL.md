@@ -1,6 +1,6 @@
 ---
 name: zendesk-hunt
-description: "Find identity-trust failures in Zendesk-backed support portals. Tests unverified signup, unverified email change and the blocked-domain route through acquisition, subsidiary, privacy-page and partner domains. Prioritises real employee email impersonation and accepts operator-supplied email and domain lists. Proves ticket exposure across My requests, CC'd requests, Organization requests and the agent panel, with OSINT identity sourcing, the five-email loop, twenty-screenshot evidence contract, severity ladder and report handoff. 中文触发词：Zendesk、工单泄露、Ticket Trick、身份信任、注册绕过、邮箱变更、员工邮箱、收购域名、SSO"
+description: "Find identity-trust failures in Zendesk-backed support portals. Tests unverified signup, unverified email change and the blocked-domain route through acquisition, subsidiary, privacy-page and partner domains. Prioritises real employee email impersonation and accepts operator-supplied email and domain lists. Proves ticket exposure across My requests, CC'd requests, Organization requests and the agent panel, with OSINT identity sourcing, the five-email loop, twenty-screenshot evidence contract, TOTP persistence and permanent-lockout proof, severity ladder and report handoff. 中文触发词：Zendesk、工单泄露、Ticket Trick、身份信任、注册绕过、邮箱变更、员工邮箱、收购域名、SSO"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -162,21 +162,77 @@ portal	tenant	brand	locale	identity_carried	my_requests	ccd	organization	tickets
 8. **Open every portal.** List every Zendesk portal and tenant tied to the company, then open each one in a separate tab with the same session. Record which portals inherit the identity and which do not.
 9. **Capture the first proof set.** Two redacted tickets from another identity, the ticket count, the view URL, the session identity, and the portal matrix.
 
-## TOTP PERSISTENCE
+## TOTP PERSISTENCE AND PERMANENT LOCKOUT
 
-After the identity is proven, test the second-order effect.
+TOTP is stronger than a read-only identity bug. Enrollment binds a factor to the claimed identity, and the factor can outlive the session. If the holder cannot remove or replace it without the factor, the lockout is permanent until an administrator resets it.
 
-1. Use the test identity, never a real employee identity.
-2. Open the MFA management page on each portal, for example `/auth/v3/mfa/manage`.
-3. Enroll a test TOTP factor.
-4. Log out, clear the session, and sign in again.
-5. Observe whether the factor persists and whether the account now requires it.
-6. Record whether a holder without the factor is locked out until an administrator resets it.
-7. Do not enroll a factor on a real employee's identity; it can lock the real holder out.
+### Proof sequence
 
-This turns a read-only identity bug into an availability and recovery issue.
+1. Use a designated test identity, never a real employee identity without coordination.
+2. Confirm identity carry and the portal matrix first.
+3. Open the MFA management page on each portal, for example `/auth/v3/mfa/manage`.
+4. Enroll a test TOTP factor.
+5. Log out, clear cookies and storage, close the browser.
+6. Sign in with the password only. Record whether a TOTP challenge appears.
+7. Remove the authenticator, or use a second device without the factor, and try to sign in again.
+8. Try every recovery path: recovery codes, email fallback, SMS, self-service reset, support reset, lost-authenticator flow.
+9. Try to remove or replace the factor without the old factor.
+10. Repeat on every portal and tenant. Record whether the factor is per portal or shared.
+11. Record the exact state: factor present, challenge required, recovery available, admin reset required.
 
-## PLAYBOOK B: unverified email change
+### Permanence test
+
+A lockout is permanent only when:
+
+- the holder cannot remove the factor with email or password;
+- no recovery code works or none was issued;
+- no self-service reset exists;
+- an administrator must intervene;
+- the factor survives logout, password reset and a fresh login.
+
+A lockout is not permanent when email recovery, a recovery code, or an unauthenticated reset removes it.
+
+### CVSS 10.0 conditions
+
+Claim 10.0 only when all of these are demonstrated:
+
+- `AV:N`, `AC:L`, `PR:N`, `UI:N`;
+- `S:C`, because the identity service changes the support portal and its tenants;
+- `C:H`, because the claimed identity reads tickets or documents;
+- `I:H`, because the attacker can act as the identity;
+- `A:H`, because the holder is permanently locked out;
+- no mailbox proof and no self-service recovery.
+
+Vector: `AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H` = 10.0.
+
+If the finding is lockout only, use `C:N/I:N/A:H` and do not claim 10.0. If the attacker keeps access while the holder loses it, confidentiality, integrity and availability all apply.
+
+### Evidence
+
+Capture:
+
+1. the enrollment page and the enrolled factor;
+2. logout and the fresh login challenge;
+3. the failed recovery attempt;
+4. the admin-reset requirement;
+5. the same state on every portal that shares the identity.
+
+### Reporting
+
+Titles:
+
+- `Persistent TOTP Enrollment Enables Permanent Account Lockout in Zendesk`
+- `Unverified Identity Claim and Persistent TOTP Cause Cross-Tenant Lockout`
+
+Impact:
+
+1. C-level: a real holder can lose access to support, and the attacker keeps it.
+2. Technical: the factor persists without mailbox proof and cannot be removed without the factor.
+3. Consequences: availability, identity takeover, cross-tenant scope, admin reset cost.
+
+Do not enroll a factor on a real employee without coordination. The test itself can lock the holder out.
+
+## PLAYBOOK B## PLAYBOOK B: unverified email change
 
 Use when signup requires verification.
 
@@ -360,7 +416,7 @@ Screenshot set, minimum twenty:
 9. agent panel if reachable;
 10. CSV export control if reachable;
 11. each additional portal with the same session and the same identity;
-12. the TOTP enrollment page, the enrolled factor, logout and the locked-out login;
+12. the TOTP enrollment page, the enrolled factor, logout, the locked-out login, the failed recovery attempt and the admin-reset requirement;
 13. repeat for at least five identities, including the admin-shaped identity.
 
 Redact in the report, keep the raw evidence in the target folder. The screenshots must be real browser captures of the exposure, not a rendered mock.
@@ -374,6 +430,8 @@ Redact in the report, keep the raw evidence in the target folder. The screenshot
 | Real employee address attaches to an existing identity and inherits a staff role | Critical |
 | One registration carries the same identity into two or more Zendesk portals or tenants | High to Critical |
 | TOTP enrollment persists after logout and locks the real holder out | High |
+| TOTP lockout is permanent and the identity also reads multi-tenant data or admin views | Critical, up to 10.0 |
+| TOTP factor is per portal and the holder loses every portal at once | High to Critical |
 | Target domain blocked but a related company domain reaches the portal | High to Critical |
 | CC'd tickets from other identities visible | High |
 | Only own tickets visible | Low to Medium |
@@ -386,6 +444,8 @@ Quantify:
 - data classes in the sample: PII, financial, legal, attachments;
 - whether CSV export or attachment download works;
 - whether the identity persists after logout or reset;
+- whether the TOTP factor persists and which recovery paths remove it;
+- whether the lockout is per portal or shared across tenants;
 - whether a subsidiary or acquisition domain widens the scope.
 
 ## DISCLOSURE OUTREACH
@@ -546,6 +606,9 @@ Include:
 | M | more than one Zendesk portal or tenant exists | test every portal with one registration, record the matrix |
 | N | one registration carries identity to two or more portals | escalate; capture one signup and each portal view |
 | O | MFA management page reachable | test TOTP persistence on a test identity only |
+| P | TOTP persists after logout | test recovery and permanence before claiming lockout |
+| Q | no self-service recovery and admin reset required | escalate; check CVSS 10.0 conditions |
+| R | lockout is the only impact | use an availability-only vector, not 10.0 |
 
 ## PITFALLS
 
@@ -560,6 +623,8 @@ Include:
 - An exact employee address may already exist; compare uid, role and reset destination before calling it a new account.
 - Testing only the first portal misses the multi-tenant carry; enumerate every brand and locale.
 - Enrolling TOTP on a real employee identity can lock the real holder out; use the test identity.
+- A TOTP challenge is not a permanent lockout until every recovery path is tested.
+- Do not claim 10.0 on lockout alone; 10.0 needs confidentiality, integrity and availability together.
 - CSV export visible but broken is not download access; capture the downloaded file.
 - Do not include customer data in the final report beyond the redacted sample.
 
