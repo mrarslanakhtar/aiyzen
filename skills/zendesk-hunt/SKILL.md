@@ -1,6 +1,6 @@
 ---
 name: zendesk-hunt
-description: "Find identity-trust failures in Zendesk-backed support portals. Tests unverified signup, unverified email change and the blocked-domain route through acquisition, subsidiary, privacy-page and partner domains. Prioritises real employee email impersonation and accepts operator-supplied email and domain lists. Proves ticket exposure across My requests, CC'd requests, Organization requests and the agent panel, with tiered address sourcing and fetch methods, an email verification bypass arsenal (client-side flaw, flag tampering, response manipulation, token and OTP binding, surface divergence), the five-email loop, twenty-screenshot evidence contract, TOTP persistence and permanent-lockout proof, severity ladder and report handoff. 中文触发词：Zendesk、工单泄露、Ticket Trick、身份信任、注册绕过、邮箱变更、员工邮箱、收购域名、SSO"
+description: "Find identity-trust failures in Zendesk-backed support portals. Classifies the support-portal redirect to find the brand federated identity, then tests unverified signup, unverified email change, client-side verification and the blocked-domain route through acquisition, subsidiary, partner and retailer domains. Prioritises real employee email impersonation and accepts operator-supplied email and domain lists. Proves ticket exposure across My requests, CC'd requests, Organization requests and the agent panel, with tiered address sourcing and fetch methods, an email verification bypass arsenal (client-side flaw, flag tampering, response manipulation, token and OTP binding, surface divergence), the five-email loop, twenty-screenshot evidence contract, TOTP persistence and permanent-lockout proof, severity ladder and report handoff. 中文触发词：Zendesk、工单泄露、Ticket Trick、身份信任、注册绕过、邮箱变更、员工邮箱、收购域名、SSO"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -14,11 +14,39 @@ Find the point where a support portal trusts an email domain as proof of identit
 
 The output is not "registration works". The output is a reproducible identity-trust finding with ticket counts, data classes, screenshots, the exact view that exposed another identity's requests, and a severity that matches what was actually visible.
 
+## TWO IDENTITY LAYERS, AND WHICH ONE MATTERS
+
+Every finding has two layers. The bug lives in the first one.
+
+- **Internal identity.** The brand's own account system: `accounts.<brand>.com`, `account.<brand>.com`, `customer.<brand>/register`, `www.<brand>/free-trial`, `www.<brand>/signup`. This is the product signup. It is the identity the support portal later trusts.
+- **Zendesk SSO bridge.** Zendesk Guide reads the product session and carries that identity into `/requests`, `/requests/ccd` and `/requests/organization`.
+
+The vulnerability is that the first layer accepts an identity it did not verify, and the second layer trusts it because it comes from the brand. A finding on Zendesk default auth is rare, because Zendesk verifies the mailbox before it issues a session.
+
+## STEP 0: CLASSIFY THE REDIRECT BEFORE ANYTHING ELSE
+
+Open `/hc/<locale>/requests` and follow the redirect. Classify where it lands, then decide.
+
+| Redirect destination | Class | Action |
+|---|---|---|
+| `<host>/auth/v3/signin?brand_id=...` | Zendesk default auth | skip, welcome email and turnstile, no product identity |
+| `<sub>.zendesk.com/access?...` | Zendesk default auth, old flow | skip |
+| `accounts.<brand>.com/login?next=...` | brand federated identity | candidate, proceed |
+| `account.<brand>.com`, `id.<brand>.com`, `login.<brand>.com`, `customer.<brand>` | brand federated identity | candidate, proceed |
+| `www.<brand>.com/.../signup` or `/register` or `/free-trial` | brand self-hosted signup | candidate, proceed |
+
+Read the `next` or `return_to` parameter. It chains back to `/api/vN/login?brand_id=...&return_to=.../hc/<locale>/requests`, and it names the Zendesk instance and the exact view to test.
+
+On a brand federated identity, find the register URL. It is usually the login URL with `/login` replaced by `/register`, keeping the same `next` parameter. Register there, then return to the support host in the same session.
+
+Only continue on a candidate. Do not test the Zendesk default auth onboarding as a product signup.
+
 ## WHAT THIS SKILL TESTS
 
 The issue sits in the gap between registration and the support portal:
 
-- A public signup accepts any address on the target domain, or a subsidiary, alias or acquisition domain, with no email verification.
+- The support portal redirects to the brand's own federated identity, not to Zendesk default auth. Step 0 classifies this.
+- A public signup on that brand identity accepts any address on the target domain, or a subsidiary, alias, acquisition, partner or retailer domain, with no email verification.
 - The support portal runs Zendesk Guide. After signup, the same session opens `/hc/<locale>/requests`, `/requests/ccd` or `/requests/organization`.
 - Organization-wide requests are the strongest result; the actor's own tickets alone are weaker.
 - An admin or agent identity exposes the Zendesk agent panel, CSV export and every ticket in the instance.
@@ -58,6 +86,7 @@ When no public program exists, the finding is prepared for email to the support 
 
 - If `$O/zendesk/operator_target.txt` exists, use it as the primary target.
 - Resolve the support host and its CNAME.
+- Open `/hc/<locale>/requests` and classify the redirect with STEP 0. Skip Zendesk default auth; proceed only on the brand federated identity or brand self-hosted signup.
 - Confirm Zendesk Guide with `/hc/`, `/hc/<locale>/requests`, `zdassets.com` or a `*.zendesk.com` target.
 - Map the registration entry point: product signup, SSO realm registration, invite, partner signup or account settings.
 
@@ -67,6 +96,7 @@ When no public program exists, the finding is prepared for email to the support 
 - **Playbook B:** signup verifies the initial mailbox, but the account email-change flow accepts a target-domain address without verification.
 - **Playbook C:** the target domain is blocked at signup, but an acquisition, subsidiary, privacy-page, partner or legacy domain is accepted. Test the related-domain route before trying aliases.
 - **Playbook D:** both verify, but an alias, plus-address, case variant, related domain or IDN form bypasses the check.
+- **Playbook E:** verification is present but enforced on the client. The server sends the failure, the client decides. Tamper the JSON response or the flag, then continue. See EMAIL VERIFICATION BYPASS.
 
 ### Stage 3: identity carry
 
@@ -253,7 +283,7 @@ Use when the target rejects `@target.tld`, says "use your company email", or sil
 2. **Build the related-domain list.**
    - parent organization, holding company, subsidiary, acquisition and legacy brands from the about, legal and investor pages. The acquirer domain often passes when the brand domain is filtered;
    - privacy policy and terms contacts, including `privacy@`, `dpo@`, `legal@` and the domain that receives them;
-   - partner, reseller, integration and marketplace domains;
+   - partner, reseller, integration, marketplace and retailer domains;
    - support, help, docs, status and community domains;
    - SPF includes, MX hosts, certificate SANs and WHOIS organisation.
 3. **Register with any local part on a related domain.** Start with `anything@related-domain.tld`, then a role alias, then a real employee shape. Do not reuse the target-domain address.
