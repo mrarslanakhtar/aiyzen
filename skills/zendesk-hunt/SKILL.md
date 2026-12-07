@@ -240,7 +240,7 @@ Use when signup requires verification.
 1. **Register with a mailbox you control.** Complete onboarding and verify the address if asked.
 2. **Open account settings.** Find the email-change field.
 3. **Change to a target or related-domain address.** Try the highest-value form first: a real employee address, then an admin or agent-shaped address, then a related-domain address.
-4. **Observe verification.** No confirmation to the new address, no confirmation to the old address and no re-authentication is the bypass.
+4. **Observe where the code goes.** No confirmation at all is one bypass. A code sent to the old mailbox instead of the new one is another: it proves the old mailbox, never the new address, and the new domain is still accepted. Record which mailbox received it.
 5. **Open the support host in the same session.** Check `/requests`, `/requests/ccd` and `/requests/organization`.
 6. **Test the old session.** Does the old address still work? Does the new address receive password resets? That decides whether the identity persists.
 7. **Repeat the change.** Use at least five high-value addresses, each in a clean session.
@@ -251,7 +251,7 @@ Use when the target rejects `@target.tld`, says "use your company email", or sil
 
 1. **Confirm the block.** Try one target-domain address. Record the exact error: domain not allowed, use a company address, invalid email, silent redirect, or no account.
 2. **Build the related-domain list.**
-   - parent, subsidiary, acquisition and legacy brands from the about, legal and investor pages;
+   - parent organization, holding company, subsidiary, acquisition and legacy brands from the about, legal and investor pages. The acquirer domain often passes when the brand domain is filtered;
    - privacy policy and terms contacts, including `privacy@`, `dpo@`, `legal@` and the domain that receives them;
    - partner, reseller, integration and marketplace domains;
    - support, help, docs, status and community domains;
@@ -308,6 +308,20 @@ The most common paid pattern is a verification step that the client performs and
 4. Deep-link to the post-verification route, and post directly to its API, skipping the flow.
 5. Load the verification landing page only. If rendering alone marks the account verified, a link scanner or mail bot can activate it without a human.
 6. Compare the response body of a correct and a wrong code. A wrong code that returns `200` with a `false` field, or an empty `200`, is the flaw.
+
+### Email-change verification goes to the old mailbox
+
+A common variant: the account settings form accepts a new address, then sends the code to the old mailbox instead of the new one. The user proves control of the old mailbox, never the new address, and the new domain is still accepted.
+
+1. Start with a mailbox you control and complete the initial signup and verification.
+2. Open account settings, for example `/partner/<id>/account/settings`, and change the email to a target, parent or related-domain address.
+3. Record exactly where the code arrives: old mailbox, new mailbox, both, or none.
+4. If it arrives at the old mailbox, enter it and confirm the change. The new address is now trusted without any proof of ownership.
+5. Complete any fields the app requires to persist the change, such as username, display name or bio. Some apps silently drop the change until the profile is complete.
+6. Open the support portal in a new tab with the same session and read `/requests`, `/requests/ccd` and `/requests/organization`.
+7. Test with a parent-organization address, not only the target domain. An acquirer or holding company domain often passes where the brand domain is filtered.
+
+A code sent to the old mailbox is proof of the old mailbox only. Treat a new-address acceptance that never reaches the new mailbox as a bypass.
 
 ### OTP and challenge binding
 
@@ -425,7 +439,7 @@ OSINT sources to merge with the tiers:
 
 - real employee addresses from public pages, documents and commits;
 - role aliases from the tier table above;
-- subsidiary, acquisition, partner and legacy domains from MX, certificate SANs, privacy pages and public references;
+- parent organization, subsidiary, acquisition, partner and legacy domains from MX, certificate SANs, privacy pages and public references;
 - one fabricated local part at the target domain to test non-existent addresses;
 - one free-mail address as the control.
 
@@ -464,6 +478,7 @@ Test each layer and record the result:
 | Domain route | Is the target domain blocked while a related domain passes? | target blocked, related accepted, both blocked |
 | Attachment | Does an employee address attach to an existing identity? | new, attached, existing, unclear |
 | Email change | Is the new address verified? | none, new only, old only, both |
+| Change verify target | Where does the change code arrive? | old mailbox, new mailbox, both, none |
 | Session | Does the product session reach Guide? | carried, not carried, partial |
 | Organization | Does the domain map to an organization? | yes, no, pending |
 | Role | Is an agent or admin role minted? | user, agent, admin |
@@ -537,6 +552,8 @@ Redact in the report, keep the raw evidence in the target folder. The screenshot
 | Email verification bypassed by a client-side flaw, flag tampering or response manipulation | High to Critical |
 | Verification bypass exists on one of several signup surfaces | High |
 | Verification link or code is replayable, unbound or purpose-agnostic | Medium to High |
+| Email change code goes to the old mailbox and the new domain is accepted | Medium to High |
+| Old-mailbox bypass plus organization-wide or admin view | High to Critical |
 | CC'd tickets from other identities visible | High |
 | Only own tickets visible | Low to Medium |
 | Registration accepted but no ticket view | Informational |
@@ -670,6 +687,7 @@ Title patterns:
 - `TOTP Enrollment Persistence Locks Out the Legitimate Zendesk User`
 - `Client-Side OTP Verification Bypass Grants Full Support Portal Access`
 - `Email Verification Bypass on One Signup Surface Exposes Support Requests`
+- `Email Change Verified Against the Old Mailbox Grants Support Portal Access`
 
 Summary backbone:
 
@@ -720,6 +738,8 @@ Include:
 | U | a flag field exists in JSON, cookie or storage | tamper it, then call the gated API |
 | V | several signup surfaces exist | fire the same address through each, look for divergence |
 | W | link or code is reused or expired | test replay, purpose crossing and Referer leak |
+| X | change code arrives at the old mailbox | treat as new-address bypass; open the portal in a new tab and read the views |
+| Y | only own and CC'd requests are visible | add organization and admin identities, or this lands as informative |
 
 ## PITFALLS
 
@@ -741,6 +761,9 @@ Include:
 - A verification link that loads is not a human check; a mail bot or scanner can activate it.
 - A blocked domain at one surface is not blocked at all surfaces; test mobile, API, invite and import.
 - An OTP that works is not bound to the account until A's code is tried in B's session.
+- A code sent to the old mailbox proves the old mailbox, not the new address; call it what it is.
+- The parent or holding company domain is part of the related-domain route; test it before aliases.
+- Own and CC'd requests alone can triage as informative; show organization-wide or admin scope, or say clearly why it matters.
 - Do not include customer data in the final report beyond the redacted sample.
 
 ## OUTPUT
