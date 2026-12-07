@@ -1,6 +1,6 @@
 ---
 name: bugcrowd-report
-description: "Write, rewrite, audit and package Bugcrowd submissions to a neutral, decision-maker grade standard. Enforces the three-part Summary and Impact backbone, VRT selection and P1 to P5 severity rationale, humanized prose with no emojis or em dashes, evidence and reproduction discipline, OOS and duplicate pre-emption, and a self-contained package. 中文触发词：Bugcrowd报告、VRT、P级、报告模板、严重性、复现、报告审计"
+description: "Write, rewrite, audit and package Bugcrowd submissions to a neutral, decision-maker grade standard. Enforces the C-level, technical, remainder Summary and Impact backbone, VRT selection and P1 to P5 severity rationale, humanized prose with no emojis or em dashes, evidence and reproduction discipline, OOS and duplicate pre-emption, and a self-contained package. 中文触发词：Bugcrowd报告、VRT、P级、报告模板、严重性、复现、报告审计"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -23,7 +23,7 @@ Produce one Bugcrowd submission that classifies correctly, reads like an enginee
 1. One root cause per report.
 2. Title: root cause, target, impact, worst case, 150 characters or fewer.
 3. The first 200 words carry the verdict. The Summary starts with the consequence.
-4. Summary and Impact follow the mandatory three-part shape below.
+4. Summary and Impact keep the order C-level, technical, remainder, with the pattern chosen from the table below.
 5. Humanized voice. No emojis, no em dashes, no arrows, no section signs, no decorative symbols.
 6. Every claim carries an evidence level and an artifact.
 7. Impact is actor-specific and numeric: who loses what, how much, how often, under which precondition.
@@ -48,50 +48,67 @@ Tier:
 - **Full:** P1 to P3, severity override, OOS risk, duplicate risk, or multi-component chain.
 
 ## THE BACKBONE: SUMMARY AND IMPACT
-These two sections decide the submission. Write them first, revise them last.
 
-### Summary: three parts, fixed shape
+These two sections decide the submission. Write them first, revise them last, and never let another section carry their weight.
 
-**Part 1. Plain explanation, 2 or 3 lines.**
-The whole issue in C-level language: what is broken, who is affected, what they lose, and the worst realistic case. No file names, no function names, no VRT class, no severity adjectives.
+### Choose a pattern, not a straitjacket
 
-**Part 2. Technical explanation, 3 or 4 lines or a short paragraph.**
-The exact control that is missing, where it fails, what the system does instead, and what was executed. Use the system's nouns and one or two numbers.
+Every report keeps the same transition: **C-level paragraph, technical paragraph, remainder**. The patterns change the remainder and the length, not the order. Choose one Summary pattern and one Impact pattern, name the choice in `audit/report_gate.tsv`, and keep the invariants.
 
-**Part 3. Navigation layer.**
-A bullet list, numbered chain, or compact table that shows the causal transition:
+| Finding | Summary pattern | Impact pattern |
+|---|---|---|
+| IDOR, data exposure, missing auth | Evidence-led or Standard | Quantified table or Consequence stack |
+| Auth bypass, SSO, identity | Standard | Consequence stack |
+| Chain or multi-step abuse | Path-led | Chain delta |
+| Business logic, pricing, payments | Decision-led | Scenario walkthrough or Quantified table |
+| Privacy, PCI, regulatory | Decision-led | Compliance map |
+| Cloud, infrastructure, secrets | Evidence-led | Consequence stack |
+| Simple low or medium | Minimal | Consequence stack |
 
-- **Root cause:** the missing or incorrect control.
-- **Impact:** the capability gained.
-- **Consequence:** the data, money, state, or trust that moves.
-- **Worst case:** the largest realistic outcome under stated preconditions.
+### Summary patterns
 
-Close with one sentence on remediation and one on the cost of leaving it unfixed.
+- **Standard:** C-level verdict, technical mechanism, navigation chain.
+- **Evidence-led:** C-level verdict, technical paragraph with the decisive request and response, evidence bullets.
+- **Path-led:** C-level verdict, technical transition, numbered path. Best for chains.
+- **Decision-led:** C-level business risk, technical mechanism, proof bullets.
+- **Minimal:** short C-level, short technical, three bullets.
 
-### Impact: three parts, fixed shape
+Every pattern still answers: what is broken, who is affected, what they lose, worst case, and what proves it.
 
-**Part 1. C-level impact, 3 or 4 lines.**
-Who loses what, how much, how often, and the worst case, in plain language. No code names.
+### Impact patterns
 
-**Part 2. Technical mechanism.**
-The reachable state and the precondition. Why the control fails, what was executed, and the numbers that make the loss real. State scale: maximum controllable value, attacker capital, repeatability, compounding.
+- **Consequence stack:** C-level impact, technical mechanism, one subheading per consequence.
+- **Scenario walkthrough:** C-level impact, technical precondition, actor steps and loss.
+- **Quantified table:** C-level impact, technical mechanism, table of class, count, actor and value.
+- **Chain delta:** C-level compound impact, technical transition, standalone versus compound.
+- **Compliance map:** C-level obligation, technical evidence, framework map.
 
-**Part 3. Consequence sections.**
-Subheadings or numbered items, one consequence each, with actor, amount or scope, repeatability, and precondition. Add only the frameworks the finding touches:
+Every pattern still names the actor, the amount or scope, the repeatability and the precondition.
 
-- **Privacy and data protection:** personal data classes, volume, GDPR or DPDPA exposure.
-- **Payment and financial:** PCI DSS scope, transaction value, settlement or refund exposure.
-- **Business continuity:** revenue at risk, customer trust, contractual or SLA exposure.
-- **Regulatory and compliance:** sector rules, notification duties, audit findings.
-- **Technical blast radius:** systems, tenants, environments, and downstream services reachable next.
+### Invariants, not paragraph counts
 
-### Shape gates for both sections
-- Summary Part 1 is 2 or 3 lines; Impact Part 1 is 3 or 4 lines.
+- Verdict in the first two sentences.
+- At least one number, count or concrete scope.
+- Worst case explicit.
+- Consequence chain navigable with bullets, numbers, a table or subheadings.
 - No paragraph longer than 6 sentences.
-- Every claim in Part 2 has a request, a file, or a labeled inference.
-- Part 3 is navigable: bullets, numbers, or subheadings.
 - No emojis, no em dashes, no en dashes, no arrows, no ellipses, no section signs, no decorative symbols.
-- Avoid comprehensive, robust, leverage, seamless, holistic, crucial, and utilize in these sections.
+- No comprehensive, robust, leverage, seamless, holistic, crucial, or utilize.
+- Neutral voice: factual, not aggressive and not defensive.
+
+If a pattern does not fit the evidence, change the pattern. Do not change the evidence.
+
+### Shape gate
+
+- Is the pattern named and used consistently?
+- Is the order C-level, technical, remainder?
+- Do the first two sentences carry the verdict?
+- Is the worst case explicit?
+- Is there a number or concrete scope?
+- Does Impact add something Summary did not already say?
+- Does the pattern fit the finding, or was it forced?
+
+Detail and examples: `references/summary-impact.md`.
 
 ## DECISION-MAKER LAYER
 The Summary and Impact must answer five questions without another section:
@@ -152,7 +169,7 @@ Run three passes:
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
 |---|---|---|
-| A | Summary is one paragraph or generic | rewrite in the three-part shape before anything else |
+| A | Summary is one paragraph or generic | rewrite in the C-level, technical, remainder order before anything else |
 | B | Impact has no numbers or actors | return to evidence and quantify |
 | C | VRT is guessed or missing | select the exact category or explain the parent |
 | D | P-level differs from VRT with no rationale | write the rationale and the conditional matrix |

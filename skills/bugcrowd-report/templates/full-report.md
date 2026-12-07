@@ -11,9 +11,11 @@
 
 # Summary
 
-<C-level paragraph, 2 to 3 lines. Plain language: what is broken, who is affected, what they lose, and the worst case. No file names, no function names, no VRT.>
+<!-- Pattern: Standard | Evidence-led | Path-led | Decision-led | Minimal. Keep the order: C-level paragraph, technical paragraph, remainder. -->
 
-<Technical paragraph, 4 to 6 sentences. The exact control that is missing, where it is missing, what the code does instead, and what you executed. One or two numbers.>
+<C-level paragraph, 2 to 5 lines. Plain language: what is broken, who is affected, what they lose, and the worst case. No file names, no function names, no VRT.>
+
+<Technical paragraph, 3 to 7 sentences. The exact control that is missing, where it is missing, what the code does instead, and what you executed. One or two numbers.>
 
 - **Root cause:** <the control that is absent>
 - **Impact:** <what an attacker can do>
@@ -138,7 +140,9 @@ We observed:
 
 # Impact
 
-<C-level paragraph, 3 to 4 lines. Who loses what, how much, and the worst case, in plain language. No code names.>
+<!-- Pattern: Consequence stack | Scenario walkthrough | Quantified table | Chain delta | Compliance map. Keep the order: C-level paragraph, technical paragraph, remainder. -->
+
+<C-level paragraph, 3 to 6 lines. Who loses what, how much, and the worst case, in plain language. No code names.>
 
 <Technical paragraph. The mechanism and the precondition. What state is reachable, why the control fails, what you executed, and the numbers that make it real.>
 

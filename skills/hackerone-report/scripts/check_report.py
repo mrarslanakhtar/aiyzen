@@ -368,7 +368,7 @@ class Linter:
         prose = self.strip_inline(prose)
         prose = "\n".join(l for l in prose.splitlines() if not l.strip().startswith("*"))
         sentences = len(re.findall(r"[.!?](?:\s|$)", prose))
-        lo, hi = (8, 16) if self.tier == "full" else (6, 10)
+        lo, hi = (4, 20) if self.tier == "full" else (3, 14)
         if sentences < lo or sentences > hi:
             self.warn("summary", f"{sentences} sentences; target {lo}-{hi}")
 

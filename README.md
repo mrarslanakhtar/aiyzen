@@ -23,7 +23,7 @@ Start here: [Quick start](#quick-start) Â· [Campaign loop](#the-campaign-loop) Â
 - **Findings compose into paths.** `chain-hunt` tests whether one finding's output is another's input under the same root cause, scores the compound impact, and keeps inferred steps separate from confirmed ones.
 - **The plan gets challenged.** `advisor-consult` brings an independent subagent at checkpoints to ask what was missed, which edge is forced, and what the strongest total-kill path is.
 - **The engine argues back.** `reality_check.py` flags claims with no counter-hypothesis, chains with no transition, and audits where every claim is accepted. A pass that never disagrees is treated as an unfinished pass.
-- **Reports are written for the people who decide.** Summary and Impact follow a fixed three-part shape: a plain business explanation, a technical explanation, and a navigable chain from root cause to consequence. The voice stays neutral and evidence-led.
+- **Reports are written for the people who decide.** Summary and Impact keep one order: a C-level explanation, a technical explanation, then a navigable remainder. The pattern inside that order changes with the finding. The voice stays neutral and evidence-led.
 - **The agent drafts. The operator files.** No report, email, message, comment or link is sent by the harness. Every skill stops at READY_FOR_OPERATOR_REVIEW and hands the package to the operator.
 - **Nothing is lost between sessions.** Campaign state remains authoritative in `~/recon`, and a readable mirror is written to Obsidian so a new session or a different operator can continue.
 - **There is one clear skill per job.** No duplicate choices, no overlapping owners, no guessing which skill to load.
@@ -193,7 +193,7 @@ Two standards, one backbone.
 
 ### HackerOne
 
-`hackerone-report` covers title, severity, evidence, reproduction, duplicate differentiation, field mapping, lint and package. It keeps the three-part Summary and Impact shape and a neutral voice.
+`hackerone-report` covers title, severity, evidence, reproduction, duplicate differentiation, field mapping, lint and package. It keeps the C-level, technical, remainder order and a neutral voice.
 
 ### Bugcrowd
 
@@ -217,19 +217,33 @@ Every node has evidence, every edge has a transition and a negative control, the
 
 ### The backbone
 
-Summary and Impact are the two sections that decide the submission. Both follow a fixed shape.
+Summary and Impact decide the submission. Every report keeps the order **C-level paragraph, technical paragraph, remainder**. They are not one fixed paragraph count and not one template forced onto every finding. Choose one Summary pattern and one Impact pattern, then keep the invariants.
 
-**Summary**
+| Finding | Summary | Impact |
+|---|---|---|
+| IDOR, data exposure, missing auth | Evidence-led or Standard | Quantified table or Consequence stack |
+| Auth bypass, SSO, identity | Standard | Consequence stack |
+| Chain or multi-step abuse | Path-led | Chain delta |
+| Business logic, payments | Decision-led | Scenario walkthrough or Quantified table |
+| Privacy, PCI, regulatory | Decision-led | Compliance map |
+| Cloud, infrastructure | Evidence-led | Consequence stack |
+| Simple low or medium | Minimal | Consequence stack |
 
-1. Plain explanation in 2 or 3 lines: what is broken, who is affected, what they lose, worst realistic case.
-2. Technical explanation in 3 or 4 lines: the exact missing control, where it fails, what the system does instead, what was executed, one or two numbers.
-3. Navigation layer: bullets, numbers or a compact table that walks root cause to impact to consequence to worst case, then the fix and the cost of leaving it.
+Summary patterns: Standard, Evidence-led, Path-led, Decision-led, Minimal. Impact patterns: Consequence stack, Scenario walkthrough, Quantified table, Chain delta, Compliance map. The order stays C-level, technical, remainder.
 
-**Impact**
+Invariants:
 
-1. C-level impact in 3 or 4 lines: who loses what, how much, how often, worst case.
-2. Technical mechanism: reachable state, precondition, why the control fails, what was executed, the numbers that make it real.
-3. Consequence sections: one subheading or numbered item per consequence, each with actor, amount or scope, repeatability and precondition. Add only the frameworks the finding touches: privacy, PCI DSS, business continuity, regulatory, technical blast radius.
+- order: C-level paragraph, technical paragraph, remainder;
+- verdict in the first two sentences;
+- at least one number, count or concrete scope;
+- actor, amount or scope, repeatability and precondition;
+- worst case explicit;
+- navigable consequence chain;
+- no paragraph over 6 sentences;
+- neutral voice, no emojis, em dashes, en dashes, arrows, ellipses, section signs or decorative symbols;
+- no filler vocabulary.
+
+The pattern must fit the finding. If it does not, change the pattern, not the evidence.
 
 ### Voice rules
 
@@ -459,7 +473,7 @@ Score the compound impact and hand confirmed chains to report-director.
 
 ```text
 Use report-director with hackerone-report. Rewrite the Summary and Impact first in the
-three-part shape. Keep the voice neutral. Run the linter and rebuild the package.
+C-level, technical, remainder order. Keep the voice neutral. Run the linter and rebuild the package.
 ```
 
 ### Stalled hunt

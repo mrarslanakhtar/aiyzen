@@ -192,7 +192,7 @@ Report standards:
 - `bugcrowd-report`
 - `report-director`
 
-Summary and Impact are the backbone. Both follow the three-part shape:
+Summary and Impact are the backbone. Both keep the order:
 
 1. C-level paragraph.
 2. Technical paragraph.

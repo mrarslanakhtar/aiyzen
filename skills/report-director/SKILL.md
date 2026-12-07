@@ -1,6 +1,6 @@
 ---
 name: report-director
-description: "Orchestrate the final report from validated findings: choose HackerOne or Bugcrowd, enforce the three-part Summary and Impact backbone, route to the platform standard, run the evidence and duplicate checks, lint, and build a self-contained package. Use after triage-validation and before operator review. 中文触发词：报告总控、报告写作、Summary、Impact、打包、提交准备"
+description: "Orchestrate the final report from validated findings: choose HackerOne or Bugcrowd, enforce the C-level, technical, remainder Summary and Impact backbone, route to the platform standard, run the evidence and duplicate checks, lint, and build a self-contained package. Use after triage-validation and before operator review. 中文触发词：报告总控、报告写作、Summary、Impact、打包、提交准备"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -44,24 +44,34 @@ Turn validated findings into submission-ready reports that a triager can verify 
 Load the full standard before drafting. Do not summarize the standard back to the user; execute it.
 
 ## BACKBONE ENFORCEMENT
-Both reports must contain these sections in this shape.
 
-### Summary
-1. **Plain explanation, 2 or 3 lines.** What is broken, who is affected, what they lose, worst realistic case. C-level language, no function names.
-2. **Technical explanation, 3 or 4 lines or a short paragraph.** The missing control, where it fails, what the system does instead, what was executed, one or two numbers.
-3. **Navigation layer.** Bullets, numbers, or a table showing root cause to impact to consequence to worst case. Close with the fix and the cost of leaving it.
+Summary and Impact are the backbone. They are not one fixed paragraph count. Every report keeps the order **C-level paragraph, technical paragraph, remainder**. Choose one Summary pattern and one Impact pattern from the platform standard, name the choice in `audit/report_gate.tsv`, and keep the invariants.
 
-### Impact
-1. **C-level impact, 3 or 4 lines.** Who loses what, how much, how often, worst case, in plain language.
-2. **Technical mechanism.** Reachable state, precondition, why the control fails, what was executed, the numbers that make it real.
-3. **Consequence sections.** One subheading or numbered item per consequence, each with actor, amount or scope, repeatability, and precondition. Add only the frameworks the finding touches: privacy, PCI DSS, business continuity, regulatory, technical blast radius.
+| Finding | Summary | Impact |
+|---|---|---|
+| IDOR, data exposure, missing auth | Evidence-led or Standard | Quantified table or Consequence stack |
+| Auth bypass, SSO, identity | Standard | Consequence stack |
+| Chain or multi-step abuse | Path-led | Chain delta |
+| Business logic, payments | Decision-led | Scenario walkthrough or Quantified table |
+| Privacy, PCI, regulatory | Decision-led | Compliance map |
+| Cloud, infrastructure | Evidence-led | Consequence stack |
+| Simple low or medium | Minimal | Consequence stack |
 
-### Shape gates
-- Summary Part 1 is 2 or 3 lines; Impact Part 1 is 3 or 4 lines.
-- No paragraph longer than 6 sentences.
-- Part 3 is navigable, not another wall of text.
-- No emoji, em dash, en dash, arrow, ellipsis, section sign, or decorative symbol.
-- Banned filler: comprehensive, robust, leverage, seamless, holistic, crucial, utilize.
+Summary patterns: Standard, Evidence-led, Path-led, Decision-led, Minimal. Each keeps C-level, technical, remainder.
+Impact patterns: Consequence stack, Scenario walkthrough, Quantified table, Chain delta, Compliance map.
+
+Invariants:
+- order: C-level paragraph, technical paragraph, remainder;
+- verdict in the first two sentences;
+- at least one number, count or concrete scope;
+- actor, amount or scope, repeatability and precondition;
+- worst case explicit;
+- navigable consequence chain;
+- no paragraph over 6 sentences;
+- neutral voice, no emojis, em dashes, en dashes, arrows, ellipses, section signs or decorative symbols;
+- no comprehensive, robust, leverage, seamless, holistic, crucial, utilize.
+
+The pattern must fit the finding. If it does not, change the pattern, not the evidence.
 
 ## CHAIN IMPACT
 
@@ -139,7 +149,7 @@ The report is not delivered before the hostile gate passes.
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
 |---|---|---|
-| A | Summary is one paragraph | rewrite in the three-part shape |
+| A | Summary is one paragraph | rewrite in the C-level, technical, remainder order |
 | B | Impact has no actor or number | return to evidence and quantify |
 | B2 | Confirmed chain is not reflected in Impact | add the compound path section |
 | C | Mechanism needs a precondition not stated | add the precondition and the floor |

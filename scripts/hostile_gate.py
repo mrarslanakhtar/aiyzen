@@ -79,10 +79,10 @@ def check_report(report, package, defects):
 
     summary = re.search(r"#+\s*summary\b(.*?)(?=\n#+\s|\Z)", text, re.I | re.S)
     impact = re.search(r"#+\s*impact\b(.*?)(?=\n#+\s|\Z)", text, re.I | re.S)
-    if summary and len(summary.group(1).split()) < 60:
-        defects.append({"level": "P2", "code": "weak-summary", "message": "Summary is under 60 words"})
-    if impact and len(impact.group(1).split()) < 80:
-        defects.append({"level": "P2", "code": "weak-impact", "message": "Impact is under 80 words"})
+    if summary and len(summary.group(1).split()) < 40:
+        defects.append({"level": "P2", "code": "weak-summary", "message": "Summary is under 40 words"})
+    if impact and len(impact.group(1).split()) < 55:
+        defects.append({"level": "P2", "code": "weak-impact", "message": "Impact is under 55 words"})
 
 
 def main():

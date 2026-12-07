@@ -1,6 +1,6 @@
 ---
 name: hackerone-report
-description: "Write, rewrite, audit and package HackerOne reports to a neutral, decision-maker grade standard. Enforces the three-part Summary and Impact backbone, humanized prose with no emojis or em dashes, evidence and reproduction discipline, title and severity rules, duplicate differentiation, and a self-contained package. Use for any HackerOne submission, report rewrite, severity justification, or pre-submission audit. 中文触发词：HackerOne报告、漏洞报告、报告模板、严重性、复现、报告审计"
+description: "Write, rewrite, audit and package HackerOne reports to a neutral, decision-maker grade standard. Enforces the C-level, technical, remainder Summary and Impact backbone, humanized prose with no emojis or em dashes, evidence and reproduction discipline, title and severity rules, duplicate differentiation, and a self-contained package. Use for any HackerOne submission, report rewrite, severity justification, or pre-submission audit. 中文触发词：HackerOne报告、漏洞报告、报告模板、严重性、复现、报告审计"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -23,7 +23,7 @@ Produce one report that a busy triager can validate in one pass and a business d
 1. One root cause per report. Split mechanisms that need separate fixes.
 2. Title: root cause first, affected surface second, impact third, worst case last, 150 characters or fewer.
 3. The first 200 words carry the verdict. Summary starts with the consequence, not the background.
-4. Summary and Impact follow the mandatory three-part shape below. No wall of text.
+4. Summary and Impact keep the order C-level, technical, remainder, with the pattern chosen from the table below. No wall of text.
 5. Humanized voice. No emojis, no em dashes, no arrows, no section signs, no decorative symbols.
 6. Every claim carries an evidence level and an artifact.
 7. Impact is actor-specific and numeric: who loses what, how much, how often, under which precondition.
@@ -48,50 +48,67 @@ Choose the tier:
 - **Full:** High or Critical, conditional impact, latent precondition, multi-component chain, or duplicate risk.
 
 ## THE BACKBONE: SUMMARY AND IMPACT
+
 These two sections decide the submission. Write them first, revise them last, and never let another section carry their weight.
 
-### Summary: three parts, fixed shape
+### Choose a pattern, not a straitjacket
 
-**Part 1. Plain explanation, 2 or 3 lines.**
-State the whole issue in C-level language: what is broken, who is affected, what they lose, and the worst realistic case. No file names, no function names, no CWE, no severity adjectives. A non-technical reader must understand the business risk from these lines alone.
+Every report keeps the same transition: **C-level paragraph, technical paragraph, remainder**. The patterns change the remainder and the length, not the order. Choose one Summary pattern and one Impact pattern, name the choice in `audit/report_gate.tsv`, and keep the invariants.
 
-**Part 2. Technical explanation, 3 or 4 lines or a short paragraph.**
-Name the exact control that is missing, where it is missing, what the system does instead, and what was executed to prove it. Use the system's own nouns and one or two numbers. This paragraph must make the mechanism undeniable without repeating Part 1.
+| Finding | Summary pattern | Impact pattern |
+|---|---|---|
+| IDOR, data exposure, missing auth | Evidence-led or Standard | Quantified table or Consequence stack |
+| Auth bypass, SSO, identity | Standard | Consequence stack |
+| Chain or multi-step abuse | Path-led | Chain delta |
+| Business logic, pricing, payments | Decision-led | Scenario walkthrough or Quantified table |
+| Privacy, PCI, regulatory | Decision-led | Compliance map |
+| Cloud, infrastructure, secrets | Evidence-led | Consequence stack |
+| Simple low or medium | Minimal | Consequence stack |
 
-**Part 3. Navigation layer.**
-A short bullet list, numbered chain, or compact table that walks the causal transition so a triager can skim:
+### Summary patterns
 
-- **Root cause:** the missing or incorrect control.
-- **Impact:** the capability the attacker gains.
-- **Consequence:** the data, money, state, or trust that moves.
-- **Worst case:** the largest realistic outcome under stated preconditions.
+- **Standard:** C-level verdict, technical mechanism, navigation chain.
+- **Evidence-led:** C-level verdict, technical paragraph with the decisive request and response, evidence bullets.
+- **Path-led:** C-level verdict, technical transition, numbered path. Best for chains.
+- **Decision-led:** C-level business risk, technical mechanism, proof bullets.
+- **Minimal:** short C-level, short technical, three bullets.
 
-Close with one sentence on the fix and one sentence on the cost of leaving it unfixed. The transition must read root cause to impact to consequence, not background to detail to conclusion.
+Every pattern still answers: what is broken, who is affected, what they lose, worst case, and what proves it.
 
-### Impact: three parts, fixed shape
+### Impact patterns
 
-**Part 1. C-level impact, 3 or 4 lines.**
-Who loses what, how much, how often, and the worst case, in plain language. No code names. This is the paragraph a manager reads before a budget decision.
+- **Consequence stack:** C-level impact, technical mechanism, one subheading per consequence.
+- **Scenario walkthrough:** C-level impact, technical precondition, actor steps and loss.
+- **Quantified table:** C-level impact, technical mechanism, table of class, count, actor and value.
+- **Chain delta:** C-level compound impact, technical transition, standalone versus compound.
+- **Compliance map:** C-level obligation, technical evidence, framework map.
 
-**Part 2. Technical mechanism.**
-The reachable state and the precondition. Why the control fails, what was executed, and the numbers that make the loss real. State the scale: maximum controllable value, attacker capital required, repeatability, and whether the effect compounds.
+Every pattern still names the actor, the amount or scope, the repeatability and the precondition.
 
-**Part 3. Consequence sections.**
-Subheadings or a numbered list, one consequence per item. Each item names the actor, the amount or scope, the repeatability, and the precondition. Add only the frameworks the finding actually touches, for example:
+### Invariants, not paragraph counts
 
-- **Privacy and data protection:** personal data classes, volume, retention, GDPR or DPDPA exposure.
-- **Payment and financial:** PCI DSS scope, transaction value, settlement or refund exposure.
-- **Business continuity:** revenue at risk, customer trust, contractual or SLA exposure.
-- **Regulatory and compliance:** sector rules, notification duties, audit findings.
-- **Technical blast radius:** systems, tenants, environments, and downstream services reachable next.
-
-### Shape gates for both sections
-- Summary Part 1 is 2 or 3 lines; Impact Part 1 is 3 or 4 lines.
+- Verdict in the first two sentences.
+- At least one number, count or concrete scope.
+- Worst case explicit.
+- Consequence chain navigable with bullets, numbers, a table or subheadings.
 - No paragraph longer than 6 sentences.
-- Every claim in Part 2 has a request, a file, or a labeled inference behind it.
-- Part 3 is navigable: bullets, numbers, or subheadings, never another wall of text.
 - No emojis, no em dashes, no en dashes, no arrows, no ellipses, no section signs, no decorative symbols.
-- Do not use the words comprehensive, robust, leverage, seamless, holistic, crucial, or utilize in these sections.
+- No comprehensive, robust, leverage, seamless, holistic, crucial, or utilize.
+- Neutral voice: factual, not aggressive and not defensive.
+
+If a pattern does not fit the evidence, change the pattern. Do not change the evidence.
+
+### Shape gate
+
+- Is the pattern named and used consistently?
+- Is the order C-level, technical, remainder?
+- Do the first two sentences carry the verdict?
+- Is the worst case explicit?
+- Is there a number or concrete scope?
+- Does Impact add something Summary did not already say?
+- Does the pattern fit the finding, or was it forced?
+
+Detail and examples: `references/summary-impact.md`.
 
 ## DECISION-MAKER LAYER
 The Summary and Impact must answer five questions without requiring another section:
@@ -142,7 +159,7 @@ Run three passes:
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
 |---|---|---|
-| A | Summary is one paragraph or generic | rewrite in the three-part shape before drafting anything else |
+| A | Summary is one paragraph or generic | rewrite in the C-level, technical, remainder order before drafting anything else |
 | B | Impact has no numbers or actors | return to evidence and quantify, do not soften language |
 | C | A claim has no artifact | label it inferred or remove it |
 | D | Reproduction needs an external path | embed it in the package |

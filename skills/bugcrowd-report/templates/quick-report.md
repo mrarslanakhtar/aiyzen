@@ -11,9 +11,11 @@
 
 # Summary
 
-<C-level paragraph, 2 to 3 lines. What is broken, who is affected, what they lose, and the worst case.>
+<!-- Pattern: Standard | Evidence-led | Path-led | Decision-led | Minimal. Keep the order: C-level paragraph, technical paragraph, remainder. -->
 
-<Technical paragraph, 3 to 4 sentences. The missing control, where it is, what the code does instead, and what you executed.>
+<C-level paragraph, 2 to 5 lines. What is broken, who is affected, what they lose, and the worst case.>
+
+<Technical paragraph, 3 to 5 sentences. The missing control, where it is, what the code does instead, and what you executed.>
 
 - **Root cause:** <...>
 - **Impact:** <...>
@@ -77,7 +79,9 @@ We observed:
 
 # Impact
 
-<C-level paragraph, 3 to 4 lines. Who loses what, how much, and the worst case.>
+<!-- Pattern: Consequence stack | Scenario walkthrough | Quantified table | Chain delta | Compliance map. Keep the order: C-level paragraph, technical paragraph, remainder. -->
+
+<C-level paragraph, 3 to 6 lines. Who loses what, how much, and the worst case.>
 
 <Technical paragraph. The mechanism, precondition, and numbers.>
 
