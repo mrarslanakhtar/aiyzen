@@ -1,6 +1,6 @@
 ---
 name: zendesk-hunt
-description: "Find identity-trust failures in Zendesk-backed support portals. Tests unverified signup and unverified email change against Zendesk Guide identity carry, then proves ticket exposure across My requests, CC'd requests, Organization requests and the agent panel. Includes OSINT identity sourcing, the five-email loop, twenty-screenshot evidence contract, severity ladder and report handoff. Use for any support, help or success portal that resolves to Zendesk. 中文触发词：Zendesk、工单泄露、Ticket Trick、身份信任、注册绕过、邮箱变更、SSO"
+description: "Find identity-trust failures in Zendesk-backed support portals. Tests unverified signup, unverified email change and the blocked-domain route through acquisition, subsidiary, privacy-page and partner domains. Prioritises real employee email impersonation and accepts operator-supplied email and domain lists. Proves ticket exposure across My requests, CC'd requests, Organization requests and the agent panel, with OSINT identity sourcing, the five-email loop, twenty-screenshot evidence contract, severity ladder and report handoff. 中文触发词：Zendesk、工单泄露、Ticket Trick、身份信任、注册绕过、邮箱变更、员工邮箱、收购域名、SSO"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -22,7 +22,9 @@ The issue sits in the gap between registration and the support portal:
 - The support portal runs Zendesk Guide. After signup, the same session opens `/hc/<locale>/requests`, `/requests/ccd` or `/requests/organization`.
 - Organization-wide requests are the strongest result; the actor's own tickets alone are weaker.
 - An admin or agent identity exposes the Zendesk agent panel, CSV export and every ticket in the instance.
-- When signup verification exists, the bypass moves to the account email-change flow: verify the initial mailbox, then change the address to the target domain without verification.
+- When the target domain is blocked, related company, acquisition, privacy-page and partner domains often still pass.
+- When signup verification exists, the bypass moves to the account email-change flow: verify the initial mailbox, then change to a target or related domain without verification.
+- A real employee address is stronger than a role alias because it can attach to an existing identity and inherit its role.
 
 The skill tests those conditions in order and treats three failure modes as report defects:
 
@@ -39,16 +41,19 @@ When no public program exists, the finding is prepared for email to the support 
 3. **At least five high-value identities.** Role aliases, a real employee-shaped address, a subsidiary domain, an acquisition domain and one domain variant.
 4. **At least twenty real screenshots.** Main views, each organization view, a high-value individual request, the admin panel if reachable, and the CSV control. No mockups, no rendered recreations.
 5. **Dump data before writing.** Save the ticket list and attachments to disk, then redact for the report.
-6. **Separate the two playbooks.** If signup verifies email, switch to the email-change path. Do not report a failed signup as a dead end.
-7. **One root cause, one report.** Alternate paths that reach the same trust failure are one finding.
-8. **Minimum footprint.** Use only the identities needed to prove scope, then stop testing that class.
-9. **The viewer decides severity.** Own tickets are not organization-wide tickets. Admin panel access is not the same as a staff ticket view.
-10. **Nothing private in the notes.** Redact customer names, emails, phone numbers, addresses, bank details and document contents.
+6. **Separate the playbooks.** If the target domain is blocked, switch to the related-domain route. If signup verifies email, switch to the email-change path. Do not report a blocked domain as a dead end.
+7. **Real employees are the strongest identity.** A real employee address can attach to an existing identity and inherit a role. Test it explicitly, not only role aliases.
+8. **Operator input comes first.** If the operator supplies a target domain, related domains or an email list, use it before OSINT and record the source.
+9. **One root cause, one report.** Alternate paths that reach the same trust failure are one finding.
+10. **Minimum footprint.** Use only the identities needed to prove scope, then stop testing that class.
+11. **The viewer decides severity.** Own tickets are not organization-wide tickets. Admin panel access is not the same as a staff ticket view.
+12. **Nothing private in the notes.** Redact customer names, emails, phone numbers, addresses, bank details and document contents.
 
 ## DEPTH CONTRACT
 
 ### Stage 1: desk discovery
 
+- If `$O/zendesk/operator_target.txt` exists, use it as the primary target.
 - Resolve the support host and its CNAME.
 - Confirm Zendesk Guide with `/hc/`, `/hc/<locale>/requests`, `zdassets.com` or a `*.zendesk.com` target.
 - Map the registration entry point: product signup, SSO realm registration, invite, partner signup or account settings.
@@ -57,7 +62,8 @@ When no public program exists, the finding is prepared for email to the support 
 
 - **Playbook A:** signup accepts a target-domain address without verification.
 - **Playbook B:** signup verifies the initial mailbox, but the account email-change flow accepts a target-domain address without verification.
-- **Playbook C:** both verify, but an alias, plus-address, case variant, subsidiary domain or IDN form bypasses the check.
+- **Playbook C:** the target domain is blocked at signup, but an acquisition, subsidiary, privacy-page, partner or legacy domain is accepted. Test the related-domain route before trying aliases.
+- **Playbook D:** both verify, but an alias, plus-address, case variant, related domain or IDN form bypasses the check.
 
 ### Stage 3: identity carry
 
@@ -141,28 +147,107 @@ Use when signup requires verification.
 
 1. **Register with a mailbox you control.** Complete onboarding and verify the address if asked.
 2. **Open account settings.** Find the email-change field.
-3. **Change to a target-domain address.** Try the highest-value form first: a real employee-shaped address, then a role alias, then a subsidiary domain.
+3. **Change to a target or related-domain address.** Try the highest-value form first: a real employee address, then an admin or agent-shaped address, then a related-domain address.
 4. **Observe verification.** No confirmation to the new address, no confirmation to the old address and no re-authentication is the bypass.
 5. **Open the support host in the same session.** Check `/requests`, `/requests/ccd` and `/requests/organization`.
 6. **Test the old session.** Does the old address still work? Does the new address receive password resets? That decides whether the identity persists.
 7. **Repeat the change.** Use at least five high-value addresses, each in a clean session.
 
+## PLAYBOOK C: blocked target domain, related-domain route
+
+Use when the target rejects `@target.tld`, says "use your company email", or silently refuses the domain at signup.
+
+1. **Confirm the block.** Try one target-domain address. Record the exact error: domain not allowed, use a company address, invalid email, silent redirect, or no account.
+2. **Build the related-domain list.**
+   - parent, subsidiary, acquisition and legacy brands from the about, legal and investor pages;
+   - privacy policy and terms contacts, including `privacy@`, `dpo@`, `legal@` and the domain that receives them;
+   - partner, reseller, integration and marketplace domains;
+   - support, help, docs, status and community domains;
+   - SPF includes, MX hosts, certificate SANs and WHOIS organisation.
+3. **Register with any local part on a related domain.** Start with `anything@related-domain.tld`, then a role alias, then a real employee shape. Do not reuse the target-domain address.
+4. **Check identity carry.** If the related-domain account reaches the Guide, continue exactly as Playbook A.
+5. **If the related domain is also blocked, use its real employee addresses.** A partner or acquisition company often has weaker domain filtering than the parent.
+6. **Record the route.** Note which domain was blocked, which was accepted, and which view opened. The finding is the domain-trust gap, not the blocked attempt.
+7. **Repeat with at least two related domains.** One accepted domain proves the route; two prove the pattern.
+
+## PLAYBOOK D: alias and normalisation
+
+Use when the target and the related domains both block the obvious address.
+
+1. Test the exact employee address first; it is the strongest form.
+2. Try plus-addressing: `user+tag@domain`.
+3. Try case: `User@`, `USER@`, `uSer@`.
+4. Try dot and separator variants where the mail system allows them.
+5. Try the quoted local part and the trailing-dot domain.
+6. Try IDN and punycode forms of the domain.
+7. Record which form attaches and which creates a separate identity. The form that attaches is the proof.
+
+### Related-domain matrix
+
+Record one row per route:
+
+```text
+target_domain	related_domain	source	signup	identity_carry	view	result
+```
+
+The result values are `accepted`, `blocked`, `user`, `agent`, `admin`, `organization`, `ccd`, `own-only`.
+
+## REAL EMPLOYEE IMPERSONATION
+
+The strongest identity is a real employee, not a role alias. This is the part that turns a ticket view into an agent or admin view.
+
+1. **Find exact employee addresses.**
+   - `theHarvester -d "$T" -b all -f "$Z/harvester"` for public addresses;
+   - `curl -s "https://$T/privacy"` and `curl -s "https://$T/security"` for privacy, DPO and security contacts;
+   - public team, leadership, press and author pages;
+   - privacy policy, security page, support page and legal notices;
+   - conference bios, PDF metadata, git commits and package manifests;
+   - partner and acquisition company pages;
+   - operator-supplied email list.
+2. **Pick by value.** Prefer an address whose role is public: support lead, community manager, security contact, billing owner, administrator, developer.
+3. **Register the exact address.** Do not add a plus tag on the first attempt. Record whether the response is `USER_EXISTS`, `ATTACHED`, a new user, or a silent 200.
+4. **If the account already exists, use the email-change flow.** Change your verified mailbox to the exact employee address and observe whether the account attaches to the existing identity.
+5. **Compare identity before and after.** Record uid, display name, organisation, roles and groups. Attachment means the new enrollment inherits the existing identity; a separate row means it did not.
+6. **Check what only the employee shape unlocks.** Requests, CC'd requests, Organization requests, agent panel, CSV export, attachment download, user directory.
+7. **Check reset ownership.** Trigger a password reset for the employee address. Does it land in the attacker mailbox, the victim mailbox, or nowhere? That decides whether the identity persists.
+8. **Repeat with two or three real employees.** At least one admin or agent-shaped employee if the public pages expose one.
+
+Do not treat a role alias as equivalent. A real employee address is the strongest evidence of identity attachment.
+
 ## IDENTITY SOURCING
 
-Use `osint-footprint` to build the address list before testing:
+The operator can supply the target domain, related domains and an email list. Use them first, then extend with `osint-footprint`.
 
+Operator inputs:
+
+```text
+$O/zendesk/operator_emails.txt      one address per line
+$O/zendesk/operator_domains.txt     one related domain per line
+$O/zendesk/operator_target.txt      optional target domain override
+```
+
+Merge operator and OSINT sources without duplicates:
+
+```bash
+cat "$Z/operator_emails.txt" 2>/dev/null > "$Z/identities.txt"
+grep -rhoE '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+' "$O/osint" 2>/dev/null >> "$Z/identities.txt"
+sort -u "$Z/identities.txt" -o "$Z/identities.txt"
+```
+
+OSINT sources:
+
+- real employee addresses from public pages, documents and commits;
 - role aliases: `support@`, `admin@`, `billing@`, `security@`, `privacy@`, `it@`, `legal@`, `press@`, `sales@`, `hr@`, `help@`;
-- employee-shaped addresses from public profiles, documents and commits;
-- subsidiary, acquisition and legacy domains from MX, certificate SANs and public references;
+- subsidiary, acquisition, partner and legacy domains from MX, certificate SANs, privacy pages and public references;
 - one fabricated local part at the target domain to test non-existent addresses;
 - one free-mail address as the control.
 
 Order the list by value:
 
-1. admin or agent-shaped address;
-2. real employee-shaped address;
-3. role alias;
-4. subsidiary or acquisition domain;
+1. real employee address, especially an admin or agent shape;
+2. admin or agent role alias;
+3. privacy-page, partner or acquisition domain address;
+4. ordinary role alias;
 5. free-mail control.
 
 ## SESSION DISCIPLINE
@@ -185,6 +270,8 @@ Test each layer and record the result:
 | Layer | Question | Result values |
 |---|---|---|
 | Signup | Is email ownership verified? | none, link, OTP, blocked |
+| Domain route | Is the target domain blocked while a related domain passes? | target blocked, related accepted, both blocked |
+| Attachment | Does an employee address attach to an existing identity? | new, attached, existing, unclear |
 | Email change | Is the new address verified? | none, new only, old only, both |
 | Session | Does the product session reach Guide? | carried, not carried, partial |
 | Organization | Does the domain map to an organization? | yes, no, pending |
@@ -198,7 +285,7 @@ A finding needs at least three positive layers: the identity is accepted, the se
 Record one row per identity and view:
 
 ```text
-email	class	signup	session	my_requests	ccd	organization	admin	screenshots	notes
+email	class	domain_route	attachment	signup	session	my_requests	ccd	organization	admin	screenshots	notes
 ```
 
 The loop is complete when:
@@ -244,7 +331,9 @@ Redact in the report, keep the raw evidence in the target folder. The screenshot
 | Evidence | Severity |
 |---|---|
 | Organization-wide requests visible from a new external identity | High to Critical |
-| Admin or agent panel reachable from an admin-shaped identity | Critical |
+| Admin or agent panel reachable from a real employee or admin-shaped identity | Critical |
+| Real employee address attaches to an existing identity and inherits a staff role | Critical |
+| Target domain blocked but a related company domain reaches the portal | High to Critical |
 | CC'd tickets from other identities visible | High |
 | Only own tickets visible | Low to Medium |
 | Registration accepted but no ticket view | Informational |
@@ -370,11 +459,13 @@ Title patterns:
 - `Authentication Bypass via Unverified Signup in Zendesk Support Portal`
 - `Missing Email Verification Lets External Users Read Organization-Wide Support Requests`
 - `Unverified Email Change Grants Zendesk Agent Access`
+- `Blocked Target Domain Bypassed Through Acquisition Domain in Zendesk Support Portal`
+- `Real Employee Email Attachment Grants Agent Access in Zendesk`
 
 Summary backbone:
 
 1. Plain: anyone can claim a staff-shaped address and read support requests that are not theirs.
-2. Technical: the signup or email-change flow does not verify ownership, the product session is accepted by Zendesk Guide, and the domain mapping grants the organization scope.
+2. Technical: the signup or email-change flow does not verify ownership, the target or a related domain is accepted, the product session is accepted by Zendesk Guide, and the domain mapping grants the organization or agent scope.
 3. Chain: missing verification, identity carry, organization mapping, ticket exposure, admin escalation if present.
 
 Impact backbone:
@@ -406,6 +497,9 @@ Include:
 | G | Admin panel reachable | capture panel, CSV control and one ticket; escalate severity |
 | H | Fewer than five identities or twenty screenshots | continue the loop |
 | I | Same root cause on several paths | one report, alternate paths in the body |
+| J | target domain is blocked at signup | run Playbook C, build the related-domain list |
+| K | a real employee address exists | test exact address, attachment, role and reset ownership |
+| L | operator supplied emails or domains | merge first, label source, then extend with OSINT |
 
 ## PITFALLS
 
@@ -415,6 +509,9 @@ Include:
 - A free-mail signup that works proves registration, not identity trust.
 - An admin address that is not actually an agent proves nothing; verify the role.
 - A domain wildcard in scope does not prove a subsidiary email is trusted; test the domain.
+- A blocked target domain is not a dead end; acquisition, partner and privacy-page domains often pass.
+- A role alias is not a real employee; attachment and role inheritance are the strongest evidence.
+- An exact employee address may already exist; compare uid, role and reset destination before calling it a new account.
 - CSV export visible but broken is not download access; capture the downloaded file.
 - Do not include customer data in the final report beyond the redacted sample.
 
@@ -428,6 +525,8 @@ $O/zendesk/registration/
 $O/zendesk/screenshots/
 $O/zendesk/tickets/
 $O/zendesk/outreach.tsv
+$O/zendesk/routes.tsv
+$O/zendesk/harvester.json
 $O/zendesk/findings/
 ```
 
