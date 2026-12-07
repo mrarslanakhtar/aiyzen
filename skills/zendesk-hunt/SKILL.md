@@ -1,6 +1,6 @@
 ---
 name: zendesk-hunt
-description: "Find identity-trust failures in Zendesk-backed support portals. Tests unverified signup, unverified email change and the blocked-domain route through acquisition, subsidiary, privacy-page and partner domains. Prioritises real employee email impersonation and accepts operator-supplied email and domain lists. Proves ticket exposure across My requests, CC'd requests, Organization requests and the agent panel, with OSINT identity sourcing, the five-email loop, twenty-screenshot evidence contract, TOTP persistence and permanent-lockout proof, severity ladder and report handoff. 中文触发词：Zendesk、工单泄露、Ticket Trick、身份信任、注册绕过、邮箱变更、员工邮箱、收购域名、SSO"
+description: "Find identity-trust failures in Zendesk-backed support portals. Tests unverified signup, unverified email change and the blocked-domain route through acquisition, subsidiary, privacy-page and partner domains. Prioritises real employee email impersonation and accepts operator-supplied email and domain lists. Proves ticket exposure across My requests, CC'd requests, Organization requests and the agent panel, with tiered address sourcing and fetch methods, an email verification bypass arsenal (client-side flaw, flag tampering, response manipulation, token and OTP binding, surface divergence), the five-email loop, twenty-screenshot evidence contract, TOTP persistence and permanent-lockout proof, severity ladder and report handoff. 中文触发词：Zendesk、工单泄露、Ticket Trick、身份信任、注册绕过、邮箱变更、员工邮箱、收购域名、SSO"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -49,7 +49,8 @@ When no public program exists, the finding is prepared for email to the support 
 9. **One root cause, one report.** Alternate paths that reach the same trust failure are one finding.
 10. **Minimum footprint.** Use only the identities needed to prove scope, then stop testing that class.
 11. **The viewer decides severity.** Own tickets are not organization-wide tickets. Admin panel access is not the same as a staff ticket view.
-12. **Nothing private in the notes.** Redact customer names, emails, phone numbers, addresses, bank details and document contents.
+12. **Verification is not proof until tested.** A verification screen can be client-side. Run the fast five, record the surface, and never assume the check is server-side.
+13. **Nothing private in the notes.** Redact customer names, emails, phone numbers, addresses, bank details and document contents.
 
 ## DEPTH CONTRACT
 
@@ -232,7 +233,7 @@ Impact:
 
 Do not enroll a factor on a real employee without coordination. The test itself can lock the holder out.
 
-## PLAYBOOK B## PLAYBOOK B: unverified email change
+## PLAYBOOK B: unverified email change
 
 Use when signup requires verification.
 
@@ -283,6 +284,82 @@ target_domain	related_domain	source	signup	identity_carry	view	result
 
 The result values are `accepted`, `blocked`, `user`, `agent`, `admin`, `organization`, `ccd`, `own-only`.
 
+## EMAIL VERIFICATION BYPASS
+
+When signup or email change asks for a verification link or a code, the identity work is not over. Verification is often enforced on the client, or enforced once and not again. Run the fast five first, then the deeper classes. Record every attempt in `$O/zendesk/verification.tsv`.
+
+### The fast five
+
+Run these before anything else on every new verification surface.
+
+1. **Client-side verify.** Submit a wrong code and keep the network log open. If the page advances, or the activation call returns `200`, verification is cosmetic and the account is active.
+2. **Response manipulation.** Intercept the verify response, change a failure body to success, then load a gated route. If the gated route renders, the server trusted the client state.
+3. **Flag tampering.** Set `verified`, `is_verified`, `email_verified` or `kyc_status` in the JSON body, a cookie, or local storage, then call the API. Accepted means mass assignment or a trusted client flag.
+4. **IDOR on the verification object.** Fetch your status object, then the next id. A `200` on another user's object leaks state and proves the object is not scoped.
+5. **Alias collapse.** Register `victim+x@`, dotted or case variants. If each variant is a separate verified account while the mailbox is one inbox, the uniqueness model is broken.
+
+### Client-side logic flaw (the strongest single bypass)
+
+The most common paid pattern is a verification step that the client performs and the server trusts.
+
+1. Request the code, enter a wrong value, and watch whether the UI advances anyway.
+2. Inspect the front end for the activation call. Call the activation endpoint directly, without the code.
+3. Set the client flag, then call the gated API. If it accepts, the server never re-checks.
+4. Deep-link to the post-verification route, and post directly to its API, skipping the flow.
+5. Load the verification landing page only. If rendering alone marks the account verified, a link scanner or mail bot can activate it without a human.
+6. Compare the response body of a correct and a wrong code. A wrong code that returns `200` with a `false` field, or an empty `200`, is the flaw.
+
+### OTP and challenge binding
+
+- Cross-submit account A's code into account B's session. An unbound code verifies any account.
+- Use a login or reset code at the verify endpoint. Purpose-agnostic codes mint verified state.
+- Request a code, change the address, then submit the old code. A dangling challenge is address-change confusion.
+- Fire at the expiry boundary, then replay a used code and a resent code.
+- Try case, length truncation, leading and trailing whitespace, and unicode forms of the same code.
+
+### Token tests
+
+- Replay a used or an expired link. Resurrection breaks the lifetime model.
+- Compare two tokens: same prefix, same timestamp shape, or sequential values point to weak generation.
+- Load the link, then a controlled third-party resource, and read the Referer for the token.
+- Mint a fresh link with a controlled `Host` or `X-Forwarded-Host`. If the domain in the link changes, it is poisonable.
+- Use a signup token at reset, and a reset token at verify. Token purpose crossing is a bypass.
+
+### Delivery as proof
+
+- Non-bounce or a delivery receipt treated as ownership. No open, no click, still verified.
+- Catch-all domain: any local part is accepted, so a non-owner passes.
+- Suppression or unsubscribe, then complete signup. Suppression mishandled as proof.
+- DNS timeout, mail-provider delay, or a verification-service outage. Record whether the flow fails open.
+
+### Surface divergence
+
+Fire the same blocked-domain address through every surface:
+
+- web signup, mobile API, public API, invite, bulk import, SCIM, legacy API version, passwordless and magic link.
+
+One unfiltered route is the bypass. A single divergent surface is the finding.
+
+### Normalisation
+
+- plus addressing, dot trick, case in local and domain;
+- unicode NFC versus NFD, IDN A-label versus U-label;
+- length truncation in the database, duplicate `email=` parameters, comment syntax, quoted local part, control characters.
+
+Record the exact form that attaches. The form that attaches is the proof.
+
+### Verification matrix
+
+```text
+surface	address	verify_mode	attempt	result	gated	notes
+```
+
+Result values: `active`, `pending`, `bypassed`, `blocked`, `fail-open`, `duplicate`.
+
+### Two-account discipline
+
+Prove every bypass against a second owned account or against target data, never self-only. A control account with no bypass rules out a cache, a stale page, or a single lucky session.
+
 ## REAL EMPLOYEE IMPERSONATION
 
 The strongest identity is a real employee, not a role alias. This is the part that turns a ticket view into an agent or admin view.
@@ -325,10 +402,29 @@ grep -rhoE '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+' "$O/osint" 2>/dev/null >> "$Z/iden
 sort -u "$Z/identities.txt" -o "$Z/identities.txt"
 ```
 
-OSINT sources:
+Generic address tiers, substitute the target domain:
+
+| Tier | Addresses | Why |
+|---|---|---|
+| 1 | `security@`, `support@`, `privacy@`, `info@`, `legal@`, `sales@` | core openers, near-universal |
+| 2 | `dpo@`, `compliance@`, `abuse@`, `bug-reports@`, `src@` | security and compliance |
+| 3 | `contact@`, `hello@`, `help@`, `helpdesk@`, `enquiries@`, `office@` | front door, forward into the org |
+| 4 | `marketing@`, `press@`, `billing@`, `admin@`, `hr@`, `webmaster@`, `postmaster@` | departmental |
+| 5 | `abuse@`, `hostmaster@`, `postmaster@`, `webmaster@`, `noreply@` | RFC 2142 infrastructure, almost always exist |
+| 6 | `first.last@`, `first@`, `f.last@`, `first_last@`, `ceo@`, `cto@`, `ciso@` | employee and executive shapes |
+
+How to fetch more, in order:
+
+- **Method A, public pages.** Scrape `/security`, `/.well-known/security.txt`, `/privacy`, `/terms`, `/legal`, `/impressum`, `/press`, `/about`, `/contact`, `/careers`, `/dmca`. Handle `name (at) target (dot) com` obfuscation. Record which URL yielded which address.
+- **Method B, DNS and WHOIS.** `dig +short MX` for the mail provider, `TXT` for SPF includes and SaaS tokens, `_dmarc` for `rua` and `ruf` inboxes, `whois` for registrant contacts when not redacted.
+- **Method C, certificate transparency.** `crt.sh` for the subdomain inventory, then probe each host for its own security.txt or contact page.
+- **Method D, employee discovery.** Site search on a professional network for security, IT, CTO and CISO roles, then derive name shapes and test each. Cross-check with the company site bios.
+- **Method E, ask the operator.** Bring the target, the methods tried and the specific gap. The operator may supply prior addresses, named staff or vendor inboxes.
+
+OSINT sources to merge with the tiers:
 
 - real employee addresses from public pages, documents and commits;
-- role aliases: `support@`, `admin@`, `billing@`, `security@`, `privacy@`, `it@`, `legal@`, `press@`, `sales@`, `hr@`, `help@`;
+- role aliases from the tier table above;
 - subsidiary, acquisition, partner and legacy domains from MX, certificate SANs, privacy pages and public references;
 - one fabricated local part at the target domain to test non-existent addresses;
 - one free-mail address as the control.
@@ -340,6 +436,8 @@ Order the list by value:
 3. privacy-page, partner or acquisition domain address;
 4. ordinary role alias;
 5. free-mail control.
+
+Test a tier 1 or 2 role alias first only after Method B confirms the domain has live mail. Do not spray an unconfirmed domain and drown the signal in bounces.
 
 ## SESSION DISCIPLINE
 
@@ -361,6 +459,8 @@ Test each layer and record the result:
 | Layer | Question | Result values |
 |---|---|---|
 | Signup | Is email ownership verified? | none, link, OTP, blocked |
+| Verify mode | Is the check client-side, server-side, or absent? | client, server, absent, fail-open |
+| Verify bypass | Which class bypassed the check? | none, flag, response, idor, alias, token, surface |
 | Domain route | Is the target domain blocked while a related domain passes? | target blocked, related accepted, both blocked |
 | Attachment | Does an employee address attach to an existing identity? | new, attached, existing, unclear |
 | Email change | Is the new address verified? | none, new only, old only, both |
@@ -397,6 +497,7 @@ desks.tsv          host, CNAME, status
 views.tsv          host, path, status, size, redirect
 identities.tsv     identity class, signup result, session result, view results
 portals.tsv        portal, tenant, identity carry, ticket views
+verification.tsv   surface, address, verify mode, attempt, result
 registration/      signup and email-change requests, responses, headers
 screenshots/       real captures, named by view and identity class
 tickets/           dumped tickets and attachments, redacted before sharing
@@ -433,6 +534,9 @@ Redact in the report, keep the raw evidence in the target folder. The screenshot
 | TOTP lockout is permanent and the identity also reads multi-tenant data or admin views | Critical, up to 10.0 |
 | TOTP factor is per portal and the holder loses every portal at once | High to Critical |
 | Target domain blocked but a related company domain reaches the portal | High to Critical |
+| Email verification bypassed by a client-side flaw, flag tampering or response manipulation | High to Critical |
+| Verification bypass exists on one of several signup surfaces | High |
+| Verification link or code is replayable, unbound or purpose-agnostic | Medium to High |
 | CC'd tickets from other identities visible | High |
 | Only own tickets visible | Low to Medium |
 | Registration accepted but no ticket view | Informational |
@@ -564,6 +668,8 @@ Title patterns:
 - `Real Employee Email Attachment Grants Agent Access in Zendesk`
 - `One Signup, Two Support Portals: Cross-Tenant Identity Carry in Zendesk`
 - `TOTP Enrollment Persistence Locks Out the Legitimate Zendesk User`
+- `Client-Side OTP Verification Bypass Grants Full Support Portal Access`
+- `Email Verification Bypass on One Signup Surface Exposes Support Requests`
 
 Summary backbone:
 
@@ -609,6 +715,11 @@ Include:
 | P | TOTP persists after logout | test recovery and permanence before claiming lockout |
 | Q | no self-service recovery and admin reset required | escalate; check CVSS 10.0 conditions |
 | R | lockout is the only impact | use an availability-only vector, not 10.0 |
+| S | verification exists | run the fast five before assuming it is enforced |
+| T | wrong code advances the UI | treat as client-side flaw; call the activation endpoint directly |
+| U | a flag field exists in JSON, cookie or storage | tamper it, then call the gated API |
+| V | several signup surfaces exist | fire the same address through each, look for divergence |
+| W | link or code is reused or expired | test replay, purpose crossing and Referer leak |
 
 ## PITFALLS
 
@@ -626,6 +737,10 @@ Include:
 - A TOTP challenge is not a permanent lockout until every recovery path is tested.
 - Do not claim 10.0 on lockout alone; 10.0 needs confidentiality, integrity and availability together.
 - CSV export visible but broken is not download access; capture the downloaded file.
+- A verification screen is not a verification check; test whether a wrong code advances the flow.
+- A verification link that loads is not a human check; a mail bot or scanner can activate it.
+- A blocked domain at one surface is not blocked at all surfaces; test mobile, API, invite and import.
+- An OTP that works is not bound to the account until A's code is tried in B's session.
 - Do not include customer data in the final report beyond the redacted sample.
 
 ## OUTPUT
@@ -634,6 +749,7 @@ Include:
 $O/zendesk/desks.tsv
 $O/zendesk/views.tsv
 $O/zendesk/portals.tsv
+$O/zendesk/verification.tsv
 $O/zendesk/identities.tsv
 $O/zendesk/registration/
 $O/zendesk/screenshots/
