@@ -77,8 +77,9 @@ When no public program exists, the finding is prepared for email to the support 
 9. **One root cause, one report.** Alternate paths that reach the same trust failure are one finding.
 10. **Minimum footprint.** Use only the identities needed to prove scope, then stop testing that class.
 11. **The viewer decides severity.** Own tickets are not organization-wide tickets. Admin panel access is not the same as a staff ticket view.
-12. **Verification is not proof until tested.** A verification screen can be client-side. Run the fast five, record the surface, and never assume the check is server-side.
-13. **Nothing private in the notes.** Redact customer names, emails, phone numbers, addresses, bank details and document contents.
+12. **An empty request list is not a finding.** Identity carry alone proves only that the session is accepted. A bounty needs real tickets: at least one request visible in My requests, and CC'd requests where reachable, before the finding stands. Create a controlled request or claim an address that already holds history, then show the populated view.
+13. **Verification is not proof until tested.** A verification screen can be client-side. Run the fast five, record the surface, and never assume the check is server-side.
+14. **Nothing private in the notes.** Redact customer names, emails, phone numbers, addresses, bank details and document contents.
 
 ## DEPTH CONTRACT
 
@@ -189,6 +190,7 @@ portal	tenant	brand	locale	identity_carried	my_requests	ccd	organization	tickets
    - `/requests/ccd` for Requests I'm CC'd on.
    - `/requests/organization` for Organization requests. This is the only org-wide request view in Zendesk Guide.
 6. **Compare with anonymous.** If anonymous sees the same page, the session is not the cause. If the new account sees more, identity carry is proven.
+6b. **Prove real requests.** A carried session with an empty list is not a finding. Submit a controlled request under the claimed address, or claim an address that already holds history, then show a populated My requests. Add a second claimed address as CC and show it in Requests I am CC'd on. Capture both populated views before writing.
 7. **Repeat with a second identity.** The second identity must see the same organization scope from a different mailbox. That rules out a cache or a single account.
 8. **Open every portal.** List every Zendesk portal and tenant tied to the company, then open each one in a separate tab with the same session. Record which portals inherit the identity and which do not.
 9. **Capture the first proof set.** Two redacted tickets from another identity, the ticket count, the view URL, the session identity, and the portal matrix.
@@ -585,6 +587,9 @@ Redact in the report, keep the raw evidence in the target folder. The screenshot
 | Email change code goes to the old mailbox and the new domain is accepted | Medium to High |
 | Old-mailbox bypass plus organization-wide or admin view | High to Critical |
 | CC'd tickets from other identities visible | High |
+| Carried session but My requests and CC'd are empty | Candidate, not a finding |
+| At least one real request visible in My requests | Medium to High |
+| My requests and CC'd both populated for the claimed identity | High |
 | Only own tickets visible | Low to Medium |
 | Registration accepted but no ticket view | Informational |
 | No identity carry | Not a finding |
@@ -770,6 +775,7 @@ Include:
 | W | link or code is reused or expired | test replay, purpose crossing and Referer leak |
 | X | change code arrives at the old mailbox | treat as new-address bypass; open the portal in a new tab and read the views |
 | Y | only own and CC'd requests are visible | add organization and admin identities, or this lands as informative |
+| Z | requests and CC'd views are empty | create a controlled request, or claim an address with history; do not file an empty carry |
 
 ## PITFALLS
 
