@@ -25,6 +25,8 @@ The issue sits in the gap between registration and the support portal:
 - When the target domain is blocked, related company, acquisition, privacy-page and partner domains often still pass.
 - When signup verification exists, the bypass moves to the account email-change flow: verify the initial mailbox, then change to a target or related domain without verification.
 - A real employee address is stronger than a role alias because it can attach to an existing identity and inherit its role.
+- One registration can carry the same identity into more than one Zendesk portal or tenant. Test every portal, not only the first one that opens.
+- A TOTP factor enrolled on that identity can persist after logout and lock the real holder out until an administrator resets it.
 
 The skill tests those conditions in order and treats three failure modes as report defects:
 
@@ -126,6 +128,25 @@ The `client_id` usually names the downstream Zendesk instance. Read it before re
 
 Check the portal footer, ticket headers and mail replies for a Zendesk mail address such as `support+id<number>@<subdomain>.zendesk.com`. That address is the cleanest outreach channel when no public program exists.
 
+## ONE ARROW, TWO KILLS: MULTI-PORTAL IDENTITY
+
+One registration can supply the identity to more than one Zendesk portal or tenant. This is a stronger finding than a single portal, because the same missing control exposes several support stores at once.
+
+1. **Inventory the portals.**
+   - every `*.zendesk.com` host, every `support.`, `help.`, `desk.` and `servicedesk.` host;
+   - every brand, subsidiary, acquisition and legacy company with a support site;
+   - every locale path (`/hc/en-us`, `/hc/fr-fr`, `/hc/en-gb`) on each host.
+2. **Register once.** Complete one signup with the target or related-domain identity. Do not register again for the second portal.
+3. **Open each portal in a separate tab.** Use the same session. Check `/requests`, `/requests/ccd`, `/requests/organization` and `/organizations` on each.
+4. **Record the portal matrix.** One row per portal: host, brand, locale, identity carried, my requests, CC'd requests, organization requests, ticket count.
+5. **Compare the identity.** The same claimed address should appear on both portals; ticket history may differ by tenant.
+6. **Test a second identity.** Repeat once with a clean browser state. If both identities carry to both portals, the multi-portal trust is confirmed.
+7. **Capture evidence per portal.** One signup screenshot plus the main views from every portal. One portal is a finding; two or more portals from one signup is the stronger one.
+
+```text
+portal	tenant	brand	locale	identity_carried	my_requests	ccd	organization	tickets
+```
+
 ## PLAYBOOK A: unverified signup
 
 1. **Find the product signup.** Prefer the SSO or registration endpoint over a marketing form.
@@ -139,7 +160,22 @@ Check the portal footer, ticket headers and mail replies for a Zendesk mail addr
    - `/organizations` for organization membership and other users.
 6. **Compare with anonymous.** If anonymous sees the same page, the session is not the cause. If the new account sees more, identity carry is proven.
 7. **Repeat with a second identity.** The second identity must see the same organization scope from a different mailbox. That rules out a cache or a single account.
-8. **Capture the first proof set.** Two redacted tickets from another identity, the ticket count, the view URL and the session identity.
+8. **Open every portal.** List every Zendesk portal and tenant tied to the company, then open each one in a separate tab with the same session. Record which portals inherit the identity and which do not.
+9. **Capture the first proof set.** Two redacted tickets from another identity, the ticket count, the view URL, the session identity, and the portal matrix.
+
+## TOTP PERSISTENCE
+
+After the identity is proven, test the second-order effect.
+
+1. Use the test identity, never a real employee identity.
+2. Open the MFA management page on each portal, for example `/auth/v3/mfa/manage`.
+3. Enroll a test TOTP factor.
+4. Log out, clear the session, and sign in again.
+5. Observe whether the factor persists and whether the account now requires it.
+6. Record whether a holder without the factor is locked out until an administrator resets it.
+7. Do not enroll a factor on a real employee's identity; it can lock the real holder out.
+
+This turns a read-only identity bug into an availability and recovery issue.
 
 ## PLAYBOOK B: unverified email change
 
@@ -285,12 +321,13 @@ A finding needs at least three positive layers: the identity is accepted, the se
 Record one row per identity and view:
 
 ```text
-email	class	domain_route	attachment	signup	session	my_requests	ccd	organization	admin	screenshots	notes
+email	class	domain_route	portals	attachment	signup	session	my_requests	ccd	organization	admin	screenshots	notes
 ```
 
 The loop is complete when:
 
 - five high-value identities are tested;
+- every portal is tested with at least one identity;
 - every identity has all Guide views recorded;
 - at least twenty screenshots are stored;
 - every reachable admin or agent identity has the panel captured;
@@ -304,6 +341,7 @@ Store under `$O/zendesk/`:
 desks.tsv          host, CNAME, status
 views.tsv          host, path, status, size, redirect
 identities.tsv     identity class, signup result, session result, view results
+portals.tsv        portal, tenant, identity carry, ticket views
 registration/      signup and email-change requests, responses, headers
 screenshots/       real captures, named by view and identity class
 tickets/           dumped tickets and attachments, redacted before sharing
@@ -322,7 +360,9 @@ Screenshot set, minimum twenty:
 8. organization membership or user list;
 9. agent panel if reachable;
 10. CSV export control if reachable;
-11. repeat for at least five identities, including the admin-shaped identity.
+11. each additional portal with the same session and the same identity;
+12. the TOTP enrollment page, the enrolled factor, logout and the locked-out login;
+13. repeat for at least five identities, including the admin-shaped identity.
 
 Redact in the report, keep the raw evidence in the target folder. The screenshots must be real browser captures of the exposure, not a rendered mock.
 
@@ -333,6 +373,8 @@ Redact in the report, keep the raw evidence in the target folder. The screenshot
 | Organization-wide requests visible from a new external identity | High to Critical |
 | Admin or agent panel reachable from a real employee or admin-shaped identity | Critical |
 | Real employee address attaches to an existing identity and inherits a staff role | Critical |
+| One registration carries the same identity into two or more Zendesk portals or tenants | High to Critical |
+| TOTP enrollment persists after logout and locks the real holder out | High |
 | Target domain blocked but a related company domain reaches the portal | High to Critical |
 | CC'd tickets from other identities visible | High |
 | Only own tickets visible | Low to Medium |
@@ -461,6 +503,8 @@ Title patterns:
 - `Unverified Email Change Grants Zendesk Agent Access`
 - `Blocked Target Domain Bypassed Through Acquisition Domain in Zendesk Support Portal`
 - `Real Employee Email Attachment Grants Agent Access in Zendesk`
+- `One Signup, Two Support Portals: Cross-Tenant Identity Carry in Zendesk`
+- `TOTP Enrollment Persistence Locks Out the Legitimate Zendesk User`
 
 Summary backbone:
 
@@ -500,6 +544,9 @@ Include:
 | J | target domain is blocked at signup | run Playbook C, build the related-domain list |
 | K | a real employee address exists | test exact address, attachment, role and reset ownership |
 | L | operator supplied emails or domains | merge first, label source, then extend with OSINT |
+| M | more than one Zendesk portal or tenant exists | test every portal with one registration, record the matrix |
+| N | one registration carries identity to two or more portals | escalate; capture one signup and each portal view |
+| O | MFA management page reachable | test TOTP persistence on a test identity only |
 
 ## PITFALLS
 
@@ -512,6 +559,8 @@ Include:
 - A blocked target domain is not a dead end; acquisition, partner and privacy-page domains often pass.
 - A role alias is not a real employee; attachment and role inheritance are the strongest evidence.
 - An exact employee address may already exist; compare uid, role and reset destination before calling it a new account.
+- Testing only the first portal misses the multi-tenant carry; enumerate every brand and locale.
+- Enrolling TOTP on a real employee identity can lock the real holder out; use the test identity.
 - CSV export visible but broken is not download access; capture the downloaded file.
 - Do not include customer data in the final report beyond the redacted sample.
 
@@ -520,6 +569,7 @@ Include:
 ```text
 $O/zendesk/desks.tsv
 $O/zendesk/views.tsv
+$O/zendesk/portals.tsv
 $O/zendesk/identities.tsv
 $O/zendesk/registration/
 $O/zendesk/screenshots/
