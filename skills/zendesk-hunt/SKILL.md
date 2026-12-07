@@ -199,11 +199,17 @@ portal	tenant	brand	locale	identity_carried	my_requests	ccd	organization	tickets
 
 TOTP is stronger than a read-only identity bug. Enrollment binds a factor to the claimed identity, and the factor can outlive the session. If the holder cannot remove or replace it without the factor, the lockout is permanent until an administrator resets it.
 
+Zendesk MFA lives on the Zendesk host, independent of the SSO bridge. Even when the customer login is federated to a shop or an identity provider, the factor is still managed at `<support-host>/auth/v3/mfa/manage?locale=<lang>`. Do not assume the factor is unavailable because the login is federated. Check it directly.
+
+1. Open `<support-host>/auth/v3/mfa/manage?locale=<lang>`. A `Two-factor authentication (2FA)` page with a `Setting up 2FA` control means the factor is available.
+2. Continue to `<support-host>/auth/v3/mfa/setup?locale=<lang>`. Choose `Authentication app`, then capture the QR code and the secret key and enter the app passcode.
+3. The factor is now bound to the claimed identity even though the password came from the federated identity provider.
+
 ### Proof sequence
 
 1. Use a designated test identity, never a real employee identity without coordination.
 2. Confirm identity carry and the portal matrix first.
-3. Open the MFA management page on each portal, for example `/auth/v3/mfa/manage`.
+3. Open the MFA management page on each portal, for example `/auth/v3/mfa/manage?locale=<lang>`, then `/auth/v3/mfa/setup?locale=<lang>`. Never skip this because the login is federated.
 4. Enroll a test TOTP factor.
 5. Log out, clear cookies and storage, close the browser.
 6. Sign in with the password only. Record whether a TOTP challenge appears.
@@ -781,7 +787,8 @@ Include:
 | L | operator supplied emails or domains | merge first, label source, then extend with OSINT |
 | M | more than one Zendesk portal or tenant exists | test every portal with one registration, record the matrix |
 | N | one registration carries identity to two or more portals | escalate; capture one signup and each portal view |
-| O | MFA management page reachable | test TOTP persistence on a test identity only |
+| O | MFA management page reachable | open /auth/v3/mfa/manage and /auth/v3/mfa/setup, enrol on the claimed identity, show the lockout |
+| O2 | customer login is federated | still check /auth/v3/mfa/manage; Zendesk MFA is separate from the SSO bridge |
 | P | TOTP persists after logout | test recovery and permanence before claiming lockout |
 | Q | no self-service recovery and admin reset required | escalate; check CVSS 10.0 conditions |
 | R | lockout is the only impact | use an availability-only vector, not 10.0 |
@@ -807,6 +814,7 @@ Include:
 - An exact employee address may already exist; compare uid, role and reset destination before calling it a new account.
 - Testing only the first portal misses the multi-tenant carry; enumerate every brand and locale.
 - Enrolling TOTP on a real employee identity can lock the real holder out; use the test identity.
+- Do not assume TOTP is unavailable because the customer login is federated. Zendesk MFA sits at `/auth/v3/mfa/manage` and `/auth/v3/mfa/setup` on the Zendesk host, independent of the SSO bridge.
 - A TOTP challenge is not a permanent lockout until every recovery path is tested.
 - Do not claim 10.0 on lockout alone; 10.0 needs confidentiality, integrity and availability together.
 - CSV export visible but broken is not download access; capture the downloaded file.
