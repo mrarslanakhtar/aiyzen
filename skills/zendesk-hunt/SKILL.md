@@ -769,6 +769,62 @@ Include:
 - the verification ladder result;
 - mitigation: verify ownership on signup and on email change, map organization only after verification, revoke domain self-signup, alert on corporate-domain changes, apply least privilege to agent roles.
 
+## FIELD LEARNINGS
+
+These come from live runs and save time on the next target.
+
+### Finding the SSO handoff
+
+- After login on the brand identity, the Zendesk session is not always established by returning to `/hc/`. Look in the account area for the link that names Zendesk, messages or help, and load it.
+- On Shopware the handoff is `/account/zendesk`. The generic bridge is `/account?brand_id=<id>&locale_id=<n>&return_to=<requests>&timestamp=<t>`.
+- Load the handoff, wait for the redirect to the support host, then read the views. Skipping the handoff leaves you on the store account page with no tickets.
+
+### Login before signup
+
+- Try sign in first with the known password. Only sign up when sign in fails. Some addresses already exist, and signup is rejected or creates a duplicate.
+- Pace repeated signups. Many providers rate limit and return 429 after a burst.
+
+### My requests versus CC'd
+
+- CC'd is often richer than My requests. Read `/requests/ccd` even when `/requests` is empty.
+- Lists paginate at about thirty. Click Weiter or `rel=next` and count unique ticket links until the list stops growing.
+
+### Attachment download
+
+- Attachments are at `/attachments/token/<token>/?name=<file>`. Download with the authenticated session, not a bare client.
+- Some attachments are zero byte or redacted files. Classify before counting them as data.
+
+### Harvest emails, then re-test
+
+- Extract every email from the dumped ticket text, dedupe, and run the identity test on each. Tickets carry requester, CC and partner addresses that are not visible on the landing page.
+
+### Map the security owners
+
+- A security or vulnerability ticket carries the CC list of the people who handle it. Read those names and addresses. They are the high value identities and the likely agents.
+- Watch for agency domains in security threads. An external address on a security CC list is often the outsourced IT or security partner. Test it with the agent signal below.
+
+### Agent versus customer signal
+
+- `/agent` returning `Zugriff verweigert` or `Access Denied` means an end user.
+- `/agent` redirecting to `/auth/v3/signin?role=agent` means an agent account exists for that email. The customer password does not open it, but the redirect itself proves the email is staff.
+- Use this to rank claimed addresses even when the agent panel stays closed.
+
+### Cross brand trust
+
+- A sister or parent domain on the same identity provider returns its own tickets. Test at least one related brand address and record the count.
+
+### Automation notes
+
+- Accept the cookie banner before interacting, or clicks time out.
+- Wrap navigation in retries. Long runs see transient network errors.
+- One clean context per identity. Never reuse a cookie jar between identities.
+
+### Evidence dump convention
+
+- Save the full thread text per ticket as `tickets/<email>/ticket_<id>.txt`.
+- Flatten attachments into one folder with the email folder as prefix, and keep screenshots in a separate folder.
+- Redact personal data only in the report, keep raw evidence on disk.
+
 ## GATES (routing, never decorative)
 
 | Gate | Signal | Action |
@@ -780,6 +836,9 @@ Include:
 | E | Only own tickets visible | try role aliases, employee-shaped address and admin identity |
 | F | Organization view empty | check membership, pending invite and domain verification state |
 | G | Admin panel reachable | capture panel, CSV control and one ticket; escalate severity |
+| G1 | back on the store page after login, no tickets | load the SSO handoff, for example /account/zendesk |
+| G2 | /agent redirects to /auth/v3/signin?role=agent | email is staff, rank it high |
+| G3 | 429 on signup | pace repeated signups |
 | H | Fewer than five identities or twenty screenshots | continue the loop |
 | I | Same root cause on several paths | one report, alternate paths in the body |
 | J | target domain is blocked at signup | run Playbook C, build the related-domain list |
