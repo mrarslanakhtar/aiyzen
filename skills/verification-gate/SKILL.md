@@ -46,6 +46,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 | Mechanism | What fails, exactly? | Reproduced or source-proven |
 | Reachability | Can the required actor reach the state? | Request or step shown |
 | Property | Which security property breaks? | Named and tied to the control |
+| Semantic validity | Does the claim mean what the spec, field or VRT variant says it means? | Field definition, input format, object class and variant property checked against the source |
 | Impact | What asset, privilege or tenant is affected? | Demonstrated, not assumed |
 | Prerequisites | What must the attacker have? | Classified, unprivileged when claimed |
 | Evidence | Request, response, timestamp, environment? | Reproducible from disk |
@@ -66,6 +67,22 @@ For each headline claim, run the action and keep the artifact. The word in the r
 | Identity claim | sign up and list the tickets | identity table |
 
 If the artifact is missing, the claim is inferred, not demonstrated.
+
+### Semantic validity checks (measurement is not interpretation)
+
+A claim can reproduce to the byte and still be wrong because the interpretation is wrong. Before the gate passes, answer these against the source, not from memory:
+
+| Check | Question | Fails when |
+|---|---|---|
+| Field definition | Does the spec define the field the way the claim assumes? | `original_amount` called "the requested amount" when the spec says amount including fees or initial before conversion |
+| Input validity | Is the input in the format the spec requires? | 25.005 EUR called a rounding bug when amounts carry the currency-exponent decimals (EUR 2) |
+| Object class | Is the object a real, freshly created object, not a seeded demo or preview fixture? | An "immortal" page that `preview_tokens` dispenses with `is_demo: true` |
+| Variant property | Does the object possess the literal property of the VRT variant? | "Iterable Object Identifiers" used for a random 128-bit bearer |
+| Route existence | Does the route exist in the spec, or does a fabricated route return the same error? | A 401 on a guessed route read as an access-control wall |
+| True anonymity | Do the "anonymous" probes carry no auth headers? | A signed own-key read framed as anonymous |
+
+If any check is unresolved, the finding is not PASS; it is a defect owned by `bugcrowd-report` (variant and field) or by the hunter (input and object class).
+
 
 ### Gate result
 

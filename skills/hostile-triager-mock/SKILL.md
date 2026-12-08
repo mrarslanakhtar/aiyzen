@@ -91,6 +91,17 @@ the exact step, sentence or number. Never answer "looks fine", "seems ok", or "p
   impact, or a slice of it? Quote the exact number you observed.
 - **A5.** What is the weakest link? Which single step, if it failed, would collapse the
   entire claim?
+- **A6. Field and input validity.** Does the spec define every field the report calls wrong
+  the way the report assumes, and is the input in the format the spec requires? Name the
+  field and quote the definition. A report that calls `original_amount` "the requested
+  amount", or treats a 3-decimal EUR amount as valid, fails here.
+- **A7. Object class.** Is the object a freshly created real object or a seeded demo or
+  preview fixture? Check `preview_tokens` and `is_demo`. A byte-exact read of a demo
+  fixture is not a merchant-data finding.
+- **A8. Variant and route property.** Does the object possess the literal property of the
+  chosen VRT variant (iterable ids, a real price or fee the attacker controls, a lifecycle
+  the product documents), and does the route exist in the spec rather than return the
+  same error a fabricated route returns?
 
 ### B. Reproduction honesty
 

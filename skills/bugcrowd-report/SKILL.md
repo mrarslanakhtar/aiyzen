@@ -145,6 +145,13 @@ Build an anchor lexicon of four to eight finding-specific nouns and use them nat
 1. Search the VRT for the exact subcategory that names the missing control.
 2. If no exact match exists, choose the closest parent and explain the mapping in one sentence.
 3. Record the VRT default priority.
+4. **Check domain fit and variant property before accepting the priority.** The category must
+   describe the product and the object. A dApp category (Marketplace Security, DeFi, Smart
+   Contract) does not fit a centralized payments API, and a variant only applies if the
+   object has its literal property (iterable ids are iterable, a price or fee is attacker
+   controlled). If the fit is weak, either move to the truest category and argue the level,
+   or state the mismatch and the closest parent. Never pick a category for its default
+   priority.
 4. If your P-level differs, write the severity rationale.
 5. Do not invent a category. Do not choose a broader category to inflate priority.
 
