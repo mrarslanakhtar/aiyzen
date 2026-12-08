@@ -25,6 +25,7 @@ Start here: [Quick start](#quick-start) Â· [Campaign loop](#the-campaign-loop) Â
 - **The engine argues back.** `reality_check.py` flags claims with no counter-hypothesis, chains with no transition, and audits where every claim is accepted. A pass that never disagrees is treated as an unfinished pass.
 - **Reports are written for the people who decide.** Summary and Impact keep one order: a C-level explanation, a technical explanation, then a navigable remainder. The pattern inside that order changes with the finding. The voice stays neutral and evidence-led.
 - **The agent drafts. The operator files.** No report, email, message, comment or link is sent by the harness. Every skill stops at READY_FOR_OPERATOR_REVIEW and hands the package to the operator.
+- **The work becomes a connected hub.** `aiyzen obsidian` turns the campaign into an Obsidian work hub: a Work Hub map of content, one note per target, finding, identity, evidence index, session, part and skill, with wikilinks and a colored graph view. Read back by link, so context does not fill the chat.
 - **Nothing is lost between sessions.** Campaign state remains authoritative in `~/recon`, and a readable mirror is written to Obsidian so a new session or a different operator can continue.
 - **Impact over count.** The engine hunts for a few reproducible Critical and High findings with huge proven impact (fund loss, PII leak, auth bypass, gated data leak, production tampering, privilege escalation), not many questionable Lows and Mediums. `impact-first` is a standing bias, and `reality_check.py` flags a set with no high-impact finding.
 - **There is one clear skill per job.** No duplicate choices, no overlapping owners, no guessing which skill to load.
@@ -392,6 +393,7 @@ aiyzen chain --target acme
 aiyzen advise --target acme
 aiyzen reality --target acme
 aiyzen gate --target acme
+aiyzen obsidian --target acme
 ```
 
 ### OpenCode

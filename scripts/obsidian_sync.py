@@ -1,18 +1,30 @@
 #!/usr/bin/env python3
-"""obsidian_sync.py - mirror campaign state into an Obsidian vault.
+"""obsidian_sync.py - mirror campaign state into an Obsidian work hub.
 
 The machine state in ~/recon/<target>/ stays authoritative. This writes the
-human-readable mirror: one overview note per target and one session note per day.
+human-readable, interconnected mirror: a Work Hub map of content, one note per
+target, finding, identity, chain, evidence index, part and skill, with wikilinks
+and a graph configuration so the vault renders as a connected graph.
 
 Usage:
   python3 scripts/obsidian_sync.py --target acme
   python3 scripts/obsidian_sync.py --target acme --vault ~/Documents/Obsidian/Main --base ~/recon
 """
 import argparse
+import glob
 import json
 import os
 import re
 from datetime import date, datetime, timezone
+
+PART_TITLES = {
+    "recon": "01 - Recon",
+    "test": "02 - Test",
+    "escalation": "03 - Escalation",
+    "verification": "04 - Verification",
+    "report": "05 - Report",
+    "triager-audit": "06 - Triager Audit",
+}
 
 
 def read_json(path):
@@ -24,10 +36,30 @@ def read_json(path):
     return {}
 
 
+def read_jsonl(path):
+    rows = []
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8", errors="replace"):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+    return rows
+
+
 def read_lines(path):
     if not os.path.exists(path):
         return []
     return [line.rstrip("\n") for line in open(path, encoding="utf-8", errors="replace") if line.strip()]
+
+
+def slug(s, limit=48):
+    s = re.sub(r"[^A-Za-z0-9._ -]+", "", str(s or "")).strip()
+    s = re.sub(r"\s+", " ", s)
+    return s[:limit].strip() or "note"
 
 
 def extract_section(md, title):
@@ -36,105 +68,373 @@ def extract_section(md, title):
     return match.group(1).strip() if match else ""
 
 
-def main():
-    ap = argparse.ArgumentParser(description="mirror campaign state to Obsidian")
-    ap.add_argument("--target", required=True)
-    ap.add_argument("--vault", default=os.path.expanduser("~/Documents/Obsidian/Main"))
-    ap.add_argument("--base", default="~/recon")
-    ap.add_argument("--date")
-    args = ap.parse_args()
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
 
-    d = os.path.join(os.path.expanduser(args.base), args.target)
-    campaign_path = os.path.join(d, "state", "campaign.json")
-    if not os.path.isdir(d):
-        raise SystemExit(f"target dir not found: {d}")
-    state = read_json(campaign_path)
 
-    today = args.date or date.today().isoformat()
-    target_dir = os.path.join(os.path.expanduser(args.vault), "Targets", args.target)
-    sessions = os.path.join(target_dir, "Sessions")
-    os.makedirs(sessions, exist_ok=True)
+def target_link(target):
+    return f"[[Targets/{target}/Overview|{target}]]"
 
-    findings = []
-    fpath = os.path.join(d, "state", "findings.jsonl")
-    if os.path.exists(fpath):
-        for line in open(fpath, encoding="utf-8"):
-            try:
-                findings.append(json.loads(line))
-            except json.JSONDecodeError:
-                pass
 
-    audit_files = sorted(
-        [f for f in os.listdir(os.path.join(d, "audit")) if f.startswith("round-") and f.endswith(".md")],
-        key=lambda x: int(re.search(r"round-(\d+)", x).group(1)) if re.search(r"round-(\d+)", x) else 0,
-    ) if os.path.isdir(os.path.join(d, "audit")) else []
-    latest_audit = ""
-    if audit_files:
-        latest_audit = open(os.path.join(d, "audit", audit_files[-1]), encoding="utf-8", errors="replace").read()
-
-    scope = state.get("scope", {})
-    hosts = read_lines(os.path.join(d, "hosts.txt"))
-    overview = [
+def write_overview(vault, target, state, d, hosts, findings, identities):
+    tdir = os.path.join(vault, "Targets", target)
+    lines = [
         "---",
-        f"target: {args.target}",
+        f"target: {target}",
+        f"type: target",
         f"phase: {state.get('phase', 'unknown')}",
         f"round: {state.get('round', 0)}",
         f"updated: {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
-        "tags: [target, pentest]",
+        "tags: [target, hub]",
+        f"aliases: [\"{target} overview\"]",
         "---",
         "",
-        f"# {args.target}",
+        f"# {target}",
+        "",
+        f"Back to [[Work Hub]]. Part map: [[Parts/00 - Parts|Parts]].",
         "",
         f"Status: {state.get('phase', 'unknown')}, round {state.get('round', 0)}.",
-        "",
-        "## Scope",
-        "",
-        "In scope: " + (", ".join(f"`{x}`" for x in scope.get("in_scope", [])) or "not recorded"),
-        "",
-        "Out of scope: " + (", ".join(f"`{x}`" for x in scope.get("out_of_scope", [])) or "none recorded"),
-        "",
-        f"Hosts discovered: {len(hosts)}.",
         "",
         "## Findings",
         "",
     ]
     if findings:
-        for f in findings[-50:]:
-            overview.append(f"- `{f.get('id', '?')}` {f.get('severity', '?')} {f.get('class', '?')} at `{f.get('endpoint', '?')}`")
+        for f in findings:
+            lines.append(f"- {finding_link(target, f)} {f.get('severity','?')} {f.get('class','?')}")
     else:
-        overview.append("No findings recorded yet.")
-    overview += ["", "## Latest audit", ""]
-    coverage = extract_section(latest_audit, "Coverage") if latest_audit else ""
-    overview.append(coverage or "No audit yet.")
-    overview += ["", "## Links", "", f"- Machine state: `{d}`", "- Sessions: [[Sessions]]", ""]
+        lines.append("No findings recorded yet.")
+    lines += ["", "## Identities", ""]
+    if identities:
+        for e in identities[:80]:
+            lines.append(f"- [[Targets/{target}/Identities/{slug(e)}|{e}]]")
+    else:
+        lines.append("No identities recorded yet.")
+    lines += ["", "## Sessions", ""]
+    sess = sorted(glob.glob(os.path.join(tdir, "Sessions", "*.md")))
+    if sess:
+        for p in sess[-30:]:
+            n = os.path.splitext(os.path.basename(p))[0]
+            lines.append(f"- [[Targets/{target}/Sessions/{n}|{n}]]")
+    else:
+        lines.append("No sessions yet.")
+    lines += ["", "## Evidence", ""]
+    ev = os.path.join(tdir, "Evidence", "Evidence Index.md")
+    lines.append("[[Targets/%s/Evidence/Evidence Index|Evidence Index]]" % target if os.path.exists(ev) else "No evidence index yet.")
+    lines += ["", "## Links", ""]
+    report = os.path.join(d, "REPORT.md")
+    if os.path.exists(report):
+        lines.append(f"- Report source: `{report}`")
+    lines += [f"- Machine state: `{d}`", "", "## Latest audit", ""]
+    audit_files = sorted(
+        [f for f in os.listdir(os.path.join(d, "audit")) if f.startswith("round-") and f.endswith(".md")],
+        key=lambda x: int(re.search(r"round-(\d+)", x).group(1)) if re.search(r"round-(\d+)", x) else 0,
+    ) if os.path.isdir(os.path.join(d, "audit")) else []
+    latest = ""
+    if audit_files:
+        latest = extract_section(open(os.path.join(d, "audit", audit_files[-1]), encoding="utf-8", errors="replace").read(), "Coverage")
+    lines.append(latest or "No audit yet.")
+    write(os.path.join(tdir, "Overview.md"), "\n".join(lines) + "\n")
 
-    with open(os.path.join(target_dir, "Overview.md"), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(overview))
 
-    session_path = os.path.join(sessions, f"{today}.md")
+def finding_link(target, f):
+    fid = f.get("id", "F-?")
+    title = f.get("title") or f.get("class") or "finding"
+    return f"[[Targets/{target}/Findings/{slug(fid+' '+title)}|{fid} {title}]]"
+
+
+def write_findings(vault, target, d, findings):
+    for f in findings:
+        fid = f.get("id", "F-?")
+        title = f.get("title") or f.get("class") or "finding"
+        path = os.path.join(vault, "Targets", target, "Findings", slug(f"{fid} {title}") + ".md")
+        ev = f.get("evidence") or ""
+        body = [
+            "---",
+            f"target: {target}",
+            "type: finding",
+            f"id: {fid}",
+            f"severity: {f.get('severity','unknown')}",
+            f"class: {f.get('class','unknown')}",
+            f"status: {f.get('status','unknown')}",
+            f"tags: [finding, severity/{str(f.get('severity','unknown')).lower()}]",
+            f"aliases: [\"{fid}\"]",
+            "---",
+            "",
+            f"# {fid} {title}",
+            "",
+            f"Target: {target_link(target)}",
+            "",
+            "## Summary",
+            "",
+            f.get("summary") or f.get("description") or "No summary recorded.",
+            "",
+            "## Endpoint",
+            "",
+            f"- `{f.get('endpoint','not recorded')}`",
+            "",
+            "## Impact",
+            "",
+            f.get("impact") or "No impact recorded.",
+            "",
+            "## Evidence",
+            "",
+            f"- `{ev}`" if ev else "- none recorded",
+            "",
+            "## Links",
+            "",
+            "- [[Parts/04 - Verification|Verification]]",
+            "- [[Parts/05 - Report|Report]]",
+        ]
+        write(path, "\n".join(body) + "\n")
+
+
+def write_identities(vault, target, d):
+    ident = []
+    for name in ("identities.txt", "emails_captured_during_research.txt"):
+        p = os.path.join(d, name)
+        if os.path.exists(p):
+            for line in read_lines(p):
+                if "@" in line and not line.startswith("#"):
+                    ident.append(line.split()[0].strip().lower())
+    p = os.path.join(d, "state", "identities.tsv")
+    if os.path.exists(p):
+        for line in read_lines(p):
+            for tok in line.split():
+                if "@" in tok:
+                    ident.append(tok.strip().lower())
+                    break
+    seen = []
+    for e in ident:
+        if e not in seen:
+            seen.append(e)
+    for e in seen:
+        path = os.path.join(vault, "Targets", target, "Identities", slug(e) + ".md")
+        body = [
+            "---",
+            f"target: {target}",
+            "type: identity",
+            f"email: {e}",
+            "tags: [identity, email]",
+            "---",
+            "",
+            f"# {e}",
+            "",
+            f"Target: {target_link(target)}",
+            "",
+            "Claimed or observed identity. Record access, role and ticket counts here.",
+        ]
+        write(path, "\n".join(body) + "\n")
+    return seen
+
+
+def write_evidence_index(vault, target, d):
+    ev = os.path.join(d, "evidence")
+    if not os.path.isdir(ev):
+        return
+    def count(sub):
+        p = os.path.join(ev, sub)
+        return len(os.listdir(p)) if os.path.isdir(p) else 0
+    lines = [
+        "---",
+        f"target: {target}",
+        "type: evidence",
+        "tags: [evidence, artifacts]",
+        "---",
+        "",
+        f"# {target} evidence index",
+        "",
+        f"Target: {target_link(target)}",
+        "",
+        "| Folder | Files |",
+        "|---|---|",
+        f"| Screenshots | {count('screenshots')} |",
+        f"| Attachments | {count('attachments')} |",
+        f"| Tickets | {count('tickets')} |",
+        f"| TOTP | {count('TOTP')} |",
+        "",
+        f"Root: `{ev}`",
+    ]
+    write(os.path.join(vault, "Targets", target, "Evidence", "Evidence Index.md"), "\n".join(lines) + "\n")
+
+
+def read_skill_frontmatter(path):
+    t = open(path, encoding="utf-8", errors="replace").read()
+    m = re.match(r"^---\n(.*?)\n---\n", t, re.S)
+    if not m:
+        return None
+    fm = m.group(1)
+    name = re.search(r"^name:\s*(.+)$", fm, re.M)
+    part = re.search(r"^part:\s*(.+)$", fm, re.M)
+    desc = re.search(r"^description:\s*\"?(.+?)\"?\s*$", fm, re.M)
+    if not name:
+        return None
+    return {
+        "name": name.group(1).strip(),
+        "part": part.group(1).strip() if part else "test",
+        "desc": desc.group(1).strip() if desc else "",
+    }
+
+
+def write_parts_and_skills(vault, skills_dir):
+    if not os.path.isdir(skills_dir):
+        return
+    by_part = {}
+    for path in sorted(glob.glob(os.path.join(skills_dir, "*", "SKILL.md"))):
+        info = read_skill_frontmatter(path)
+        if not info:
+            continue
+        by_part.setdefault(info["part"], []).append(info)
+        sk = [
+            "---",
+            "type: skill",
+            f"skill: {info['name']}",
+            f"part: {info['part']}",
+            "tags: [skill, part/%s]" % info["part"],
+            "---",
+            "",
+            f"# {info['name']}",
+            "",
+            f"Part: [[Parts/{PART_TITLES.get(info['part'], info['part'])}]]",
+            "",
+            info["desc"] or "No description.",
+        ]
+        write(os.path.join(vault, "Skills", info["name"] + ".md"), "\n".join(sk) + "\n")
+    parts = [
+        "---", "type: part-index", "tags: [part, hub]", "---", "",
+        "# Parts", "", "Back to [[Work Hub]].", "",
+    ]
+    for p in sorted(by_part):
+        parts.append(f"- [[Parts/{PART_TITLES.get(p,p)}]] ({len(by_part[p])})")
+    write(os.path.join(vault, "Parts", "00 - Parts.md"), "\n".join(parts) + "\n")
+    for p, items in by_part.items():
+        lines = [
+            "---", f"type: part", f"part: {p}", f"tags: [part, part/{p}]", "---", "",
+            f"# {PART_TITLES.get(p,p)}", "",
+            "Back to [[Parts/00 - Parts|Parts]] and [[Work Hub]].", "",
+            "| Skill | Purpose |", "|---|---|",
+        ]
+        for it in sorted(items, key=lambda x: x["name"]):
+            lines.append(f"| [[Skills/{it['name']}]] | {it['desc'][:110]} |")
+        write(os.path.join(vault, "Parts", PART_TITLES.get(p, p) + ".md"), "\n".join(lines) + "\n")
+
+
+def write_hub(vault, targets):
+    lines = [
+        "---", "type: hub", "tags: [hub, moc]", "aliases: [\"Home\", \"Index\"]", "---", "",
+        "# Work Hub", "",
+        "One map of content for the whole engagement. Everything links from here.",
+        "",
+        "## Parts",
+        "",
+        "[[Parts/00 - Parts|Parts]] and the six lifecycle parts:",
+        "",
+    ]
+    for p in ["recon", "test", "escalation", "verification", "report", "triager-audit"]:
+        lines.append(f"- [[Parts/{PART_TITLES[p]}]]")
+    lines += ["", "## Targets", ""]
+    if targets:
+        for t in sorted(targets):
+            lines.append(f"- {target_link(t)}")
+    else:
+        lines.append("- none yet")
+    lines += ["", "## How to use", "",
+              "1. Open a target note, then a finding note.",
+              "2. Follow links to verification and report.",
+              "3. The graph groups colors by folder: targets blue, findings red, identities orange, sessions green, evidence teal, skills grey, parts purple.",
+              "", "## Graph", "",
+              "Open Graph View (Ctrl/Cmd + G). Use the groups in `.obsidian/graph.json`.",
+              "", "## Recovery", "",
+              "If the chat is gone, read this hub, the target overview and the latest session note, then continue from `~/recon/<target>/`."]
+    write(os.path.join(vault, "Work Hub.md"), "\n".join(lines) + "\n")
+
+
+def write_graph_config(vault):
+    graph = {
+        "collapse-filter": False,
+        "search": "",
+        "showTags": True,
+        "showAttachments": True,
+        "hideUnresolved": True,
+        "showOrphans": True,
+        "collapse-color-groups": False,
+        "colorGroups": [
+            {"query": "path:\"Work Hub\"", "color": {"a": 1, "rgb": 0xD4AC0D}},
+            {"query": "path:\"Parts\"", "color": {"a": 1, "rgb": 0x8E44AD}},
+            {"query": "path:\"Skills\"", "color": {"a": 1, "rgb": 0x7F8C8D}},
+            {"query": "path:\"Targets\" AND path:\"Findings\"", "color": {"a": 1, "rgb": 0xB03A2E}},
+            {"query": "path:\"Targets\" AND path:\"Identities\"", "color": {"a": 1, "rgb": 0xCA6F1E}},
+            {"query": "path:\"Targets\" AND path:\"Sessions\"", "color": {"a": 1, "rgb": 0x1E8449}},
+            {"query": "path:\"Targets\" AND path:\"Evidence\"", "color": {"a": 1, "rgb": 0x16A085}},
+            {"query": "path:\"Targets\"", "color": {"a": 1, "rgb": 0x2E6DA4}},
+        ],
+        "collapse-display": False,
+        "showArrow": True,
+        "textFadeMultiplier": 0,
+        "nodeSizeMultiplier": 1.2,
+        "lineSizeMultiplier": 1.1,
+        "collapse-forces": False,
+        "centerStrength": 0.5,
+        "repelStrength": 10,
+        "linkStrength": 1,
+        "linkDistance": 220,
+        "scale": 1.1,
+        "close": False,
+    }
+    write(os.path.join(vault, ".obsidian", "graph.json"), json.dumps(graph, indent=2) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="mirror campaign state to an Obsidian work hub")
+    ap.add_argument("--target", required=True)
+    ap.add_argument("--vault", default=os.path.expanduser("~/Documents/Obsidian/Main"))
+    ap.add_argument("--base", default="~/recon")
+    ap.add_argument("--date")
+    ap.add_argument("--skills-dir", default="")
+    args = ap.parse_args()
+
+    vault = os.path.expanduser(args.vault)
+    d = os.path.join(os.path.expanduser(args.base), args.target)
+    if not os.path.isdir(d):
+        raise SystemExit(f"target dir not found: {d}")
+
+    state = read_json(os.path.join(d, "state", "campaign.json"))
+    hosts = read_lines(os.path.join(d, "hosts.txt"))
+    findings = read_jsonl(os.path.join(d, "state", "findings.jsonl"))
+
+    identities = write_identities(vault, args.target, d)
+    write_findings(vault, args.target, d, findings)
+    write_evidence_index(vault, args.target, d)
+    write_overview(vault, args.target, state, d, hosts, findings, identities)
+
+    today = args.date or date.today().isoformat()
+    session_path = os.path.join(vault, "Targets", args.target, "Sessions", f"{today}.md")
     if not os.path.exists(session_path):
-        with open(session_path, "w", encoding="utf-8") as fh:
-            fh.write(f"# {args.target} session {today}\n\n")
+        write(session_path, f"---\ntype: session\ntarget: {args.target}\ntags: [session]\n---\n\n# {args.target} session {today}\n\n")
     entry = [
         f"## Round {state.get('round', 0)} at {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
         "",
         f"Phase: {state.get('phase', 'unknown')}.",
-        f"Hosts: {len(hosts)}.",
-        f"Findings recorded: {len(findings)}.",
+        f"Hosts: {len(hosts)}. Findings: {len(findings)}. Identities: {len(identities)}.",
+        "",
+        f"Target: {target_link(args.target)}",
         "",
     ]
-    if latest_audit:
-        entry.append("Audit counts:")
-        entry.append("")
-        for line in latest_audit.splitlines():
-            if line.startswith("- "):
-                entry.append(line)
-        entry.append("")
     with open(session_path, "a", encoding="utf-8") as fh:
         fh.write("\n".join(entry) + "\n")
 
-    print(f"wrote {os.path.join(target_dir, 'Overview.md')}")
-    print(f"appended {session_path}")
+    skills_dir = args.skills_dir or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills")
+    write_parts_and_skills(vault, skills_dir)
+
+    targets_dir = os.path.join(vault, "Targets")
+    targets = [x for x in os.listdir(targets_dir) if os.path.isdir(os.path.join(targets_dir, x))] if os.path.isdir(targets_dir) else []
+    write_hub(vault, targets)
+    write_graph_config(vault)
+
+    print(f"wrote {os.path.join(vault, 'Targets', args.target, 'Overview.md')}")
+    print(f"wrote {os.path.join(vault, 'Work Hub.md')}")
+    print(f"targets={len(targets)} findings={len(findings)} identities={len(identities)}")
     return 0
 
 

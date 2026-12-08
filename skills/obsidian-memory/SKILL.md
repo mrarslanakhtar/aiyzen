@@ -1,7 +1,7 @@
 ---
 name: obsidian-memory
 part: triager-audit
-description: "Durable campaign memory in an Obsidian vault. Mirrors target state into one overview note and one session note per day, so context survives session resets, compaction and handoffs. Machine state stays in ~/recon; Obsidian is the readable mirror. 中文触发词：笔记、记忆、上下文、Obsidian、会话、交接"
+description: "Turn the whole ongoing engagement into an interconnected Obsidian work hub and graph: Work Hub map of content, one note per target, finding, identity, evidence index, session, part and skill, with wikilinks and graph color groups. Machine state stays in ~/recon; the vault is the readable, low-context mirror. 中文触发词：笔记、记忆、上下文、Obsidian、会话、交接、图谱"
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -30,21 +30,32 @@ Keep the engagement understandable after the chat is gone. Every round writes a 
 - **M5** verify a new reader can answer: what is in scope, what was tested, what was found, what is next.
 
 ## VAULT STRUCTURE
+
+The vault is one interconnected work hub, not a log. Everything links from `Work Hub.md`.
+
 ```text
-Main/Targets/<target>/
-  Overview.md          scope, status, findings, latest audit
-  Scope.md             optional human copy of the contract
-  Recon.md             optional host and surface summary
-  Findings/            one note per finding
-  Dead-Ends.md         what was killed and the killing request
-  Decisions.md         corrective-path decisions
-  Sessions/
-    YYYY-MM-DD.md      one entry per round
+Main/
+  Work Hub.md                 map of content, links every part and target
+  Parts/
+    00 - Parts.md             six lifecycle parts
+    01 - Recon.md ... 06 - Triager Audit.md
+  Skills/<skill>.md           one note per skill, linked to its part
+  Targets/<target>/
+    Overview.md               scope, status, links to findings, identities, sessions
+    Findings/<id title>.md    one note per finding
+    Identities/<email>.md     one note per claimed or observed identity
+    Evidence/Evidence Index.md
+    Sessions/YYYY-MM-DD.md    one entry per round
+  .obsidian/graph.json        graph color groups and force settings
 ```
 
 ## COMMANDS
+
 ```bash
-# default vault: ~/Documents/Obsidian/Main
+# build the hub, findings, identities and graph
+aiyzen obsidian --target target.tld
+
+# same through the script
 python3 ~/.aiyzen/scripts/obsidian_sync.py --target target.tld
 
 # custom vault and base
@@ -54,7 +65,7 @@ python3 ~/.aiyzen/scripts/obsidian_sync.py \
   --base "$HOME/recon"
 ```
 
-With an Obsidian MCP server, the same files are available through its read, write, search, append and link tools. Direct file writes work without the MCP and survive every session.
+With an Obsidian MCP server the same files are available through read, write, search, append and link tools. Direct file writes work without the MCP and survive every session.
 
 ## NOTE PROTOCOL
 Every session entry answers five questions in order:
@@ -63,6 +74,32 @@ Every session entry answers five questions in order:
 3. **Evidence.** New findings, new dead ends, and the files that hold the proof.
 4. **Decision.** What changed in the plan and why.
 5. **Next.** The top three owned actions with the skill that owns each one.
+
+## GRAPH VIEW
+
+The graph is the second brain. Build it, keep it connected, keep it readable.
+
+1. Open `Work Hub.md`, then Graph View with Ctrl or Cmd + G.
+2. Colors come from `.obsidian/graph.json`: targets blue, findings red, identities orange, sessions green, evidence teal, skills grey, parts purple, hub gold.
+3. Every note links to its parent and to at least one sibling. Orphans mean a broken note.
+4. Use local graph around a finding to see its target, evidence and report in one hop.
+5. Tags mirror folders, so a tag search and a folder search return the same set.
+
+Rules:
+
+- One note per thing. A finding, an identity, a session, an artifact.
+- Link, never paste. The target note links the finding, the finding links the evidence.
+- Keep notes short. The note is an index into `~/recon`, not a copy.
+- Unresolved links are allowed only for links you will create this round.
+
+## CONTEXT OFFLOAD
+
+The chat is a workspace, not storage. The vault is storage.
+
+1. When a round produces facts, write them to the target note and the session note, then drop them from working memory.
+2. Read back by link, not by re-reading the transcript.
+3. A new session starts at `Work Hub.md`, then the target overview, then the latest session.
+4. If the transcript is gone, the hub, the overview and the machine state restore the campaign.
 
 ## RECOVERY
 A new session starts with:
@@ -84,9 +121,17 @@ If the transcript is gone, those three reads restore the campaign. If the vault 
 | F | A new reader cannot answer the five questions | rewrite the entry |
 
 ## OUTPUT
-```
+
+```text
+Work Hub.md
+Parts/00 - Parts.md and the six part notes
+Skills/<skill>.md
 Targets/<target>/Overview.md
+Targets/<target>/Findings/<id>.md
+Targets/<target>/Identities/<email>.md
+Targets/<target>/Evidence/Evidence Index.md
 Targets/<target>/Sessions/YYYY-MM-DD.md
+.obsidian/graph.json
 ```
 
 ## HANDOFF

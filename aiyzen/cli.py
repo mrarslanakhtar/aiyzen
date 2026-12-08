@@ -74,6 +74,19 @@ def cmd_reports(args):
     return 0
 
 
+def cmd_obsidian(args):
+    cfg = config.load()
+    base = args.base or cfg["base"]
+    vault = args.vault or cfg.get("vault") or os.path.expanduser("~/Documents/Obsidian/Main")
+    script = config.home() / "scripts" / "obsidian_sync.py"
+    if not script.exists():
+        script = Path(__file__).resolve().parent.parent / "scripts" / "obsidian_sync.py"
+    cmd = [sys.executable, str(script), "--target", args.target, "--vault", vault, "--base", base]
+    if args.date:
+        cmd += ["--date", args.date]
+    return subprocess.run(cmd).returncode
+
+
 def cmd_doctor(args):
     return engine.doctor(args.base)
 
@@ -168,6 +181,12 @@ def build_parser():
     p = sub.add_parser("reports", help="list report packages")
     p.add_argument("--target", required=True)
     p.set_defaults(func=cmd_reports)
+
+    p = sub.add_parser("obsidian", help="build the Obsidian work hub and graph")
+    p.add_argument("--target", required=True)
+    p.add_argument("--vault")
+    p.add_argument("--date")
+    p.set_defaults(func=cmd_obsidian)
 
     p = sub.add_parser("doctor", help="check the environment")
     p.set_defaults(func=cmd_doctor)
