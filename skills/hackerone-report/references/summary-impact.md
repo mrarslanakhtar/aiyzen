@@ -92,6 +92,12 @@ If a pattern does not fit the evidence, change the pattern. Do not change the ev
 | **Chain delta** | confirmed compound path | C-level compound impact, technical transition, standalone versus compound |
 | **Compliance map** | privacy, PCI, regulatory, enterprise | C-level obligation, technical evidence, framework map |
 
+### Write the impact like the attacker uses it
+
+Not "user IDs can be changed." Write "anyone with an account can download every customer's invoice in 10 minutes."
+
+One clear attack story, short, with the proof that it works inside scope. Triage does not fix bugs, it fixes risks it can picture. Payers pay risk advisors, not mere hackers, so write as both: the hacker who proved it and the risk advisor who names the loss.
+
 ### Consequence stack
 
 1. C-level impact in 3 to 5 lines: who loses what, how much, worst case.

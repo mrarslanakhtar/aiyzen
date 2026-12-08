@@ -107,6 +107,8 @@ This is the canonical structure each finding follows:
 ### 4. Impact
 <What an attacker could achieve. Concrete attacker outcomes, NOT generic CIA triad statements. Tie to the client's business — money, data, reputation, regulatory exposure.>
 
+Write the impact like the attacker uses it. Not "user IDs can be changed." Write "anyone with an account can download every customer's invoice in 10 minutes." One clear attack story, short, with the proof that it works inside scope. Triage does not fix bugs, it fixes risks it can picture. Payers pay risk advisors, not mere hackers, so write as both: the hacker who proved it and the risk advisor who names the loss.
+
 ### 5. Recommendation
 <Specific, actionable remediation. Vendor patch, configuration change, code-level fix. Avoid "implement security best practices" — say what specifically.>
 

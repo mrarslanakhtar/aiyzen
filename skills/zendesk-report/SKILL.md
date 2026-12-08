@@ -111,6 +111,12 @@ F-05	Second factor lockout	9.3	Critical	PRIMARY CHAIN
 - **Sister company.** A related brand address that returns its own tickets widens the boundary.
 - **Screenshots.** Real captures, separated from attachments, referenced by folder.
 
+### Write the impact like the attacker uses it
+
+Not "user IDs can be changed." Write "anyone with an account can download every customer's invoice in 10 minutes."
+
+One clear attack story, short, with the proof that it works inside scope. Triage does not fix bugs, it fixes risks it can picture. Payers pay risk advisors, not mere hackers, so write as both: the hacker who proved it and the risk advisor who names the loss.
+
 ## CVSS 10.0 CONDITIONS
 
 Claim 10.0 only when all of these are shown.

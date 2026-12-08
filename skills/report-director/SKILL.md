@@ -85,6 +85,12 @@ When `chain-hunt` has a confirmed chain, the Impact section gets a second layer.
 
 If the chain is not confirmed, do not add a compound impact section. Mention the inferred path in "What is not claimed".
 
+### Write the impact like the attacker uses it
+
+Not "user IDs can be changed." Write "anyone with an account can download every customer's invoice in 10 minutes."
+
+One clear attack story, short, with the proof that it works inside scope. Triage does not fix bugs, it fixes risks it can picture. Payers pay risk advisors, not mere hackers, so write as both: the hacker who proved it and the risk advisor who names the loss.
+
 ## DECISION-MAKER CHECK
 Before packaging, answer in the report itself:
 1. What is broken?
