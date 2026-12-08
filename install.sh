@@ -19,7 +19,7 @@ set -euo pipefail
 REPO_URL="https://github.com/mrarslanakhtar/aiyzen.git"
 HOME_DIR="${AIYZEN_HOME:-$HOME/.aiyzen}"
 BIN_DIR="${AIYZEN_BIN:-$HOME/.local/bin}"
-VAULT="${AIYZEN_VAULT:-$HOME/Documents/Obsidian/Main}"
+VAULT="${AIYZEN_VAULT:-$HOME/.aiyzen/vault}"
 DO_SKILLS=1
 DO_DEPS=1
 DO_OBSIDIAN=1
@@ -87,20 +87,30 @@ install_deps() {
 
 configure_obsidian() {
   [ "$DO_OBSIDIAN" = "1" ] || return 0
-  mkdir -p "$VAULT/Inbox" "$VAULT/Targets"
-  if [ ! -f "$VAULT/Targets/README.md" ]; then
-    printf '%s\n' \
-      "# AIYZEN targets" \
-      "" \
-      "One folder per target. AIYZEN writes Overview.md and Sessions/YYYY-MM-DD.md here." \
-      "The machine state under ~/recon/<target>/ remains authoritative." \
-      > "$VAULT/Targets/README.md"
+  mkdir -p "$VAULT/.obsidian"
+  [ -f "$VAULT/.obsidian/app.json" ] || echo '{}' > "$VAULT/.obsidian/app.json"
+  if [ ! -f "$VAULT/Work Hub.md" ]; then
+    printf '%s\n' '---' 'type: hub' 'tags: [hub]' '---' '' '# Work Hub' '' 'Shared engine vault. Per-engagement vaults live inside each engagement folder.' > "$VAULT/Work Hub.md"
   fi
   if command -v obsidian-mcp >/dev/null 2>&1; then
     mkdir -p "$HOME/.config/opencode"
-    python3 - "$HOME/.config/opencode/opencode.json" <<'PY'
-import json, os, shutil, sys
+    python3 - "$HOME/.config/opencode/opencode.json" "$VAULT" <<'PYVAULT'
+import glob, json, os, re, shutil, sys
 path = sys.argv[1]
+main_vault = sys.argv[2]
+vaults = [("main", main_vault)]
+seen = {os.path.realpath(main_vault)}
+for pat in ("~/.*/vault", "~/*/vault", "~/*/*/vault", "~/*/*/*/vault", "~/*/*/*/*/vault"):
+    for p in glob.glob(os.path.expanduser(pat)):
+        rp = os.path.realpath(p)
+        if rp in seen or not os.path.isdir(os.path.join(p, ".obsidian")):
+            continue
+        seen.add(rp)
+        vid = re.sub(r"[^A-Za-z0-9._-]+", "-", os.path.basename(os.path.dirname(p)) or "vault").strip("-")
+        vaults.append((vid or "vault", p))
+cmd = ["obsidian-mcp", "serve"]
+for vid, vp in vaults[:10]:
+    cmd += ["--vault", f"{vid}={vp}"]
 data = {}
 if os.path.exists(path):
     shutil.copy2(path, path + ".bak-aiyzen")
@@ -108,15 +118,11 @@ if os.path.exists(path):
         data = json.load(open(path, encoding="utf-8"))
     except Exception:
         data = {}
-data.setdefault("mcp", {})["obsidian"] = {
-    "type": "local",
-    "command": ["obsidian-mcp"],
-    "enabled": True,
-}
+data.setdefault("mcp", {})["obsidian"] = {"type": "local", "command": cmd, "enabled": True}
 with open(path, "w", encoding="utf-8") as fh:
     json.dump(data, fh, indent=2, sort_keys=True)
     fh.write("\n")
-PY
+PYVAULT
   fi
   AIYZEN_HOME="$HOME_DIR" PYTHONPATH="$HOME_DIR" python3 -m aiyzen config vault "$VAULT" >/dev/null 2>&1 || true
 }

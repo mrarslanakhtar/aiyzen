@@ -29,6 +29,17 @@ Keep the engagement understandable after the chat is gone. Every round writes a 
 - **M4** link the machine artifacts.
 - **M5** verify a new reader can answer: what is in scope, what was tested, what was found, what is next.
 
+## VAULT LOCATION
+
+The vault lives in WSL, inside the engagement, not in a Windows Documents folder.
+
+- Per engagement: `<engagement>/vault`. Rapyd is `/home/arslan/rapyd/vault`. Gartenhaus is `/home/arslan/zenguard_identity/work/outputs/gartenhaus-2026-001/vault`.
+- Shared engine vault: `~/.aiyzen/vault`.
+- `obsidian_sync.py` defaults `--vault` to `<target_dir>/vault`, so notes land inside the engagement by default.
+- Open a WSL vault in Obsidian with `\\wsl.localhost\Ubuntu\home\arslan\...`, not a `/mnt/c` path.
+- `obsidian-mcp` must be started with `serve --vault <id>=<absolute-path>`, one pair per vault, maximum ten. A bare `obsidian-mcp` command is the common cause of a dead MCP.
+- Every vault needs a `.obsidian` directory. The installer and sync create it, and Obsidian can also initialize it on first open.
+
 ## VAULT STRUCTURE
 
 The vault is one interconnected work hub, not a log. Everything links from `Work Hub.md`.
@@ -52,17 +63,17 @@ Main/
 ## COMMANDS
 
 ```bash
-# build the hub, findings, identities and graph
-aiyzen obsidian --target target.tld
+# build the per-engagement hub and graph (default vault is the engagement)
+aiyzen obsidian --target rapyd --base /home/arslan
 
 # same through the script
-python3 ~/.aiyzen/scripts/obsidian_sync.py --target target.tld
+python3 ~/.aiyzen/scripts/obsidian_sync.py --target rapyd --base /home/arslan
 
-# custom vault and base
+# explicit vault and base
 python3 ~/.aiyzen/scripts/obsidian_sync.py \
-  --target target.tld \
-  --vault "$HOME/Documents/Obsidian/Main" \
-  --base "$HOME/recon"
+  --target gartenhaus-2026-001 \
+  --base ~/zenguard_identity/work/outputs \
+  --vault ~/zenguard_identity/work/outputs/gartenhaus-2026-001/vault
 ```
 
 With an Obsidian MCP server the same files are available through read, write, search, append and link tools. Direct file writes work without the MCP and survive every session.

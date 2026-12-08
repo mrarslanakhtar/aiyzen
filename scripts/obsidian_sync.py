@@ -78,7 +78,7 @@ def target_link(target):
     return f"[[Targets/{target}/Overview|{target}]]"
 
 
-def write_overview(vault, target, state, d, hosts, findings, identities):
+def write_overview(vault, target, state, d, hosts, findings, identities, reports=None, analysis=None):
     tdir = os.path.join(vault, "Targets", target)
     lines = [
         "---",
@@ -111,6 +111,14 @@ def write_overview(vault, target, state, d, hosts, findings, identities):
             lines.append(f"- [[Targets/{target}/Identities/{slug(e)}|{e}]]")
     else:
         lines.append("No identities recorded yet.")
+    if reports:
+        lines += ["", "## Reports", ""]
+        for r in reports:
+            lines.append(f"- [[Targets/{target}/Reports/{slug(r)}|{r}]]")
+    if analysis:
+        lines += ["", "## Analysis", ""]
+        for a in analysis:
+            lines.append(f"- [[Targets/{target}/Analysis/{slug(a[:-3])}|{a}]]")
     lines += ["", "## Sessions", ""]
     sess = sorted(glob.glob(os.path.join(tdir, "Sessions", "*.md")))
     if sess:
@@ -277,6 +285,63 @@ def read_skill_frontmatter(path):
     }
 
 
+def write_reports(vault, target, d):
+    reports = os.path.join(d, "10_reports")
+    if not os.path.isdir(reports):
+        return []
+    items = []
+    for name in sorted(os.listdir(reports)):
+        p = os.path.join(reports, name)
+        if not os.path.isdir(p):
+            continue
+        items.append(name)
+        body = [
+            "---",
+            f"target: {target}",
+            "type: report",
+            f"report: {name}",
+            "tags: [report, filing]",
+            "---",
+            "",
+            f"# {name}",
+            "",
+            f"Target: {target_link(target)}",
+            "",
+            f"Folder: `{p}`",
+            "",
+            "Links: [[Parts/05 - Report|Report part]].",
+        ]
+        write(os.path.join(vault, "Targets", target, "Reports", slug(name) + ".md"), "\n".join(body) + "\n")
+    return items
+
+
+def write_analysis(vault, target, d):
+    an = os.path.join(d, "20_analysis")
+    if not os.path.isdir(an):
+        return []
+    items = []
+    for name in sorted(os.listdir(an)):
+        if not name.endswith(".md"):
+            continue
+        items.append(name)
+        body = [
+            "---",
+            f"target: {target}",
+            "type: analysis",
+            f"file: {name}",
+            "tags: [analysis]",
+            "---",
+            "",
+            f"# {name}",
+            "",
+            f"Target: {target_link(target)}",
+            "",
+            f"File: `{os.path.join(an, name)}`",
+        ]
+        write(os.path.join(vault, "Targets", target, "Analysis", slug(name[:-3]) + ".md"), "\n".join(body) + "\n")
+    return items
+
+
 def write_parts_and_skills(vault, skills_dir):
     if not os.path.isdir(skills_dir):
         return
@@ -388,16 +453,16 @@ def write_graph_config(vault):
 def main():
     ap = argparse.ArgumentParser(description="mirror campaign state to an Obsidian work hub")
     ap.add_argument("--target", required=True)
-    ap.add_argument("--vault", default=os.path.expanduser("~/Documents/Obsidian/Main"))
+    ap.add_argument("--vault", default="")
     ap.add_argument("--base", default="~/recon")
     ap.add_argument("--date")
     ap.add_argument("--skills-dir", default="")
     args = ap.parse_args()
 
-    vault = os.path.expanduser(args.vault)
     d = os.path.join(os.path.expanduser(args.base), args.target)
     if not os.path.isdir(d):
         raise SystemExit(f"target dir not found: {d}")
+    vault = os.path.expanduser(args.vault) if args.vault else os.path.join(d, "vault")
 
     state = read_json(os.path.join(d, "state", "campaign.json"))
     hosts = read_lines(os.path.join(d, "hosts.txt"))
@@ -406,7 +471,9 @@ def main():
     identities = write_identities(vault, args.target, d)
     write_findings(vault, args.target, d, findings)
     write_evidence_index(vault, args.target, d)
-    write_overview(vault, args.target, state, d, hosts, findings, identities)
+    reports = write_reports(vault, args.target, d)
+    analysis = write_analysis(vault, args.target, d)
+    write_overview(vault, args.target, state, d, hosts, findings, identities, reports, analysis)
 
     today = args.date or date.today().isoformat()
     session_path = os.path.join(vault, "Targets", args.target, "Sessions", f"{today}.md")
