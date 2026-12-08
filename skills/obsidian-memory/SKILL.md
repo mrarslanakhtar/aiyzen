@@ -1,6 +1,6 @@
 ---
 name: obsidian-memory
-part: triager-audit
+part: notes
 description: "Turn the whole ongoing engagement into an interconnected Obsidian work hub and graph: Work Hub map of content, one note per target, finding, identity, evidence index, session, part and skill, with wikilinks and graph color groups. Machine state stays in ~/recon; the vault is the readable, low-context mirror. 中文触发词：笔记、记忆、上下文、Obsidian、会话、交接、图谱"
 author: Muhammad Arslan Akhtar
 license: MIT

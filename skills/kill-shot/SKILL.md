@@ -4,7 +4,7 @@ description: "Derive the next total-kill lead automatically from the Obsidian va
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
-part: triager-audit
+part: notes
 ---
 
 # kill-shot: derive the next kill, do not ask for it
