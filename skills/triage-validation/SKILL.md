@@ -70,6 +70,15 @@ Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidenc
 <!-- upstream-body:start -->
 # TRIAGE & VALIDATION
 
+## DEMONSTRATE, DO NOT HEDGE
+
+Write "done" and "demonstrated", not "can" and "could". But the word is not the proof. Actually do the thing before you write it, then write it.
+
+- Do not dress an assumption in past tense. If you write "read", a real request or response must exist. If you write "downloaded", the file must be on disk. If you write "bypassed", the session must be authenticated. If you write "locked out", the factor must be enrolled and the next login must fail.
+- Run the action, capture the output, then write done. Request the endpoint and read the body. Open the ticket and read the thread. Download the attachment and check the size. Enrol the authenticator and fail the next login. Claim the identity and list the tickets.
+- If the action was not run, label the claim inferred and keep it out of the headline. Never upgrade an assumption by changing its tense.
+- Total kill means every link in the chain was executed end to end, with real output on disk, not a past-tense sentence.
+
 One wrong answer = STOP **this finding**. Kill **the finding**. Move on **to the next test class**.
 
 > **Scope of "STOP" in this skill:** This skill's gates kill INDIVIDUAL FINDINGS that fail validation. They do NOT authorize stopping the engagement. Killing a finding via the 7-Question Gate just means *that finding* doesn't get submitted — every other test class in the engagement is still pending. See `redteam-mindset` "DO NOT STOP primary directive" for the coverage-axis rule.

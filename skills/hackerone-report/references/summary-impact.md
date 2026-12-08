@@ -98,6 +98,15 @@ Not "user IDs can be changed." Write "anyone with an account can download every 
 
 One clear attack story, short, with the proof that it works inside scope. Triage does not fix bugs, it fixes risks it can picture. Payers pay risk advisors, not mere hackers, so write as both: the hacker who proved it and the risk advisor who names the loss.
 
+## DEMONSTRATE, DO NOT HEDGE
+
+Write "done" and "demonstrated", not "can" and "could". But the word is not the proof. Actually do the thing before you write it, then write it.
+
+- Do not dress an assumption in past tense. If you write "read", a real request or response must exist. If you write "downloaded", the file must be on disk. If you write "bypassed", the session must be authenticated. If you write "locked out", the factor must be enrolled and the next login must fail.
+- Run the action, capture the output, then write done. Request the endpoint and read the body. Open the ticket and read the thread. Download the attachment and check the size. Enrol the authenticator and fail the next login. Claim the identity and list the tickets.
+- If the action was not run, label the claim inferred and keep it out of the headline. Never upgrade an assumption by changing its tense.
+- Total kill means every link in the chain was executed end to end, with real output on disk, not a past-tense sentence.
+
 ### Consequence stack
 
 1. C-level impact in 3 to 5 lines: who loses what, how much, worst case.

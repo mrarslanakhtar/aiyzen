@@ -20,6 +20,15 @@ The output is a gate result, PASS or a defect list.
 - After `triage-validation` and after `escalation-attempts` / `chain-hunt`.
 - Before `report-director` or `hostile-triager`.
 
+## DEMONSTRATE, DO NOT HEDGE
+
+Write "done" and "demonstrated", not "can" and "could". But the word is not the proof. Actually do the thing before you write it, then write it.
+
+- Do not dress an assumption in past tense. If you write "read", a real request or response must exist. If you write "downloaded", the file must be on disk. If you write "bypassed", the session must be authenticated. If you write "locked out", the factor must be enrolled and the next login must fail.
+- Run the action, capture the output, then write done. Request the endpoint and read the body. Open the ticket and read the thread. Download the attachment and check the size. Enrol the authenticator and fail the next login. Claim the identity and list the tickets.
+- If the action was not run, label the claim inferred and keep it out of the headline. Never upgrade an assumption by changing its tense.
+- Total kill means every link in the chain was executed end to end, with real output on disk, not a past-tense sentence.
+
 ## IRON RULES
 
 1. **Label every claim.** Observed, derived, inferred, hypothetical, unverified.
@@ -43,6 +52,20 @@ The output is a gate result, PASS or a defect list.
 | Falsification | Was the best refutation attempted? | Attempted and survived |
 | Duplicate | Same root cause elsewhere? | Checked against the finding set |
 | Freshness | Is the evidence current? | Re-checked at session start |
+
+### Demonstration actions
+
+For each headline claim, run the action and keep the artifact. The word in the report must point to the artifact.
+
+| Claim | Action to run | Artifact |
+|---|---|---|
+| Data read | open the view and read the rows | screenshot or saved text |
+| Download | fetch the attachment | file on disk with size |
+| Bypass | request the protected route without the control | response body |
+| Lockout | enrol the factor, log out, log in | failed login capture |
+| Identity claim | sign up and list the tickets | identity table |
+
+If the artifact is missing, the claim is inferred, not demonstrated.
 
 ### Gate result
 

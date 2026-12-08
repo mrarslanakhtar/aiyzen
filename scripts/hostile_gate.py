@@ -21,6 +21,8 @@ REQUIRED = ["summary", "impact", "root cause", "reproduc", "severity"]
 BANNED_CHARS = {"\u2014": "em dash", "\u2013": "en dash", "\u2192": "arrow", "\u2026": "ellipsis"}
 PLACEHOLDERS = re.compile(r"\b(TODO|TBD|FIXME|XXX|replace me|insert here)\b", re.I)
 REQ_MARK = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b|HTTP/[0-9]|curl\s", re.M)
+HEDGE = re.compile(r"\b(can|could|may|might|possibly|potentially|seems?|appears?|likely|should)\b", re.I)
+PROOF = re.compile(r"\b(demonstrated|reproduced|read|downloaded|returned|confirmed|executed|observed|retrieved|accessed|enrolled|created|opened)\b", re.I)
 ABS_PATH = re.compile(r"(/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|[A-Za-z]:\\\\Users\\\\)")
 
 
@@ -83,6 +85,17 @@ def check_report(report, package, defects):
         defects.append({"level": "P2", "code": "weak-summary", "message": "Summary is under 40 words"})
     if impact and len(impact.group(1).split()) < 55:
         defects.append({"level": "P2", "code": "weak-impact", "message": "Impact is under 55 words"})
+    for label, m in (("summary", summary), ("impact", impact)):
+        if not m:
+            continue
+        seg = m.group(1)
+        hedges = HEDGE.findall(seg)
+        if hedges and not PROOF.search(seg):
+            defects.append({"level": "P2", "code": "hedged-claim", "message": f"{label} uses {', '.join(sorted(set(h.lower() for h in hedges))[:4])} without a demonstrated proof verb"})
+    if impact and not PROOF.search(impact.group(1)):
+        defects.append({"level": "P1", "code": "no-demonstration", "message": "Impact has no demonstrated proof verb (read, downloaded, returned, confirmed)"})
+    if impact and not re.search(r"\d", impact.group(1)) and not re.search(r"`[^`]+`|(evidence|attachments|screenshots|tickets)/", impact.group(1)):
+        defects.append({"level": "P2", "code": "no-concrete-artifact", "message": "Impact has no number or artifact reference, so the demonstration is not visible"})
 
 
 def main():

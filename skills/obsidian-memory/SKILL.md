@@ -112,6 +112,21 @@ The chat is a workspace, not storage. The vault is storage.
 3. A new session starts at `Work Hub.md`, then the target overview, then the latest session.
 4. If the transcript is gone, the hub, the overview and the machine state restore the campaign.
 
+## TROUBLESHOOTING
+
+If the Obsidian MCP exposes no tools, or the vault is in the wrong place, fix it here. Full page: `docs/OBSIDIAN.md`.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| MCP loads, no obsidian tools | `obsidian-mcp` started without `serve --vault id=path` | write the full command, restart OpenCode |
+| `VAULT_NOT_INITIALIZED` | vault has no `.obsidian` directory | create `.obsidian`, or open the folder once in Obsidian |
+| Vault under Windows Documents | old default `~/Documents/Obsidian/Main` | use the WSL per-engagement path `<engagement>/vault` |
+| New engagement missing | vault not in the MCP command | rerun the installer, or add `--vault id=path` |
+| Edits not persisting | vault on `/mnt/c` or read only | move the vault into WSL |
+| More than ten vaults | MCP limit | keep ten or fewer, merge older ones into the shared vault |
+
+Always verify with `obsidian-mcp doctor --vault id=path`. The vault lives in WSL inside the engagement, and the installer writes the correct MCP command plus `.obsidian`.
+
 ## RECOVERY
 A new session starts with:
 ```bash

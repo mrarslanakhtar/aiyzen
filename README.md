@@ -12,7 +12,7 @@ The repository ships **121 skills** with one clear entry point for each part of 
 
 The skills are grounded in **97 local tools** and written to be safe for public use. Native content is anonymized: no client names, private report ids, personal data, passwords or local paths. Imported skills keep public upstream references with provenance.
 
-Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) · [Report standards](#report-engine) · [Install AIYZEN](#install-aiyzen). Deeper references: [`docs/AIYZEN.md`](docs/AIYZEN.md), [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/ENGINE-LANDSCAPE.md`](docs/ENGINE-LANDSCAPE.md), [`docs/imported-skills.md`](docs/imported-skills.md), [`docs/imported-extras.md`](docs/imported-extras.md), [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
+Start here: [Quick start](#quick-start) · [Campaign loop](#the-campaign-loop) · [Report standards](#report-engine) · [Install AIYZEN](#install-aiyzen). Obsidian setup and troubleshooting: [`docs/OBSIDIAN.md`](docs/OBSIDIAN.md). Deeper references: [`docs/AIYZEN.md`](docs/AIYZEN.md), [`docs/ENGINE.md`](docs/ENGINE.md), [`docs/ENGINE-LANDSCAPE.md`](docs/ENGINE-LANDSCAPE.md), [`docs/imported-skills.md`](docs/imported-skills.md), [`docs/imported-extras.md`](docs/imported-extras.md), [`PUBLIC_CONTENT.md`](PUBLIC_CONTENT.md).
 
 ## Why use this engine
 

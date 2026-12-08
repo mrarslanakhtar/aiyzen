@@ -342,6 +342,47 @@ def write_analysis(vault, target, d):
     return items
 
 
+def write_vault_setup(vault):
+    body = """---
+type: setup
+tags: [setup, troubleshooting]
+---
+
+# Vault Setup
+
+This note is regenerated every sync so the vault and MCP setup is never lost.
+
+## Location
+
+The vault lives in WSL inside the engagement, for example `~/rapyd/vault`. The shared engine vault is `~/.aiyzen/vault`.
+
+## MCP
+
+`obsidian-mcp` must run as `serve --vault id=path`, one pair per vault, maximum ten. A bare `obsidian-mcp` command exposes no tools.
+
+## Required
+
+Every vault needs a `.obsidian` directory. The installer and sync create it.
+
+## Verify
+
+```bash
+obsidian-mcp doctor --vault main=$HOME/.aiyzen/vault
+```
+
+## Failures and fixes
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| no obsidian tools | command lacks serve --vault | write the full command, restart OpenCode |
+| VAULT_NOT_INITIALIZED | no .obsidian directory | create .obsidian, or open once in Obsidian |
+| vault in Windows Documents | old default path | use the WSL per-engagement path |
+| edits not persisting | vault on /mnt/c or read only | move into WSL |
+
+Full page: `docs/OBSIDIAN.md` in the AIYZEN repo.
+"""
+    write(os.path.join(vault, "Vault Setup.md"), body)
+
 def write_parts_and_skills(vault, skills_dir):
     if not os.path.isdir(skills_dir):
         return
@@ -391,6 +432,7 @@ def write_hub(vault, targets):
         "# Work Hub", "",
         "One map of content for the whole engagement. Everything links from here.",
         "",
+        "[[Vault Setup]] covers vault location, MCP and troubleshooting.", "",
         "## Parts",
         "",
         "[[Parts/00 - Parts|Parts]] and the six lifecycle parts:",
@@ -496,6 +538,7 @@ def main():
 
     targets_dir = os.path.join(vault, "Targets")
     targets = [x for x in os.listdir(targets_dir) if os.path.isdir(os.path.join(targets_dir, x))] if os.path.isdir(targets_dir) else []
+    write_vault_setup(vault)
     write_hub(vault, targets)
     write_graph_config(vault)
 
