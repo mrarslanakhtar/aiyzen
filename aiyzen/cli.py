@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -112,6 +113,49 @@ def cmd_skills(args):
     for path in skills:
         print(path.parent.name)
     print(f"total={len(skills)}")
+    return 0
+
+
+def cmd_fetch_scope(args):
+    base = str(config.resolve_base(args.target, args.base))
+    tdir = config.target_dir(args.target, base)
+    scope_json = tdir / "state" / "scope.json"
+    scope_md = tdir / "scope.md"
+    # back up any existing scope so the fetch is recoverable
+    for p in (scope_json, scope_md):
+        if p.exists():
+            shutil.copy2(p, p.with_suffix(p.suffix + ".bak"))
+    script = config.home() / "scripts" / "bugcrowd_fetch.py"
+    if not script.exists():
+        script = Path(__file__).resolve().parent.parent / "scripts" / "bugcrowd_fetch.py"
+    cmd = [sys.executable, str(script), "--out", str(scope_json), "--md", str(scope_md)]
+    if args.bugcrowd:
+        cmd += ["--code", args.bugcrowd]
+    elif args.name:
+        cmd += ["--name", args.name]
+    elif args.id:
+        cmd += ["--id", args.id]
+    else:
+        print("provide --bugcrowd <code>, --name or --id", file=sys.stderr)
+        return 2
+    rc = subprocess.run(cmd).returncode
+    if rc != 0:
+        return rc
+    # Keep campaign.json's scope snapshot in sync, because status and the
+    # phase prompts read the snapshot, not the live scope.json. Without this
+    # the campaign would keep reporting and prompting the old scope.
+    camp = tdir / "state" / "campaign.json"
+    if camp.exists() and scope_json.exists():
+        try:
+            camp_data = json.loads(camp.read_text(encoding="utf-8"))
+            camp_data["scope"] = json.loads(scope_json.read_text(encoding="utf-8"))
+            camp_data["updated"] = __import__("datetime").datetime.now(
+                __import__("datetime").timezone.utc).isoformat(timespec="seconds")
+            camp.write_text(json.dumps(camp_data, indent=2, sort_keys=True) + "\n",
+                            encoding="utf-8")
+            print("synced campaign.json scope snapshot")
+        except (json.JSONDecodeError, OSError) as exc:
+            print(f"warning: could not sync campaign.json scope: {exc}", file=sys.stderr)
     return 0
 
 
@@ -228,6 +272,13 @@ def build_parser():
     p.add_argument("--vault")
     p.add_argument("--date")
     p.set_defaults(func=cmd_obsidian)
+
+    p = sub.add_parser("fetch-scope", help="fetch Bugcrowd scope + brief via the Hacker API (needs BUGCROWD_API_TOKEN)")
+    p.add_argument("--target", required=True)
+    p.add_argument("--bugcrowd", help="engagement code (e.g. optus-mbb-og)")
+    p.add_argument("--name", help="engagement name substring")
+    p.add_argument("--id", help="engagement uuid")
+    p.set_defaults(func=cmd_fetch_scope)
 
     p = sub.add_parser("doctor", help="check the environment")
     p.set_defaults(func=cmd_doctor)

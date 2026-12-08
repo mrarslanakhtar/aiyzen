@@ -86,6 +86,15 @@ Create a scope file:
 - self-xss
 ```
 
+Or, for a Bugcrowd program, fetch the live scope and brief straight from the Hacker API instead of writing a scope file by hand (needs `BUGCROWD_API_TOKEN`, the token from https://bugcrowd.com/settings/api_credentials):
+
+```bash
+aiyzen fetch-scope --target acme --bugcrowd <engagement-code>
+# e.g. aiyzen fetch-scope --target optus --bugcrowd optus-mbb-og
+```
+
+This writes `state/scope.json` and `scope.md` (backing up any existing ones) and keeps the campaign's scope snapshot in sync. List your engagements with `python3 scripts/bugcrowd_fetch.py --list`.
+
 Then run:
 
 ```bash
