@@ -6,7 +6,7 @@ AIYZEN ships as a CLI. Install it once, then drive the whole engine with `aiyzen
 
 The repository ships **121 skills** with one clear entry point for each part of the work:
 
-- **33 engine skills** for scope, campaign control, recon, surface mining, identity, chaining, independent advice, hostile review, audit, memory, evidence and reporting.
+- **39 engine skills** organized into six lifecycle parts: recon, test, escalation, verification, report and triager-audit. See `PARTS.md`.
 - **88 vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and [recon-skills](https://github.com/uphiago/recon-skills), and hardened for exhaustive testing. They cover 76 vulnerability classes, 11 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
 - **Two report standards**, HackerOne and Bugcrowd, built around a fixed Summary and Impact backbone.
 
@@ -26,6 +26,7 @@ Start here: [Quick start](#quick-start) Â· [Campaign loop](#the-campaign-loop) Â
 - **Reports are written for the people who decide.** Summary and Impact keep one order: a C-level explanation, a technical explanation, then a navigable remainder. The pattern inside that order changes with the finding. The voice stays neutral and evidence-led.
 - **The agent drafts. The operator files.** No report, email, message, comment or link is sent by the harness. Every skill stops at READY_FOR_OPERATOR_REVIEW and hands the package to the operator.
 - **Nothing is lost between sessions.** Campaign state remains authoritative in `~/recon`, and a readable mirror is written to Obsidian so a new session or a different operator can continue.
+- **Impact over count.** The engine hunts for a few reproducible Critical and High findings with huge proven impact (fund loss, PII leak, auth bypass, gated data leak, production tampering, privilege escalation), not many questionable Lows and Mediums. `impact-first` is a standing bias, and `reality_check.py` flags a set with no high-impact finding.
 - **There is one clear skill per job.** No duplicate choices, no overlapping owners, no guessing which skill to load.
 
 ## Architecture

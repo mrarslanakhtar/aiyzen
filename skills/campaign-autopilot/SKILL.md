@@ -12,6 +12,10 @@ platforms: [linux]
 ## MISSION
 Run the whole engagement as one controlled loop instead of a sequence of unconnected prompts. The controller owns phase order, round count, budget, checkpoints, audit cadence and resume. Skills own their tests. The operator owns filing and external communication.
 
+## IMPACT FIRST
+
+Hunt for huge meaningful impact, not bug counts. One reproducible Critical or High with a clear risk story beats ten questionable Mediums. The impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Each must be proven, not inferred. See `impact-first`.
+
 ## IRON RULES
 1. **Scope first.** No phase starts without `state/scope.json` and a passing scope check.
 2. **One phase at a time.** Each phase produces artifacts before the next begins.

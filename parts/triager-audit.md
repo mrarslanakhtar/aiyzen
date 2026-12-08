@@ -1,6 +1,6 @@
 # 06 - TRIAGER-AUDIT
 
-9 skills.
+10 skills.
 
 | Skill | Purpose |
 |---|---|
@@ -8,6 +8,7 @@
 | `campaign-autopilot` | End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, chain, audit, ad |
 | `expansion-loop` | Aggressive campaign orchestrator that refuses surface-level testing: breadth x depth frontier state machine, 21-cell per |
 | `hostile-triager` | Final hostile gate before a draft is delivered. Reads only the report and its package, reproduces the proof in a clean s |
+| `impact-first` | Quality over quantity doctrine for the whole engine. Prefer a few reproducible Critical and High findings with huge prov |
 | `mid-engagement-ir-detection` | Methodology for detecting client SOC patches, attacker activity, and security-state changes that occur DURING a red-team |
 | `obsidian-memory` | Durable campaign memory in an Obsidian vault. Mirrors target state into one overview note and one session note per day,  |
 | `state-log` | Shared state contract for every skill: one row per test, one row per finding, consistent fields, identity labels and evi |

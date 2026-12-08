@@ -21,6 +21,10 @@ The output is a ledger of attempts per finding, with the best reachable impact a
 - A chain is suspected but not yet built.
 - Before `chain-hunt`, `verification-gate`, or any report.
 
+## IMPACT FIRST
+
+Hunt for huge meaningful impact, not bug counts. One reproducible Critical or High with a clear risk story beats ten questionable Mediums. The impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Each must be proven, not inferred. See `impact-first`.
+
 ## IRON RULES
 
 1. **One row per attempt.** Every attempt records the premise, the test, the result, and the next question.

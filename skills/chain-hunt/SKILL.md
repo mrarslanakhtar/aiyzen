@@ -44,6 +44,10 @@ kill   = 1-5 measure of how close the chain is to total control, total data, or 
 
 Record every chain in `state/chains.jsonl` through `scripts/chain_log.py`.
 
+## IMPACT FIRST
+
+Hunt for huge meaningful impact, not bug counts. One reproducible Critical or High with a clear risk story beats ten questionable Mediums. The impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Each must be proven, not inferred. See `impact-first`.
+
 ## IRON RULES
 
 1. **Co-location is not dependency.** Two findings on one host are separate until an output is reused.

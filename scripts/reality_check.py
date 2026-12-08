@@ -47,6 +47,18 @@ def main():
     adir = os.path.join(d, "state", "advisor")
     advisor_files = sorted(os.listdir(adir)) if os.path.isdir(adir) else []
 
+    import re as _re
+    MEANINGFUL = _re.compile(r"fund|payment|financial|pii|personal|auth|bypass|takeover|\bato\b|gated|private|data|tamper|integrity|privilege|escal|admin|rce|account", _re.I)
+    HIGH_SEV = {"critical", "high", "p1", "p2", "sev1", "sev2"}
+
+    def is_high_impact(f):
+        sev = str(f.get("severity", "")).lower()
+        text = " ".join(str(f.get(k, "")) for k in ("impact", "title", "summary", "description", "class"))
+        return sev in HIGH_SEV or bool(MEANINGFUL.search(text))
+
+    high_impact = [f for f in confirmed if is_high_impact(f)]
+    low_medium = [f for f in confirmed if not is_high_impact(f)]
+
     flags = []
     for f in confirmed:
         if not f.get("evidence"):
@@ -66,10 +78,20 @@ def main():
         flags.append("counter-hypothesis coverage is weak")
     if confirmed_chains and len(challenges) == 0:
         flags.append("confirmed chain with no disconfirming test")
+    if confirmed and not high_impact:
+        flags.append("no high-impact finding: quantity is not quality, hunt for fund loss, PII, auth bypass, gated data, tamper or privilege escalation")
+    if len(low_medium) >= 3 and len(high_impact) <= len(low_medium):
+        flags.append("too many low and medium findings against few high impact: prefer fewer proven high and critical findings")
+    for f in high_impact:
+        if str(f.get("proof", f.get("proof_level", ""))).lower() in ("inferred", "assumed", "hypothetical"):
+            flags.append(f"high-impact finding is {f.get('proof') or f.get('proof_level')}, not proven: {f.get('id','?')}")
 
     result = {
         "target": args.target,
         "confirmed_findings": len(confirmed),
+        "high_impact_findings": len(high_impact),
+        "low_medium_findings": len(low_medium),
+        "impact_first": bool(confirmed) and len(high_impact) > 0,
         "confirmed_chains": len(confirmed_chains),
         "dead_findings": len(dead),
         "challenges": len(challenges),
@@ -81,7 +103,7 @@ def main():
     if args.json:
         print(json.dumps(result, indent=2, sort_keys=True))
     else:
-        print(f"agreement_risk={result['agreement_risk']} reality_due={result['reality_due']}")
+        print(f"agreement_risk={result['agreement_risk']} reality_due={result['reality_due']} high_impact={result['high_impact_findings']} low_medium={result['low_medium_findings']}")
         for f in flags:
             print(f"- {f}")
     return 0

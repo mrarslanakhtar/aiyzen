@@ -12,6 +12,10 @@ platforms: [linux]
 ## MISSION
 Turn validated findings into submission-ready reports that a triager can verify in one pass and a decision maker can fund without a second meeting. The director does not invent findings; it selects the platform standard, enforces the backbone, and refuses to package a report that fails the gates.
 
+## IMPACT FIRST
+
+Hunt for huge meaningful impact, not bug counts. One reproducible Critical or High with a clear risk story beats ten questionable Mediums. The impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Each must be proven, not inferred. See `impact-first`.
+
 ## IRON RULES
 1. **One report per root cause.** Two fixes means two reports with a cross-reference.
 2. **Summary and Impact are written first and revised last.** Every other section supports them.

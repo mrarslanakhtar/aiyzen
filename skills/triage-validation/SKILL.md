@@ -12,6 +12,10 @@ aiyzen: imported
 ---
 
 <!-- aiyzen-exhaustion-overlay:start -->
+## IMPACT FIRST
+
+Hunt for huge meaningful impact, not bug counts. One reproducible Critical or High with a clear risk story beats ten questionable Mediums. The impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Each must be proven, not inferred. See `impact-first`.
+
 ## AIYZEN EXHAUSTION OVERLAY (precedence: this section wins)
 
 **Upstream:** `elementalsouls/Claude-BugHunter` · **AIYZEN wrapper:** aggressive exhaustion edition · **Change notice:** an overlay was added; the upstream body below is preserved.

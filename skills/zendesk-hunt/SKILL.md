@@ -65,6 +65,10 @@ The skill tests those conditions in order and treats three failure modes as repo
 
 When no public program exists, the finding is prepared for email to the support address, the Zendesk mail address, security contacts and named staff. The operator sends and records the outcome.
 
+## IMPACT FIRST
+
+Hunt for huge meaningful impact, not bug counts. One reproducible Critical or High with a clear risk story beats ten questionable Mediums. The impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Each must be proven, not inferred. See `impact-first`.
+
 ## IRON RULES
 
 1. **Prove identity carry, not registration.** A signup that never reaches the portal is not the finding.

@@ -23,6 +23,10 @@ The output is a complete advisory plus its evidence package.
 - The finding has a real ticket count, real data classes and, where possible, a lockout.
 - Before filing.
 
+## IMPACT FIRST
+
+Hunt for huge meaningful impact, not bug counts. One reproducible Critical or High with a clear risk story beats ten questionable Mediums. The impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Each must be proven, not inferred. See `impact-first`.
+
 ## IRON RULES
 
 1. **Pre-existing data only.** A ticket the registrant created and read back is a mechanism, not a finding.

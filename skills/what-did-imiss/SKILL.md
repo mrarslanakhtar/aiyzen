@@ -37,6 +37,10 @@ Every audit also answers:
 
 If not, list each unproven node or edge as a defect, assign it to the tester skill, and loop back. A report with an inferred edge in its headline is not proven.
 
+## IMPACT FIRST
+
+Hunt for huge meaningful impact, not bug counts. One reproducible Critical or High with a clear risk story beats ten questionable Mediums. The impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Each must be proven, not inferred. See `impact-first`.
+
 ## IRON RULES
 1. Read the state files before reading any prose report.
 2. Cite file and row for every claim (`state/gaps.tsv:14`, `mine/proof.tsv:203`).
