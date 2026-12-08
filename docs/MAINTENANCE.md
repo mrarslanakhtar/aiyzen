@@ -58,7 +58,7 @@ Do not hand-edit an imported `SKILL.md` body. Change the overlay template or the
 
 ## Advisor and hostile gates
 
-`deep_check.py` decides when an independent advisor pass is due. `advisor-consult` runs it as a subagent with a factual snapshot. `hostile-triager` is the final zero-context reproduction gate. Both feed anchored defects back to the owning skill.
+`deep_check.py` decides when an independent advisor pass is due. `advisor-consult` runs it as a subagent with a factual snapshot. The hostile gate is the `hostile-triager` orchestrator, backed by `sandbox-triager-mock-run` (isolated reproduction engine) and `hostile-triager-mock` (judgment persona). Both feed anchored defects back to the owning skill.
 
 ## Attack chains
 

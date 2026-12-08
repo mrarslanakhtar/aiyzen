@@ -237,7 +237,7 @@ Before handoff, run the final gate:
 python3 ~/.aiyzen/scripts/hostile_gate.py   --report REPORT.md --package dist/example-idor-001   --json-out audit/hostile.json
 ```
 
-`hostile-triager` then reads only the report and package, copies them to a clean sandbox, reproduces every step literally, runs the negative control and attacks the Summary, Impact, evidence, scope, duplicate and severity. PASS or PASS WITH NOTES goes forward. FAIL routes each P0/P1 defect to its owning skill, then returns to the gate.
+`hostile-triager` orchestrates the hostile triage pair. `sandbox-triager-mock-run` copies the report and package to a clean sandbox, reproduces every step literally twice, runs the negative control and emits the evidence bundle. `hostile-triager-mock` then answers the hard-question battery from that bundle and attacks the Summary, Impact, evidence, scope, duplicate and severity. PASS or PASS WITH NOTES goes forward. FAIL routes each P0/P1 defect to its owning skill, then returns to the gate.
 
 ## 9. Operator handoff
 

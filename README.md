@@ -145,7 +145,9 @@ Every audit writes `audit/round-N.md`, `audit/round-N.json` and `audit/followups
 | `chain-hunt` | verified compound paths and chain scoring |
 | `expansion-loop` | 21-cell matrix, priority scoring, forced pivots |
 | `advisor-consult` | independent checkpoint challenge and total-kill review |
-| `hostile-triager` | final hostile gate and sandbox reproduction |
+| `hostile-triager` | final hostile gate and orchestrator of the triage pair |
+| `sandbox-triager-mock-run` | isolated sandbox reproduction engine and evidence bundle |
+| `hostile-triager-mock` | hostile mock-triager judgment persona and hard-question battery |
 | `what-did-imiss` | per-round and final adversarial audit |
 | `evidence-pack` | capture, redact, hash, clean-sandbox package |
 | `report-director` | route, enforce backbone, lint, package |
@@ -271,7 +273,7 @@ SHA256SUMS.txt
 
 `report_pack.py pack` builds the bundle and hashes every file. `report_pack.py lint` runs the platform checker. A report is ready for operator review when the claim fits one sentence, every claim has a level and an artifact, the package reproduces in a clean sandbox, severity has a vector and a floor, the nearest duplicate is addressed, and the linter passes.
 
-**Hostile gate.** Before handoff, `hostile-triager` receives only the report and package. It reproduces the proof in a clean sandbox, attacks every claim, and returns PASS or a defect list with an owning skill. A failed gate loops back, then returns to the gate before delivery.
+**Hostile gate.** Before handoff, `hostile-triager` orchestrates the hostile triage pair: `sandbox-triager-mock-run` builds a clean isolated sandbox and produces the evidence bundle by running the reproduction twice with the negative control, then `hostile-triager-mock` answers the hard-question battery in a skeptical first-person voice and returns the two headline verdicts (accept as valid, reproduce exactly) plus PASS or a defect list with an owning skill. A failed gate loops back, then returns to the gate before delivery.
 
 **Compound impact.** When two or more findings combine, `chain-hunt` records the ordered nodes and the verified transition. The report shows standalone impact first, then the confirmed compound path, and labels any inferred step separately.
 
