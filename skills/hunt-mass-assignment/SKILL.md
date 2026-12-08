@@ -1,5 +1,6 @@
 ---
 name: hunt-mass-assignment
+part: test
 description: Hunt mass assignment via sensitive field injection and ORM framework exploitation.
 author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: MIT

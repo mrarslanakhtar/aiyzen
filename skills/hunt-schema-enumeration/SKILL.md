@@ -1,5 +1,6 @@
 ---
 name: hunt-schema-enumeration
+part: test
 description: "Enumerate hidden tables, fields, and endpoints via API error hints. Agnostic across PostgREST, Zod, FastAPI, GraphQL, and REST."
 author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: MIT

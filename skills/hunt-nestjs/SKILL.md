@@ -1,5 +1,6 @@
 ---
 name: hunt-nestjs
+part: test
 description: "Hunt NestJS-specific vulnerabilities: guard bypass, decorator gaps, and microservice auth drift."
 author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: MIT

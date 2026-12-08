@@ -1,5 +1,6 @@
 ---
 name: hunt-xs-leak
+part: test
 description: "Hunt cross-site leaks (XS-Leaks) that infer another user's state without reading the response. Covers frame counting, onload timing, cache probing, error events, redirect and CORP/COEP gaps, with a controlled attacker origin and a negative control. 中文触发词：XS-Leak、跨站泄露、侧信道、帧计数、缓存探测"
 author: Muhammad Arslan Akhtar
 license: MIT

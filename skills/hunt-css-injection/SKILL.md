@@ -1,5 +1,6 @@
 ---
 name: hunt-css-injection
+part: test
 description: "Hunt CSS injection where HTML is injectable but scripts are blocked. Extracts tokens and sensitive attributes character by character with attribute selectors, @import, :has and background requests to an OOB listener. 中文触发词：CSS注入、样式注入、属性选择器、令牌泄露"
 author: Muhammad Arslan Akhtar
 license: MIT

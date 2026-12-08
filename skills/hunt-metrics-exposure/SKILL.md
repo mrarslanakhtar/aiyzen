@@ -1,5 +1,6 @@
 ---
 name: hunt-metrics-exposure
+part: recon
 description: "Hunt public /metrics, /health, and actuator endpoints leaking AI usage, DB pools, and operational intelligence."
 author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: MIT

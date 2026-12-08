@@ -1,5 +1,6 @@
 ---
 name: asset-harvest
+part: recon
 description: "Aggressive whole-estate asset acquisition, not the apex: CT logs, crt.sh, CertSpotter, OTX, ASN/CIDR, DNS brute, permutations, certificate SANs, PTR, vhosts, JS-derived hosts, OSINT and breach-derived hostnames. 18 tools, source-parity ledger, recursive to 4+ labels. Use at the start of every engagement and again after every new host is found. 中文触发词：子域名枚举、资产收集、CT日志、ASN、攻击面、递归枚举"
 author: Muhammad Arslan Akhtar
 license: MIT

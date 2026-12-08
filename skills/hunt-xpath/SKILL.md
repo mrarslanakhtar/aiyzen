@@ -1,5 +1,6 @@
 ---
 name: hunt-xpath
+part: test
 description: "Hunt XPath injection in XML-backed search, login, SOAP and query endpoints. Covers auth bypass, boolean and substring extraction, error-based leaks and blind enumeration, with parser-differential tests. 中文触发词：XPath注入、XML查询、布尔盲注、认证绕过"
 author: Muhammad Arslan Akhtar
 license: MIT

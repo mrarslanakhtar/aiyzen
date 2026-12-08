@@ -1,5 +1,6 @@
 ---
 name: identity-impersonation
+part: test
 description: "Aggressive identity-trust abuse across helpdesk, SSO, email, invite, OAuth, session, MFA and brand surfaces: Ticket Trick, unverified signup, identity attachment, domain trust, alias confusion, reset rerouting, dangling CNAME, spoof proof, token replay and tenant confusion. 93-report corpus, 13 playbooks, privilege-delta matrix. 中文触发词：身份冒用、工单泄露、Ticket Trick、SSO绕过、邮箱伪造、仿冒域名、品牌保护"
 author: Muhammad Arslan Akhtar
 license: MIT

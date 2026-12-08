@@ -1,5 +1,6 @@
 ---
 name: hunt-hpp
+part: test
 description: "Hunt HTTP parameter pollution across query, body, headers and path. Tests duplicate keys, array syntax, bracket notation, separators and encoding to find parser disagreement, WAF bypass, auth or price manipulation, and cache-key confusion. 中文触发词：参数污染、HPP、重复参数、解析差异"
 author: Muhammad Arslan Akhtar
 license: MIT

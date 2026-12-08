@@ -1,5 +1,6 @@
 ---
 name: hunt-idor
+part: test
 description: Hunting skill for idor vulnerabilities. Built from 26 public bug bounty reports. Use when hunting idor on any target.
 sources: github, hackerone_public
 report_count: 39

@@ -1,5 +1,6 @@
 ---
 name: hunt-client-desync
+part: test
 description: "Hunt client-side desync (CSD) where a browser reuses a connection after a request the server parses differently. Covers CL.0, TE.CL, pause-based and HTTP/2 variants, and turns a desync into cache poisoning or credential capture. 中文触发词：客户端不同步、CSD、CL.0、请求走私、浏览器"
 author: Muhammad Arslan Akhtar
 license: MIT

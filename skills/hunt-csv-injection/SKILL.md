@@ -1,5 +1,6 @@
 ---
 name: hunt-csv-injection
+part: test
 description: "Hunt spreadsheet formula injection in CSV, XLSX and PDF exports. Tests =, +, -, @, tab and CR prefixes, HYPERLINK and DDE payloads, then proves execution or data exfiltration in the exported file. 中文触发词：CSV注入、公式注入、表格导出、Excel"
 author: Muhammad Arslan Akhtar
 license: MIT

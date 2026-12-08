@@ -1,5 +1,6 @@
 ---
 name: url-normalization
+part: recon
 description: "Aggressive URL canonicalization and parameter-surface mapping at every recursion round: role split, socket preservation, parameter typing, path templating, injectable-parameter queue, duplicate-budget accounting and growth ledgers. 4 tools. Use before any fuzzing, parameter discovery or reporting, and after every harvest pass. 中文触发词：URL去重、去参、URL规范化、参数替换、覆盖率"
 author: Muhammad Arslan Akhtar
 license: MIT

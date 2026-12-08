@@ -1,5 +1,6 @@
 ---
 name: expansion-loop
+part: triager-audit
 description: "Aggressive campaign orchestrator that refuses surface-level testing: breadth x depth frontier state machine, 21-cell per-host matrix, mandatory vertical (anon-user-admin-tenant) and horizontal (A->B, tenant A->B) passes, priority scoring, forced pivots and re-entry triggers. Growth below 1% mutates the frontier instead of ending the hunt. 中文触发词：递归测试、深度测试、横向纵向、覆盖率、不停止、漏洞链"
 author: Muhammad Arslan Akhtar
 license: MIT

@@ -1,5 +1,6 @@
 ---
 name: hunt-crlf
+part: test
 description: "Hunt CRLF injection and HTTP response splitting in redirects, headers, filenames, cookies and email fields. Tests raw, double-encoded and unicode newline variants, then proves a new header, cookie or response body with a negative control. 中文触发词：CRLF、响应拆分、头部注入、换行注入"
 author: Muhammad Arslan Akhtar
 license: MIT

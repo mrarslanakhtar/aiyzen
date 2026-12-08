@@ -1,5 +1,6 @@
 ---
 name: hackerone-report
+part: report
 description: "Write, rewrite, audit and package HackerOne reports to a neutral, decision-maker grade standard. Enforces the C-level, technical, remainder Summary and Impact backbone, humanized prose with no emojis or em dashes, evidence and reproduction discipline, title and severity rules, duplicate differentiation, and a self-contained package. Use for any HackerOne submission, report rewrite, severity justification, or pre-submission audit. 中文触发词：HackerOne报告、漏洞报告、报告模板、严重性、复现、报告审计"
 author: Muhammad Arslan Akhtar
 license: MIT

@@ -1,5 +1,6 @@
 ---
 name: hunt-prototype-pollution
+part: test
 description: Hunt client-side and server-side prototype pollution for XSS, auth bypass, and RCE.
 author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: MIT

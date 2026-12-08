@@ -1,5 +1,6 @@
 ---
 name: hostile-triager
+part: triager-audit
 description: "Final hostile gate before a draft is delivered. Reads only the report and its package, reproduces the proof in a clean sandbox with no author context, attacks every claim, score, path and sentence, and returns PASS or a defect list with an owning skill. A failed gate loops back to the owner and returns to this gate before delivery. Use after report-director and before READY_FOR_OPERATOR_REVIEW. 中文触发词：敌对评审、最终门槛、沙箱复现、质量闸门、挑战报告、hostile review"
 author: Muhammad Arslan Akhtar
 license: MIT

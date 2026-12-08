@@ -1,5 +1,6 @@
 ---
 name: evidence-pack
+part: verification
 description: "Capture, redact and package evidence for a finding: request and response pairs, screenshots, HAR, logs, hashes, chain of custody, and a self-contained zip that reproduces without the author's machine. Use before report-director and before any submission. 中文触发词：证据、截图、HAR、打包、脱敏、复现、哈希"
 author: Muhammad Arslan Akhtar
 license: MIT

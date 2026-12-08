@@ -1,5 +1,6 @@
 ---
 name: hunt-wordpress
+part: test
 description: Use when an authorized target exposes WordPress core, plugin, theme, REST, or XML-RPC behavior.
 author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: MIT

@@ -1,5 +1,6 @@
 ---
 name: hunt-cache-deception
+part: test
 description: "Hunt web cache deception where a private authenticated response is cached under a static-looking path and served to an unauthenticated user. Tests path confusion, encoded slashes, suffix tricks and cache rules, then confirms with a second identity. 中文触发词：缓存欺骗、Web Cache Deception、路径混淆、私有缓存"
 author: Muhammad Arslan Akhtar
 license: MIT

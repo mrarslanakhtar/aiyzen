@@ -1,0 +1,31 @@
+# AIYZEN skill parts
+
+Six lifecycle parts. Each skill carries a `part:` field.
+
+- **01 - RECON** (17): parts/recon.md
+- **02 - TEST** (88): parts/test.md
+- **03 - ESCALATION** (3): parts/escalation.md
+- **04 - VERIFICATION** (5): parts/verification.md
+- **05 - REPORT** (5): parts/report.md
+- **06 - TRIAGER-AUDIT** (9): parts/triager-audit.md
+
+## Assignment
+
+### 01 - RECON
+`asset-harvest`, `bb-local-toolkit`, `host-coverage`, `hunt-metrics-exposure`, `hunt-shadow-api`, `info-disclosure`, `js-deobfuscation`, `js-endpoint-mining`, `osint-footprint`, `recon-ledger`, `recon-scope-triage`, `redteam-mindset`, `regression-hunting`, `scope-policy`, `supply-chain-attack-recon`, `url-js-harvest`, `url-normalization`
+
+### 02 - TEST
+`401-403-bypass`, `apk-redteam-pipeline`, `cloud-iam-deep`, `enterprise-vpn-attack`, `hunt-api-misconfig`, `hunt-aspnet`, `hunt-ato`, `hunt-auth-bypass`, `hunt-brute-force`, `hunt-business-logic`, `hunt-cache-deception`, `hunt-cache-poison`, `hunt-captcha-bypass`, `hunt-cicd`, `hunt-clickjacking`, `hunt-client-desync`, `hunt-cloud-misconfig`, `hunt-cors`, `hunt-crlf`, `hunt-csrf`, `hunt-css-injection`, `hunt-csv-injection`, `hunt-deserialization`, `hunt-dom`, `hunt-email-injection`, `hunt-exceptional-conditions`, `hunt-file-upload`, `hunt-fintech-graphql`, `hunt-firebase`, `hunt-forgot-password`, `hunt-graphql`, `hunt-grpc`, `hunt-host-header`, `hunt-hpp`, `hunt-html-injection`, `hunt-http-smuggling`, `hunt-idor`, `hunt-jwt-crypto`, `hunt-k8s`, `hunt-laravel`, `hunt-ldap`, `hunt-lfi`, `hunt-llm-ai`, `hunt-mass-assignment`, `hunt-mcp-security`, `hunt-mfa-bypass`, `hunt-nestjs`, `hunt-nextjs`, `hunt-nodejs`, `hunt-nosqli`, `hunt-ntlm-info`, `hunt-oauth`, `hunt-open-redirect`, `hunt-prototype-pollution`, `hunt-race-condition`, `hunt-rag-vector`, `hunt-rce`, `hunt-saml`, `hunt-schema-enumeration`, `hunt-session`, `hunt-sharepoint`, `hunt-springboot`, `hunt-sqli`, `hunt-ssrf`, `hunt-ssti`, `hunt-subdomain`, `hunt-supabase`, `hunt-tls-network`, `hunt-webhook`, `hunt-websocket`, `hunt-wordpress`, `hunt-write-gap`, `hunt-xpath`, `hunt-xs-leak`, `hunt-xss`, `hunt-xxe`, `identity-impersonation`, `ios-redteam-pipeline`, `m365-entra-attack`, `meme-coin-audit`, `okta-attack`, `password-spray-methodology`, `security-arsenal`, `test-matrix`, `vmware-vcenter-attack`, `web3-audit`, `wp-plugin-cve-hunt`, `zendesk-hunt`
+
+### 03 - ESCALATION
+`chain-hunt`, `escalation-attempts`, `phpinfo-to-rce`
+
+### 04 - VERIFICATION
+`evidence-hygiene`, `evidence-pack`, `exploit-completion`, `triage-validation`, `verification-gate`
+
+### 05 - REPORT
+`bugcrowd-report`, `hackerone-report`, `redteam-report-template`, `report-director`, `zendesk-report`
+
+### 06 - TRIAGER-AUDIT
+`advisor-consult`, `campaign-autopilot`, `expansion-loop`, `hostile-triager`, `mid-engagement-ir-detection`, `obsidian-memory`, `state-log`, `triage-audit`, `what-did-imiss`
+

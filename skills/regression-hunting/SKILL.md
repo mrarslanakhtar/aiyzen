@@ -1,5 +1,6 @@
 ---
 name: regression-hunting
+part: recon
 description: Use when re-testing a target you've hunted before, on a retainer/continuous-scope program, or any time the question is "what changed since last time?" rather than "what's here?". Diff-based hunting against the deterministic `cbh diff` engine — surfaces new assets, new ranked endpoints, tech-stack drift, status-code flips, and newly flagged secrets since the last recon snapshot, so re-runs find fresh surface instead of re-reading surface already cleared.
 sources: community
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (aiyzen overlay)

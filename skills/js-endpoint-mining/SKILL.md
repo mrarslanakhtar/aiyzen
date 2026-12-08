@@ -1,5 +1,6 @@
 ---
 name: js-endpoint-mining
+part: recon
 description: "Aggressive recursive mining of every JS bundle on every host: endpoints, route strings, parameters, GraphQL operations, websocket and cloud URLs, source maps, secrets with live verification, exposed .git and APKs. 14 tools. Mine, prove, then recurse into each discovered API root. Use when bundles exist and hidden APIs, admin routes or hardcoded credentials must be reached. 中文触发词：JS分析、接口挖掘、隐藏API、密钥泄露、源码泄露、.git"
 author: Muhammad Arslan Akhtar
 license: MIT

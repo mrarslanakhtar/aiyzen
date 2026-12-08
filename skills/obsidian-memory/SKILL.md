@@ -1,5 +1,6 @@
 ---
 name: obsidian-memory
+part: triager-audit
 description: "Durable campaign memory in an Obsidian vault. Mirrors target state into one overview note and one session note per day, so context survives session resets, compaction and handoffs. Machine state stays in ~/recon; Obsidian is the readable mirror. 中文触发词：笔记、记忆、上下文、Obsidian、会话、交接"
 author: Muhammad Arslan Akhtar
 license: MIT

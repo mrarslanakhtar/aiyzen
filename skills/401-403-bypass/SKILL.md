@@ -1,5 +1,6 @@
 ---
 name: 401-403-bypass
+part: test
 description: Use when protected HTTP routes return 401 or 403.
 author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: MIT

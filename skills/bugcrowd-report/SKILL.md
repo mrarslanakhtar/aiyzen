@@ -1,5 +1,6 @@
 ---
 name: bugcrowd-report
+part: report
 description: "Write, rewrite, audit and package Bugcrowd submissions to a neutral, decision-maker grade standard. Enforces the C-level, technical, remainder Summary and Impact backbone, VRT selection and P1 to P5 severity rationale, humanized prose with no emojis or em dashes, evidence and reproduction discipline, OOS and duplicate pre-emption, and a self-contained package. 中文触发词：Bugcrowd报告、VRT、P级、报告模板、严重性、复现、报告审计"
 author: Muhammad Arslan Akhtar
 license: MIT

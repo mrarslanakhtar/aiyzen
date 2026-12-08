@@ -1,5 +1,6 @@
 ---
 name: phpinfo-to-rce
+part: escalation
 description: Chain phpinfo to RCE via exec check when info.php exposed.
 author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: MIT

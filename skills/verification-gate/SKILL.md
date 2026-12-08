@@ -1,0 +1,85 @@
+---
+name: verification-gate
+description: "Formal proof gate before a finding is reported. Checks mechanism, reachability, security property violation, impact, prerequisites, evidence, falsification, duplicate and freshness, and returns PASS or a defect list with an owning skill. Use between triage-validation and report-director. 中文触发词：验证、证明、证据、门禁、verification"
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+part: verification
+---
+
+# verification-gate: prove it or send it back
+
+## MISSION
+
+Decide whether a finding is ready for the report. A finding passes only when every proof element is demonstrated, not assumed. A failed element names the skill that must fix it.
+
+The output is a gate result, PASS or a defect list.
+
+## WHEN TO USE
+
+- After `triage-validation` and after `escalation-attempts` / `chain-hunt`.
+- Before `report-director` or `hostile-triager`.
+
+## IRON RULES
+
+1. **Label every claim.** Observed, derived, inferred, hypothetical, unverified.
+2. **Proof is separate from confidence.** A high confidence guess is still a guess.
+3. **No silent upgrade.** Repetition and documentation do not upgrade evidence.
+4. **Every defect names an owner.** No defect without a skill to fix it.
+5. **One weak element fails the gate.**
+
+## DEPTH CONTRACT
+
+### Proof elements
+
+| Element | Question | Pass condition |
+|---|---|---|
+| Mechanism | What fails, exactly? | Reproduced or source-proven |
+| Reachability | Can the required actor reach the state? | Request or step shown |
+| Property | Which security property breaks? | Named and tied to the control |
+| Impact | What asset, privilege or tenant is affected? | Demonstrated, not assumed |
+| Prerequisites | What must the attacker have? | Classified, unprivileged when claimed |
+| Evidence | Request, response, timestamp, environment? | Reproducible from disk |
+| Falsification | Was the best refutation attempted? | Attempted and survived |
+| Duplicate | Same root cause elsewhere? | Checked against the finding set |
+| Freshness | Is the evidence current? | Re-checked at session start |
+
+### Gate result
+
+- `PASS`: all elements green.
+- `FAIL`: one or more defects.
+
+### Defect format
+
+```text
+element	severity	description	owner_skill	next_action
+```
+
+## GATES
+
+| Gate | Signal | Action |
+|---|---|---|
+| A | a claim is inferred or hypothetical | send to the owner skill to observe it |
+| B | impact is stated but not shown | send to `escalation-attempts` |
+| C | evidence is stale | re-run and refresh |
+| D | same root cause as another finding | merge, keep one |
+| E | all elements pass | PASS to report |
+
+## OUTPUT
+
+```text
+audit/verification_gate_<finding_id>.tsv
+audit/verification_gate_result.md
+```
+
+## HANDOFF
+
+- Fix mechanism or reachability -> the matching `hunt-*` skill.
+- Fix impact -> `escalation-attempts`.
+- Fix evidence -> `evidence-pack`.
+- Report -> `report-director`.
+
+## FILING RULE (hard)
+
+- The agent drafts. The operator files.
+- Never submit, send or publish. Stop at READY_FOR_OPERATOR_REVIEW.

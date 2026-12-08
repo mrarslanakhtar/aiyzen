@@ -1,5 +1,6 @@
 ---
 name: hunt-mcp-security
+part: test
 description: Hunt Model Context Protocol (MCP) vulnerabilities in AI-tool integration systems.
 author: Hiago Felipe (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: MIT

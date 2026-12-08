@@ -1,0 +1,171 @@
+---
+name: zendesk-report
+description: "Write a Zendesk identity-trust report in the advisory format proven on Handi Quilter, WAA and Gartenhaus. Enforces pre-existing data, the C-level to technical to consequence backbone, a findings table, the attack chain, a CVSS 10.0 justification with TOTP lockout, evidence tables and a reward band. Use after zendesk-hunt has confirmed a finding. 中文触发词：Zendesk报告、身份信任、CVSS、锁门、奖励"
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+part: report
+---
+
+# zendesk-report: the advisory format for identity-trust findings
+
+## MISSION
+
+Turn a confirmed Zendesk identity-trust finding into a decision-maker grade advisory. The report is built on one claim: an unverified identity was trusted, real pre-existing data was exposed, and the impact is proven end to end.
+
+This skill owns the report, not the testing. Testing is `zendesk-hunt`.
+
+The output is a complete advisory plus its evidence package.
+
+## WHEN TO USE
+
+- `zendesk-hunt` confirmed identity carry and exposed pre-existing tickets.
+- The finding has a real ticket count, real data classes and, where possible, a lockout.
+- Before filing.
+
+## IRON RULES
+
+1. **Pre-existing data only.** A ticket the registrant created and read back is a mechanism, not a finding.
+2. **One root cause, one report.** Alternate paths are sections, not separate reports.
+3. **Numbers in the first two sentences.** Ticket count, attachment count, identity count.
+4. **No overclaim.** If there is no lockout, do not write 10.0. If there is no admin, say customer scope.
+5. **Summary and Impact are the backbone.** C-level, technical, then a navigable remainder.
+6. **Every claim has evidence.** A request, a response, a screenshot, or a downloaded file.
+
+## DEPTH CONTRACT
+
+### Stage 1: gather
+
+- Pull the confirmed finding from `zendesk-hunt`: identity carry, pre-existing tickets, attachment counts, lockout result.
+- Load the evidence tree: screenshots, attachments, ticket text.
+
+### Stage 2: structure
+
+- Build the findings table F-01 to F-0n.
+- Build the attack chain phases A to F with an evidence column.
+- Build the identity table with My requests and CC'd counts.
+
+### Stage 3: write the backbone
+
+- Write Summary and Impact first, in the fixed order.
+- Add the at a glance metrics table and the consequence stack.
+
+### Stage 4: prove
+
+- Write the CVSS section and the TOTP lockout section.
+- Add the root cause and remediation.
+
+### Stage 5: package
+
+- Produce md, docx and pdf.
+- Reference evidence folders.
+- Hand to `hostile-triager`.
+
+## THE BACKBONE
+
+Summary and Impact are the two sections that decide the outcome. Both keep the same order.
+
+1. A C-level paragraph, 2 to 4 lines: who loses what, and the worst case.
+2. A technical paragraph: the missing control, where it fails, what executed, one or two numbers.
+3. A remainder that makes the chain navigable: bullets, numbers or a table from root cause to consequence.
+
+No emojis, no em dashes, no decorative symbols. Humanized wording. Verdict in the first two sentences. At least one number.
+
+## REPORT STRUCTURE
+
+Use this advisory skeleton. It is the format that paid on Handi Quilter, WAA and Gartenhaus.
+
+1. **Cover.** Reference, target, identity provider, support platform, classification, date, CVSS, VRT, reward.
+2. **Decision table.** Leadership decision and requested action.
+3. **Executive summary.** C-level, technical, the chain in plain terms, at a glance metrics, why the trust boundary is the problem.
+4. **Scope.** In scope, method, out of scope.
+5. **Findings overview.** Table of F-01 to F-0n with CVSS, severity and role. Combined chain vector.
+6. **Attack chain.** Table of phases A to F with an evidence column.
+7. **Steps to reproduce.** Numbered steps, with exact URLs and endpoints.
+8. **Evidence.** Identities table with My requests and CC'd counts, data classes, real subjects, sensitive attachments, screenshot index.
+9. **Impact.** C-level, technical, consequence stack, quantified exposure, who is exposed.
+10. **CVSS 10.0 justification.** Each metric explained.
+11. **TOTP lockout.** The confirmed 2FA flow and the permanence test.
+12. **Root cause.**
+13. **Remediation.**
+14. **Reward expectation.** Band and rationale.
+15. **Filing.** Operator only.
+
+## THE FINDINGS TABLE
+
+```text
+#	Finding	CVSS	Severity	Role
+F-01	Unverified signup entry	7.5	High	ENTRY POINT
+F-02	SSO identity carry	7.5	High	CHAIN
+F-03	Pre-existing tickets exposed	8.1	High	PRIMARY EXPOSURE
+F-04	Sister domain trusted	7.5	High	WIDENING
+F-05	Second factor lockout	9.3	Critical	PRIMARY CHAIN
+```
+
+## EVIDENCE DISCIPLINE
+
+- **Pre-existing data only.** A ticket the registrant created and read back proves the mechanism, not the finding. Show history that existed before signup.
+- **Counts.** Give the ticket and attachment counts per identity. Thirty plus is stronger than one.
+- **Data classes.** Names, addresses, invoices, CVs, logistics, photos, forwarded mail.
+- **Attachments.** Prove download with the session, and name one large file and its size.
+- **Sister company.** A related brand address that returns its own tickets widens the boundary.
+- **Screenshots.** Real captures, separated from attachments, referenced by folder.
+
+## CVSS 10.0 CONDITIONS
+
+Claim 10.0 only when all of these are shown.
+
+- `AV:N`, `AC:L`, `PR:N`, `UI:N`.
+- `S:C`, the identity service changes the support portal and a sister brand.
+- `C:H`, tickets and attachments readable.
+- `I:H`, the claimed identity can act on tickets.
+- `A:H`, the real holder is locked out by a second factor.
+
+Vector: `AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:A` with the lockout factors up to 10.0. VRT P1.
+
+If there is no lockout, keep the availability impact honest and consider 8.1 High, VRT P2.
+
+## TOTP IS ALWAYS CHECKED
+
+Zendesk MFA sits at `<support-host>/auth/v3/mfa/manage?locale=<lang>`, then `/auth/v3/mfa/setup`. It works even when the customer login is federated. Do not assume it is unavailable. Enrol an authenticator, log out, and show the challenge and the lockout.
+
+## REWARD FRAMING
+
+- Band for P1 data exposure plus lockout: EUR 5,000 to 7,000.
+- Anchor with volume, data classes, sister company and the lockout.
+- Walk away at 3,500. Floor 2,500.
+- State the number once, in the reward section, neutrally.
+
+## GATES
+
+| Gate | Signal | Action |
+|---|---|---|
+| A | only self-created tickets | send back to `zendesk-hunt` for pre-existing history |
+| B | no lockout tested | check `/auth/v3/mfa/manage` before claiming 10.0 |
+| C | agent panel not tested | record customer versus agent scope honestly |
+| D | summary has no number | add the ticket and attachment counts |
+| E | impact is generic | rewrite as root cause to consequence |
+| F | draft complete | hand to `hostile-triager` |
+
+## OUTPUT
+
+```text
+reports/<target>-SEC-<year>-<id>.md
+reports/<target>-SEC-<year>-<id>.docx
+reports/<target>-SEC-<year>-<id>.pdf
+evidence/screenshots/
+evidence/attachments/
+evidence/tickets/
+```
+
+## HANDOFF
+
+- Testing gaps -> `zendesk-hunt`.
+- Evidence packaging -> `evidence-pack`.
+- Final hostile read -> `hostile-triager`.
+- Platform fields -> `hackerone-report` or `bugcrowd-report`.
+
+## FILING RULE (hard)
+
+- The agent drafts. The operator files.
+- Never submit, send or publish. Stop at READY_FOR_OPERATOR_REVIEW.

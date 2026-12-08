@@ -1,5 +1,6 @@
 ---
 name: report-director
+part: report
 description: "Orchestrate the final report from validated findings: choose HackerOne or Bugcrowd, enforce the C-level, technical, remainder Summary and Impact backbone, route to the platform standard, run the evidence and duplicate checks, lint, and build a self-contained package. Use after triage-validation and before operator review. 中文触发词：报告总控、报告写作、Summary、Impact、打包、提交准备"
 author: Muhammad Arslan Akhtar
 license: MIT
