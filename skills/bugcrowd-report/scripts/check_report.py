@@ -449,12 +449,72 @@ class Linter:
     def check_cvss(self):
         vectors = CVSS_RE.findall(self.r.text)
         if not vectors:
-            self.warn("cvss", "no CVSS 3.1 vector found")
+            # P-level only is the house format; CVSS is optional.
             return
         for vec in vectors:
             score = self.cvss_score(vec)
             if f"{score:.1f}" not in self.r.text:
                 self.warn("cvss", f"vector {vec} computes {score:.1f}, not found in report")
+
+    # -- description and semantic validity --------------------------------
+
+    def check_description(self):
+        """Validate the submission description (DESCRIPTION_25K.md) if present."""
+        path = self.package / "DESCRIPTION_25K.md"
+        if not path.is_file():
+            self.warn("description", "DESCRIPTION_25K.md not found in package")
+            return
+        try:
+            text = path.read_text(encoding="utf-8")
+        except Exception as exc:
+            self.error("description", f"cannot read DESCRIPTION_25K.md: {exc}")
+            return
+        n = len(text)
+        if n > 25000:
+            self.error("description", f"{n} characters; the Bugcrowd limit is 25000")
+        elif n > 24800:
+            self.warn("description", f"{n} characters; close to the 25000 limit")
+        elif n < 3000:
+            self.warn("description", f"{n} characters; unusually short for a submission")
+        first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+        if first and not first.lower().startswith("# summary"):
+            self.warn("description", "should start at '# Summary'; the title and metadata are separate Bugcrowd fields")
+        if re.search(r"\*\*(Target|VRT|Severity):\*\*", text):
+            self.warn("description", "contains metadata lines; keep them in SUBMISSION.md, not the description")
+        for line in text.splitlines():
+            for token in BACKTICK_RE.findall(line):
+                if any(token.startswith(p) for p in ("logs/", "poc/", "audit/", "evidence/", "attachments/", "screenshots/", "repro/")):
+                    self.error("description", f"external path {token!r} in description; inline the value")
+        low = text.lower()
+        for phrase in ("here is", "picture", "the order matters", "read it top to bottom", "let me", "imagine"):
+            if re.search(rf"\b{re.escape(phrase)}\b", low):
+                self.warn("description", f"conversational opener {phrase!r}; start with the finding")
+        for word in STRONG_WORDS:
+            if re.search(rf"\b{re.escape(word)}\b", text, re.I):
+                self.error("description", f"replace AI or filler word {word!r}")
+        for char, name in self.SYMBOLS:
+            if char in text:
+                self.warn("description", f"contains {name}; use plain punctuation")
+        from collections import Counter
+        tallies = re.findall(r"\b\d+\s+of\s+\d+\b", text)
+        for phrase, count in Counter(tallies).items():
+            if count > 8:
+                self.warn("description", f"tally {phrase!r} repeated {count} times; check duplication")
+
+    def check_semantic_hints(self):
+        """Heuristics from the validity gate; warn, never block."""
+        text = self.r.text
+        low = text.lower()
+        if "original_amount" in text and re.search(r"original_amount[^.\n]{0,50}(requested|asked|what was asked|what we asked)", text, re.I):
+            self.warn("semantics", "original_amount is the amount including fees or the initial amount before conversion, not the requested amount; quote the field definition")
+        if re.search(r"Business Logic Errors", text):
+            self.warn("semantics", "`Business Logic Errors` is not a category in the current VRT release; pick a real variant or state the closest parent")
+        if re.search(r"\b\d+\.\d{3,}\b", text) and re.search(r"round|sub-cent|subcent", low):
+            self.warn("semantics", "3-decimal amounts may be out of spec for a 2-decimal currency; confirm the input is valid before calling the rounding a defect")
+        if re.search(r"immortal|expiry|expires|expired", low) and not re.search(r"fresh|minted|created in|newly created", low):
+            self.warn("semantics", "lifecycle claim without a fresh-object test; confirm on a freshly created object, not a seeded demo fixture")
+        if re.search(r"vary:\s*origin|access-control-allow-origin", low) and "vary" not in low:
+            pass
 
     # -- output ------------------------------------------------------------
 
@@ -492,6 +552,8 @@ class Linter:
         self.check_symbols()
         self.check_caps()
         self.check_cvss()
+        self.check_description()
+        self.check_semantic_hints()
         self._emit(self.errors, "ERROR")
         self._emit(self.warnings, "WARN ")
         print(f"\n{len(self.errors)} errors, {len(self.warnings)} warnings")
