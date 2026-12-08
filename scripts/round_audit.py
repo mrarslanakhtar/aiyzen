@@ -189,6 +189,30 @@ def main():
             f"THINK {pending}: iterate variants, escalate capability/impact, chain it; record each lens",
             "escalation-thinking", 3)
 
+    # VARIANT PASS: every confirmed strong finding must spawn a sibling hunt.
+    hero = []
+    try:
+        import sys as _vsys
+        _vsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import finding_value as _fv
+        vchains = read_jsonl(os.path.join(d, "state", "chains.jsonl"))
+        vcontract = _fv.load_contract(os.path.join(d, "state", "scope.json"))
+        vbar = vcontract.get("min_value") or _fv.BAR
+        for f in findings_log:
+            if f.get("status") == "confirmed" and _fv.value_of(f, vchains, vcontract)[0] >= vbar:
+                hero.append(f.get("id"))
+    except Exception:
+        hero = []
+    tested = set()
+    vt = os.path.join(d, "state", "variants_tested.tsv")
+    if os.path.isfile(vt):
+        blob = open(vt, encoding="utf-8", errors="replace").read()
+        tested = {h for h in hero if h and h in blob}
+    for hid in hero[:50]:
+        if hid and hid not in tested:
+            add("variant_pass", hid, "found the pattern once; hunt its siblings (source scan or black-box)",
+                "hunt-variant", 2)
+
     followups.sort(key=lambda x: (-x["score"], x["owner"], x["anchor"]))
     counts = {
         "hosts_total": len(hosts), "hosts_tested": len(hosts) - len(hosts_untested),
@@ -219,6 +243,15 @@ def main():
     with open(os.path.join(adir, "followups.jsonl"), "w", encoding="utf-8") as fh:
         for f in followups:
             fh.write(json.dumps(f, sort_keys=True) + "\n")
+
+    # rebuild the reasoning tree (goal -> class -> intent -> expected fact)
+    try:
+        import sys as _sys
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import intent_plan as _plan
+        _plan.build_and_write(d)
+    except Exception:
+        pass
 
     lines = [
         f"# Round {args.round} audit: {t}",

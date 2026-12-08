@@ -146,6 +146,13 @@ def build_prompt(state, d):
         f"  python3 {SCRIPT_DIR}/thinking.py --append --target {target} --id ID --lens iterate|escalate|chain --hypothesis .. --test .. --result ..\n"
         "Do not close a weak finding until all three lenses have a test.\n"
     )
+    rules = scope.get("rules") or {}
+    rps = rules.get("max_rps") or rules.get("rate_limit") or 2
+    noise_block = (
+        f"RATE (low and slow): about {rps} request(s)/second per host, one host at a time. "
+        "Back off on 429/503 and honor Retry-After; never raise the rate to meet a deadline. "
+        "Dedupe identical in-flight requests and cache small GETs briefly.\n"
+    )
     common = (
         f"Target: {target}. Campaign directory: {d}. Round: {state['round']}.\n"
         f"In scope: {', '.join(scope.get('in_scope', [])[:20])}.\n"
@@ -158,7 +165,7 @@ def build_prompt(state, d):
         f"  python3 {SCRIPT_DIR}/scope_check.py check URL --scope {d}/state/scope.json\n"
         "Do not test out-of-scope assets. Do not invent findings. Record dead ends with the killing request.\n"
     )
-    common += impact_block
+    common += impact_block + noise_block
     if phase == "recon":
         return common + (
             "\nPhase RECON. Load asset-harvest, host-coverage, url-js-harvest.\n"
@@ -184,11 +191,20 @@ def build_prompt(state, d):
     if phase == "hunt":
         rows = read_followups(d)
         lines = "\n".join(f"- P{r['priority']} {r['owner']}: {r['action']} | {r['anchor']}" for r in rows) or "- no prior audit, start from state/rank.tsv"
+        try:
+            import sys as _sys
+            _sys.path.insert(0, SCRIPT_DIR)
+            import intent_plan as _plan
+            tree = _plan.render(d)
+        except Exception:
+            tree = "OPEN INTENT TREE: none yet."
         return common + (
             "\nPhase HUNT. Load the hunt-* skills that match each ranked surface.\n"
             "Test in the identity ladder: anon, user A, user B, staff/admin, tenant B.\n"
             "For every endpoint, run the class bypass ladder and the forced pivots in the skill.\n"
             "Prioritized worklist from the last audit:\n" + lines + "\n"
+            + tree + "\n"
+            "Navigate the tree top-down; do not re-test a lead marked tried unless its evidence changed.\n"
             "Write every test to state/loop.jsonl. Store findings under findings/ with request, response and impact."
         )
     if phase == "validate":

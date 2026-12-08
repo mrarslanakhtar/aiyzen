@@ -120,9 +120,14 @@ def value_of(f, chains=None, contract=None):
         cost = float(f.get("proof_cost", 1) or 1)
     except (TypeError, ValueError):
         cost = 1.0
-    value = w * r * e * n * c * payout / max(cost, 0.1)
+    try:
+        repro = float(f.get("reproducibility", 1) or 1)
+    except (TypeError, ValueError):
+        repro = 1.0
+    value = w * r * e * n * c * payout * repro / max(cost, 0.1)
     return round(value, 2), cls, {"impact_weight": w, "reachability": r, "evidence": e,
-                                  "novelty": n, "chain": c, "payout": payout, "cost": cost}
+                                  "novelty": n, "chain": c, "payout": payout, "cost": cost,
+                                  "reproducibility": repro}
 
 
 def load_jsonl(path):

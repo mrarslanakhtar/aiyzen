@@ -1,0 +1,68 @@
+---
+name: hunt-variant
+part: test
+description: "Variant analysis: once one bug is confirmed, hunt the same shape everywhere before moving on. Source mode runs a source->sink scan (variant_scan.py) and the model traces each candidate; black-box mode enumerates siblings of the found endpoint, parameter, method and identity and re-applies the same test. Feeds confirmed variants to the matching hunt-* skill. Use after any confirmed finding and whenever source (repo, JS, APK) is in scope. 中文触发词：变体分析、同类漏洞、source sink、复用、横扫"
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# hunt-variant: one bug is a pattern, not a point
+
+## MISSION
+
+A confirmed bug is rarely alone. The same mistake usually repeats: the same sink fed by a different input, the same check missing on a sibling endpoint, the same authorization gap on another object. Variant analysis turns one finding into its family before the campaign moves on.
+
+Two modes:
+- **Source mode** (repo, JS bundle, APK in scope): `variant_scan.py` lists source->sink candidates; you trace each and confirm reachability.
+- **Black-box mode** (no source): enumerate the siblings of the confirmed bug (endpoint, parameter, method, identity) and re-apply the same test.
+
+The output is a variant ledger: each sibling tested, confirmed or falsified, with the request that decided it.
+
+## IRON RULES
+
+1. **Every confirmed bug spawns a variant pass.** No confirmed finding is closed as "done" until its siblings are checked.
+2. **Same shape, different place.** A variant is the same root cause pattern, not a random new test.
+3. **Source mode traces, it does not guess.** A `variant_scan.py` row is a candidate; confirm the input reaches the sink before calling it a bug.
+4. **Black-box mode mutates one axis.** Sibling endpoint, parameter, method or identity, one at a time.
+5. **A variant gets its own evidence.** Request and response, a negative control.
+6. **Feed the family, not just the first.** Confirmed variants go to the matching `hunt-*` skill and to `finding_value`.
+7. **Stop at bounded exhaustion.** When siblings for a shape are exhausted, record it and move on.
+
+## DEPTH CONTRACT
+
+| Stage | Work | Exit condition |
+|---|---|---|
+| V1 shape | describe the confirmed bug as a pattern (source, sink, missing control) | one-line pattern |
+| V2 enumerate | source mode: run `variant_scan.py`; black-box: list sibling endpoints/params/methods/identities | sibling list |
+| V3 test | trace or replay each sibling literally | each sibling has a result |
+| V4 record | write `state/variants_tested.tsv` (variant, result, evidence) | ledger updated |
+| V5 escalate | confirmed variants go to `escalation-thinking` and the matching hunt skill | family in the pipeline |
+
+## GATES
+
+| Gate | Signal | Action |
+|---|---|---|
+| A | a confirmed finding with no variant pass | run it before closing |
+| B | a source->sink row not traced | trace it or mark unreachable |
+| C | a sibling exploded or was skipped | record the reason |
+| D | every sibling tested | pattern exhausted, move on |
+
+## OUTPUT
+
+```text
+state/variants.tsv          source->sink candidates (variant_scan.py)
+state/variants_tested.tsv   each sibling: pattern, place, result, evidence
+findings/                   one file per confirmed variant
+```
+
+## HANDOFF
+
+- Confirmed variant -> matching `hunt-*` skill for depth, then `finding_value.py` to re-score.
+- A variant that chains -> `chain-hunt`.
+- A family confirmed -> `escalation-thinking` to push the strongest.
+
+## FILING RULE (hard)
+
+- The agent drafts. The operator files.
+- Never submit, send or publish. Stop at READY_FOR_OPERATOR_REVIEW.
