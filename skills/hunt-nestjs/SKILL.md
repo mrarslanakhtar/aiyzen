@@ -184,7 +184,8 @@ curl --max-time 30 --connect-timeout 10 -sk "https://target.com/api/users/1" | j
 # Auth enforced on HTTP may be absent on TCP/Redis/NATS
 
 # TCP transport (default port 3000)
-echo '{"pattern":"getUser","data":{"id":1}}' | nc target.com 3000
+# NestJS TCP uses a 4-byte big-endian length prefix (JsonSocket), not newline JSON.
+printf '\x00\x00\x00\x1a{"pattern":"getUser","data":{"id":1}}' | nc target.com 3000
 
 # Redis transport — check if Redis is exposed
 redis-cli -h target.com PUBLISH "get_user" '{"id":1}'

@@ -131,6 +131,18 @@ H2-downgrade smuggling attacks rely on the front-end speaking HTTP/2 to the clie
 
 Tools that send HTTP/2 raw frames (Burp Pro's HTTP Request Smuggler extension, `h2csmuggler`, `smuggler.py`) are the right starting point against CDN-fronted targets. Avoid HTTP/1.1-only test clients (curl, raw sockets) against H2-front-ended targets — you'll send the wrong protocol entirely.
 
+Concrete frames (send with Burp Repeater in HTTP/2 mode):
+
+```text
+H2.CL: send a POST with content-length larger than the body, then a second request
+on the same stream. The origin reads the next request as the rest of the body.
+
+H2.TE: send a POST with a transfer-encoding: chunked pseudo-header and a chunked
+body that ends early, then a smuggled request after the terminating chunk.
+```
+
+The differential is a second response attributed to the wrong request (a redirect, a canary, or another user's page), not a time delay alone.
+
 ### Mass credential harvesting — the "collector gadget"
 The highest-impact smuggling outcome needs no per-victim interaction. Instead of blindly poisoning the queue, smuggle a request aimed at a **back-end handler that echoes the full request** — a search endpoint that reflects headers, or a redirect that mirrors the request line. The next victim's headers (`Cookie`, `Authorization`, `X-Access-Token`) get attributed to your smuggled request, and the reflecting handler returns them **in a response you read**. Repeated on a busy keep-alive socket, this harvests live credentials from arbitrary users at scale — and it works even through a CDN (Akamai/Cloudflare) when the CDN↔origin hop desyncs. Chains to `hunt-ato`.
 

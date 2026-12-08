@@ -140,7 +140,7 @@ Claim 10.0 only when all of these are shown.
 - `I:H`, the claimed identity can act on tickets.
 - `A:H`, the real holder is locked out by a second factor.
 
-Vector: `AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:A` with the lockout factors up to 10.0. VRT P1.
+Vector: `AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H` with the lockout factors up to 10.0. VRT P1.
 
 If there is no lockout, keep the availability impact honest and consider 8.1 High, VRT P2.
 

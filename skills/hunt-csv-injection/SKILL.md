@@ -41,7 +41,7 @@ Find an export that writes user-controlled text into a spreadsheet cell without 
 ```bash
 T=target.tld; O="$HOME/recon/$T"; C="$O/csv"; mkdir -p "$C"
 curl -sk -b "$C/jar" "https://$T/export.csv" -o "$C/export.csv"
-grep -nE '^[=+@-]' "$C/export.csv" > "$C/formula-hits.txt" || true
+grep -nE '(^|,)"?[=+@-]' "$C/export.csv" > "$C/formula-hits.txt" || true
 head -20 "$C/formula-hits.txt"
 ```
 

@@ -188,7 +188,8 @@ Once you have a Firebase API key (format: `AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 API_KEY="AIzaSy..."
 
 # Method 1: Try to sign in anonymously to get the project info
-curl --max-time 30 --connect-timeout 10 -sk "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$API_KEY" \
+# Send Referer and Origin on every REST call; a referrer-restricted key returns API_KEY_HTTP_REFERRER_BLOCKED, which is not 'no access'.
+curl --max-time 30 --connect-timeout 10 -sk -H "Referer: https://$TARGET/" -H "Origin: https://$TARGET" "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"returnSecureToken": true}'
 # Response includes: idToken, localId, refreshToken, expiresIn

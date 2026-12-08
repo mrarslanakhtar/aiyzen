@@ -91,6 +91,7 @@ grep -rEn 'supabaseUrl|SUPABASE_URL|supabaseKey|SUPABASE_ANON_KEY' /tmp/*.js
 
 # Search for Supabase JWT anon key
 grep -rEn 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.[^[:space:]]+' /tmp/*.js
+# Decode the JWT payload (base64url) and read role. service_role bypasses RLS; test both keys if two are present.
 
 # Quick one-liner
 curl --max-time 30 --connect-timeout 10 -sk "https://$TARGET" | grep -Eo 'https://[a-z0-9-]+\.supabase\.co'

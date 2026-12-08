@@ -399,7 +399,7 @@ ffuf -w /usr/share/seclists/Discovery/Web-Content/burp-parameter-names.txt \
 
 6. **Internal hostname leakage via response differences** — Services return different error messages, timing, or response sizes for internal vs. external hosts, enabling blind enumeration even when content isn't returned.
 
-7. **IMDSv1 still enabled** — Cloud deployments that haven't migrated to IMDSv2 (AWS) or haven't required the `Metadata-Flavor` header (GCP) allow unauthenticated credential access from any SSRF.
+7. **IMDSv2 flow** — a plain `GET 169.254.169.254` returning 401 usually means IMDSv2, not absence. Send `PUT /latest/api/token` with `X-aws-ec2-metadata-token-ttl-seconds: 21600`, then resend the metadata request with `X-aws-ec2-metadata-token`. GCP always needs `Metadata-Flavor: Google`; there is no IMDSv1/v2 split.
 
 ---
 

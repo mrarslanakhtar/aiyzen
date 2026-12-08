@@ -207,8 +207,8 @@ curl --max-time 30 --connect-timeout 10 -sk -X PUT "https://target.com/api/users
 mutation UpdateProfile {
   updateProfile(input: {
     name: "test"
-    role: ADMIN       # injected field not in schema
-    isAdmin: true     # injected field
+    role: ADMIN       # exists in the input type, admin-only
+    isAdmin: true     # exists in the input type, admin-only
   }) {
     id
     role

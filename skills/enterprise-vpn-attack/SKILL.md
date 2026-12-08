@@ -188,6 +188,10 @@ curl -sk 'https://target/+CSCOT+/translation-table?type=mst&textdomain=/%2bCSCOE
 | **CVE-2022-42475** | FortiOS 7.x specific | Heap overflow — pre-auth RCE | Complex exploit; test with `nuclei` template `CVE-2022-42475` |
 | **CVE-2023-27997** (XORtigate) | FortiOS various | Heap overflow — pre-auth RCE | Public PoCs exist; nuclei template available |
 | **CVE-2024-21762** | FortiOS 6.x-7.x | OOB write — pre-auth RCE | Public PoC; nuclei template `CVE-2024-21762` |
+| **CVE-2025-5777** | Citrix ADC / NetScaler | CitrixBleed 2 — session-token leak | POST `/oauth/idp/.well-known/openid-configuration` with a long Host; check for a leaked token |
+| **CVE-2024-0012** | PAN-OS GlobalProtect | Auth bypass | `POST /global-protect/login.esp` with a crafted cookie; pair with CVE-2024-9474 for root |
+| **CVE-2022-40684** | FortiOS / FortiProxy | Admin auth bypass via `Forwarded` / `X-Forwarded-For` | `GET /api/v2/cmdb/system/admin` with `Forwarded: for=127.0.0.1` |
+| **CVE-2025-20333 / 20362** | Cisco ASA | Pre-auth RCE / DoS | See Cisco advisory; test the webvpn and AnyConnect endpoints |
 | **CVE-2024-55591** | FortiOS 7.0-7.4 | Auth bypass on FortiOS Node.js websocket admin interface | `GET /endpoint` on admin-interface port |
 
 ```bash

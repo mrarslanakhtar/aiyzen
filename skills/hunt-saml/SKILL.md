@@ -140,6 +140,18 @@ Test these NameID values:
 - ${7*7} (SSTI if NameID gets rendered in a template)
 ```
 
+### Attack 6: Replay
+
+Re-submit a valid `SAMLResponse` inside `NotOnOrAfter`: if the SP accepts the same assertion twice, a captured assertion is a session. Test with a short delay and with a second browser.
+
+### Attack 7: Audience, Destination and InResponseTo
+
+Change `AudienceRestriction` to a different SP, change `Destination`, and replay a response captured for another request. If any of them is accepted, the assertion is not bound to this SP or this request.
+
+### Attack 8: IdP key confusion
+
+Sign an assertion with an attacker-generated key and point `KeyInfo` at it. If the SP trusts the embedded certificate instead of the configured IdP key, the attacker mints valid assertions.
+
 ### Tools
 ```bash
 # SAMLRaider (Burp extension) — automated XSW testing

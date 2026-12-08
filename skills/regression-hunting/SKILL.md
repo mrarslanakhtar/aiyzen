@@ -84,7 +84,7 @@ tested yet.
   open.
 - **New flagged secret** = time-sensitive; verify and report immediately, don't batch it
   with the rest of the hunt.
-- **Removed asset** = decommission signal, not an attack lead — note it, don't chase it.
+- **Removed asset** = takeover and DNS lead: resolve it, check the CNAME target, and test whether the service is claimable before closing.
 
 ## Deterministic Backing
 

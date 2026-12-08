@@ -63,6 +63,8 @@ Mark this skill done only when:
 
 You have authenticated access to a target and can READ your own data (profile, settings, records), but need to test if you can MODIFY data beyond your authorization level. This is the #1 pattern in Supabase-backed SaaS and increasingly common in Firebase, custom REST APIs, and GraphQL backends.
 
+Send `Prefer: return=representation` on every PATCH and POST; a successful PATCH returns 204 with an empty body by default, so absence of a body is not proof of a blocked write. Also test INSERT with the victim's `user_id` (create-as-victim), not only PATCH.
+
 **The pattern**: `GET /resource` returns only your data (RLS/auth working). `PATCH /resource` lets you change anything including tier, role, balance, and subscription status.
 
 ---

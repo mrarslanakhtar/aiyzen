@@ -166,7 +166,7 @@ Per live host, before declaring the host complete:
 > "Recheck under load showed no timing differential — recanting the SQLi as indeterminate."
 
 **The correct frame:**
-> "The original 3-sample baseline (σ = 32 ms) with three distinct SLEEP payloads each adding +6 s is statistically definitive. The recheck failure is data — investigate the *delta*, not retract the finding."
+> "Use n≥20 interleaved control and payload samples, with the same payload spanning the delay and two distinct payloads. Three samples cannot separate a 6 s signal from a 6 s proxy or queue artefact."
 
 When a defense suddenly appears mid-engagement:
 1. **Original PoC artifacts are forever** — capture them BEFORE recheck. Screenshots, request/response pairs, timing samples.

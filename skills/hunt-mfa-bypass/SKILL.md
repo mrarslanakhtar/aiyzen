@@ -92,6 +92,8 @@ If a guessed full code is rejected, test whether the server validates the OTP **
 This is the go-to when there is no leaked code and no skip/replay path. Some apps award success on *any* correct prefix outright (so a single correct first digit can win — sweep `otp=0,1,…,9` before giving up).
 **CRITICAL — stay in ONE session:** re-authenticating (POST /…/login again) regenerates the OTP, throwing away your prefix progress. Do the entire sweep against a single established MFA session; never re-login between guesses.
 
+**Server-side re-fetch.** A UI that proceeds after editing `{"success":false}` to true proves nothing until the pre-MFA session fetches a protected resource (`GET /api/me` or a protected XHR). Also swap `email`, `phone` or `user_id` in the verify request, and send `otp=`, `otp[]=` and `otp=null` to test empty-value acceptance.
+
 **On full brute force:** brute-forcing all 10^6 codes is infeasible in a bounded test — but the prefix oracle above (Pattern 4) usually makes it unnecessary. Only attempt full brute force with evidence of no rate limit AND a small key space.
 
 **Proof:** A session token or protected resource data in the response without completing MFA confirms the bypass.

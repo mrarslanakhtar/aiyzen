@@ -51,7 +51,7 @@ Hunt for huge meaningful impact, not bug counts. One reproducible Critical or Hi
 ## IRON RULES
 
 1. **Co-location is not dependency.** Two findings on one host are separate until an output is reused.
-2. **Same root cause or same trust failure.** A chain must share one root cause family (for example, unverified identity, tenant-blind query, unsafe fetch). If the findings only happen to sit on the same host, they are separate.
+2. **Same root cause or an accepted output-to-input dependency.** A chain holds when one finding's output is consumed as the next finding's input, even across different root causes (open redirect plus lax redirect_uri, upload plus executable path, race plus missing idempotency). Co-location alone is not dependency.
 3. **Every arrow needs evidence.** The exact value, token, id, route or capability from node A must be accepted by node B.
 4. **A negative control is mandatory.** Show that the transition fails when the prerequisite is removed.
 5. **Never force a finding into a chain.** If you have to add a "could" or "might" to make the edge fit, it does not fit.

@@ -128,7 +128,7 @@ lxml
 ### Tech Stack Signals
 - **Java stacks**: Spring, Struts, JAX-WS — default XML parsers (SAX, DOM) are XXE-vulnerable without explicit hardening
 - **PHP**: `simplexml_load_string()`, `DOMDocument::loadXML()` — vulnerable by default pre-PHP 8
-- **Python**: `lxml`, `xml.etree` (safe by default), `xml.sax` (unsafe)
+- **Python**: `lxml` default rejects an undefined entity, but `etree.XMLParser(resolve_entities=True)` (often set for XML features) expands `file://` and reads the file; `xml.etree` is safe by default; `xml.sax` is unsafe
 - **Ruby**: `Nokogiri` older versions, `REXML`
 - **Node.js**: `xml2js`, `libxmljs`, `fast-xml-parser` (older versions)
 - **WSDL/SOAP services**: Always test — legacy XML parsing virtually guaranteed

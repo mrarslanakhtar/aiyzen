@@ -72,6 +72,8 @@ Feed confirmed paths to `expansion-loop` for identity/tenant replay, `what-did-i
 
 Arithmetic probes (`{{7*7}}→49`) confirm the injection point but are not proof of impact. The real goal is OS command execution. Arithmetic detection also fails silently when the app echoes the input back (e.g. inside an HTML attribute like `<input value="{{7*7}}">`), producing a false negative even when injection exists.
 
+**Blind stage.** When the probe is not reflected (rendered into an email, a PDF, a log or a filename), use a time oracle: `${7*7}` is useless, but `{{ self.__init__.__globals__.__builtins__.__import__('os').popen('sleep 5').read() }}` (Jinja) or `${T(java.lang.Runtime).getRuntime().exec('sleep 5')}` (Spring) makes the response arrive late. Confirm with two payloads and one control.
+
 **Order of attack:**
 1. **Try Jinja2 RCE first** (covers Python/Flask — the most common stack in modern web apps):
    ```

@@ -181,6 +181,9 @@ curl -sS --max-time 10 \
   -o "$OUTPUT_DIR/cors-body.txt" \
   -H 'Origin: https://attacker.example' \
   "$TARGET/wp-json/wp/v2/users?per_page=2"
+# WAF or no pretty permalinks: REST fallback and author redirect
+curl -sI "$TARGET/?rest_route=/wp/v2/users"
+curl -sI "$TARGET/?author=1"   # follow Location to the user slug
 ```
 
 Header reflection is only a lead. Credentialed CORS impact requires:

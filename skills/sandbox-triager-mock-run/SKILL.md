@@ -94,7 +94,7 @@ runner must, at minimum:
 If a step cannot be executed automatically, your runner must flag it as `manual-step`
 rather than silently pass it.
 
-Safety: auto-run only read-only request patterns by default. Mutating steps are flagged,
+Safety: auto-run read-only requests plus disposable-object mutations (create, mutate, clean up) in the declared sandbox by default. Irreversible, costly or alert-triggering steps are flagged,
 not run, unless the operator explicitly allows mutation. Never touch production state.
 
 ## GATES

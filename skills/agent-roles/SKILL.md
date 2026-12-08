@@ -54,7 +54,7 @@ Before an intrusive or irreversible action, record the approval so it is auditab
 - Intrusive: high-rate scans, account creation at scale, file uploads, state-changing writes, anything that could page an on-call.
 - Irreversible: deletes, payments, config changes, sending mail.
 - Command: `python3 scripts/state_log.py approve --target <t> --action "<what>" --by operator --note "<why>"`.
-- Default when unapproved: read-only probes only.
+- Default when unapproved: read-only probes plus disposable-object mutations in the declared sandbox; require approval only for irreversible, costly or alert-triggering actions.
 
 ## GATES
 

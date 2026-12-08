@@ -55,6 +55,7 @@ control, total data, or total money gets an unconditional yes, with the path sho
 ## GATES
 
 | Gate | Signal | Action |
+| 0 | Scope or excluded class not checked | FAIL, quote the scope and the exclusion line before any other gate |
 |---|---|---|
 | A | Report cannot be read without the chat | FAIL, self-containment defect |
 | B | No sandbox run was performed | FAIL, run `sandbox-triager-mock-run` first |

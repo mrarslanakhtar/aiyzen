@@ -81,6 +81,8 @@ the exact step, sentence or number. Never answer "looks fine", "seems ok", or "p
 
 ### A. Acceptance and validity
 
+- **A0.** Is every affected asset in scope and every claimed class accepted? Quote the scope line and the exclusion line. Carry `state/scope.json` in the sandbox bundle.
+
 - **A1.** Hand this to a triager who has never seen this program. Can they verify the claim
   without sending you a single question? Name the exact thing that would make them ask.
 - **A2.** Reproduce the headline claim exactly, from a fresh copy, twice. Do both runs

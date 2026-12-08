@@ -26,7 +26,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 - Total kill means every link in the chain was executed end to end, with real output on disk, not a past-tense sentence.
 
 ## IRON RULES
-0. **No package without a demonstrated high-value finding.** Read `state/values.jsonl` and run `scripts/quality_gate.py`. If no confirmed finding is at or above the value bar (or a High/Critical is not demonstrated), the finding set is not ready: send it back to `escalation-thinking`, `chain-hunt` or the owning hunt skill. Do not write a package for a field of Mediums. The headline is the top row of `values.jsonl`, not the favourite.
+0. **Package the strongest demonstrated finding.** Read `state/values.jsonl` and run `scripts/quality_gate.py`. If the strongest finding is a Medium and it is the ceiling, ship it alone; the value bar gates portfolio choice, not packaging. Send the set back only when no finding is demonstrated at all. The headline is the top row of `values.jsonl`, not the favourite.
 1. **One report per root cause.** Two fixes means two reports with a cross-reference.
 2. **Summary and Impact are written first and revised last.** Every other section supports them.
 3. **Neutral voice.** No aggressive framing, no defensive justification, no marketing language, no emojis, no em dashes, no decorative symbols.

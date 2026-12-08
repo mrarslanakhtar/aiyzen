@@ -331,7 +331,7 @@ Java.perform(function() {
     // HttpsURLConnection
     try {
         var TrustManagerImpl = Java.use('com.android.org.conscrypt.TrustManagerImpl');
-        TrustManagerImpl.verifyChain.implementation = function(chain) {
+        TrustManagerImpl.verifyChain.overload('java.util.List','com.android.org.conscrypt.HostAndPort','boolean','byte[]','byte[]').implementation = function(chain, host, clientAuth, ...rest) {
             console.log('[+] TrustManagerImpl verifyChain bypassed');
             return chain;
         };

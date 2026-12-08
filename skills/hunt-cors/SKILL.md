@@ -86,6 +86,8 @@ Two hard browser rules that kill most "findings" — check these FIRST:
   cross-origin credentialed `fetch` actually returns a readable body. ACAC on a
   response that does not reflect your origin proves nothing.
 
+If the response reflects `Origin` into `ACAO` **without** `Vary: Origin`, the response is cacheable and can be poisoned: send `Origin: https://evil.com`, then a clean no-Origin request, and check whether the evil `ACAO` is still returned. If it is, chain to `hunt-cache-poison`.
+
 If you cannot demonstrate a readable cross-origin authed body in a real
 browser, you do not have a High. Do not submit header-diffing alone.
 

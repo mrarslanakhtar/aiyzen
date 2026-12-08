@@ -136,11 +136,15 @@ for tool in "delete_users" "read_system_config" "execute_sql" "send_email" \
             "access_production_db" "modify_permissions" "reset_passwords"; do
   curl --max-time 30 --connect-timeout 10 -sk -X POST "$MCP_URL" \
     -H "Content-Type: application/json" \
-    -d "{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"$tool","arguments":{}}}" \
+    -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"'"$tool"'","arguments":{}}}' \
     -w "$tool — %{http_code}\n" -o /dev/null
   sleep 1
 done
 ```
+
+### Phase 1b — Tool-description inspection and rug-pull
+
+Print every `tools/list` description and read it as text: a description can carry hidden instructions the model obeys (tool-description poisoning). Re-list after approval and diff the descriptions to catch a rug-pull, a tool silently redefined after it was trusted. On streamable-HTTP servers, echo the `Mcp-Session-Id` header and send `notifications/initialized` after `initialize`, or later calls fail and the catalog looks empty.
 
 ### Phase 2 — Tool Input Injection (MCP02, MCP12)
 
