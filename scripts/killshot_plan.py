@@ -137,9 +137,11 @@ def main():
     if os.path.isfile(ledger):
         for line in read(ledger).splitlines():
             try:
-                tried.add(json.loads(line).get("key", ""))
+                row = json.loads(line)
             except json.JSONDecodeError:
-                pass
+                continue
+            if row.get("status") in ("confirmed", "falsified", "chained", "blocked"):
+                tried.add(row.get("key", ""))
 
     out = []
     for i, l in enumerate(uniq[:25], 1):
