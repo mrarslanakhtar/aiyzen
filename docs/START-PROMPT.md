@@ -1,67 +1,81 @@
-# Start prompt: run AIYZEN on any engagement
+# Start prompt: one-shot setup + run on any machine
 
-Share this repo plus the prompt below. The recipient installs once (one command),
-then pastes the prompt into OpenCode. The prompt syncs the engine, downloads the
-live scope and brief from Bugcrowd using the Hacker API token, runs the whole
-autopilot, builds the Obsidian hub, and stops for the operator to file.
+Share this repo plus the prompt below. The prompt is written for a first-time user:
+it installs every prerequisite, installs Obsidian if it is missing, installs and syncs
+AIYZEN into OpenCode, fetches the live scope with the Bugcrowd token, runs the whole
+autopilot, and builds the Obsidian hub, then stops for the operator to file.
 
-## One-time install (the recipient runs this in a terminal)
+The only thing the person must supply is their Bugcrowd Hacker API token (from
+https://bugcrowd.com/settings/api_credentials, it starts with `Token `) and the
+engagement URL or code. The prompt installs everything else.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
-```
-
-For Bugcrowd programs, put the Hacker API token (from
-https://bugcrowd.com/settings/api_credentials, it starts with `Token `) in `~/.bashrc`:
-
-```bash
-echo 'export BUGCROWD_API_TOKEN="Token xxxxxxxx:yyyyyyyy"' >> ~/.bashrc
-source ~/.bashrc
-```
-
-`aiyzen doctor` should then pass. The Obsidian app is not required; the hub is plain
-markdown.
-
-## The prompt (paste into OpenCode, then fill the engagement where asked)
+## The prompt (paste into OpenCode in an empty engagement folder)
 
 ```text
-You are running the AIYZEN autonomous offensive-security engine in this OpenCode
-harness. Work in the current directory. Execute the steps below in order and show the
-output of each. If a command fails, fix it before moving on.
+You are setting up and running the AIYZEN autonomous offensive-security engine on this
+machine for the first time. Work in the current directory. Do every step in order, show
+the output of each, and if a command fails, install the missing dependency and fix it
+before moving on.
 
-0) SYNC (one time)
-   - Run `aiyzen doctor`.
-   - If `aiyzen` is missing, install and link it into this harness:
+0) DETECT THE PLATFORM
+   - Report the OS and the package manager (apt/dnf/pacman on Linux, brew on macOS,
+     winget/choco on Windows). On WSL, treat it as Linux (apt) and remember GUI apps run
+     through WSLg or can be installed on the Windows host.
+
+1) INSTALL PREREQUISITES (only what is missing): git, curl, python3, pip, jq, dig
+   (dnsutils/bind-utils), openssl, pdftotext (poppler-utils), node + npm.
+   - Debian/Ubuntu: sudo apt-get update && sudo apt-get install -y git curl python3 python3-pip jq dnsutils openssl poppler-utils nodejs npm
+   - Fedora: sudo dnf install -y git curl python3 python3-pip jq bind-utils openssl poppler-utils nodejs npm
+   - macOS: brew install git curl jq bind openssl poppler node
+   - Windows: winget install Git.Git Python.Python.3.12 jqlang.jq OpenSSL.Light OpenJS.NodeJS
+   - Confirm each with its --version.
+
+2) INSTALL THE OBSIDIAN APP if it is not already installed
+   - Check first (e.g. `which obsidian` or the app in the Applications/Programs list).
+   - Linux: try `flatpak install -y flathub md.obsidian.Obsidian`, else
+     `sudo snap install obsidian --classic`, else download the AppImage from
+     https://obsidian.md/download, `chmod +x` it and place it on PATH.
+   - macOS: `brew install --cask obsidian`.
+   - Windows: `winget install Obsidian.Obsidian`.
+   - On WSL or a headless box where a GUI cannot open, still continue: the vault is plain
+     markdown and will open once Obsidian is available; say so.
+
+3) INSTALL AND SYNC AIYZEN INTO THIS OPENCODE HARNESS
+   - Run `aiyzen doctor`. If `aiyzen` is missing, install and link it:
        curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
-   - Run `aiyzen doctor` again and confirm the core checks pass. New skills load on the
-     next OpenCode start; the CLI works immediately.
+   - Run `aiyzen doctor` again and confirm the checks pass. New skills load on the next
+     OpenCode start; the CLI works immediately.
 
-1) TARGET
+4) BUGCROWD TOKEN
+   - Confirm BUGCROWD_API_TOKEN is set in the environment (its value starts with "Token ").
+     If it is not set, ask me for it, add it to ~/.bashrc, run `source ~/.bashrc`, and
+     verify it again. Never print the full token.
+
+5) TARGET
    - TARGET = the current folder name (`basename "$PWD"`). If it is unclear, ask me.
 
-2) SCOPE (download it live from Bugcrowd using the token; do not look for a local scope file)
-   - Confirm BUGCROWD_API_TOKEN is set in the environment (its value starts with "Token ").
-     If it is not set, stop and ask me to add it to ~/.bashrc, then run `source ~/.bashrc`.
-   - Get the Bugcrowd engagement URL or code from me if I have not already given one. If I
-     gave a URL like https://bugcrowd.com/engagements/<code>, the engagement code is the
-     last path segment.
-   - Download the live scope and brief from Bugcrowd:
+6) DOWNLOAD THE LIVE SCOPE (do not look for a local scope file)
+   - If I have not given a Bugcrowd engagement URL or code, ask me for it. From
+     https://bugcrowd.com/engagements/<code>, the engagement code is the last path segment.
+   - Run:
        aiyzen init --target <TARGET> --bugcrowd <engagement-code> --platform bugcrowd
-     This pulls the live scope and brief from the Bugcrowd Hacker API, writes
-     state/scope.json and scope.md, and initializes the campaign. Never print the full token.
-   - Report how many assets are in scope and out of scope.
+   - This pulls the live scope and brief from the Bugcrowd Hacker API using the token,
+     writes state/scope.json and scope.md, and initializes the campaign. Report how many
+     assets are in scope and out of scope.
 
-3) AUTOPILOT
+7) RUN THE AUTOPILOT
    - Run `aiyzen run --target <TARGET>` and follow it through
      recon -> rank -> surface -> hunt -> validate -> chain -> audit -> report.
    - At each checkpoint answer "is this total kill?" and "is every chain formally proven?",
      and keep going until the audit is covered with no open P1 gap.
    - Show `aiyzen status --target <TARGET>` as you go.
 
-4) OBSIDIAN HUB (markdown vault; the Obsidian app is not required)
-   - Run `aiyzen obsidian --target <TARGET>` and tell me the vault path.
+8) BUILD THE OBSIDIAN HUB
+   - Run `aiyzen obsidian --target <TARGET>` and report the vault path.
+   - Open that vault in Obsidian (the app from step 2). If the app cannot open in this
+     environment, just give me the path.
 
-5) WRAP UP
+9) WRAP UP
    - Show `aiyzen status --target <TARGET>`.
    - Give a short report: what was tested, findings, chains, and what is ready at
      READY_FOR_OPERATOR_REVIEW.
@@ -76,10 +90,12 @@ RULES
 
 ## Notes
 
+- The prompt installs everything (prerequisites, Obsidian, AIYZEN) and only needs the
+  Bugcrowd token and the engagement URL/code from the person.
 - The scope is never hand-typed: `aiyzen init --bugcrowd <code>` pulls the live scope and
   brief from the Bugcrowd Hacker API using `BUGCROWD_API_TOKEN`.
 - Everything runs through OpenCode: `aiyzen run` builds a prompt per phase and calls
   `opencode run --agent build`.
 - The engine drafts; the operator files. Every run stops at READY_FOR_OPERATOR_REVIEW.
-- If a local scope file is ever used instead, the same prompt works with
+- If a local scope file is used instead, replace step 6 with
   `aiyzen init --scope <file> --target <TARGET> --platform <platform>`.
