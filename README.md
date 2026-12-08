@@ -4,6 +4,8 @@ AIYZEN is an offensive security engine for AI coding agents. Give it a scope fil
 
 AIYZEN ships as a CLI. Install it once, then drive the whole engine with `aiyzen init`, `aiyzen run`, `aiyzen status` and `aiyzen gate`.
 
+Hand it to someone else in one prompt: [`docs/START-PROMPT.md`](docs/START-PROMPT.md) has the copy-paste prompt any OpenCode user can drop in after the one-line install, and it syncs, fetches the scope, runs the autopilot and builds the Obsidian hub.
+
 The repository ships **132 skills** with one clear entry point for each part of the work:
 
 - **44 engine skills** organized into seven lifecycle parts: recon, test, escalation, verification, report, triager-audit and notes. See `PARTS.md`.
