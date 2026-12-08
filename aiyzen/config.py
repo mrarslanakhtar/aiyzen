@@ -28,6 +28,7 @@ def defaults() -> dict:
         "vault": str(Path.home() / "Documents" / "Obsidian" / "Main"),
         "checkpoint": "normal",
         "base": str(recon_base()),
+        "bases": {},
     }
 
 
@@ -46,9 +47,29 @@ def save(data: dict) -> None:
     config_path().write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def resolve_base(target: str, base: str | None = None) -> Path:
+    """Pick the directory the engagement lives in.
+
+    Order: explicit --base, config bases map, an existing ~/ <target> dir,
+    then the configured base, then ~/recon.
+    """
+    if base:
+        return Path(base).expanduser()
+    data = load()
+    bases = data.get("bases", {}) or {}
+    if target in bases:
+        return Path(bases[target]).expanduser()
+    cand = Path.home() / target
+    if cand.is_dir():
+        return cand.parent
+    cfg_base = data.get("base")
+    if cfg_base:
+        return Path(cfg_base).expanduser()
+    return recon_base()
+
+
 def target_dir(target: str, base: str | None = None) -> Path:
-    root = Path(base).expanduser() if base else recon_base()
-    return root / target
+    return resolve_base(target, base) / target
 
 
 def target_state(target: str, base: str | None = None) -> Path:

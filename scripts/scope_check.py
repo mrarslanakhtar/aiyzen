@@ -185,8 +185,12 @@ def _rule_kind(rule):
         return "regex"
     if re.match(r"^[0-9a-fA-F:.]+/\d+$", rule):
         return "cidr"
-    if "/" in rule and not rule.startswith("*."):
-        left = rule.split("/", 1)[0]
+    r = rule
+    if "://" in r:
+        parts = urlsplit(r)
+        r = (parts.netloc or "") + (parts.path or "")
+    if "/" in r and not r.startswith("*."):
+        left = r.split("/", 1)[0]
         if "." in left:
             return "path"
     return "host"
@@ -196,6 +200,9 @@ def match_rule(rule, url):
     rule = _clean(rule)
     if not rule:
         return False
+    if "://" in rule:
+        parts = urlsplit(rule)
+        rule = (parts.netloc or "") + (parts.path or "")
     kind = _rule_kind(rule)
     host = _host(url)
     path = _path(url)

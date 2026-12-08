@@ -11,7 +11,7 @@ from . import config, engine
 
 def cmd_init(args):
     cfg = config.load()
-    base = args.base or cfg["base"]
+    base = str(config.resolve_base(args.target, args.base))
     meta = engine.init_target(args.scope, args.target, args.platform,
                               args.max_rounds, args.max_minutes, base)
     print(f"initialized {args.target}")
@@ -23,7 +23,7 @@ def cmd_init(args):
 
 def cmd_run(args):
     cfg = config.load()
-    base = args.base or cfg["base"]
+    base = str(config.resolve_base(args.target, args.base))
     agent = args.agent_cmd or cfg.get("agent_cmd")
     rounds = args.max_rounds if args.max_rounds is not None else cfg.get("max_rounds")
     minutes = args.max_minutes if args.max_minutes is not None else cfg.get("max_minutes")
@@ -34,37 +34,37 @@ def cmd_run(args):
 
 def cmd_status(args):
     cfg = config.load()
-    return engine.status(args.target, args.base or cfg["base"])
+    return engine.status(args.target, str(config.resolve_base(args.target, args.base)))
 
 
 def cmd_audit(args):
     cfg = config.load()
-    return engine.audit(args.target, args.base or cfg["base"], args.round)
+    return engine.audit(args.target, str(config.resolve_base(args.target, args.base)), args.round)
 
 
 def cmd_chain(args):
     cfg = config.load()
-    return engine.chain(args.target, args.base or cfg["base"])
+    return engine.chain(args.target, str(config.resolve_base(args.target, args.base)))
 
 
 def cmd_reality(args):
     cfg = config.load()
-    return engine.reality(args.target, args.base or cfg["base"])
+    return engine.reality(args.target, str(config.resolve_base(args.target, args.base)))
 
 
 def cmd_advise(args):
     cfg = config.load()
-    return engine.advise(args.target, args.base or cfg["base"])
+    return engine.advise(args.target, str(config.resolve_base(args.target, args.base)))
 
 
 def cmd_gate(args):
     cfg = config.load()
-    return engine.gate(args.target, args.base or cfg["base"], args.report)
+    return engine.gate(args.target, str(config.resolve_base(args.target, args.base)), args.report)
 
 
 def cmd_reports(args):
     cfg = config.load()
-    packs = engine.reports(args.target, args.base or cfg["base"])
+    packs = engine.reports(args.target, str(config.resolve_base(args.target, args.base)))
     if not packs:
         print("no packages yet")
         return 0
@@ -76,7 +76,7 @@ def cmd_reports(args):
 
 def cmd_killshot(args):
     cfg = config.load()
-    base = args.base or cfg["base"]
+    base = str(config.resolve_base(args.target, args.base))
     script = config.home() / "scripts" / "killshot_plan.py"
     if not script.exists():
         script = Path(__file__).resolve().parent.parent / "scripts" / "killshot_plan.py"
@@ -88,7 +88,7 @@ def cmd_killshot(args):
 
 def cmd_obsidian(args):
     cfg = config.load()
-    base = args.base or cfg["base"]
+    base = str(config.resolve_base(args.target, args.base))
     vault = args.vault or cfg.get("vault") or os.path.expanduser("~/Documents/Obsidian/Main")
     script = config.home() / "scripts" / "obsidian_sync.py"
     if not script.exists():

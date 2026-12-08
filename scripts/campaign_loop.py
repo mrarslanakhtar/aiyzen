@@ -42,7 +42,20 @@ def state_path(d):
 
 
 def load_state(d):
-    with open(state_path(d), encoding="utf-8") as fh:
+    p = state_path(d)
+    if not os.path.exists(p):
+        # Older engagements may lack campaign.json; bootstrap a minimal state
+        # instead of crashing so status/audit keep working on existing dirs.
+        return {
+            "target": os.path.basename(os.path.normpath(d)),
+            "created": now(),
+            "updated": now(),
+            "phase": "recon",
+            "round": 0,
+            "max_rounds": 6,
+            "history": [],
+        }
+    with open(p, encoding="utf-8") as fh:
         return json.load(fh)
 
 
