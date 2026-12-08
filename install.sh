@@ -155,6 +155,20 @@ if [ "$SOURCE_DIR" != "$HOME_DIR" ]; then
     -cf - . | tar -C "$HOME_DIR" -xf -
 fi
 
+# Prune stale root-level files that have moved into docs/ or parts/. Move
+# (not delete) so it is recoverable; only touch a root .md when a copy exists
+# under docs/ or parts/, so unique root files (README.md, PARTS.md,
+# PUBLIC_CONTENT.md) are never moved.
+stale_dir="$HOME_DIR/.stale"
+for f in "$HOME_DIR"/*.md; do
+  [ -e "$f" ] || continue
+  base="$(basename "$f")"
+  if [ -f "$HOME_DIR/docs/$base" ] || [ -f "$HOME_DIR/parts/$base" ]; then
+    mkdir -p "$stale_dir"
+    mv "$f" "$stale_dir/$base"
+  fi
+done
+
 mkdir -p "$BIN_DIR"
 cat > "$BIN_DIR/aiyzen" <<EOF
 #!/usr/bin/env bash

@@ -213,7 +213,7 @@ fi
 
 Do not report "missing DMARC = email spoofing" from `dig` output alone. DMARC `p=none` (or absent) means the **sending domain published no enforcement** — but the **receiving** mail provider (Gmail, M365, the program's own MX) may still junk or reject your spoof based on SPF, its own heuristics, or ARC. The only proof that survives triage is a **message you delivered to a real inbox**.
 
-```bash
+```text
 # PROOF: send a spoofed mail and confirm INBOX delivery (use a tester account you own)
 # Use an account on the receiver the program actually uses (check their MX: dig MX $TARGET)
 swaks --to your-tester@gmail.com \

@@ -4,9 +4,9 @@ AIYZEN is an offensive security engine for AI coding agents. Give it a scope fil
 
 AIYZEN ships as a CLI. Install it once, then drive the whole engine with `aiyzen init`, `aiyzen run`, `aiyzen status` and `aiyzen gate`.
 
-The repository ships **121 skills** with one clear entry point for each part of the work:
+The repository ships **132 skills** with one clear entry point for each part of the work:
 
-- **39 engine skills** organized into six lifecycle parts: recon, test, escalation, verification, report and triager-audit. See `PARTS.md`.
+- **44 engine skills** organized into seven lifecycle parts: recon, test, escalation, verification, report, triager-audit and notes. See `PARTS.md`.
 - **88 vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and [recon-skills](https://github.com/uphiago/recon-skills), and hardened for exhaustive testing. They cover 76 vulnerability classes, 11 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
 - **Two report standards**, HackerOne and Bugcrowd, built around a fixed Summary and Impact backbone.
 
@@ -341,6 +341,8 @@ aiyzen run --target acme
 ```
 
 The installer checks the core dependencies, creates the Obsidian vault, wires the Obsidian MCP server into OpenCode when available, and links the skills into every harness root.
+
+`install.sh` is the supported installer. It copies the deterministic `scripts/` into the install root, which the CLI resolves at runtime. A bare `pip install .` ships only the `aiyzen` command shim and not `scripts/`, so prefer `install.sh`; if you must use pip, point `AIYZEN_HOME` at a full checkout so `scripts/` is present.
 
 ## Install the skills only
 

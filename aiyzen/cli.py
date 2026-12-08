@@ -4,9 +4,13 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from . import config, engine
+
+# Keep in sync with install.sh REPO_URL.
+REPO_URL = "https://github.com/mrarslanakhtar/aiyzen.git"
 
 
 def cmd_init(args):
@@ -117,6 +121,26 @@ def cmd_update(args):
         r = subprocess.run(["git", "-C", str(home), "pull", "--ff-only"])
         if r.returncode != 0:
             return r.returncode
+    else:
+        # curl|bash installs have no .git, so "git pull" never runs and the
+        # update silently only relinks. Re-fetch the repo and re-run the
+        # installer against the same home so code, scripts and links refresh.
+        with tempfile.TemporaryDirectory() as tmp:
+            clone = os.path.join(tmp, "aiyzen")
+            r = subprocess.run(["git", "clone", "--depth", "1", REPO_URL, clone],
+                               capture_output=True, text=True)
+            if r.returncode != 0:
+                print("update failed: could not fetch the repo; re-run install.sh manually",
+                      file=sys.stderr)
+                if r.stderr.strip():
+                    print(r.stderr.strip(), file=sys.stderr)
+                return r.returncode
+            r = subprocess.run(["bash", os.path.join(clone, "install.sh"),
+                                "--home", str(home), "--no-deps", "--no-obsidian"],
+                               capture_output=True, text=True)
+            print((r.stdout or r.stderr).strip())
+            if r.returncode != 0:
+                return r.returncode
     link = home / "scripts" / "link.sh"
     if link.exists():
         subprocess.run([str(link)])

@@ -24,6 +24,7 @@ PART_TITLES = {
     "verification": "04 - Verification",
     "report": "05 - Report",
     "triager-audit": "06 - Triager Audit",
+    "notes": "07 - Notes",
 }
 
 
@@ -362,7 +363,7 @@ This note is regenerated every sync so the vault and MCP setup is never lost.
 
 ## Location
 
-The vault lives in WSL inside the engagement, for example `~/rapyd/vault`. The shared engine vault is `~/.aiyzen/vault`.
+The shared engine vault is `~/.aiyzen/aiyzen-vault`. Per-engagement vaults live inside each engagement folder (for example `~/rapyd/rapyd-vault`). Keep the vault on a native, writable path.
 
 ## MCP
 
@@ -375,7 +376,7 @@ Every vault needs a `.obsidian` directory. The installer and sync create it.
 ## Verify
 
 ```bash
-obsidian-mcp doctor --vault main=$HOME/.aiyzen/vault
+obsidian-mcp doctor --vault main=$HOME/.aiyzen/aiyzen-vault
 ```
 
 ## Failures and fixes
@@ -384,8 +385,8 @@ obsidian-mcp doctor --vault main=$HOME/.aiyzen/vault
 |---|---|---|
 | no obsidian tools | command lacks serve --vault | write the full command, restart OpenCode |
 | VAULT_NOT_INITIALIZED | no .obsidian directory | create .obsidian, or open once in Obsidian |
-| vault in Windows Documents | old default path | use the WSL per-engagement path |
-| edits not persisting | vault on /mnt/c or read only | move into WSL |
+| vault in Windows Documents | old default path | use the engine vault path |
+| edits not persisting | vault on a read-only or synced mount | move the vault to a native writable path |
 
 Full page: `docs/OBSIDIAN.md` in the AIYZEN repo.
 """
@@ -443,10 +444,10 @@ def write_hub(vault, targets):
         "[[Vault Setup]] covers vault location, MCP and troubleshooting.", "",
         "## Parts",
         "",
-        "[[Parts/00 - Parts|Parts]] and the six lifecycle parts:",
+        "[[Parts/00 - Parts|Parts]] and the seven lifecycle parts:",
         "",
     ]
-    for p in ["recon", "test", "escalation", "verification", "report", "triager-audit"]:
+    for p in PART_TITLES:
         lines.append(f"- [[Parts/{PART_TITLES[p]}]]")
     lines += ["", "## Targets", ""]
     if targets:

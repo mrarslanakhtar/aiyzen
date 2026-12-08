@@ -146,7 +146,7 @@ curl -sk "https://apkpure.com/search?q=<brand>" | grep -oE 'data-dt-app="[^"]+"'
 - Unzip outer first, then unzip the inner `base.apk` or `<package>.apk`
 - Some apkpure downloads return truncated XAPK with missing EOCD signature — symptom of CDN rate-limiting; rotate IP and retry, OR use `7z x` which is more lenient than `unzip`
 
-```bash
+```text
 # Standard unzip (works for clean APK)
 unzip -o <package>.apk -d extracted_<package>/
 
@@ -164,7 +164,7 @@ done
 
 ## Stage 2 — DEX decompilation (jadx)
 
-```bash
+```text
 # Install
 brew install jadx          # macOS
 # or

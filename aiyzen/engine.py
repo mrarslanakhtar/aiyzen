@@ -1,4 +1,6 @@
 """Process orchestration for AIYZEN."""
+from __future__ import annotations
+
 import json
 import os
 import shutil
@@ -58,11 +60,11 @@ def run_campaign(target: str, agent_cmd: str | None, max_rounds: int | None,
     args = [str(script("campaign_loop.py")), "--base", base, "run", "--target", target]
     if agent_cmd:
         args += ["--agent-cmd", agent_cmd]
-    if max_rounds:
+    if max_rounds is not None:
         args += ["--max-rounds", str(max_rounds)]
-    if max_minutes:
+    if max_minutes is not None:
         args += ["--max-minutes", str(max_minutes)]
-    if phase_timeout:
+    if phase_timeout is not None:
         args += ["--phase-timeout", str(phase_timeout)]
     if dry_run:
         args.append("--dry-run")
@@ -155,7 +157,8 @@ def doctor(base: str | None = None) -> int:
     py_ok = sys.version_info >= (3, 9)
     checks.append(("python>=3.9", py_ok, sys.version.split()[0]))
     for name in ("campaign_loop.py", "scope_check.py", "round_audit.py", "chain_log.py",
-                 "deep_check.py", "hostile_gate.py", "state_log.py", "report_pack.py"):
+                 "deep_check.py", "hostile_gate.py", "state_log.py", "report_pack.py",
+                 "reality_check.py", "obsidian_sync.py", "killshot_plan.py"):
         checks.append((f"script {name}", script(name).exists(), str(script(name))))
     skills_dir = config.home() / "skills"
     n = len(list(skills_dir.glob("*/SKILL.md"))) if skills_dir.exists() else 0

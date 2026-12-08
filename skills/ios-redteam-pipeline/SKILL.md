@@ -129,7 +129,7 @@ unlike an App Store binary pulled from a device.
 App Store binaries are FairPlay-encrypted at rest; a binary copied off a jailbroken device
 needs runtime decryption (`frida-ios-dump`, `bagbak`, or `flexdecrypt`) before static tools can
 read it meaningfully:
-```bash
+```text
 pip install --break-system-packages frida-tools
 # with frida-server running on the jailbroken device and the app in foreground:
 python3 dump.py <bundle_id>          # frida-ios-dump — outputs a decrypted .ipa
@@ -139,7 +139,7 @@ python3 dump.py <bundle_id>          # frida-ios-dump — outputs a decrypted .i
 
 ## Stage 2 — Unpack and static analysis
 
-```bash
+```text
 # An IPA is just a zip
 unzip -o target.ipa -d extracted_target/
 cd extracted_target/Payload/*.app
@@ -262,7 +262,7 @@ For each custom scheme found (e.g. `myapp://`):
 Requires a jailbroken device (checkra1n/palera1n for older iOS, or a Corellium virtual device) —
 unlike Android, there is no practical rooted-emulator equivalent for iOS.
 
-```bash
+```text
 # Setup
 pip install --break-system-packages frida-tools objection
 # Install frida-server on the jailbroken device via Cydia/Sileo (frida repo), matching the

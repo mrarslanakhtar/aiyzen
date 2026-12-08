@@ -204,7 +204,7 @@ curl -sk "https://subdomain.target.com" | grep -i "fastly error"
 ```
 
 **S3 unclaimed bucket check:**
-```bash
+```text
 aws s3api head-bucket --bucket <extracted-bucket-name> 2>&1 | grep -i "NoSuchBucket\|403\|404"
 ```
 

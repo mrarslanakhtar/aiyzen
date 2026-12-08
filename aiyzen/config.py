@@ -1,4 +1,6 @@
 """Configuration and paths for AIYZEN."""
+from __future__ import annotations
+
 import json
 import os
 from pathlib import Path
@@ -25,7 +27,7 @@ def defaults() -> dict:
         "max_minutes": 240,
         "phase_timeout": 3600,
         "platform": "hackerone",
-        "vault": str(Path.home() / "Documents" / "Obsidian" / "Main"),
+        "vault": str(Path.home() / ".aiyzen" / "aiyzen-vault"),
         "checkpoint": "normal",
         "base": str(recon_base()),
         "bases": {},
@@ -34,11 +36,22 @@ def defaults() -> dict:
 
 def load() -> dict:
     data = defaults()
-    if config_path().exists():
+    p = config_path()
+    if p.exists():
         try:
-            data.update(json.loads(config_path().read_text(encoding="utf-8")))
+            data.update(json.loads(p.read_text(encoding="utf-8")))
         except json.JSONDecodeError:
-            pass
+            # Do not silently discard a corrupt user config: back it up and warn,
+            # so the next save does not overwrite the old file without a trace.
+            import shutil as _sh
+            import sys as _sys
+            bak = p.with_suffix(p.suffix + ".corrupt.bak")
+            try:
+                _sh.copy2(p, bak)
+            except OSError:
+                bak = None
+            print(f"warning: config {p} is corrupt; defaults in use"
+                  + (f"; backup at {bak}" if bak else ""), file=_sys.stderr)
     return data
 
 

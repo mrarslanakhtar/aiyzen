@@ -108,3 +108,39 @@ scripts/package.sh
 3. Keep one job for the skill; if it overlaps an existing owner, merge instead.
 4. Add the skill to the README entry-point table only if it is a new top-level job.
 5. Run the validator, public guard, link and command generation.
+
+## Known limitations (honest register)
+
+These are real gaps found in the engine audit. They are recorded, not silently
+ignored. Each has a closure condition so it can be picked up later.
+
+- **Scope enforcement is advisory, not wrapped.** `scope_check.py` is a solid
+  deterministic gate, but `campaign_loop` trusts the agent to call it before each
+  request; nothing wraps the agent's actual traffic. `scope.rules` (`max_rps`,
+  `max_concurrency`) are parsed into `scope.json` but no script reads them yet.
+  Closure: have `campaign_loop` run `scope_check.py filter` over live hosts between
+  rounds and fail the round on out-of-scope hits, or state plainly that enforcement
+  is advisory.
+- **`resolve_base` can be hijacked by a same-named home directory.** If `~/<target>`
+  exists for unrelated reasons, base resolution points at `$HOME` and two engagements
+  can collide. Closure: require a marker file (e.g. `state/campaign.json`) inside the
+  candidate directory, or drop the heuristic.
+- **`gate` picks the "latest package" lexicographically.** `sorted(...)[-1]` is only
+  correct when package directory names are zero-padded or ISO-ordered. Closure: sort
+  by mtime, or require `--report`.
+- **Dead code and unused loads.** Several `cmd_*` functions load `cfg` and never use
+  it; `campaign_loop.PHASES` is defined but unused by the transition logic; running
+  `campaign_loop` directly ignores the persisted budget. Closure: delete or wire up.
+- **Obsidian sync keys notes by frontmatter `name`.** Two skills sharing a `name`
+  would clobber each other's hub note. `validate-skills` enforces `name == dirname`,
+  but the sync does not enforce uniqueness itself. Closure: key by directory name or
+  error on collision.
+- **The shared engine vault is never smoke-tested.** `write_parts_and_skills` only
+  runs when a target sync succeeds, so the shared vault can sit empty. Vault ids are
+  derived from the parent directory name, which can produce odd ids. Closure: run a
+  smoke sync during install and sanitize vault ids from the vault directory name.
+- **`--uninstall` is incomplete.** It removes the launcher and skill symlinks, but
+  leaves the `obsidian` MCP entry it wrote into `opencode.json` and the vault itself.
+  Links created by running `link.sh` from a clone also point at the clone, so
+  uninstall misses them. Closure: restore `opencode.json.bak-aiyzen` or remove the
+  `mcp.obsidian` key, and document the vault location.

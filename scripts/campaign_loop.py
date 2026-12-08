@@ -298,7 +298,24 @@ def cmd_run(args):
             state["updated"] = now()
             save_state(d, state)
 
+        # An agent failure in a pre-hunt phase means no work was done. Do not
+        # march the campaign forward on an empty phase: retry the same phase
+        # once, then stop so the failure is diagnosable instead of silent.
+        agent_ok = True if args.dry_run else status == "ok"
         phase = state["phase"]
+        if phase in ("recon", "rank", "surface") and not agent_ok:
+            state["agent_failures"] = state.get("agent_failures", 0) + 1
+            state["updated"] = now()
+            save_state(d, state)
+            if state["agent_failures"] >= 2:
+                state["stop_reason"] = "agent_failure"
+                save_state(d, state)
+                break
+            if args.once:
+                break
+            continue
+
+        state["agent_failures"] = 0
         if phase in ("recon", "rank", "surface"):
             state["phase"] = "rank" if phase == "recon" else "surface" if phase == "rank" else "hunt"
         elif phase == "hunt":
@@ -335,13 +352,15 @@ def cmd_run(args):
                     status = "pass"
             state["phase"] = "report" if status == "fail" else "done"
         state["updated"] = now()
-        save_state(d, state)
+        if not args.dry_run:
+            save_state(d, state)
         if args.once:
             break
 
     if state["phase"] == "done" and not state.get("stop_reason"):
         state["stop_reason"] = "completed"
-    save_state(d, state)
+    if not args.dry_run:
+        save_state(d, state)
     print_status(state)
     return 0
 

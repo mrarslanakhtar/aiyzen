@@ -48,6 +48,12 @@ def cmd_pack(args):
         print(f"report not found: {args.report}", file=sys.stderr)
         return 3
     if os.path.exists(args.out):
+        # Guard the only destructive call: never wipe a directory that looks
+        # like a live campaign (state/campaign.json present).
+        if os.path.exists(os.path.join(args.out, "state", "campaign.json")):
+            print(f"refusing to remove {args.out}: it contains state/campaign.json "
+                  "(looks like a live campaign). Choose a different --out.", file=sys.stderr)
+            return 3
         shutil.rmtree(args.out)
     os.makedirs(args.out, exist_ok=True)
     shutil.copy2(args.report, os.path.join(args.out, "REPORT.md"))

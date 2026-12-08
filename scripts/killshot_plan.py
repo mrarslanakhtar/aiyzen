@@ -134,12 +134,14 @@ def main():
     os.makedirs(state_dir, exist_ok=True)
     ledger = os.path.join(state_dir, "kill_shots.jsonl")
     tried = set()
+    existing = set()
     if os.path.isfile(ledger):
         for line in read(ledger).splitlines():
             try:
                 row = json.loads(line)
             except json.JSONDecodeError:
                 continue
+            existing.add(row.get("key", ""))
             if row.get("status") in ("confirmed", "falsified", "chained", "blocked"):
                 tried.add(row.get("key", ""))
 
@@ -156,7 +158,13 @@ def main():
         fh.write("rank\tlead\tskill\tsource\tstatus\n")
         for i, l, key in out:
             fh.write(f"{l['rank']}\t{l['lead']}\t{l['skill']}\t{l['source']}\topen\n")
-            with open(ledger, "a", encoding="utf-8") as lg:
+    # Append only leads not already in the ledger, in a single write, so open
+    # leads are not re-appended on every run (the ledger must not grow without
+    # bound or lie about attempt counts).
+    new_rows = [(l, key) for _i, l, key in out if key not in existing]
+    if new_rows:
+        with open(ledger, "a", encoding="utf-8") as lg:
+            for l, key in new_rows:
                 lg.write(json.dumps({"key": key, "lead": l["lead"], "rank": l["rank"], "skill": l["skill"], "status": "open", "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}) + "\n")
 
     if tdir:
