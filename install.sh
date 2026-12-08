@@ -19,7 +19,7 @@ set -euo pipefail
 REPO_URL="https://github.com/mrarslanakhtar/aiyzen.git"
 HOME_DIR="${AIYZEN_HOME:-$HOME/.aiyzen}"
 BIN_DIR="${AIYZEN_BIN:-$HOME/.local/bin}"
-VAULT="${AIYZEN_VAULT:-$HOME/.aiyzen/AIYZEN vault}"
+VAULT="${AIYZEN_VAULT:-$HOME/.aiyzen/aiyzen-vault}"
 DO_SKILLS=1
 DO_DEPS=1
 DO_OBSIDIAN=1
@@ -100,7 +100,7 @@ path = sys.argv[1]
 main_vault = sys.argv[2]
 vaults = [("main", main_vault)]
 seen = {os.path.realpath(main_vault)}
-for pat in ("~/.*/* vault", "~/*/* vault", "~/*/*/* vault", "~/*/*/*/* vault", "~/*/*/*/*/* vault", "~/.*/vault", "~/*/vault", "~/*/*/vault"):
+for pat in ("~/.*/*-vault", "~/*/*-vault", "~/*/*/*-vault", "~/*/*/*/*-vault", "~/*/*/*/*/*-vault"):
     for p in glob.glob(os.path.expanduser(pat)):
         rp = os.path.realpath(p)
         if rp in seen or not os.path.isdir(os.path.join(p, ".obsidian")):

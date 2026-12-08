@@ -75,9 +75,8 @@ def write(path, text):
 
 
 def vault_display_name(target):
-    parts = [w for w in re.split(r"[-_\s]+", str(target)) if w and not w.isdigit()]
-    s = " ".join(w[:1].upper() + w[1:] for w in parts)
-    return s or str(target)
+    parts = [w for w in re.split(r"[-_\s]+", str(target).lower()) if w and not w.isdigit()]
+    return "-".join(parts) or str(target)
 
 
 def target_link(target):
@@ -511,7 +510,7 @@ def main():
     d = os.path.join(os.path.expanduser(args.base), args.target)
     if not os.path.isdir(d):
         raise SystemExit(f"target dir not found: {d}")
-    vault = os.path.expanduser(args.vault) if args.vault else os.path.join(d, (args.vault_name or vault_display_name(args.target)) + " vault")
+    vault = os.path.expanduser(args.vault) if args.vault else os.path.join(d, (args.vault_name or vault_display_name(args.target)) + "-vault")
 
     state = read_json(os.path.join(d, "state", "campaign.json"))
     hosts = read_lines(os.path.join(d, "hosts.txt"))
