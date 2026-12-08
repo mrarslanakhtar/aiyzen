@@ -18,6 +18,15 @@ Hunt for huge meaningful impact, not bug counts. One reproducible Critical or Hi
 
 The doctrine is now enforced by number, not prose: `scripts/finding_value.py` scores every finding, `scripts/quality_gate.py` blocks the report phase without a demonstrated finding at or above the value bar, and `escalation-thinking` re-surfaces every weak finding each round until its three lenses (iterate / escalate / chain) are tried. A weak finding is a prompt to think, not a verdict.
 
+## BUDGET (pragmatic, never bankrupt)
+
+The loop keeps going while progress happens and stops on a sensible ceiling, never on a single medium breakthrough:
+
+- **Done only on a kill-shot.** The campaign reaches `report` only when a demonstrated critical/high exists (`quality_gate.py` killshot). Coverage alone does not end it.
+- **Keep going while the best value rises.** Each round re-scores findings; while the best value improves, the loop continues (hunt / deepen).
+- **Bounded pivots on stall.** If the best value is flat for `stall_rounds` (default 3), the engine pivots (deepen) up to `max_interventions` (default 3) times. If still flat, it wraps up with the strongest proven finding as a floor.
+- **Budget ceilings.** Wall-clock (`max_minutes`) and agent calls (`max_calls`, default 40) are the stop of last resort. At the ceiling it does one wrap-up round: ship the best proven (the floor), then stop. That is what stops it from going bankrupt.
+
 ## IRON RULES
 1. **Scope first.** No phase starts without `state/scope.json` and a passing scope check.
 2. **One phase at a time.** Each phase produces artifacts before the next begins.

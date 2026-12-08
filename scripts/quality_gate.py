@@ -55,12 +55,17 @@ def evaluate(d, bar=None, max_mediums=None):
                         "message": f"{len(mediums)} medium/low findings vs max {max_mediums}"})
 
     headline = reportable[0] if reportable else None
+    max_value = max((r["value"] for r in valued), default=0.0)
+    # killshot = a proven, high-value finding exists (the terminal signal).
+    killshot = any(r["value"] >= bar and r["breakdown"]["evidence"] >= 1.0 for r in valued)
     return {
         "status": "pass" if not defects else "fail",
         "bar": bar,
         "max_mediums": max_mediums,
         "confirmed": len(confirmed),
         "reportable": len(reportable),
+        "max_value": max_value,
+        "killshot": killshot,
         "headline": headline,
         "defects": defects,
     }

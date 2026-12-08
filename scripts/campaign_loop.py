@@ -25,7 +25,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
-PHASES = ["recon", "rank", "surface", "hunt", "validate", "chain", "audit", "advisor", "report", "hostile", "done"]
+PHASES = ["recon", "rank", "surface", "hunt", "validate", "chain", "audit", "deepen", "advisor", "report", "hostile", "done"]
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -94,7 +94,10 @@ def cmd_init(args):
         "history": [],
         "stop_reason": None,
         "scope": scope,
-        "budget": {"max_minutes": args.max_minutes, "started": time.time()},
+        "budget": {"max_minutes": args.max_minutes,
+                   "max_calls": getattr(args, "max_calls", 40) or 40,
+                   "stall_rounds": getattr(args, "stall_rounds", 3) or 3,
+                   "max_interventions": 3, "started": time.time()},
     }
     save_state(d, state)
     print(f"initialized {d} phase=recon round=0")
@@ -104,6 +107,12 @@ def cmd_init(args):
 def print_status(state):
     print(f"target={state['target']} phase={state['phase']} round={state['round']} stop={state.get('stop_reason')}")
     print(f"scope: in={len(state.get('scope', {}).get('in_scope', []))} out={len(state.get('scope', {}).get('out_of_scope', []))}")
+    budget = state.get("budget", {})
+    print(f"budget: max_calls={budget.get('max_calls', state.get('max_calls', 40))} "
+          f"max_minutes={budget.get('max_minutes', state.get('max_minutes', 240))} "
+          f"stall_rounds={state.get('stall_rounds', budget.get('stall_rounds', 3))}")
+    print(f"progress: best_value={state.get('best_value', 0)} flat_rounds={state.get('flat_rounds', 0)} "
+          f"interventions={state.get('interventions', 0)} killshot={state.get('killshot', False)} wrap_up={state.get('wrap_up', False)}")
     h = state.get("history", [])
     if h:
         last = h[-1]
@@ -196,6 +205,17 @@ def build_prompt(state, d):
             "For each candidate, test the cheapest transition: show the output of one finding is accepted as the input of the next.\n"
             "Update the chain with chain_log.py update: status, transition, evidence, score.\n"
             "Report confirmed chains, inferred chains and confirmed findings that enable nothing."
+        )
+    if phase == "deepen":
+        return common + (
+            "\nPhase DEEPEN (forced intervention). A demonstrated critical/high is NOT yet established. "
+            "A medium result is a step, not the end. Take the strongest open value lead and do ALL of:\n"
+            "1. escalation-thinking: iterate variants, escalate the capability/impact class, chain it (record each lens with thinking.py).\n"
+            "2. chain-hunt: does it unlock or combine with another finding into a stronger path?\n"
+            "3. kill-shot: run the next highest-value lead.\n"
+            "4. If stuck, spawn advisor-consult for an outside read, then act on its strongest anchor.\n"
+            "5. If the current surface is exhausted, open a new surface from state/rank.tsv or recon.\n"
+            "Do not stop on a breakthrough; keep escalating until a critical/high impact is demonstrated end to end."
         )
     if phase == "audit":
         return common + (
@@ -293,19 +313,50 @@ def cmd_run(args):
     cmdv = shlex.split(agent_cmd)
     start = time.time()
     max_rounds = args.max_rounds or state.get("max_rounds", 6)
+    budget = state.get("budget", {})
+    max_calls = args.max_calls or state.get("max_calls") or budget.get("max_calls") or 40
+    if getattr(args, "stall_rounds", None):
+        state["stall_rounds"] = args.stall_rounds
+    calls = 0
     while state["phase"] != "done":
-        if state["round"] > max_rounds:
-            state["stop_reason"] = f"max_rounds={max_rounds}"
-            break
-        if args.max_minutes and (time.time() - start) / 60 > args.max_minutes:
-            state["stop_reason"] = f"max_minutes={args.max_minutes}"
-            break
+        elapsed = (time.time() - start) / 60
+        # PRAGMATIC BUDGET: keep going while progress happens, but never go bankrupt.
+        # Ceilings on wall-clock and agent calls force a wrap-up that ships the best
+        # proven finding (the floor), then stops.
+        if not state.get("wrap_up"):
+            time_up = bool(args.max_minutes and elapsed > args.max_minutes)
+            calls_up = calls >= max_calls
+            if time_up or calls_up:
+                gate = run_quality_gate(d)
+                state["stop_reason"] = "max_minutes" if time_up else "max_calls"
+                if gate.get("confirmed", 0) > 0:
+                    state["wrap_up"] = True
+                    state["phase"] = "report"
+                    state["updated"] = now()
+                    save_state(d, state)
+                else:
+                    save_state(d, state)
+                    break
+        # Soft checkpoint at max_rounds: no kill-shot yet -> bounded deep intervention
+        # and extend, instead of stopping.
+        if (state["round"] > max_rounds and state.get("last_gate_round") != state["round"]
+                and state["phase"] != "deepen" and state.get("interventions", 0) < 3
+                and not state.get("wrap_up")):
+            gate = run_quality_gate(d)
+            if not gate.get("killshot"):
+                state["last_gate_round"] = state["round"]
+                state["interventions"] = state.get("interventions", 0) + 1
+                max_rounds += 3
+                state["phase"] = "deepen"
+                state["updated"] = now()
+                save_state(d, state)
         prompt = build_prompt(state, d)
-        print(f"[{now()}] phase={state['phase']} round={state['round']}")
+        print(f"[{now()}] phase={state['phase']} round={state['round']} calls={calls}/{max_calls} best={state.get('best_value',0)} flat={state.get('flat_rounds',0)}")
         if args.dry_run:
             print(prompt)
             print("---")
         else:
+            calls += 1
             try:
                 p = subprocess.run(cmdv + [prompt], text=True, timeout=args.phase_timeout)
                 status = "ok" if p.returncode == 0 else f"exit:{p.returncode}"
@@ -342,6 +393,8 @@ def cmd_run(args):
             state["phase"] = "validate"
         elif phase == "validate":
             state["phase"] = "chain"
+        elif phase == "deepen":
+            state["phase"] = "hunt"
         elif phase == "chain":
             state["phase"] = "audit"
         elif phase == "audit":
@@ -349,29 +402,51 @@ def cmd_run(args):
             rc, out = run_audit(d, state["round"])
             print(out.strip())
             state["history"].append({"ts": now(), "phase": "audit", "status": "incomplete" if rc else "covered", "note": ""})
-            if rc and state["round"] <= max_rounds:
-                state["phase"] = "hunt"
+            gate = run_quality_gate(d)
+            state["last_quality"] = gate
+            state["killshot"] = bool(gate.get("killshot"))
+            # track progress: the best value seen. Flat rounds mean no new impact.
+            cur_best = gate.get("max_value", 0.0)
+            if cur_best > state.get("best_value", 0.0):
+                state["best_value"] = cur_best
+                state["flat_rounds"] = 0
             else:
-                due = run_deep_check(d)
-                if due.get("advisor_due") and state.get("advised_round") != state["round"]:
+                state["flat_rounds"] = state.get("flat_rounds", 0) + 1
+            stall_rounds = state.get("stall_rounds", 3)
+            max_interventions = state.get("max_interventions", 3)
+            due = run_deep_check(d)
+            advisor_now = bool(due.get("advisor_due") and state.get("advised_round") != state["round"])
+            if gate.get("killshot"):
+                # a demonstrated critical/high exists: allow the report (advisor first)
+                if advisor_now:
                     state["phase"] = "advisor"
                     state["advised_round"] = state["round"]
                 else:
-                    # IMPACT GATE: do not report a field of Mediums. Require a
-                    # demonstrated high-value finding; if none, go deeper and think.
-                    qg = run_quality_gate(d)
-                    if qg.get("status") != "pass":
-                        state["quality_failures"] = state.get("quality_failures", 0) + 1
-                        state["last_quality"] = qg
-                        if state["quality_failures"] >= 2:
-                            state["stop_reason"] = "no_impact_progress"
-                            save_state(d, state)
-                            break
-                        state["phase"] = "hunt"
-                    else:
-                        state["phase"] = "report"
+                    state["phase"] = "report"
+            elif state["flat_rounds"] >= stall_rounds:
+                # stalled (no new value): pivot a bounded number of times, then wrap up
+                if state.get("interventions", 0) < max_interventions:
+                    state["interventions"] = state.get("interventions", 0) + 1
+                    state["flat_rounds"] = 0
+                    state["phase"] = "deepen"
+                elif gate.get("confirmed", 0) > 0:
+                    state["wrap_up"] = True
+                    state["stop_reason"] = "stalled"
+                    state["phase"] = "report"
+                else:
+                    state["stop_reason"] = "stalled_no_findings"
+                    save_state(d, state)
+                    break
+            elif advisor_now:
+                state["phase"] = "advisor"
+                state["advised_round"] = state["round"]
+            elif rc and state["round"] <= max_rounds:
+                state["phase"] = "hunt"
+            else:
+                state["phase"] = "deepen"
         elif phase == "advisor":
-            state["phase"] = "report"
+            # after the advisor pass: only report if a kill-shot now exists, else deepen
+            state["phase"] = "report" if run_quality_gate(d).get("killshot") else "deepen"
         elif phase == "report":
             state["phase"] = "hostile"
         elif phase == "hostile":
@@ -407,6 +482,8 @@ def main():
     p.add_argument("--target")
     p.add_argument("--max-rounds", type=int, default=6)
     p.add_argument("--max-minutes", type=int, default=0)
+    p.add_argument("--max-calls", type=int, default=40)
+    p.add_argument("--stall-rounds", type=int, default=3)
     p.set_defaults(func=cmd_init)
 
     p = sub.add_parser("status")
@@ -426,6 +503,8 @@ def main():
     p.add_argument("--target", required=True)
     p.add_argument("--max-rounds", type=int)
     p.add_argument("--max-minutes", type=int)
+    p.add_argument("--max-calls", type=int)
+    p.add_argument("--stall-rounds", type=int)
     p.add_argument("--phase-timeout", type=int, default=3600)
     p.add_argument("--agent-cmd")
     p.add_argument("--dry-run", action="store_true")

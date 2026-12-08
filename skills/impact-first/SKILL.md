@@ -46,6 +46,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 3. **Kill the weak early.** A Low that does not escalate is closed, not padded into the report.
 4. **Spend budget on leads that can reach a named impact.** Do not spread thin across trivia.
 5. **The risk story is the product.** Write the impact as the attacker uses it, as a risk advisor would price it.
+6. **Do not stop on a breakthrough.** A medium result is a step, not the end. Escalate, chain and think (via `escalation-thinking`) until a critical/high is demonstrated, bounded by the budget (stall rounds, max agent calls, max minutes) so it never goes bankrupt. A finding that was killed too early was not a failure of the bug, it was a failure of thinking.
 
 ## THE VALUE BAR (ruthless)
 
