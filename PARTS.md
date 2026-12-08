@@ -7,7 +7,7 @@ Seven lifecycle parts. Each skill carries a `part:` field.
 - **03 - ESCALATION** (5): parts/escalation.md
 - **04 - VERIFICATION** (5): parts/verification.md
 - **05 - REPORT** (5): parts/report.md
-- **06 - TRIAGER-AUDIT** (11): parts/triager-audit.md
+- **06 - TRIAGER-AUDIT** (12): parts/triager-audit.md
 - **07 - NOTES** (2): parts/notes.md
 
 ## Assignment
@@ -28,7 +28,7 @@ Seven lifecycle parts. Each skill carries a `part:` field.
 `bugcrowd-report`, `hackerone-report`, `redteam-report-template`, `report-director`, `zendesk-report`
 
 ### 06 - TRIAGER-AUDIT
-`advisor-consult`, `campaign-autopilot`, `expansion-loop`, `hostile-triager`, `hostile-triager-mock`, `impact-first`, `mid-engagement-ir-detection`, `sandbox-triager-mock-run`, `state-log`, `triage-audit`, `what-did-imiss`
+`advisor-consult`, `agent-roles`, `campaign-autopilot`, `expansion-loop`, `hostile-triager`, `hostile-triager-mock`, `impact-first`, `mid-engagement-ir-detection`, `sandbox-triager-mock-run`, `state-log`, `triage-audit`, `what-did-imiss`
 
 ### 07 - NOTES
 `kill-shot`, `obsidian-memory`

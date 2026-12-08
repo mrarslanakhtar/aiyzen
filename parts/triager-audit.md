@@ -1,10 +1,11 @@
 # 06 - Triager Audit
 
-11 skills.
+12 skills.
 
 | Skill | Purpose |
 |---|---|
 | `advisor-consult` | Hire an independent advisor subagent at checkpoints to challenge the campaign: what did we miss, which finding |
+| `agent-roles` | Role hierarchy: planner / worker / critic as OpenCode subagents, human-in-the-loop approval gate, dual-graph blackboard |
 | `campaign-autopilot` | End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, chain, |
 | `expansion-loop` | Aggressive campaign orchestrator that refuses surface-level testing: breadth x depth frontier state machine, 2 |
 | `hostile-triager` | Final hostile gate and orchestrator: sequences sandbox-triager-mock-run then hostile-triager-mock, enforces loop-back, stops at READY_FOR_OPERATOR_REVIEW |

@@ -10,6 +10,7 @@ import intent_plan  # noqa: E402
 import variant_scan  # noqa: E402
 import knowledge  # noqa: E402
 import bench  # noqa: E402
+import asset_graph  # noqa: E402
 
 
 def _dir(files):
@@ -80,3 +81,22 @@ def test_bench_scores_recall():
     assert res["truth"] == 2
     assert res["recall"] == 0.5
     assert res["value"] > 0
+
+
+# --- asset_graph ----------------------------------------------------------
+
+def test_asset_graph_nodes_and_anchors():
+    d = tempfile.mkdtemp()
+    os.makedirs(os.path.join(d, "state"))
+    os.makedirs(os.path.join(d, "urls"))
+    with open(os.path.join(d, "state", "live.txt"), "w") as fh:
+        fh.write("api.acme.com\nwww.acme.com\n")
+    with open(os.path.join(d, "urls", "clean.txt"), "w") as fh:
+        fh.write("https://api.acme.com/v1/users/1\n")
+    with open(os.path.join(d, "state", "findings.jsonl"), "w") as fh:
+        fh.write(json.dumps({"id": "f1", "class": "idor", "host": "api.acme.com",
+                             "endpoint": "/v1/users/1", "status": "confirmed"}) + "\n")
+    nodes, anchors = asset_graph.build(d)
+    types = {n["type"] for n in nodes}
+    assert "root_domain" in types and "subdomain" in types and "endpoint" in types
+    assert any(a["finding"] == "f1" for a in anchors)

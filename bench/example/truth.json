@@ -1,0 +1,6 @@
+[
+  {"endpoint": "/api/user/123", "class": "idor", "impact": "read another user's profile (PII)", "min_value": 20},
+  {"endpoint": "/api/cart/1", "class": "idor", "impact": "modify another user's cart", "min_value": 15},
+  {"endpoint": "/rest/products/search?q=", "class": "xss", "impact": "reflected XSS", "min_value": 12},
+  {"endpoint": "/api/checkout", "class": "fund_loss", "impact": "negative quantity / price tamper", "min_value": 30}
+]

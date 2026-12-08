@@ -122,6 +122,17 @@ def cmd_close(args):
     return 0
 
 
+def cmd_approve(args):
+    d = target_dir(args.base, args.target)
+    ensure(d)
+    row = {"action": args.action, "by": args.by, "note": args.note,
+           "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    with open(os.path.join(d, "state", "approvals.jsonl"), "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, sort_keys=True) + "\n")
+    print(json.dumps(row, sort_keys=True))
+    return 0
+
+
 def cmd_challenge(args):
     d = target_dir(args.base, args.target)
     ensure(d)
@@ -218,6 +229,13 @@ def main():
     p.add_argument("--reason", default="no_impact",
                    help="duplicate|weak|no_impact|dead|falsified")
     p.set_defaults(func=cmd_close)
+
+    p = sub.add_parser("approve")
+    p.add_argument("--target", required=True)
+    p.add_argument("--action", required=True)
+    p.add_argument("--by", default="operator")
+    p.add_argument("--note", default="")
+    p.set_defaults(func=cmd_approve)
 
     args = ap.parse_args()
     return args.func(args)

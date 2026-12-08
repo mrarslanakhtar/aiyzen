@@ -1,0 +1,88 @@
+---
+name: agent-roles
+part: triager-audit
+description: "Explicit role hierarchy for the campaign so one controller does not try to be everything: a planner decomposes and prioritises, workers execute one intent each, a critic challenges every claim, and the operator owns filing and irreversible approvals (human-in-the-loop). Roles run as OpenCode subagents with a scoped brief, and the dual graph (asset graph + exploration tree) is the shared blackboard they read and write. Use to structure any multi-step run and before any intrusive or irreversible action. 中文触发词：角色、规划者、工人、批判者、人类在环、子代理、двойной 图"
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# agent-roles: planner, worker, critic, operator
+
+## MISSION
+
+Run the campaign as a small hierarchy instead of one overloaded agent. Each role has one job, runs as an OpenCode subagent with a scoped brief, and reads and writes the shared dual graph. The operator keeps the two things a machine should not decide alone: filing, and irreversible or intrusive actions.
+
+The point is not more agents for their own sake. It is one decision per role, so the worker is not also its own critic and the planner is not buried in execution.
+
+## THE ROLES
+
+| Role | Job | Skill | Runs as |
+|---|---|---|---|
+| **Planner** | decompose the goal into intents, prioritise by value, pick the next shot | `campaign-autopilot`, `advisor-consult`, `intent_plan.py` | controller / advisor subagent |
+| **Worker** | execute exactly one intent, return one fact with evidence | matching `hunt-*` skill | a scoped subagent per intent |
+| **Critic** | challenge every claim, verify proof, block weak findings | `hostile-triager-mock`, `reality_check.py`, `quality_gate.py` | independent subagent, no chat context |
+| **Operator** | file reports, approve intrusive/irreversible actions | `report-director` + the human | the human |
+
+The **dual graph** is the blackboard: `asset_graph.py` says *what exists* (domain -> subdomain -> service -> endpoint), `intent_plan.py` says *what we are trying to prove* (goal -> class -> intent -> expected fact). Findings anchor the two.
+
+## IRON RULES
+
+1. **One decision per role.** The worker does not grade its own work; the critic does. The planner does not execute; the worker does.
+2. **Spawn with a brief, not the chat.** A worker subagent gets the intent, the asset anchors and the expected fact; it returns a fact plus evidence. No transcript.
+3. **The critic is independent.** It runs fresh, reads only the claim and the evidence, and may reject.
+4. **The operator owns the irreversible.** Filing, sends, and irreversible/intrusive actions are the human's call.
+5. **Read-only by default.** Any state-changing, destructive, rate-heavy or alert-triggering action needs an approval row first (`state_log.py approve`).
+6. **Demonstrated, not described.** A worker result without a captured request/response is `inferred`, and the critic sends it back.
+7. **The graph is the memory.** Every role writes back to the dual graph (a finding anchors an asset; an intent gets a status). No private state.
+
+## DEPTH CONTRACT
+
+| Stage | Work | Exit condition |
+|---|---|---|
+| R1 plan | planner builds/refreshes the intent tree and picks the top intent | one intent chosen |
+| R2 brief | package the intent + anchors + expected fact | brief ready |
+| R3 work | worker subagent executes, returns fact + evidence | one result |
+| R4 critic | independent critic verifies proof or rejects | verdict |
+| R5 approve | if the next step is intrusive/irreversible, get operator approval | approval row or read-only |
+| R6 write back | finding anchors an asset, intent status updates | graph updated |
+
+## HUMAN-IN-THE-LOOP
+
+Before an intrusive or irreversible action, record the approval so it is auditable:
+
+- Intrusive: high-rate scans, account creation at scale, file uploads, state-changing writes, anything that could page an on-call.
+- Irreversible: deletes, payments, config changes, sending mail.
+- Command: `python3 scripts/state_log.py approve --target <t> --action "<what>" --by operator --note "<why>"`.
+- Default when unapproved: read-only probes only.
+
+## GATES
+
+| Gate | Signal | Action |
+|---|---|---|
+| A | worker grading its own finding | route to the critic |
+| B | worker result has no captured evidence | mark inferred, reject |
+| C | an intrusive action with no approval row | stop, get approval |
+| D | planner and worker are the same context | still spawn a fresh worker brief |
+| E | an intent finished | write the fact + anchor back to the graph |
+
+## OUTPUT
+
+```text
+state/intents.jsonl        exploration half (goal -> class -> intent)
+state/asset_graph.json     asset half (domain -> ... -> endpoint) + anchors
+state/approvals.jsonl      human-in-the-loop approval rows
+findings/                  worker facts with evidence
+```
+
+## HANDOFF
+
+- Plan -> `campaign-autopilot` + `advisor-consult`.
+- Work -> matching `hunt-*` skill as a subagent.
+- Critique -> `hostile-triager-mock` + `quality_gate.py`.
+- File -> `report-director`, then the operator.
+
+## FILING RULE (hard)
+
+- The agent drafts. The operator files.
+- Never submit, send or publish. Stop at READY_FOR_OPERATOR_REVIEW.
