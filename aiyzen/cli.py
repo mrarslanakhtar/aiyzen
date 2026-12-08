@@ -17,7 +17,23 @@ REPO_URL = "https://github.com/mrarslanakhtar/aiyzen.git"
 def cmd_init(args):
     cfg = config.load()
     base = str(config.resolve_base(args.target, args.base))
-    meta = engine.init_target(args.scope, args.target, args.platform,
+    scope_path = args.scope
+    if args.bugcrowd:
+        tdir = config.target_dir(args.target, base)
+        scope_out = tdir / "state" / "scope.json"
+        script = config.home() / "scripts" / "bugcrowd_fetch.py"
+        if not script.exists():
+            script = Path(__file__).resolve().parent.parent / "scripts" / "bugcrowd_fetch.py"
+        r = subprocess.run([sys.executable, str(script), "--code", args.bugcrowd,
+                            "--out", str(scope_out), "--md", str(tdir / "scope.md")])
+        if r.returncode != 0:
+            return r.returncode
+        scope_path = str(scope_out)
+    if not scope_path:
+        print("provide --scope <file> or --bugcrowd <engagement-code>", file=sys.stderr)
+        return 2
+    platform = args.platform or ("bugcrowd" if args.bugcrowd else "hackerone")
+    meta = engine.init_target(scope_path, args.target, platform,
                               args.max_rounds, args.max_minutes, base)
     print(f"initialized {args.target}")
     print(f"scope: {meta['scope']}")
@@ -214,10 +230,11 @@ def build_parser():
     ap.add_argument("--base", help="recon base directory (default ~/recon)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("init", help="create a target from a scope file")
-    p.add_argument("--scope", required=True)
+    p = sub.add_parser("init", help="create a target from a scope file or a Bugcrowd engagement")
+    p.add_argument("--scope")
+    p.add_argument("--bugcrowd", help="Bugcrowd engagement code; fetches scope+brief via the Hacker API")
     p.add_argument("--target", required=True)
-    p.add_argument("--platform", default="hackerone")
+    p.add_argument("--platform", default=None)
     p.add_argument("--max-rounds", type=int, default=6)
     p.add_argument("--max-minutes", type=int, default=240)
     p.set_defaults(func=cmd_init)
