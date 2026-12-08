@@ -358,6 +358,8 @@ Coverage table, tool failures, challenged claims, dedupe log.
 - Turning the audit into a second hunt; it recommends, it does not execute.
 
 ## HANDOFF
+
+- Next high-impact lead -> `kill-shot`.
 Each follow-up names one owner:
 
 - surface/cell gaps → `expansion-loop`

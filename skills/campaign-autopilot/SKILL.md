@@ -93,6 +93,7 @@ A round is one `hunt` pass over the current worklist, followed by `validate`, `c
 5. Every candidate finding writes one row with `state_log.py finding`.
 6. Every chain writes a row in `state/chains.jsonl` with `chain_log.py`.
 7. Close the round by running `what-did-imiss` in per-round mode (`scripts/round_audit.py`), not with a summary sentence.
+8. Run `kill-shot`: the planner derives the top three open leads from the vault and state, the mapped skills execute them, results go to `state/kill_shots.jsonl`, then re-plan. Do not wait for a hand-written prompt.
 
 ## CHECKPOINTS
 Stop and report to the operator when any of these is true:
@@ -118,6 +119,8 @@ Checkpoint output: phase, round, coverage counts, top five follow-ups, open P1 c
 | `identity_pending` | `osint-footprint` then `identity-impersonation` |
 | `evidence_gap` | reproduce or demote through `report-director` |
 | `tool_gap` | rerun with a parity check before accepting zero |
+| `no_open_lead` | run `kill-shot` planner, then the mapped skill |
+| `port_lead_confirmed` | `escalation-attempts`, `chain-hunt`, `verification-gate` |
 
 The controller applies the table mechanically. The model only chooses within a row.
 

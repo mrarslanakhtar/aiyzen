@@ -124,6 +124,9 @@ def write_overview(vault, target, state, d, hosts, findings, identities, reports
         lines += ["", "## Analysis", ""]
         for a in analysis:
             lines.append(f"- [[Targets/{target}/Analysis/{slug(a[:-3])}|{a}]]")
+    ks = os.path.join(vault, "Targets", target, "Kill Shots.md")
+    lines += ["", "## Kill shots", ""]
+    lines.append(f"[[Targets/{target}/Kill Shots|Kill Shots]]" if os.path.exists(ks) else "Run `aiyzen killshot` to generate.")
     lines += ["", "## Sessions", ""]
     sess = sorted(glob.glob(os.path.join(tdir, "Sessions", "*.md")))
     if sess:

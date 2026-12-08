@@ -394,6 +394,7 @@ aiyzen advise --target acme
 aiyzen reality --target acme
 aiyzen gate --target acme
 aiyzen obsidian --target acme
+aiyzen killshot --target acme
 ```
 
 ### OpenCode

@@ -98,6 +98,8 @@ audit/impact_decision.md
 
 ## HANDOFF
 
+- Next high-impact lead -> `kill-shot`.
+
 - Escalation -> `escalation-attempts`.
 - Chaining -> `chain-hunt`.
 - Proof -> `verification-gate`.

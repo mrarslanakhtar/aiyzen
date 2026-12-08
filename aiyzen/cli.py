@@ -74,6 +74,18 @@ def cmd_reports(args):
     return 0
 
 
+def cmd_killshot(args):
+    cfg = config.load()
+    base = args.base or cfg["base"]
+    script = config.home() / "scripts" / "killshot_plan.py"
+    if not script.exists():
+        script = Path(__file__).resolve().parent.parent / "scripts" / "killshot_plan.py"
+    cmd = [sys.executable, str(script), "--target", args.target, "--base", base]
+    if args.vault:
+        cmd += ["--vault", args.vault]
+    return subprocess.run(cmd).returncode
+
+
 def cmd_obsidian(args):
     cfg = config.load()
     base = args.base or cfg["base"]
@@ -181,6 +193,11 @@ def build_parser():
     p = sub.add_parser("reports", help="list report packages")
     p.add_argument("--target", required=True)
     p.set_defaults(func=cmd_reports)
+
+    p = sub.add_parser("killshot", help="derive the next high-impact leads from the vault")
+    p.add_argument("--target", required=True)
+    p.add_argument("--vault")
+    p.set_defaults(func=cmd_killshot)
 
     p = sub.add_parser("obsidian", help="build the Obsidian work hub and graph")
     p.add_argument("--target", required=True)
