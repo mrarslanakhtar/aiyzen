@@ -1,0 +1,111 @@
+---
+name: escalation-thinking
+part: escalation
+description: "Force the engine to THINK about weak findings again and again. A Medium or Low can usually be made strong by iterating variants, escalating the capability or impact class, or chaining it with another finding, but only if the engine stops and thinks each round instead of killing it early. Maintains a per-finding, per-lens thinking ledger and refuses to let a weak finding close until all three lenses are tried. Use every round for every finding below the value bar. 中文触发词：弱转强、思考、迭代、升级、链、反复思考"
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# escalation-thinking: turn weak into strong by thinking, repeatedly
+
+## MISSION
+
+A finding below the value bar is not a dead end, it is a prompt to think. Most Mediums and Lows can be pushed up by ITERATING variants, ESCALATING the capability or impact class, or CHAINING with another finding. The catch is that this needs deliberate thinking, and the thinking must repeat until the finding is strong or provably exhausted, not happen once and stop.
+
+This skill runs the thinking pass and keeps the ledger. It does not decide the final severity; `verification-gate` and `quality_gate` do. It makes sure the engine actually thought before it closed the lead.
+
+## THE THREE LENSES
+
+For every weak finding, think through all three lenses and record a concrete test for each. Use `scripts/thinking.py --append --id X --lens LENS --hypothesis ... --test ... --result ...`.
+
+### Lens 1: ITERATE (same bug, other variants)
+
+Do not test one instance and stop. Ask:
+
+- **Identity ladder:** does it reproduce as anon, user A, user B, staff/admin, tenant B? A self-only bug that is also cross-user jumps in value.
+- **Sibling endpoints:** same controller or resource elsewhere (`/users/1` -> `/orders/1`, `/v1` -> `/v2`, `/api` -> `/internal`).
+- **Parameters:** add, remove, swap, duplicate, mass-assign, nested objects, array notation.
+- **Methods:** GET vs POST vs PUT vs PATCH vs DELETE; the same path often behaves differently.
+- **Versions / channels:** `/v1 /v2 /beta /legacy`, web vs mobile API, GraphQL vs REST.
+- **Encodings:** JSON vs form vs multipart vs XML; a filter that blocks one may miss another.
+- **Scale:** batch/bulk endpoints, pagination, `?limit=`, export/download, search, filters, sort.
+
+### Lens 2: ESCALATE (raise the capability or the impact class)
+
+Climb the capability lattice and the impact ladder:
+
+- **Capability:** read -> write -> delete -> impersonate -> privilege.
+- **Scope:** one object -> many (enumerate) -> all (dump); self -> other user -> all users.
+- **Privilege:** user -> staff -> admin -> system; mass-assign a role field.
+- **Tenant:** single tenant -> cross tenant.
+- **Impact class:** info leak -> PII mass; reflected XSS -> stored -> account takeover; SSRF -> cloud metadata -> IAM; IDOR -> bulk PII; open redirect -> token theft; race -> double spend.
+- **Conditionality:** turn a conditional path into an unconditional one; find the floor.
+
+### Lens 3: CHAIN (use it as an input to something stronger)
+
+A weak finding is often the key to a strong one. Ask what its output unlocks:
+
+- token / code leak -> account takeover.
+- IDOR -> enumerate a victim id -> read their data or act as them.
+- SSRF -> metadata -> cloud credentials -> IAM escalation.
+- stored XSS -> CSRF bypass -> state change as the victim.
+- file upload -> webshell -> RCE.
+- info disclosure -> credentials -> authenticated surface -> new classes.
+
+Hand the confirmed edge to `chain-hunt` and record the transition.
+
+## IRON RULES
+
+1. **Every weak finding gets all three lenses.** iterate, escalate, chain. A missing lens is an unfinished thought, not a closed finding.
+2. **Force it every round.** The audit re-surfaces every weak finding whose lenses are not all tried. Thinking is a loop, not a one-time pass.
+3. **A lens needs a test, not a wish.** Record a concrete hypothesis and a concrete test per lens. "It might chain" is not a lens.
+4. **Bounded exhaustion.** Each lens gets a bounded number of probes (default 3). When they fail, record the falsification and move on. Do not loop forever on the impossible.
+5. **Never kill a chain input.** A weak finding that the `chain_multiplier` keeps alive because it unlocks a confirmed chain is not killed by the value bar.
+6. **The ledger is the proof of thinking.** No lens row, no credit. `thinking.py` computes the gap; the audit trusts the ledger.
+7. **Demonstrate, do not hedge.** When a lens lands, capture the request and response. A thought that was not run is still a thought.
+
+## DEPTH CONTRACT
+
+| Stage | Work | Exit condition |
+|---|---|---|
+| T1 list | pull every finding below the value bar (`thinking.py`) | gap list built |
+| T2 iterate | run the variant ladder for each | each variant has a result |
+| T3 escalate | run the capability/impact ladder for each | each climb has a result |
+| T4 chain | test whether the finding unlocks another | each edge tested or labelled inferred |
+| T5 record | write one ledger row per lens per finding | `thinking.py` gap shrinks |
+| T6 judge | strong now (value re-scored) or falsified | finding re-scored or closed |
+
+## GATES
+
+| Gate | Signal | Action |
+|---|---|---|
+| A | a weak finding has zero lens rows | force the three lenses now |
+| B | a lens has no concrete test | write the test before moving on |
+| C | a lens landed | capture evidence and re-score with `finding_value.py` |
+| D | all lenses tried and value still below bar | close it (`state_log.py close`) with the reason |
+| E | a weak finding is a confirmed chain input | keep it, do not kill |
+| F | the same lens retried with no change | count the probe, respect bounded exhaustion |
+
+## SEVERITY
+
+A finding is strong only when its re-scored value is at or above the bar and the impact is demonstrated. Thinking that does not move the value does not inflate the severity.
+
+## OUTPUT
+
+```text
+state/thinking.jsonl      one row per (finding, lens, test): id, lens, hypothesis, test, result
+state/values.jsonl        re-scored by finding_value.py after each landing
+```
+
+## HANDOFF
+
+- A lift found -> `verification-gate` to prove it, then re-score with `finding_value.py`.
+- A chain edge -> `chain-hunt`.
+- Exhausted and weak -> `state_log.py close --id X --reason no_impact`, then `kill-shot` for the next lead.
+- Reporting -> only findings at or above the bar reach `report-director`.
+
+## FILING RULE (hard)
+
+- The agent drafts. The operator files.
+- Never submit, send or publish. Stop at READY_FOR_OPERATOR_REVIEW.

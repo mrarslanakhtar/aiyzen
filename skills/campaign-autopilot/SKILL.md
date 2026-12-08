@@ -16,6 +16,8 @@ Run the whole engagement as one controlled loop instead of a sequence of unconne
 
 Hunt for huge meaningful impact, not bug counts. One reproducible Critical or High with a clear risk story beats ten questionable Mediums. The impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Each must be proven, not inferred. See `impact-first`.
 
+The doctrine is now enforced by number, not prose: `scripts/finding_value.py` scores every finding, `scripts/quality_gate.py` blocks the report phase without a demonstrated finding at or above the value bar, and `escalation-thinking` re-surfaces every weak finding each round until its three lenses (iterate / escalate / chain) are tried. A weak finding is a prompt to think, not a verdict.
+
 ## IRON RULES
 1. **Scope first.** No phase starts without `state/scope.json` and a passing scope check.
 2. **One phase at a time.** Each phase produces artifacts before the next begins.

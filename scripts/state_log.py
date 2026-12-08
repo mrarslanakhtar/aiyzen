@@ -83,11 +83,42 @@ def cmd_finding(args):
         "severity": args.severity,
         "status": args.status,
         "evidence": args.evidence,
+        "preconditions": getattr(args, "preconditions", 0),
+        "proof": getattr(args, "proof", "") or "",
+        "novelty": getattr(args, "novelty", "") or "new",
         "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     with open(os.path.join(d, "state", "findings.jsonl"), "a", encoding="utf-8") as fh:
         fh.write(json.dumps(row, sort_keys=True) + "\n")
     print(json.dumps(row, sort_keys=True))
+    return 0
+
+
+def cmd_close(args):
+    """Close a finding in place (bounded exhaustion / kill-weak-fast)."""
+    d = target_dir(args.base, args.target)
+    path = os.path.join(d, "state", "findings.jsonl")
+    if not os.path.exists(path):
+        print("no findings to close", file=sys.stderr)
+        return 3
+    rows, found = [], False
+    for line in open(path, encoding="utf-8"):
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if row.get("id") == args.id:
+            row["status"] = "closed"
+            row["close_reason"] = args.reason
+            found = True
+        rows.append(row)
+    if not found:
+        print(f"finding not found: {args.id}", file=sys.stderr)
+        return 3
+    with open(path, "w", encoding="utf-8") as fh:
+        for row in rows:
+            fh.write(json.dumps(row, sort_keys=True) + "\n")
+    print(f"closed {args.id}: {args.reason}")
     return 0
 
 
@@ -162,6 +193,9 @@ def main():
     p.add_argument("--severity", default="medium")
     p.add_argument("--status", default="candidate")
     p.add_argument("--evidence", default="")
+    p.add_argument("--preconditions", type=int, default=0)
+    p.add_argument("--proof", default="")
+    p.add_argument("--novelty", default="new")
     p.set_defaults(func=cmd_finding)
 
     p = sub.add_parser("challenge")
@@ -177,6 +211,13 @@ def main():
     p = sub.add_parser("summary")
     p.add_argument("--target", required=True)
     p.set_defaults(func=cmd_summary)
+
+    p = sub.add_parser("close")
+    p.add_argument("--target", required=True)
+    p.add_argument("--id", required=True)
+    p.add_argument("--reason", default="no_impact",
+                   help="duplicate|weak|no_impact|dead|falsified")
+    p.set_defaults(func=cmd_close)
 
     args = ap.parse_args()
     return args.func(args)

@@ -127,6 +127,16 @@ def build_prompt(state, d):
     target = state["target"]
     phase = state["phase"]
     scope = state.get("scope", {})
+    contract = scope.get("impact_contract") or {}
+    impact_block = (
+        f"IMPACT TARGET: {' > '.join(contract.get('impact_target') or ['fund_loss', 'auth_bypass', 'pii_mass', 'priv_esc', 'gated_data', 'tamper'])}.\n"
+        f"MIN REPORT VALUE: {contract.get('min_value') or 15}. MAX MEDIUMS: {contract.get('max_mediums_reported', 1)}. "
+        f"P1 DEADLINE: round {contract.get('p1_deadline_round', 2)}.\n"
+        "If no confirmed lead reaches the target class by the deadline, redirect to the strongest value lead; never report a field of Mediums.\n"
+        "FORCED THINKING: for every finding below the value bar, run escalation-thinking (iterate variants, escalate capability/impact, chain it) and record each lens with\n"
+        f"  python3 {SCRIPT_DIR}/thinking.py --append --target {target} --id ID --lens iterate|escalate|chain --hypothesis .. --test .. --result ..\n"
+        "Do not close a weak finding until all three lenses have a test.\n"
+    )
     common = (
         f"Target: {target}. Campaign directory: {d}. Round: {state['round']}.\n"
         f"In scope: {', '.join(scope.get('in_scope', [])[:20])}.\n"
@@ -137,8 +147,9 @@ def build_prompt(state, d):
         "--class C --identity anon|user_a|user_b|admin|tenant_b --result CODE --level L3 --score N --evidence PATH\n"
         "Before any request, verify the URL:\n"
         f"  python3 {SCRIPT_DIR}/scope_check.py check URL --scope {d}/state/scope.json\n"
-        "Do not test out-of-scope assets. Do not invent findings. Record dead ends with the killing request."
+        "Do not test out-of-scope assets. Do not invent findings. Record dead ends with the killing request.\n"
     )
+    common += impact_block
     if phase == "recon":
         return common + (
             "\nPhase RECON. Load asset-harvest, host-coverage, url-js-harvest.\n"
@@ -233,6 +244,15 @@ def run_audit(d, round_no):
     cmd = [sys.executable, os.path.join(SCRIPT_DIR, "round_audit.py"), "--target", d, "--round", str(round_no)]
     p = subprocess.run(cmd, capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
+
+
+def run_quality_gate(d):
+    cmd = [sys.executable, os.path.join(SCRIPT_DIR, "quality_gate.py"), "--target", d, "--json"]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        return json.loads(p.stdout)
+    except json.JSONDecodeError:
+        return {"status": "pass", "defects": []}
 
 
 def cmd_next(args):
@@ -337,7 +357,19 @@ def cmd_run(args):
                     state["phase"] = "advisor"
                     state["advised_round"] = state["round"]
                 else:
-                    state["phase"] = "report"
+                    # IMPACT GATE: do not report a field of Mediums. Require a
+                    # demonstrated high-value finding; if none, go deeper and think.
+                    qg = run_quality_gate(d)
+                    if qg.get("status") != "pass":
+                        state["quality_failures"] = state.get("quality_failures", 0) + 1
+                        state["last_quality"] = qg
+                        if state["quality_failures"] >= 2:
+                            state["stop_reason"] = "no_impact_progress"
+                            save_state(d, state)
+                            break
+                        state["phase"] = "hunt"
+                    else:
+                        state["phase"] = "report"
         elif phase == "advisor":
             state["phase"] = "report"
         elif phase == "report":

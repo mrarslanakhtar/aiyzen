@@ -144,7 +144,7 @@ def main():
     followups = []
 
     def add(ftype, anchor, action, owner, priority=2, effort=1):
-        score = {1: 6, 2: 12, 3: 27}[priority] / effort
+        score = {1: 6, 2: 12, 3: 27, 4: 60}[priority] / effort
         followups.append({
             "type": ftype, "anchor": anchor, "action": action,
             "owner": owner, "priority": priority, "score": round(score, 2),
@@ -171,6 +171,23 @@ def main():
         add("chain_orphan", fid, "test whether this finding enables another confirmed finding", "chain-hunt", 2)
     for c in chain_unverified[:100]:
         add("chain_unverified", c.get("id", "?"), "prove the transition or mark it inferred", "chain-hunt", 2)
+
+    # FORCED THINKING: every weak finding (below the value bar) with an un-tried
+    # lens is re-surfaced every round until it is thought out. This is what makes
+    # the engine iterate/escalate/chain weak findings instead of killing them early.
+    try:
+        import sys as _sys
+        _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import thinking as _think
+        tstatus, _tbar = _think.lens_status(d)
+    except Exception:
+        tstatus = []
+    thinking_gap = [s for s in tstatus if not s.get("thought_out")]
+    for s in thinking_gap[:100]:
+        pending = "/".join(s.get("lenses_pending", []))
+        add("think_deepen", s.get("id", "?"),
+            f"THINK {pending}: iterate variants, escalate capability/impact, chain it; record each lens",
+            "escalation-thinking", 3)
 
     followups.sort(key=lambda x: (-x["score"], x["owner"], x["anchor"]))
     counts = {

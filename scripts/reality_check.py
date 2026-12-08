@@ -48,13 +48,19 @@ def main():
     advisor_files = sorted(os.listdir(adir)) if os.path.isdir(adir) else []
 
     import re as _re
-    MEANINGFUL = _re.compile(r"fund|payment|financial|pii|personal|auth|bypass|takeover|\bato\b|gated|private|data|tamper|integrity|privilege|escal|admin|rce|account", _re.I)
+    import sys as _sys
+    _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import finding_value as _fv
+    contract = _fv.load_contract(os.path.join(d, "state", "scope.json"))
+    bar = contract.get("min_value") or _fv.BAR
     HIGH_SEV = {"critical", "high", "p1", "p2", "sev1", "sev2"}
 
+    def finding_value(f):
+        return _fv.value_of(f, chains, contract)[0]
+
     def is_high_impact(f):
-        sev = str(f.get("severity", "")).lower()
-        text = " ".join(str(f.get(k, "")) for k in ("impact", "title", "summary", "description", "class"))
-        return sev in HIGH_SEV or bool(MEANINGFUL.search(text))
+        # value, not a keyword: a Medium that says "data" is not high impact.
+        return finding_value(f) >= bar
 
     high_impact = [f for f in confirmed if is_high_impact(f)]
     low_medium = [f for f in confirmed if not is_high_impact(f)]

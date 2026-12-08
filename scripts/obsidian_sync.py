@@ -162,11 +162,30 @@ def finding_link(target, f):
 
 
 def write_findings(vault, target, d, findings):
+    values = {r.get("id"): r for r in read_jsonl(os.path.join(d, "state", "values.jsonl"))}
+    thinking = read_jsonl(os.path.join(d, "state", "thinking.jsonl"))
+    scope = read_json(os.path.join(d, "state", "scope.json"))
+    bar = (scope.get("impact_contract") or {}).get("min_value", 15)
+    lens_by_id = {}
+    for row in thinking:
+        lens_by_id.setdefault(row.get("id"), {}).setdefault(row.get("lens", "?"), []).append(row)
     for f in findings:
         fid = f.get("id", "F-?")
         title = f.get("title") or f.get("class") or "finding"
         path = os.path.join(vault, "Targets", target, "Findings", slug(f"{fid} {title}") + ".md")
         ev = f.get("evidence") or ""
+        val = values.get(fid, {})
+        value = val.get("value")
+        reportable = val.get("reportable")
+        got = set(lens_by_id.get(fid, {}).keys())
+        pending = [l for l in ("iterate", "escalate", "chain") if l not in got]
+        weak = value is not None and value < bar
+        gap = weak and bool(pending)
+        tags = [f"finding", f"severity/{str(f.get('severity', 'unknown')).lower()}", "type/finding"]
+        if value is not None:
+            tags.append("value/strong" if reportable else "value/weak")
+        if gap:
+            tags.append("think/gap")
         body = [
             "---",
             f"target: {target}",
@@ -175,7 +194,9 @@ def write_findings(vault, target, d, findings):
             f"severity: {f.get('severity','unknown')}",
             f"class: {f.get('class','unknown')}",
             f"status: {f.get('status','unknown')}",
-            f"tags: [finding, severity/{str(f.get('severity','unknown')).lower()}]",
+            f"value: {value if value is not None else 'unscored'}",
+            f"reportable: {reportable if reportable is not None else 'unknown'}",
+            f"tags: [{', '.join(tags)}]",
             f"aliases: [\"{fid}\"]",
             "---",
             "",
@@ -186,6 +207,21 @@ def write_findings(vault, target, d, findings):
             "## Summary",
             "",
             f.get("summary") or f.get("description") or "No summary recorded.",
+            "",
+            "## Value",
+            "",
+            f"- value: **{value}** (bar {bar})  reportable: **{reportable}**",
+            f"- class: {val.get('class', f.get('class','?'))}",
+            "",
+            "## Thinking (weak-to-strong)",
+            "",
+            f"- lenses done: {sorted(got) or 'none'}",
+            f"- lenses pending: {pending or 'none (thought out)'}",
+        ]
+        for lens, rows in (lens_by_id.get(fid) or {}).items():
+            for r in rows:
+                body.append(f"- {lens}: {r.get('hypothesis','')} -> `{r.get('test','')}` => {r.get('result','')}")
+        body += [
             "",
             "## Endpoint",
             "",
@@ -201,10 +237,50 @@ def write_findings(vault, target, d, findings):
             "",
             "## Links",
             "",
+            f"- [[Targets/{target}/Thinking|Thinking]]",
             "- [[Parts/04 - Verification|Verification]]",
             "- [[Parts/05 - Report|Report]]",
         ]
         write(path, "\n".join(body) + "\n")
+
+
+def write_thinking(vault, target, d, findings):
+    """Per-target thinking note: every weak finding and its iterate/escalate/chain gap."""
+    values = {r.get("id"): r for r in read_jsonl(os.path.join(d, "state", "values.jsonl"))}
+    thinking = read_jsonl(os.path.join(d, "state", "thinking.jsonl"))
+    scope = read_json(os.path.join(d, "state", "scope.json"))
+    bar = (scope.get("impact_contract") or {}).get("min_value", 15)
+    lens_by_id = {}
+    for row in thinking:
+        lens_by_id.setdefault(row.get("id"), {}).setdefault(row.get("lens", "?"), []).append(row)
+    weak = []
+    for f in findings:
+        fid = f.get("id", "F-?")
+        value = values.get(fid, {}).get("value")
+        if value is None or value >= bar:
+            continue
+        got = set(lens_by_id.get(fid, {}).keys())
+        pending = [l for l in ("iterate", "escalate", "chain") if l not in got]
+        weak.append((f, value, got, pending))
+    lines = ["---", f"target: {target}", "type: thinking", f"tags: [thinking, moc, {'think/gap' if any(p for _, _, _, p in weak) else 'think/clear'}]", "---", "",
+             f"# Thinking: {target}", "",
+             f"One place to understand the weak nodes. Value bar: **{bar}**. A weak finding below the bar is made strong by thinking: "
+             "**iterate** variants, **escalate** the capability or impact class, **chain** it with another finding. "
+             "A finding is thought out only when every lens has a test.", ""]
+    if not weak:
+        lines.append("No weak findings below the bar. Every recorded finding is strong, or none recorded yet.")
+    for f, value, got, pending in weak:
+        fid = f.get("id", "F-?")
+        lines.append(f"## {finding_link(target, f)} - value {value}")
+        lines.append("")
+        lines.append(f"- class: {f.get('class')} | severity: {f.get('severity')} | status: {f.get('status')}")
+        lines.append(f"- lenses done: {sorted(got) or 'none'}")
+        lines.append(f"- lenses pending: {pending or 'none (thought out)'}")
+        for lens, rows in (lens_by_id.get(fid) or {}).items():
+            for r in rows:
+                lines.append(f"  - {lens}: {r.get('hypothesis','')} -> `{r.get('test','')}` => {r.get('result','')}")
+        lines.append("")
+    write(os.path.join(vault, "Targets", target, "Thinking.md"), "\n".join(lines) + "\n")
 
 
 def write_identities(vault, target, d):
@@ -458,7 +534,7 @@ def write_hub(vault, targets):
     lines += ["", "## How to use", "",
               "1. Open a target note, then a finding note.",
               "2. Follow links to verification and report.",
-              "3. The graph groups colors by folder: targets blue, findings red, identities orange, sessions green, evidence teal, skills grey, parts purple.",
+              "3. The graph groups colors by folder and value: targets blue, findings red, strong findings green (value/strong), weak findings amber (value/weak), thinking gaps red (think/gap), identities orange, sessions green, evidence teal, skills grey, parts purple, thinking purple.",
               "", "## Graph", "",
               "Open Graph View (Ctrl/Cmd + G). Use the groups in `.obsidian/graph.json`.",
               "", "## Recovery", "",
@@ -480,6 +556,10 @@ def write_graph_config(vault):
             {"query": "path:\"Parts\"", "color": {"a": 1, "rgb": 0x8E44AD}},
             {"query": "path:\"Skills\"", "color": {"a": 1, "rgb": 0x7F8C8D}},
             {"query": "path:\"Targets\" AND path:\"Findings\"", "color": {"a": 1, "rgb": 0xB03A2E}},
+            {"query": "tag:#think/gap", "color": {"a": 1, "rgb": 0xE74C3C}},
+            {"query": "tag:#value/strong", "color": {"a": 1, "rgb": 0x27AE60}},
+            {"query": "tag:#value/weak", "color": {"a": 1, "rgb": 0xF1C40F}},
+            {"query": "path:\"Thinking\"", "color": {"a": 1, "rgb": 0x9B59B6}},
             {"query": "path:\"Targets\" AND path:\"Identities\"", "color": {"a": 1, "rgb": 0xCA6F1E}},
             {"query": "path:\"Targets\" AND path:\"Sessions\"", "color": {"a": 1, "rgb": 0x1E8449}},
             {"query": "path:\"Targets\" AND path:\"Evidence\"", "color": {"a": 1, "rgb": 0x16A085}},
@@ -522,6 +602,7 @@ def main():
 
     identities = write_identities(vault, args.target, d)
     write_findings(vault, args.target, d, findings)
+    write_thinking(vault, args.target, d, findings)
     write_evidence_index(vault, args.target, d)
     reports = write_reports(vault, args.target, d)
     analysis = write_analysis(vault, args.target, d)

@@ -135,6 +135,7 @@ def normalize(data):
         "seeds": [],
         "excluded_classes": [],
         "rules": dict(data.get("rules") or {}),
+        "impact_contract": dict(data.get("impact_contract") or {}),
     }
     for key in ("in_scope", "out_of_scope", "seeds", "excluded_classes"):
         seen = set()
@@ -259,8 +260,15 @@ def cmd_init(args):
         data["seeds"] = list(dict.fromkeys(data["seeds"] + args.seed))
     if not data["seeds"]:
         data["seeds"] = list(data["in_scope"])
+    contract = dict(data.get("impact_contract") or {})
+    contract.setdefault("impact_target", ["fund_loss", "auth_bypass", "pii_mass", "priv_esc", "gated_data", "tamper"])
+    contract.setdefault("min_value", 15)
+    contract.setdefault("max_mediums_reported", 1)
+    contract.setdefault("p1_deadline_round", 2)
+    contract.setdefault("payout_weights", {})
     out = {"name": data["name"], "in_scope": data["in_scope"], "out_of_scope": data["out_of_scope"],
-           "seeds": data["seeds"], "excluded_classes": data["excluded_classes"], "rules": data["rules"]}
+           "seeds": data["seeds"], "excluded_classes": data["excluded_classes"], "rules": data["rules"],
+           "impact_contract": contract}
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=2, sort_keys=True)
         fh.write("\n")

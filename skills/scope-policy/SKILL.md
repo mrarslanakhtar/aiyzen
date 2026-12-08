@@ -14,6 +14,18 @@ Convert a human scope or policy document into machine-enforced rules before the 
 
 For a Bugcrowd program the authoritative scope and brief come from the Hacker API, not a hand-typed file: `aiyzen fetch-scope --target <name> --bugcrowd <engagement-code>` (needs `BUGCROWD_API_TOKEN`, the token from https://bugcrowd.com/settings/api_credentials). It writes `state/scope.json` and `scope.md`, backs up any existing ones, and keeps the campaign scope snapshot in sync. List engagements with `python3 scripts/bugcrowd_fetch.py --list`. The fetched scope still goes through this skill's normalize/deny-wins contract before any request.
 
+## IMPACT CONTRACT
+
+The scope carries the engagement's target, not just its bounds. `scope.json.impact_contract` holds:
+
+- `impact_target`: ordered classes to chase, default `fund_loss > auth_bypass > pii_mass > priv_esc > gated_data > tamper`.
+- `min_value`: the value bar a finding must reach to be reportable (default 15).
+- `max_mediums_reported`: how many medium/low findings may enter a report (default 1).
+- `p1_deadline_round`: by this round a P1 lead must exist or the campaign redirects (default 2).
+- `payout_weights`: per-class multipliers from the program reward range.
+
+`scope_check.py` carries it through normalize/init and `campaign_loop.py` injects it into every phase prompt, so the target is in front of the agent every round, not buried in one skill.
+
 ## IRON RULES
 1. **Read the policy, do not infer it.** Program page, statement of work, or engagement letter is the source.
 2. **Default deny.** No matching allow rule means no request.

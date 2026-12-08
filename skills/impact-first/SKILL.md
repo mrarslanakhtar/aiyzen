@@ -47,6 +47,21 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 4. **Spend budget on leads that can reach a named impact.** Do not spread thin across trivia.
 5. **The risk story is the product.** Write the impact as the attacker uses it, as a risk advisor would price it.
 
+## THE VALUE BAR (ruthless)
+
+The doctrine is enforced by a number, not a vibe. `scripts/finding_value.py` scores every finding:
+
+value = impact_weight[class] x reachability x evidence_level x novelty x chain_multiplier x payout_weight / proof_cost
+
+`state/values.jsonl` is the ranking; `scripts/quality_gate.py` is the bar (default value 15). The campaign cannot reach the report phase without a confirmed finding at or above the bar.
+
+- **Value is a ranking and a floor, not a veto.** P1-first orders the budget; the floor rule and the chain multiplier make sure the campaign still banks reachable Highs and keeps its own chain inputs.
+- **Floor rule.** If by the P1 deadline no P1 lead exists, ship the two best proven Highs. Do not gamble the whole budget on a maybe.
+- **Chain multiplier.** A Medium that is the confirmed input to a Critical keeps its weight; kill-weak only fires when its chain multiplier is 1.
+- **Three-strike park.** Three falsified escalation lines on the top lead -> park it, move to the next value lead.
+- **Demonstrated only.** A finding is not reportable if its impact is inferred; the evidence must be captured.
+- **Forced thinking.** Every weak finding is re-surfaced every round by `escalation-thinking` until all three lenses (iterate / escalate / chain) are tried. Weak is a prompt to think, not a verdict.
+
 ## RULES OF THUMB
 
 | Situation | Action |
