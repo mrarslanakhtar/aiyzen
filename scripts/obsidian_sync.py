@@ -74,6 +74,12 @@ def write(path, text):
         fh.write(text)
 
 
+def vault_display_name(target):
+    parts = [w for w in re.split(r"[-_\s]+", str(target)) if w and not w.isdigit()]
+    s = " ".join(w[:1].upper() + w[1:] for w in parts)
+    return s or str(target)
+
+
 def target_link(target):
     return f"[[Targets/{target}/Overview|{target}]]"
 
@@ -499,12 +505,13 @@ def main():
     ap.add_argument("--base", default="~/recon")
     ap.add_argument("--date")
     ap.add_argument("--skills-dir", default="")
+    ap.add_argument("--vault-name", default="")
     args = ap.parse_args()
 
     d = os.path.join(os.path.expanduser(args.base), args.target)
     if not os.path.isdir(d):
         raise SystemExit(f"target dir not found: {d}")
-    vault = os.path.expanduser(args.vault) if args.vault else os.path.join(d, "vault")
+    vault = os.path.expanduser(args.vault) if args.vault else os.path.join(d, (args.vault_name or vault_display_name(args.target)) + " vault")
 
     state = read_json(os.path.join(d, "state", "campaign.json"))
     hosts = read_lines(os.path.join(d, "hosts.txt"))

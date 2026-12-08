@@ -33,9 +33,9 @@ Keep the engagement understandable after the chat is gone. Every round writes a 
 
 The vault lives in WSL, inside the engagement, not in a Windows Documents folder.
 
-- Per engagement: `<engagement>/vault`. Rapyd is `/home/arslan/rapyd/vault`. Gartenhaus is `/home/arslan/zenguard_identity/work/outputs/gartenhaus-2026-001/vault`.
-- Shared engine vault: `~/.aiyzen/vault`.
-- `obsidian_sync.py` defaults `--vault` to `<target_dir>/vault`, so notes land inside the engagement by default.
+- Per engagement: `<engagement>/<Target> vault`, named after the engagement. Rapyd is `/home/arslan/rapyd/Rapyd vault`. Gartenhaus is `/home/arslan/zenguard_identity/work/outputs/gartenhaus-2026-001/Gartenhaus vault`. Never a bare `vault` folder.
+- Shared engine vault: `~/.aiyzen/AIYZEN vault`.
+- `obsidian_sync.py` defaults `--vault` to `<target_dir>/<Target> vault`, so the folder is named after the engagement and notes land inside it by default.
 - Open a WSL vault in Obsidian with `\\wsl.localhost\Ubuntu\home\arslan\...`, not a `/mnt/c` path.
 - `obsidian-mcp` must be started with `serve --vault <id>=<absolute-path>`, one pair per vault, maximum ten. A bare `obsidian-mcp` command is the common cause of a dead MCP.
 - Every vault needs a `.obsidian` directory. The installer and sync create it, and Obsidian can also initialize it on first open.

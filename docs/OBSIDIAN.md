@@ -8,16 +8,16 @@ The vault lives in WSL, inside the engagement, never in a Windows Documents fold
 
 | Scope | Path |
 |---|---|
-| Per engagement | `<engagement>/vault`, for example `/home/arslan/rapyd/vault` |
-| Gartenhaus example | `/home/arslan/zenguard_identity/work/outputs/gartenhaus-2026-001/vault` |
-| Shared engine | `/home/arslan/.aiyzen/vault` |
+| Per engagement | `<engagement>/<Target> vault`, for example `/home/arslan/rapyd/Rapyd vault` |
+| Gartenhaus example | `/home/arslan/zenguard_identity/work/outputs/gartenhaus-2026-001/Gartenhaus vault` |
+| Shared engine | `/home/arslan/.aiyzen/AIYZEN vault` |
 
-`obsidian_sync.py` defaults `--vault` to `<target_dir>/vault`, so notes land inside the engagement by default. The installer creates the shared vault and any engagement vault it finds.
+`obsidian_sync.py` defaults `--vault` to `<target_dir>/<Target> vault`. The vault folder is always named after the engagement, for example `Rapyd vault`, never a bare `vault`. The installer creates the shared vault and any engagement vault it finds.
 
 Open a WSL vault from Windows Obsidian with:
 
 ```
-\\wsl.localhost\Ubuntu\home\arslan\rapyd\vault
+\\wsl.localhost\Ubuntu\home\arslan\rapyd\Rapyd vault
 ```
 
 Do not copy the vault to `/mnt/c`.
