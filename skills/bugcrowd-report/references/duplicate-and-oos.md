@@ -2,7 +2,7 @@
 
 Bugcrowd triagers close a large share of reports as duplicate, out of scope, or informational. Most of those closures are preventable.
 
-**This check is internal.** The report does not name a duplicate and does not argue scope. The space where caveats used to sit is a LEVERAGE section that argues only strength; keep the comparison in the engine ledger.
+**This check is internal.** The report does not name a duplicate and does not argue scope. The space where caveats used to sit is an Impact amplification that argues only strength; keep the comparison in the engine ledger.
 
 ---
 
