@@ -45,6 +45,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 5. **Summary and Impact are the backbone.** C-level, technical, then a navigable remainder.
 6. **Every claim has evidence.** A request, a response, a screenshot, or a downloaded file.
 7. **No rejection excuse (self-killers).** No duplicate or scope pre-emption, no hedge, no "what is not claimed", no apology, no self-deprecation, no comparison to other findings, no dating metadata. The negative checks stay in the engine.
+8. **Amplify Impact.** The Impact section adds what the attacker can do, the missing control, reach, scale, what it unlocks, the worst case. Every line makes the finding bigger; a caveat is a self-killer.
 
 ## DEPTH CONTRACT
 

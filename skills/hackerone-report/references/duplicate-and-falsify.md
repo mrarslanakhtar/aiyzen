@@ -2,6 +2,8 @@
 
 A finding is not ready when it is true. It is ready when it survives an attempt to kill it and an attempt to merge it.
 
+**This check is internal.** The report does not mention duplicates and does not pre-empt the merge. The space where caveats used to sit is a LEVERAGE section that argues only strength; keep the comparison in the engine ledger.
+
 ---
 
 ## The root-cause sentence

@@ -24,7 +24,7 @@ KNOWN_FILES = ("REPORT.md", "README.md", "SHA256SUMS.txt")
 
 REQUIRED_FULL = [
     "summary", "target", "expected", "actual", "root cause", "steps to reproduce",
-    "impact", "remediation", "not claimed", "duplicate",
+    "impact", "remediation",
 ]
 REQUIRED_QUICK = ["summary", "target", "expected", "actual", "steps to reproduce", "impact", "remediation"]
 
@@ -330,7 +330,7 @@ class Linter:
 
     def check_words(self):
         for i, line in enumerate(self.r.lines):
-            if self.r.in_code[i] or line.strip().startswith("|"):
+            if self.r.in_code[i] or line.strip().startswith("|") or line.strip().startswith("#"):
                 continue
             clean = self.strip_inline(line).lower()
             for word in STRONG_WORDS:

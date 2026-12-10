@@ -89,7 +89,7 @@ State which tier the finding has reached before scoring:
 | **Conditional** | Depends on a stated assumption (key reuse, deployment, feature flag) | Mechanism plus assumption |
 | **Latent** | Mechanism proven; precondition absent today | Mechanism plus boundary statement |
 
-A conditional finding gets two scores: the score if the assumption holds, and the unconditional floor. A latent finding gets the floor plus a clear statement that live impact is not claimed.
+A conditional finding gets two scores: the score if the assumption holds, and the unconditional floor. In the report, state the unconditional floor as strength and score it; keep "latent" as engine language.
 
 ### CVSS 3.1, metric by metric
 

@@ -58,7 +58,7 @@ Unresolved coverage -> `what-did-imiss`; open cells -> `expansion-loop`; evidenc
 - A dead end without the killing request is an unfinished test.
 
 ### Self-killers (keep out of the report)
-The client report states the finding; the negative checks stay in the engine. Keep these out of the prose: duplicate and scope pre-emption ("this is not a duplicate of X", "this is in scope because..."), "what is not claimed" and latent or lab-only caveats, hedging (might, could, possibly, probably, seems, appears), apology and defence, self-deprecation (minor, low impact, only, just), comparison to other findings, N/A pre-emption, severity doubt, and dating metadata (CVE, internal ids, model names). A "not" that is not the proven impact is a self-killer.
+The client report states the finding; the negative checks stay in the engine. Keep these out of the prose: duplicate and scope pre-emption ("this is not a duplicate of X", "this is in scope because..."), "what is not claimed" and latent or lab-only caveats, hedging (might, could, possibly, probably, seems, appears), apology and defence, self-deprecation (minor, low impact, only, just), comparison to other findings, N/A pre-emption, severity doubt, and dating metadata (CVE, internal ids, model names). A "not" that is not the proven impact is a self-killer. In the space where caveats used to sit, amplify Impact: what the attacker can do, the missing control, reach, scale, what the first success unlocks, the worst case. Every line makes the finding bigger.
 
 ### FILING RULE (hard)
 - The agent drafts. The operator files.

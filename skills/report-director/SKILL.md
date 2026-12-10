@@ -36,6 +36,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 7. **The package must reproduce from itself.** No author-machine paths, no missing files.
 8. **The operator files.** The director stops at ready for operator review.
 9. **No rejection excuse (self-killers).** The report carries no duplicate or scope pre-emption, no hedge, no "what is not claimed", no apology, no self-deprecation, no comparison to other findings, no dating metadata. The negative checks stay in the engine. A "not" that is not the proven impact is a self-killer.
+10. **Amplify Impact.** The Impact section states what the attacker can do, the missing control, who reaches it, the scale, what the first success unlocks, the worst case. The space where caveats used to sit is now strength. If a line does not make the finding bigger, cut it.
 
 ## DEPTH CONTRACT
 | Phase | Work | Exit condition |
@@ -176,6 +177,7 @@ The report is not delivered before the hostile gate passes.
 | B2 | Confirmed chain is not reflected in Impact | add the compound path section |
 | C | Mechanism needs a precondition not stated | add the precondition and the floor |
 | D | the report argues duplicates or scope | move that to the engine ledger, keep the report clean |
+| D2 | Impact stops at the read | add what the attacker can do, reach, scale, what it unlocks, worst case |
 | E | Reproduction references an external path | embed it in the package |
 | F | Lint errors | fix and rerun; justify warnings in the handoff |
 | G | Platform standard not loaded | load it before writing another sentence |

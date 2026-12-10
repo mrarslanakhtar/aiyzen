@@ -119,12 +119,12 @@ Structure:
 
 ---
 
-# What Is Not Claimed
+# Impact amplification
 ...
 
 ---
 
-# Duplicate Differentiation
+# Duplicate check (internal)
 ...
 
 ---
@@ -184,8 +184,8 @@ Name it `SUBMISSION_<FINDING>.zip`. Keep it under the platform limit; remove bui
 - [ ] Summary has a C-level paragraph, a technical paragraph, and a bullet chain.
 - [ ] Impact has a C-level paragraph, a technical paragraph, and numbered or subheaded consequences.
 - [ ] Severity has a conditional matrix.
-- [ ] **What is not claimed** is present.
-- [ ] Duplicate differentiation is present when risk exists.
+- [ ] A LEVERAGE section is present: missing control, reach, scale, unlock, worst case; no caveats.
+- [ ] Duplicate check done in the engine (not argued in the report).
 - [ ] Linter passes.
 - [ ] Package reproduces in a clean sandbox.
 - [ ] Nothing was filed by the agent; the operator submits.

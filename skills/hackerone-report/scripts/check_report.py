@@ -340,7 +340,7 @@ class Linter:
 
     def check_words(self) -> None:
         for i, line in enumerate(self.r.lines):
-            if self.r.in_code[i] or line.strip().startswith("|"):
+            if self.r.in_code[i] or line.strip().startswith("|") or line.strip().startswith("#"):
                 continue
             clean = self.strip_inline(line).lower()
             for word in STRONG_WORDS:

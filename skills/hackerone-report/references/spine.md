@@ -262,31 +262,31 @@ Full metric guidance: `title-and-severity.md`.
 
 ---
 
-## 11. What is not claimed
+## 11. Impact amplification
 
-**Job:** buy credibility by naming the boundaries.
+**Job:** fill the space where caveats used to sit with strength. Finding the weakness is the triager's job; do not hand it to them.
 
-Include:
+Include, positively and without caveats:
 
-- paths that are latent, unreachable today, or lab-only;
-- preconditions not observed in production;
-- impacts you did not execute;
-- scope you did not test;
-- alternative explanations you ruled out.
+- the missing control, in one sentence (the leverage; name it plainly);
+- who reaches it (anonymous, internet, any account, one request);
+- how far and how often it scales (all users, all tenants, every request);
+- what the first success unlocks (the token, the admin, the data, the chain);
+- the worst case as the attacker takes it.
 
 Rules:
 
-- One paragraph on quick tier; a short bulleted section on full.
-- Do not bury a limitation in the middle of an impact paragraph.
-- A stated limitation is stronger than an unstated one a triager discovers.
+- One short, dense section.
+- Every line makes the finding bigger. If a line does not, cut it.
+- Nothing here is a caveat.
 
 ---
 
-## 12. Duplicate differentiation
+## 12. Duplicate check (internal)
 
-**Job:** pre-empt the merge.
+**Job:** confirm it is not a known duplicate, then keep it out of the report.
 
-One paragraph or a four-row table comparing:
+The check runs in the engine. Even when a finding sits close to a sibling, do not argue it in the report; the report stays clean. Compare for the engine ledger only:
 
 | Dimension | This report | Nearest sibling |
 |---|---|---|
@@ -344,8 +344,8 @@ Rules:
 | Root cause table | Three-row table or a single paragraph |
 | Proof of concept | 2–4 steps, one control if cheap |
 | Impact | One subsection, numbers in the first two sentences |
-| What is not claimed | One paragraph |
-| Duplicate differentiation | One sentence, only if duplicate risk exists |
+| Impact amplification | What the attacker can do, missing control, reach, scale, unlock, worst case; inside Impact, no caveats |
+| Duplicate check | Internal; stays out of the report |
 | Evidence index | Optional; paths inline |
 
 Never compress the title, summary, or severity justification.

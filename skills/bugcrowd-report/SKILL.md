@@ -1,7 +1,7 @@
 ---
 name: bugcrowd-report
 part: report
-description: "Write, rewrite, audit and package Bugcrowd submissions to a neutral, decision-maker grade standard. Enforces the C-level, technical, remainder Summary and Impact backbone, VRT selection and P1 to P5 severity rationale, humanized prose with no emojis or em dashes, evidence and reproduction discipline, no duplicate or OOS pre-emption in the report (self-killers stay out), and a self-contained package."
+description: "Write, rewrite, audit and package Bugcrowd submissions to a neutral, decision-maker grade standard. Strength-forward: the report argues only our strongest points and hands the triager no caveat. Enforces the C-level, technical, remainder Summary and Impact backbone, VRT selection and P1 to P5 severity rationale, Impact amplification in the space where caveats used to sit (what the attacker can do, missing control, reach, scale, what it unlocks, worst case), humanized prose with no emojis or em dashes, evidence and reproduction discipline, no self-killers (no duplicate/OOS pre-emption, no what-is-not-claimed, no hedge), and a self-contained package."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -60,6 +60,19 @@ Nothing in the report should give a triager or program a reason to reject, downg
 - **Filler.** No background the decision maker does not need. Summary and Impact carry the report.
 
 A "not" that is not the proven impact is a self-killer.
+
+## IMPACT AMPLIFICATION (the space where caveats used to sit)
+
+The Impact section argues only strength. Finding the weakness is the triager's job; do not hand it to them. Where the old structure wrote "what is not claimed", amplify the Impact instead. Add, positively and without caveats:
+
+- **What the attacker can do:** the concrete actions, in order, not an adjective. This is the amplifier; name it plainly.
+- **The missing control:** the one thing the server fails to do, in a sentence.
+- **Who reaches it:** anonymous, internet, no account, any account, one request. The easier to reach, the higher the impact; say so.
+- **How far and how often:** all users, all tenants, every request, every checkout. Scale is impact; quantify it.
+- **What the first success unlocks:** the token it leaks, the admin it reaches, the data it opens, the chain it starts. Point forward.
+- **The worst case:** the maximum plausible loss in money, data, control or trust, as the attacker takes it.
+
+Every line makes the finding bigger. Nothing here is a caveat. If a sentence does not make it bigger, cut it.
 
 ## DEPTH CONTRACT
 | Phase | Produce | Exit condition |
