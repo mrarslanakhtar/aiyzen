@@ -143,6 +143,28 @@ python3 scripts/report_pack.py pack --report REPORT.md --platform hackerone \
 python3 scripts/report_pack.py lint --report REPORT.md --platform hackerone --package dist/finding-id
 ```
 
+## DUAL-SCRIPT POC GATE
+
+Every validated finding ships two Python scripts, because they have different readers. A package with only one fails the audit.
+
+| | `poc_<ref>.py` | `demo_<ref>.py` |
+|---|---|---|
+| Purpose | The attachment. A triager runs it to verify. | The recording. The operator runs it once on screen. |
+| Style | Minimal and quiet. Exits non-zero when the target is not vulnerable. | Self-contained and readable on screen, short pauses between steps. |
+| Output | Just enough to prove the finding. | Three labeled phases: `BEFORE`, `EXPLOIT`, `AFTER`. |
+
+- `BEFORE` shows the legitimate path being refused. `EXPLOIT` shows the same thing succeeding through the flaw. `AFTER` shows the payoff and then the legitimate path still refusing. That is the baseline-first four-beat logic made obvious for a viewer with the sound off.
+- **Inert markers only.** A canary string, marker file or marker record. Never destructive content, never more real data than the proof needs.
+- **They clean up after themselves**, including when they fail halfway.
+- **Two passing runs in a row** from a clean state. One green run proves little; save `run1.log` and `run2.log`.
+- **No secrets and no lab addresses in the code.** Host, port and credentials are arguments or environment variables.
+- **Run instructions are part of the package.** The hand-off block names the exact host and the copy-paste commands. Missing instructions fail the audit like a missing script.
+
+## STATE AND CLOSURE WIRING
+
+- The finding's durable state is its `lead-file` (`notes/<REF>-<slug>.md`). Read it before drafting; the report must match its claim, evidence and verdicts.
+- A surface or finding marked clean or killed must carry a `steering-gate` verdict (`CLOSURE CONFIRMED` plus a reopen condition, or `KEEP HUNTING`). A closure without that verdict is not packaged as done.
+
 ## TOTAL KILL AND FORMAL PROOF
 
 Before the hostile gate, answer two questions in the report:
@@ -185,12 +207,16 @@ The report is not delivered before the hostile gate passes.
 | I | Hostile gate returns FAIL | route defects to owners and re-gate |
 | J | Total-kill answer missing | state YES with path, or NO with the cap |
 | K | A chain is not proven end to end | list the defect, send to tester, loop back |
+| L | Package has only one PoC script | add the missing `poc_` or `demo_` script and run it twice |
+| M | A clean or killed surface has no steering verdict | run `steering-gate`, record `CLOSURE CONFIRMED` with a reopen condition |
+| N | Report does not match the lead file | reconcile claim, evidence and verdicts before continuing |
 
 ## OUTPUT
 ```
 REPORT.md
 README.md
-poc/
+poc_<ref>.py
+demo_<ref>.py
 logs/
 evidence/
 screenshots/
@@ -207,6 +233,8 @@ Hand the package to the operator with: title, platform, CVSS or P-level, one-lin
 - `bugcrowd-report`
 - `triage-validation`
 - `evidence-hygiene`
+- `lead-file`
+- `steering-gate`
 
 ## FILING RULE (hard)
 

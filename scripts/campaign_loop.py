@@ -164,6 +164,7 @@ def build_prompt(state, d):
         "Before any request, verify the URL:\n"
         f"  python3 {SCRIPT_DIR}/scope_check.py check URL --scope {d}/state/scope.json\n"
         "Do not test out-of-scope assets. Do not invent findings. Record dead ends with the killing request.\n"
+        "OPEN LEADS FIRST: before any new hunt, read the open lead files (notes/*.md with Status: open) and drain them highest severity first (Critical > High > Medium > Low); a half-finished lead beats a fresh hunt. Keep one lead file per finding at notes/<REF>-<slug>.md (see the lead-file skill) and route any surface clean/closure verdict through the steering-gate skill.\n"
     )
     common += impact_block + noise_block
     if phase == "recon":

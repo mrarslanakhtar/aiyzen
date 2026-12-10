@@ -1,0 +1,140 @@
+---
+name: lead-file
+part: state
+description: "Durable per-finding file on disk, created the moment a hypothesis exists, so state survives compaction, restart and handoff. Encodes a fixed Status/Stage/Claim/Evidence/Dedup/Verdicts/Pipeline-log layout, a ref band per worker, the open/confirmed/ready/submitted plus parked/killed lifecycle, and a reopen condition for every killed lead. Use at first hypothesis, at every stage change, and whenever a campaign restarts or a surface is closed."
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# lead-file: state lives on disk, not in a context window
+
+## MISSION
+
+Turn every finding or hypothesis into one durable, greppable file that any agent, or the operator a week later, can pick up cold. The file is written at discovery, not at proof. Anything held only in the context window is lost at the next compaction, restart or handoff; the lead file is not.
+
+The output is a folder of `notes/<REF>-<slug>.md` files, one per finding, with a machine-readable status and a dated pipeline log.
+
+## WHEN TO USE
+
+- The moment a hypothesis exists, before any proof.
+- On every stage change (opened, deferred, confirmed, audited, ready, killed).
+- When a campaign restarts, compacts, or hands off.
+- When a worker is dispatched, to assign its ref band.
+- Before `triage-validation`, `steering-gate`, `report-director` or any handoff.
+
+## IMPACT FIRST
+
+Hunt for huge meaningful impact, not bug counts. One reproducible Critical or High with a clear risk story beats ten questionable Mediums. The impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Each must be proven, not inferred. See `impact-first`.
+
+## IRON RULES
+
+1. **Written at discovery.** The file exists when the idea exists. Do not wait for proof, and do not hold a lead only in chat.
+2. **One finding, one file.** `<WORKSPACE>/notes/<REF>-<slug>.md`. One root cause per file; two fixes means two files with a cross-reference.
+3. **Fixed rows, greppable.** `Status` is row 1, `Stage` is row 2, so a single `grep` finds every open lead.
+4. **A pipeline-log line on every stage change.** Dated, appended, never rewritten. It is the finding's history and the first thing triage reads.
+5. **Dead leads are closed, not deleted.** A killed lead keeps its evidence and states the reopen condition.
+6. **Ref band per worker.** Each worker gets a band (`EX10`-`EX19`); two workers never mint the same id.
+7. **The one-line decision summary is mandatory.** Plain words, under 35 words, no code references. It is the line read after a week and the line an agent reads when it has room for nothing else.
+8. **Status is never set to `submitted` by an agent.** Only the operator sets it after filing.
+9. **ASCII only.** The file stays diff-clean and search-reliable.
+
+## DEPTH CONTRACT
+
+### Stage 1: mint the file
+
+At the first hypothesis, create the file with these fixed rows and sections:
+
+```markdown
+# <REF> - <short plain-English title of the boundary that breaks>
+
+**Decision summary:** <one line, under 35 words: what this is, where it stands, the next action.>
+
+| Field | Value |
+| :--- | :--- |
+| **Status:** | open |
+| **Stage** | Stage 2 - hypothesis |
+| **Program** | <program handle or org/repo> |
+| **Target** | <product or component> |
+| **Version** | <release/commit or date verified> |
+| **Privilege** | <none / low / high, exact role> |
+| **Severity** | <none / low / medium / high / critical> |
+| **Impact** | <one line: who gets what across which boundary> |
+
+## Claim
+## Root cause
+## Evidence
+## Dedup
+## Verdicts
+## Hand-off
+## Pipeline log
+- YYYY-MM-DD - Stage 2 - Opened at discovery by <worker/lens> at <version>.
+```
+
+### Stage 2: keep it current
+
+- Every claim carries an evidence tier and an anchor (file, request, row).
+- Every rejected line records the request that killed it.
+- Every open question gets an owner skill and a next command.
+- Append a pipeline-log line; never rewrite an earlier one.
+
+### Stage 3: promote or kill
+
+- `open -> confirmed` when triage returns valid and the reproduction is captured.
+- `confirmed -> ready` when the pre-ship audit returns PASS.
+- `ready -> submitted` only when the operator files it and says so.
+- `open -> parked` on a deliberate hold; the summary names what resumes it.
+- `open -> killed` when triage or steering confirms it is dead; the summary names the reopen condition.
+- `confirmed`/`ready -> open` when an audit or re-test finds a gap.
+
+### Stage 4: query the shelf
+
+```bash
+# every open lead in a workspace (set WORKSPACE to the target folder)
+grep -rl --include='*.md' '^| \*\*Status:\*\* | open |' "$WORKSPACE"
+# every killed lead and its reopen condition
+grep -rl --include='*.md' '^| \*\*Status:\*\* | killed |' "$WORKSPACE"
+```
+
+A restart reads the open shelf first, highest severity first, before any new hunt.
+
+## REF BANDS
+
+| Band | Owner |
+|---|---|
+| `EX10`-`EX19` | worker / hunter A |
+| `EX20`-`EX29` | worker / hunter B |
+| `EX30`-`EX39` | worker / hunter C |
+| `KG10`-`KG19` | re-attack / cross-component |
+
+Assign the band in the brief. A ref outside the worker's band is a collision, not a new finding.
+
+## GATES
+
+| Gate | Signal | Action |
+|---|---|---|
+| A | A hypothesis exists only in chat | mint the lead file now |
+| B | Status or Stage not in the fixed rows | rewrite to the standard layout |
+| C | A stage change without a pipeline-log line | append the dated line |
+| D | A lead is about to be deleted | close it as `killed` with a reopen condition instead |
+| E | Two workers share a ref band | reassign a band before dispatch |
+| F | `submitted` set by an agent | revert; only the operator sets it |
+
+## OUTPUT
+
+```text
+<workspace>/notes/<REF>-<slug>.md     one per finding
+<workspace>/notes/hunt-log/YYYY-MM-DD.md   negatives not tied to one finding
+```
+
+## HANDOFF
+
+- Validity and severity -> `triage-validation`.
+- Clean/closure verdict -> `steering-gate`.
+- Report assembly -> `report-director`.
+- Coverage gaps -> `what-did-imiss`.
+
+## FILING RULE (hard)
+
+- The agent drafts and records. The operator files.
+- Never set `submitted` on your own. Stop at `ready` / READY_FOR_OPERATOR_REVIEW.
