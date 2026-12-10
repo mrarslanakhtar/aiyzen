@@ -1,6 +1,6 @@
 # 02 - Test
 
-88 skills.
+90 skills.
 
 | Skill | Purpose |
 |---|---|
@@ -92,3 +92,5 @@
 | `web3-audit` | Smart contract security audit — 10 DeFi bug classes (accounting desync, access control, incomplete path, off-b |
 | `wp-plugin-cve-hunt` | Systematic approach to finding and testing CVEs for identified WordPress plugins. Covers plugin discovery, ver |
 | `zendesk-hunt` | Find identity-trust failures in Zendesk-backed support portals. Classifies the support-portal redirect to find |
+| `burp-mcp` | Burp Suite MCP tools: capture proxy traffic, replay/mutate in Repeater, bind evidence |
+| `hunt-variant` | Variant analysis: one bug -> hunt the same source->sink / black-box shape everywhere |
