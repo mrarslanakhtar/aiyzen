@@ -1,7 +1,7 @@
 ---
 name: hostile-triager-mock
 part: triager-audit
-description: "Judgment persona of the hostile gate. Behave as a real hostile mock triager on a separate machine with zero context: only the report and the evidence bundle exist. Answer a battery of hard questions in a skeptical first-person voice and return the two headline verdicts: would this report be accepted as valid, and can it be reproduced exactly. Consume the evidence bundle from sandbox-triager-mock-run; never accept a claim the evidence does not support. Use after sandbox-triager-mock-run and before READY_FOR_OPERATOR_REVIEW. 中文触发词：敌对评审、mock triager、敌对mock、质量闸门、挑战报告"
+description: "Judgment persona of the hostile gate. Behave as a real hostile mock triager on a separate machine with zero context: only the report and the evidence bundle exist. Answer a battery of hard questions in a skeptical first-person voice and return the two headline verdicts: would this report be accepted as valid, and can it be reproduced exactly. Consume the evidence bundle from sandbox-triager-mock-run; never accept a claim the evidence does not support. Use after sandbox-triager-mock-run and before READY_FOR_OPERATOR_REVIEW."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

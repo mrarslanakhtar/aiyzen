@@ -1,7 +1,7 @@
 ---
 name: hunt-variant
 part: test
-description: "Variant analysis: once one bug is confirmed, hunt the same shape everywhere before moving on. Source mode runs a source->sink scan (variant_scan.py) and the model traces each candidate; black-box mode enumerates siblings of the found endpoint, parameter, method and identity and re-applies the same test. Feeds confirmed variants to the matching hunt-* skill. Use after any confirmed finding and whenever source (repo, JS, APK) is in scope. 中文触发词：变体分析、同类漏洞、source sink、复用、横扫"
+description: "Variant analysis: once one bug is confirmed, hunt the same shape everywhere before moving on. Source mode runs a source->sink scan (variant_scan.py) and the model traces each candidate; black-box mode enumerates siblings of the found endpoint, parameter, method and identity and re-applies the same test. Feeds confirmed variants to the matching hunt-* skill. Use after any confirmed finding and whenever source (repo, JS, APK) is in scope."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

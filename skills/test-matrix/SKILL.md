@@ -1,6 +1,6 @@
 ---
 name: test-matrix
-description: "Per-host, per-vulnerability-class test coverage matrix. One cell per host and bug class, each with status, result, evidence and priority. Computes coverage percentage and a ranked gap queue so no host and no class is silently skipped. Use when testing starts and refresh it after every round. 中文触发词：测试矩阵、覆盖、类目、缺口、test"
+description: "Per-host, per-vulnerability-class test coverage matrix. One cell per host and bug class, each with status, result, evidence and priority. Computes coverage percentage and a ranked gap queue so no host and no class is silently skipped. Use when testing starts and refresh it after every round."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

@@ -1,6 +1,6 @@
 ---
 name: impact-first
-description: "Quality over quantity doctrine for the whole engine. Prefer a few reproducible Critical and High findings with huge proven impact over many questionable Mediums and Lows. Names the impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Use as a standing bias in triage, escalation, chaining, audit and reporting. 中文触发词：质量优先、影响力、impact、质量、少而精"
+description: "Quality over quantity doctrine for the whole engine. Prefer a few reproducible Critical and High findings with huge proven impact over many questionable Mediums and Lows. Names the impact classes that matter: fund loss, PII leak, auth bypass, real gated data leak, production tampering, privilege escalation. Use as a standing bias in triage, escalation, chaining, audit and reporting."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

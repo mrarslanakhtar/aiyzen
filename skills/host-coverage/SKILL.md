@@ -1,7 +1,7 @@
 ---
 name: host-coverage
 part: recon
-description: "Aggressive completeness audit that proves NO host was skipped: per-host CT recursion, wildcard algebra, SAN mining, PTR/vhost/port surface, origin discovery, disposition ledger and a named gap queue. Use after asset-harvest, before deep testing, and whenever scope feels quiet. 中文触发词：子域名完整、CT日志递归、证书SAN、覆盖率、遗漏主机"
+description: "Aggressive completeness audit that proves NO host was skipped: per-host CT recursion, wildcard algebra, SAN mining, PTR/vhost/port surface, origin discovery, disposition ledger and a named gap queue. Use after asset-harvest, before deep testing, and whenever scope feels quiet."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

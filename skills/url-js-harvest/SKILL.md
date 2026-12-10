@@ -1,7 +1,7 @@
 ---
 name: url-js-harvest
 part: recon
-description: "Aggressive recursive URL and JavaScript discovery across EVERY host and port: archives, live crawl with JS execution, sitemap/robots/well-known, forms, websockets, API docs, path-family fuzzing, zero-yield diagnosis and per-host ledgers. 14 tools. Use after asset-harvest, on any SPA, when archives may hold deleted endpoints, or when a crawl ended early. 中文触发词：URL收集、JS收集、深层爬取、目录爆破、历史存档"
+description: "Aggressive recursive URL and JavaScript discovery across EVERY host and port: archives, live crawl with JS execution, sitemap/robots/well-known, forms, websockets, API docs, path-family fuzzing, zero-yield diagnosis and per-host ledgers. 14 tools. Use after asset-harvest, on any SPA, when archives may hold deleted endpoints, or when a crawl ended early."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

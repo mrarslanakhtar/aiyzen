@@ -1,7 +1,7 @@
 ---
 name: burp-mcp
 part: test
-description: "Use the Burp Suite MCP server (PortSwigger, http://127.0.0.1:9876/mcp) from inside OpenCode: capture real proxy traffic, replay and mutate in Repeater, run active checks, and bind every confirmed finding to the exact request/response Burp recorded. The hands-on evidence layer next to trace.py. Use whenever Burp is running and a test needs a real capture, a replay, or a mutation. 中文触发词：Burp、MCP、代理历史、Repeater、抓包、复现"
+description: "Use the Burp Suite MCP server (PortSwigger, http://127.0.0.1:9876/mcp) from inside OpenCode: capture real proxy traffic, replay and mutate in Repeater, run active checks, and bind every confirmed finding to the exact request/response Burp recorded. The hands-on evidence layer next to trace.py. Use whenever Burp is running and a test needs a real capture, a replay, or a mutation."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

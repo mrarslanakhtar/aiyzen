@@ -1,6 +1,6 @@
 ---
 name: recon-ledger
-description: "Per-host and per-asset reconnaissance coverage ledger: sources tried, assets found, endpoints discovered, what remains untested, and the closure condition. Prevents silent gaps between scope and testing. Use after scope-policy and alongside asset-harvest, url-js-harvest and url-normalization. 中文触发词：侦察台账、覆盖、资产、清单、recon"
+description: "Per-host and per-asset reconnaissance coverage ledger: sources tried, assets found, endpoints discovered, what remains untested, and the closure condition. Prevents silent gaps between scope and testing. Use after scope-policy and alongside asset-harvest, url-js-harvest and url-normalization."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

@@ -1,7 +1,7 @@
 ---
 name: report-director
 part: report
-description: "Orchestrate the final report from validated findings: choose HackerOne or Bugcrowd, enforce the C-level, technical, remainder Summary and Impact backbone, route to the platform standard, run the evidence and duplicate checks, lint, and build a self-contained package. Use after triage-validation and before operator review. 中文触发词：报告总控、报告写作、Summary、Impact、打包、提交准备"
+description: "Orchestrate the final report from validated findings: choose HackerOne or Bugcrowd, enforce the C-level, technical, remainder Summary and Impact backbone, route to the platform standard, run the evidence check (duplicate and scope checks stay internal so the report has no self-killers), lint, and build a self-contained package. Use after triage-validation and before operator review."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -35,6 +35,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 6. **No pre-submission inflation.** Severity follows demonstrated impact, not the reward band.
 7. **The package must reproduce from itself.** No author-machine paths, no missing files.
 8. **The operator files.** The director stops at ready for operator review.
+9. **No rejection excuse (self-killers).** The report carries no duplicate or scope pre-emption, no hedge, no "what is not claimed", no apology, no self-deprecation, no comparison to other findings, no dating metadata. The negative checks stay in the engine. A "not" that is not the proven impact is a self-killer.
 
 ## DEPTH CONTRACT
 | Phase | Work | Exit condition |
@@ -43,7 +44,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 | 2 Claim | One-sentence claim, actor, precondition, worst case | One root cause |
 | 3 Backbone | Summary three parts, Impact three parts | Shape gates pass |
 | 4 Mechanics | Root cause, reproduction, severity, fix, what is not claimed | Every section present |
-| 5 Falsify | Defender, cold-reader, duplicate, OOS | Surviving objections recorded |
+| 5 Falsify | Defender, cold-reader, duplicate and OOS (internal) | Surviving objections recorded |
 | 6 Package | PoC, evidence, hashes, README | Clean-sandbox run |
 | 7 Lint | `scripts/report_pack.py lint` | No errors, warnings justified |
 | 8 Hostile | `hostile-triager` with only the package | PASS or defects owned and fixed |
@@ -121,7 +122,7 @@ The strongest reports in the seven-year corpus share five traits:
 2. An impact section split into technical, financial, and compliance consequences.
 3. A short escalation ladder showing what the first success enables next.
 4. A reproduction path that runs without the author's machine.
-5. A "what is not claimed" paragraph that pre-empts the skeptical reviewer.
+5. Zero self-killers: no duplicate or scope argument, no hedge, no "what is not claimed" paragraph. The skeptical reviewer is answered by evidence, not caveats.
 
 Use those traits without copying the corpus voice. Keep the language plain, specific, and neutral.
 
@@ -174,7 +175,7 @@ The report is not delivered before the hostile gate passes.
 | B | Impact has no actor or number | return to evidence and quantify |
 | B2 | Confirmed chain is not reflected in Impact | add the compound path section |
 | C | Mechanism needs a precondition not stated | add the precondition and the floor |
-| D | Nearest duplicate not addressed | add the comparison paragraph |
+| D | the report argues duplicates or scope | move that to the engine ledger, keep the report clean |
 | E | Reproduction references an external path | embed it in the package |
 | F | Lint errors | fix and rerun; justify warnings in the handoff |
 | G | Platform standard not loaded | load it before writing another sentence |

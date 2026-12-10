@@ -1,7 +1,7 @@
 ---
 name: hostile-triager
 part: triager-audit
-description: "Final hostile gate before a draft is delivered, and the orchestrator of the hostile triage pair. It sequences sandbox-triager-mock-run to produce an isolated evidence bundle, then hostile-triager-mock to answer the hard-question battery and return the two headline verdicts: would this report be accepted as valid, and can it be reproduced exactly. A failed gate loops back to the owner and returns to this gate before delivery. Use after report-director and before READY_FOR_OPERATOR_REVIEW. 中文触发词：敌对评审、最终门槛、沙箱复现、质量闸门、挑战报告、hostile review"
+description: "Final hostile gate before a draft is delivered, and the orchestrator of the hostile triage pair. It sequences sandbox-triager-mock-run to produce an isolated evidence bundle, then hostile-triager-mock to answer the hard-question battery and return the two headline verdicts: would this report be accepted as valid, and can it be reproduced exactly. A failed gate loops back to the owner and returns to this gate before delivery. Use after report-director and before READY_FOR_OPERATOR_REVIEW."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

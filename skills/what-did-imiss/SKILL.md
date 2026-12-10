@@ -1,7 +1,7 @@
 ---
 name: what-did-imiss
 part: triager-audit
-description: "Adversarial audit in two modes. Per-round mode computes deterministic coverage and an owned worklist after every hunt round. Final mode reconstructs what was actually tested, then finds the endpoints, parameters, cells, identities, tool failures, same-root-cause clusters and unfinished chains the hunt skipped. Includes a recursive miss loop, advisor consult, total-kill test and coverage reconciliation. 中文触发词：复盘、遗漏审计、覆盖率、每轮、收尾检查、根因、顾问、总杀、what did we miss"
+description: "Adversarial audit in two modes. Per-round mode computes deterministic coverage and an owned worklist after every hunt round. Final mode reconstructs what was actually tested, then finds the endpoints, parameters, cells, identities, tool failures, same-root-cause clusters and unfinished chains the hunt skipped. Includes a recursive miss loop, advisor consult, total-kill test and coverage reconciliation."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

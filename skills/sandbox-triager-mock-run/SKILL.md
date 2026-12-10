@@ -1,7 +1,7 @@
 ---
 name: sandbox-triager-mock-run
 part: triager-audit
-description: "Execution engine of the hostile gate. Builds a clean isolated sandbox with zero author context, actually runs the report reproduction steps twice from fresh copies, runs the negative control, verifies package integrity, and emits an evidence bundle plus mechanical verdicts. No judgment here: it produces the facts that hostile-triager-mock answers from. Use before hostile-triager-mock, and whenever a report claims a reproduction that was never run in isolation. 中文触发词：沙箱复现、隔离运行、复现引擎、sandbox run"
+description: "Execution engine of the hostile gate. Builds a clean isolated sandbox with zero author context, actually runs the report reproduction steps twice from fresh copies, runs the negative control, verifies package integrity, and emits an evidence bundle plus mechanical verdicts. No judgment here: it produces the facts that hostile-triager-mock answers from. Use before hostile-triager-mock, and whenever a report claims a reproduction that was never run in isolation."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

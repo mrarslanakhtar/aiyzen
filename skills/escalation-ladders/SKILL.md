@@ -1,7 +1,7 @@
 ---
 name: escalation-ladders
 part: escalation
-description: "The content playbook of the escalation part: for a confirmed finding, the concrete ordered moves that push it from its current severity to the highest reachable impact, per vulnerability class. Distinct from escalation-attempts (the ledger that records attempts) and chain-hunt (which combines multiple findings); this supplies the actual ladders to climb. Use after a finding is confirmed and before escalation-attempts is closed, and whenever a Low or Medium must be escalated or honestly closed. 中文触发词：escalation ladder、impact amplification、提权路径、影响放大、升级阶梯"
+description: "The content playbook of the escalation part: for a confirmed finding, the concrete ordered moves that push it from its current severity to the highest reachable impact, per vulnerability class. Distinct from escalation-attempts (the ledger that records attempts) and chain-hunt (which combines multiple findings); this supplies the actual ladders to climb. Use after a finding is confirmed and before escalation-attempts is closed, and whenever a Low or Medium must be escalated or honestly closed."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

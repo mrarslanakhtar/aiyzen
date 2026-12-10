@@ -1,7 +1,7 @@
 ---
 name: hunt-webhook
 part: test
-description: "Hunt inbound and outbound webhook weaknesses: missing signature, weak or replayable signature, timestamp gaps, SSRF via callback URL, event injection, cross-tenant delivery and retry abuse. 中文触发词：Webhook、回调、签名、重放、SSRF"
+description: "Hunt inbound and outbound webhook weaknesses: missing signature, weak or replayable signature, timestamp gaps, SSRF via callback URL, event injection, cross-tenant delivery and retry abuse."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

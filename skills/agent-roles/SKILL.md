@@ -1,7 +1,7 @@
 ---
 name: agent-roles
 part: triager-audit
-description: "Explicit role hierarchy for the campaign so one controller does not try to be everything: a planner decomposes and prioritises, workers execute one intent each, a critic challenges every claim, and the operator owns filing and irreversible approvals (human-in-the-loop). Roles run as OpenCode subagents with a scoped brief, and the dual graph (asset graph + exploration tree) is the shared blackboard they read and write. Use to structure any multi-step run and before any intrusive or irreversible action. 中文触发词：角色、规划者、工人、批判者、人类在环、子代理、двойной 图"
+description: "Explicit role hierarchy for the campaign so one controller does not try to be everything: a planner decomposes and prioritises, workers execute one intent each, a critic challenges every claim, and the operator owns filing and irreversible approvals (human-in-the-loop). Roles run as OpenCode subagents with a scoped brief, and the dual graph (asset graph + exploration tree) is the shared blackboard they read and write. Use to structure any multi-step run and before any intrusive or irreversible action."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

@@ -1,7 +1,7 @@
 ---
 name: escalation-thinking
 part: escalation
-description: "Force the engine to THINK about weak findings again and again. A Medium or Low can usually be made strong by iterating variants, escalating the capability or impact class, or chaining it with another finding, but only if the engine stops and thinks each round instead of killing it early. Maintains a per-finding, per-lens thinking ledger and refuses to let a weak finding close until all three lenses are tried. Use every round for every finding below the value bar. 中文触发词：弱转强、思考、迭代、升级、链、反复思考"
+description: "Force the engine to THINK about weak findings again and again. A Medium or Low can usually be made strong by iterating variants, escalating the capability or impact class, or chaining it with another finding, but only if the engine stops and thinks each round instead of killing it early. Maintains a per-finding, per-lens thinking ledger and refuses to let a weak finding close until all three lenses are tried. Use every round for every finding below the value bar."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

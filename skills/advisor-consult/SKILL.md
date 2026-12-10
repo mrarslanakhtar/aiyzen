@@ -1,7 +1,7 @@
 ---
 name: advisor-consult
 part: triager-audit
-description: "Hire an independent advisor subagent at checkpoints to challenge the campaign: what did we miss, which findings share a root cause, which chain is forced, what is the total-kill path, and what would you test next. Feeds anchored advice back into the campaign without leaking the chat. Use after the first chain set, after two stagnant rounds, before the report, and before the hostile gate. 中文触发词：顾问、子代理、深度思考、挑战、遗漏、攻击链、总杀"
+description: "Hire an independent advisor subagent at checkpoints to challenge the campaign: what did we miss, which findings share a root cause, which chain is forced, what is the total-kill path, and what would you test next. Feeds anchored advice back into the campaign without leaking the chat. Use after the first chain set, after two stagnant rounds, before the report, and before the hostile gate."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

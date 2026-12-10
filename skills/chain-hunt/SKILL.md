@@ -1,7 +1,7 @@
 ---
 name: chain-hunt
 part: escalation
-description: "Build, test and score attack chains from confirmed findings. A chain exists only when the output of one finding is accepted as the input of the next. Maintains state/chains.jsonl, proves transitions with request and response, separates confirmed from inferred steps, scores compound impact, and feeds the campaign loop and report engine. Use after validation and before the audit, and whenever two findings may combine into a stronger path. 中文触发词：攻击链、组合漏洞、chain、升级、impact、前置条件"
+description: "Build, test and score attack chains from confirmed findings. A chain exists only when the output of one finding is accepted as the input of the next. Maintains state/chains.jsonl, proves transitions with request and response, separates confirmed from inferred steps, scores compound impact, and feeds the campaign loop and report engine. Use after validation and before the audit, and whenever two findings may combine into a stronger path."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

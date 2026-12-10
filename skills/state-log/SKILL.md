@@ -1,7 +1,7 @@
 ---
 name: state-log
 part: triager-audit
-description: "Shared state contract for every skill: one row per test, one row per finding, consistent fields, identity labels and evidence paths. Makes coverage, audit and resume possible across native and imported hunt skills. 中文触发词：状态、日志、测试记录、覆盖、证据、resume"
+description: "Shared state contract for every skill: one row per test, one row per finding, consistent fields, identity labels and evidence paths. Makes coverage, audit and resume possible across native and imported hunt skills."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

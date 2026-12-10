@@ -1,6 +1,6 @@
 ---
 name: verification-gate
-description: "Formal proof gate before a finding is reported. Checks mechanism, reachability, security property violation, impact, prerequisites, evidence, falsification, duplicate and freshness, and returns PASS or a defect list with an owning skill. Use between triage-validation and report-director. 中文触发词：验证、证明、证据、门禁、verification"
+description: "Formal proof gate before a finding is reported. Checks mechanism, reachability, security property violation, impact, prerequisites, evidence, falsification, duplicate and freshness, and returns PASS or a defect list with an owning skill. Use between triage-validation and report-director."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

@@ -1,7 +1,7 @@
 ---
 name: js-deobfuscation
 part: recon
-description: "Aggressive source recovery from every bundle: eight-rung sourcemap ladder, webpack/vite/rollup unpacking, beautify, AST rename, string-table extraction, chunk-graph recursion, dependency CVE triage and re-mining of recovered source. 6 tools. No ROI exit; every bundle is either mapped, unpacked and read, or documented with the exact rung that failed. 中文触发词：JS反混淆、sourcemap、解包、美化、依赖漏洞"
+description: "Aggressive source recovery from every bundle: eight-rung sourcemap ladder, webpack/vite/rollup unpacking, beautify, AST rename, string-table extraction, chunk-graph recursion, dependency CVE triage and re-mining of recovered source. 6 tools. No ROI exit; every bundle is either mapped, unpacked and read, or documented with the exact rung that failed."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

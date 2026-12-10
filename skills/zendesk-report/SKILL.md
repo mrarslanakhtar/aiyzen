@@ -1,6 +1,6 @@
 ---
 name: zendesk-report
-description: "Write a Zendesk identity-trust report in the advisory format proven on Handi Quilter, WAA and Gartenhaus. Enforces pre-existing data, the C-level to technical to consequence backbone, a findings table, the attack chain, a CVSS 10.0 justification with TOTP lockout, evidence tables and a reward band. Use after zendesk-hunt has confirmed a finding. 中文触发词：Zendesk报告、身份信任、CVSS、锁门、奖励"
+description: "Write a Zendesk identity-trust report in the advisory format proven on Handi Quilter, WAA and Gartenhaus. Enforces pre-existing data, the C-level to technical to consequence backbone, a findings table, the attack chain, a CVSS 10.0 justification with TOTP lockout, evidence tables and a reward band. Use after zendesk-hunt has confirmed a finding."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -44,6 +44,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 4. **No overclaim.** If there is no lockout, do not write 10.0. If there is no admin, say customer scope.
 5. **Summary and Impact are the backbone.** C-level, technical, then a navigable remainder.
 6. **Every claim has evidence.** A request, a response, a screenshot, or a downloaded file.
+7. **No rejection excuse (self-killers).** No duplicate or scope pre-emption, no hedge, no "what is not claimed", no apology, no self-deprecation, no comparison to other findings, no dating metadata. The negative checks stay in the engine.
 
 ## DEPTH CONTRACT
 

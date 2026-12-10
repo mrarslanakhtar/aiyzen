@@ -1,6 +1,6 @@
 ---
 name: kill-shot
-description: "Derive the next total-kill lead automatically from the Obsidian vault and state, instead of waiting for a hand-written prompt. Ranks open gaps, escalations, dead ends and chainless findings by reachable impact, maps each to the owning hunt skill, runs the top shots, records the outcome and re-plans. Use after every round and whenever the campaign feels stuck. 中文触发词：总杀、下一枪、kill shot、线索、自动化"
+description: "Derive the next total-kill lead automatically from the Obsidian vault and state, instead of waiting for a hand-written prompt. Ranks open gaps, escalations, dead ends and chainless findings by reachable impact, maps each to the owning hunt skill, runs the top shots, records the outcome and re-plans. Use after every round and whenever the campaign feels stuck."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

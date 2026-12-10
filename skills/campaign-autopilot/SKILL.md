@@ -1,7 +1,7 @@
 ---
 name: campaign-autopilot
 part: triager-audit
-description: "End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, chain, audit, advisor, report and hostile gate, run a fresh audit after every round, route gaps back to their owner skills, checkpoint on budget, and resume from state. This is the skill that makes the rest of AIYZEN work as one engine. 中文触发词：自动化、端到端、总控、campaign、round、复盘、停止条件"
+description: "End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, chain, audit, advisor, report and hostile gate, run a fresh audit after every round, route gaps back to their owner skills, checkpoint on budget, and resume from state. This is the skill that makes the rest of AIYZEN work as one engine."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

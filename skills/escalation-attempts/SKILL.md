@@ -1,6 +1,6 @@
 ---
 name: escalation-attempts
-description: "Log and drive every escalation attempt for a finding so low and medium bugs are pushed toward their strongest reachable impact before the report. Tracks each attempt, the premise changed, the result, and the next best escalation. Use after a finding is confirmed and before chain-hunt or verification-gate. 中文触发词：升级尝试、提权、影响放大、escalation"
+description: "Log and drive every escalation attempt for a finding so low and medium bugs are pushed toward their strongest reachable impact before the report. Tracks each attempt, the premise changed, the result, and the next best escalation. Use after a finding is confirmed and before chain-hunt or verification-gate."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

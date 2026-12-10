@@ -1,7 +1,7 @@
 ---
 name: hunt-email-injection
 part: test
-description: "Hunt email header injection in contact, invite, reset, support and share forms. Tests CR/LF, encoded and unicode newlines that add Bcc, Cc, Reply-To or body content, and proves delivery to a controlled mailbox. 中文触发词：邮件头注入、邮件注入、Bcc注入、SMTP注入"
+description: "Hunt email header injection in contact, invite, reset, support and share forms. Tests CR/LF, encoded and unicode newlines that add Bcc, Cc, Reply-To or body content, and proves delivery to a controlled mailbox."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

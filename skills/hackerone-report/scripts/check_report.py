@@ -51,6 +51,22 @@ WEAK_WORDS = [
     "facilitate", "numerous", "various", "effectively", "essentially",
     "ultimately", "notably", "particularly", "ensure",
 ]
+# self-killers: content that gives a triager a reason to reject, downgrade or merge.
+# Reported as warnings; the engine keeps negative checks, the report stays clean.
+SELFKILLERS = [
+    (r"\bnot a duplicate\b", "duplicate pre-emption"),
+    (r"\bduplicate of\b", "duplicate pre-emption"),
+    (r"\bnearest\b", "duplicate pre-emption"),
+    (r"\b(differs|different) from\b", "comparison to another finding"),
+    (r"\b(similar to|compared to|unlike)\b", "comparison to another finding"),
+    (r"\bin[- ]scope because\b", "scope pre-emption"),
+    (r"\bnot out of scope\b", "scope pre-emption"),
+    (r"\b(what is not claimed|not claimed)\b", "'what is not claimed' caveat"),
+    (r"\b(unfortunately|sorry|i could not|apolog)\b", "apology or defence"),
+    (r"\b(low impact|minor|not severe|not critical|only a)\b", "self-deprecation"),
+    (r"\b(might|could|possibly|probably|seems|appears|perhaps|maybe|likely)\b", "hedging"),
+    (r"\bnot n/?a\b", "N/A pre-emption"),
+]
 WEAK_IMPACT = [
     "could potentially", "may lead", "might lead", "possibly", "potentially",
     "could result", "may result", "might result",
@@ -334,6 +350,15 @@ class Linter:
                 if re.search(rf"\b{re.escape(word)}\b", clean):
                     self.warn("voice", f"line {i+1}: consider replacing {word!r}")
 
+    def check_selfkillers(self) -> None:
+        for i, line in enumerate(self.r.lines):
+            if self.r.in_code[i] or line.strip().startswith("|"):
+                continue
+            clean = self.strip_inline(line).lower()
+            for pattern, label in SELFKILLERS:
+                if re.search(pattern, clean):
+                    self.warn("self-killer", f"line {i+1}: {label}")
+
     def check_placeholders(self) -> None:
         for i, line in enumerate(self.r.lines):
             if self.r.in_code[i]:
@@ -499,6 +524,7 @@ class Linter:
             self.check_paths()
         self.check_poc()
         self.check_words()
+        self.check_selfkillers()
         self.check_placeholders()
         self.check_ids()
         self.check_summary()

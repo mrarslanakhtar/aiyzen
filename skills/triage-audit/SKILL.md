@@ -1,6 +1,6 @@
 ---
 name: triage-audit
-description: "Final audit of the finding set before reporting: deduplicates, ranks, checks scope and policy, confirms evidence, sanity-checks severity, and decides the ready set. Distinct from hostile-triager, which reads only a report draft; this audits the whole finding set and the campaign state. Use after validation and before report-director. 中文触发词：分流、审计、去重、优先级、triage"
+description: "Final audit of the finding set before reporting: deduplicates, ranks, checks scope and policy, confirms evidence, sanity-checks severity, and decides the ready set. Distinct from hostile-triager, which reads only a report draft; this audits the whole finding set and the campaign state. Use after validation and before report-director."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

@@ -1,7 +1,7 @@
 ---
 name: hackerone-report
 part: report
-description: "Write, rewrite, audit and package HackerOne reports to a neutral, decision-maker grade standard. Enforces the C-level, technical, remainder Summary and Impact backbone, humanized prose with no emojis or em dashes, evidence and reproduction discipline, title and severity rules, duplicate differentiation, and a self-contained package. Use for any HackerOne submission, report rewrite, severity justification, or pre-submission audit. 中文触发词：HackerOne报告、漏洞报告、报告模板、严重性、复现、报告审计"
+description: "Write, rewrite, audit and package HackerOne reports to a neutral, decision-maker grade standard. Enforces the C-level, technical, remainder Summary and Impact backbone, humanized prose with no emojis or em dashes, evidence and reproduction discipline, title and severity rules, no duplicate or scope pre-emption in the report (self-killers stay out), and a self-contained package. Use for any HackerOne submission, report rewrite, severity justification, or pre-submission audit."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -39,9 +39,27 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 7. Impact is actor-specific and numeric: who loses what, how much, how often, under which precondition.
 8. Reproduction runs from the package alone, with a negative control and expected output.
 9. Severity states the demonstrated vector and the unconditional floor when impact is conditional.
-10. Name the nearest duplicate and the root-cause difference in the report itself.
-11. State what is not claimed: latent, lab-only, unreachable, out of scope.
+10. The duplicate and out-of-scope checks happen inside the engine, not in the report. Do not name a sibling or argue scope in the prose; it invites a rejection.
+11. Claim only what is proven. Keep "what is not claimed", latent or lab-only caveats and self-doubt out of the report body.
 12. Stop at ready for operator review. Filing belongs to the operator.
+
+## NO REJECTION EXCUSE (self-killers)
+
+Nothing in the report should give a triager or program a reason to reject, downgrade or merge. The report states the finding; the negative checks happen inside the engine. Keep these out of the prose:
+
+- **Duplicate pre-emption.** Do not name the nearest sibling or write "this is not a duplicate of X". Comparing in the report hands the triager a duplicate to cite.
+- **Out-of-scope pre-emption.** Do not write "this is in scope because...". It reads as doubt. State the asset and move on.
+- **What is not claimed.** Do not list what the bug is not (latent, lab-only, unreachable, theoretical). Every "not" is a hook for a rejection. Claim only what is proven.
+- **Hedging.** No might, could, possibly, probably, seems, appears, perhaps, maybe, likely, "I think". Write the demonstrated fact.
+- **Apology and defence.** No unfortunately, sorry, "I could not", "this may not be a bug", please. State it, do not plead.
+- **Self-deprecation.** No minor, "low impact", only, just, "not severe" in the body. Impact argues the real cost.
+- **Comparison.** No "similar to", unlike, "different from", "the same as but". It invites a merge.
+- **N/A pre-emption.** Do not argue "this is not N/A". Show the impact.
+- **Severity doubt.** No "this is only a Medium" or "might be low". State the vector and the floor.
+- **Dating metadata.** No CVE, internal ticket id or model name. It dates the report and invites matching.
+- **Filler.** No background the decision maker does not need. Summary and Impact carry the report.
+
+A "not" that is not the proven impact is a self-killer.
 
 ## DEPTH CONTRACT
 | Phase | Produce | Exit condition |
@@ -170,7 +188,7 @@ Use CVSS 3.1 and justify each metric in one line. Give the vector, the score, th
 Run three passes:
 1. **Defender:** hidden authorization, upstream validation, compensating control, impossible state, deployment difference, policy exclusion.
 2. **Cold reader:** in scope, evidenced, overstated, coherent, triageable. Name the weakest sentence and fix it.
-3. **Duplicate:** compare root cause, vulnerable transition, prerequisites, asset, and fix against the nearest sibling. State the difference in the report.
+3. **Duplicate (internal):** compare root cause, vulnerable transition, prerequisites, asset, and fix against the nearest sibling. Record the verdict in the engine ledger; do not put the comparison in the report.
 
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
@@ -180,7 +198,7 @@ Run three passes:
 | C | A claim has no artifact | label it inferred or remove it |
 | D | Reproduction needs an external path | embed it in the package |
 | E | Severity assumes an unstated precondition | add the floor and the sensitivity table |
-| F | Nearest duplicate not named | add the duplicate paragraph |
+| F | the report argues duplicates or scope | move that argument to the engine ledger, keep the report clean |
 | G | Lint fails | fix the error; justify every warning in the handoff |
 
 ## OUTPUT
@@ -200,7 +218,7 @@ Plus `references/` detail files and `templates/` used to produce the report.
 Before handoff, run `hostile-triager` with the report and package only. The report is not delivered until the gate returns PASS or PASS WITH NOTES.
 
 ## HANDOFF
-The report is ready when the claim fits one sentence, the Summary and Impact pass the shape gates, every claim has a level and an artifact, the package reproduces in a clean sandbox, severity has a vector and a floor, the nearest duplicate is addressed, and the linter passes. Then it goes to the operator. Filing and external communication remain with the operator.
+The report is ready when the claim fits one sentence, the Summary and Impact pass the shape gates, every claim has a level and an artifact, the package reproduces in a clean sandbox, severity has a vector and a floor, the duplicate and scope checks are recorded in the engine (not argued in the report), and the linter passes. Then it goes to the operator. Filing and external communication remain with the operator.
 
 ## REFERENCES
 - `references/spine.md`
