@@ -340,6 +340,16 @@ class Linter:
                 if re.search(rf"\b{re.escape(word)}\b", clean):
                     self.warn("voice", f"line {i+1}: consider replacing {word!r}")
 
+    def check_forbidden_sections(self):
+        # The standard forbids self-killer sections outright: a report must not
+        # carry a "what is not claimed" or duplicate-differentiation section.
+        # Phrase-level self-killers are warnings; a whole section is an error.
+        import re as _re
+        pat = _re.compile(r'^#{1,6}\s+.*(what is not claimed|not claimed|duplicate differentiation|duplicate differentiation|dedup differentiation).*$', _re.I)
+        for i, line in enumerate(self.r.lines):
+            if pat.match(line):
+                self.error("sections", f"line {i+1}: forbidden self-killer section {line.strip()!r}; move the negative checks to the engine ledger")
+
     def check_selfkillers(self):
         for i, line in enumerate(self.r.lines):
             if self.r.in_code[i] or line.strip().startswith("|"):
@@ -570,6 +580,7 @@ class Linter:
         self.check_steps()
         self.check_words()
         self.check_selfkillers()
+        self.check_forbidden_sections()
         self.check_placeholders()
         self.check_ids()
         self.check_summary()

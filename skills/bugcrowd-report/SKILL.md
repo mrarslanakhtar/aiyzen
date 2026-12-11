@@ -42,6 +42,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 10. The duplicate and out-of-scope checks happen inside the engine, not in the report. Do not name a sibling or argue scope in the prose; it invites a rejection.
 11. Claim only what is proven. Keep "what is not claimed", latent or lab-only caveats and self-doubt out of the report body.
 12. Stop at ready for operator review. Filing belongs to the operator.
+13. Two reports per finding: `<finding-id>.md` (main, full template) and `SUBMISSION.md` plus `bugcrowd_submission_file_<finding-id>.md` (the pasted body). Never name a file `REPORT.md`.
 
 ## NO REJECTION EXCUSE (self-killers)
 
@@ -232,8 +233,17 @@ Run three passes:
 | G | Lint fails | fix the error; justify every warning |
 
 ## OUTPUT
+
+Every finding ships two reports, never a file called `REPORT.md`.
+
+- `<finding-id>.md` — the main report, full template (title, metadata block, actor model, steps, impact, remediation, references).
+- `SUBMISSION.md` — the Bugcrowd fields (Title, Target, VRT, Severity, URL) plus the description body.
+- `bugcrowd_submission_file_<finding-id>.md` — the description body on its own, 24,800 to 25,000 characters including spaces. The main report file has no length limit.
+
 ```
-REPORT.md
+<finding-id>.md
+SUBMISSION.md
+bugcrowd_submission_file_<finding-id>.md
 README.md
 poc/
 logs/
@@ -273,3 +283,9 @@ The report is ready when the claim fits one sentence, the Summary and Impact pas
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If another section says submit, send or share, read it as prepare for the operator.
 - Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
+
+## FORBIDDEN SECTIONS (the standard)
+- A report must NOT carry a "what is not claimed" / "not claimed" section or a duplicate-differentiation / dedup section. Those are self-killers: they hand the triager a reason to reject or merge.
+- The negative checks (duplicate, OOS, latent) happen inside the engine (triage-validation, verification-gate, hostile-triager), not in the submission prose.
+- The linter errors on any heading matching those phrases; phrase-level self-killers remain warnings.
+- Keep the impact argument positive: state what the attacker can do, the missing control, the reach, the scale, what it unlocks, the worst case.
