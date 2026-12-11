@@ -161,8 +161,8 @@ class Linter:
             self.error("title", "no H1 title found")
             return
         n = len(title)
-        if n > 150:
-            self.error("title", f"{n} characters (max 150)")
+        if n > 300:
+            self.error("title", f"{n} characters (max 300)")
         elif n < 40:
             self.warn("title", f"{n} characters; likely missing impact or worst case")
         if ">" in title:

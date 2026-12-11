@@ -8,7 +8,7 @@ The report file and the submission form must agree. A wrong target or VRT is the
 
 | Field | What to enter | Rule |
 |---|---|---|
-| **Title** | The report title, character for character | ≤150 chars; no `>`; root cause first |
+| **Title** | The report title, character for character | ≤300 chars; no `>`; root cause first |
 | **Target** | The exact in-scope target from the program | The target the evidence touches, not the product name |
 | **VRT** | Category and subcategory | Exact match first; fallback parent with explanation |
 | **Severity** | P1–P5 | Match the rationale and the demonstrated impact |

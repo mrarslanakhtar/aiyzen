@@ -12,7 +12,7 @@ Use `#` for the title and each top-level section, `##` for subsections, `###` fo
 
 **Rules:**
 
-- 90–150 characters.
+- 90–300 characters.
 - Order: root cause → target/surface → impact → worst case.
 - One colon at most. No `>`. No brackets unless part of a product name.
 - No severity words ("Critical", "P2"), no VRT number, no internal IDs.

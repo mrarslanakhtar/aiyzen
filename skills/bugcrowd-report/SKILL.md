@@ -31,7 +31,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 
 ## IRON RULES
 1. One root cause per report.
-2. Title: root cause, target, impact, worst case, 150 characters or fewer.
+2. Title: root cause, target, impact, worst case, 300 characters or fewer.
 3. The first 200 words carry the verdict. The Summary starts with the consequence.
 4. Summary and Impact keep the order C-level, technical, remainder, with the pattern chosen from the table below.
 5. Humanized voice. No emojis, no em dashes, no arrows, no section signs, no decorative symbols.
