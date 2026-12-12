@@ -176,6 +176,7 @@ When a hop fails, do not improvise. Diagnose the gap, then route it to the ownin
 | secrets in artifacts | disclosure | `info-disclosure`, `js-endpoint-mining` |
 | campaign stalled or drifting | orchestration | `campaign-autopilot`, `advisor-consult`, `steering-gate` |
 | coverage is thin | breadth | `expansion-loop`, `host-coverage`, `test-matrix`, `recon-ledger` |
+| the kill path should be a node in the graph | `obsidian-memory` |
 
 
 **Naming note.** Every skill named here ships in the AIYZEN repo. Some harnesses additionally carry local-only skills (`web2-vuln-classes`, `llm-redteam`, `mcp-server-audit`, `mobile-pentest`, `cloud-pentest`, `jsmax`, `client-reverse`). If the harness has one, prefer it; the rows above list the portable fallback so a handoff never dangles.
@@ -183,7 +184,6 @@ When a hop fails, do not improvise. Diagnose the gap, then route it to the ownin
 **Planner output:** `state/total_kill/kill-queue.json` (primary, next_edge, next_skill, next_test, success, gate, loop).
 
 **Router rule:** a failed hop must produce one row of this table in the kill record. A hop with no diagnosis is an unexplained failure, and unexplained failures are how campaigns drift.
-
 ## DISPATCH BRIEF
 
 Any handoff from this skill carries a brief the receiving skill can act on without re-reading the engagement:

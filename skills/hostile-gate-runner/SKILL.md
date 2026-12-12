@@ -1,0 +1,144 @@
+---
+name: hostile-gate-runner
+part: triager-audit
+description: "Final hostile gate before a draft is delivered, and the orchestrator of the hostile triage pair. It sequences sandbox-triager-mock-run to produce an isolated evidence bundle, then hostile-gate-judge to answer the hard-question battery and return the two headline verdicts: would this report be accepted as valid, and can it be reproduced exactly. A failed gate loops back to the owner and returns to this gate before delivery. Use after report-director and before READY_FOR_OPERATOR_REVIEW."
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# hostile-gate-runner: the final gate (orchestrator)
+
+## MISSION
+
+Be the reviewer who does not trust the author. This gate does the judgment itself; the
+heavy lifting is done by two specialist skills:
+
+- `sandbox-triager-mock-run` builds a clean isolated sandbox and produces the evidence
+  bundle: what was run, what returned, what matched, what drifted, what is missing.
+- `hostile-gate-judge` consumes that bundle and answers the hard-question battery in a
+  skeptical first-person voice, returning the two headline verdicts.
+
+Your job as orchestrator is to run them in order, enforce the loop-back, and stop the draft
+at READY_FOR_OPERATOR_REVIEW. You never file.
+
+The gate ends with one question: **Is this total kill?** A report that reaches total
+control, total data, or total money gets an unconditional yes, with the path shown.
+
+## IRON RULES
+
+1. **Sequence, do not skip.** Always run `sandbox-triager-mock-run` first. A verdict
+   without a sandbox run is a guess.
+2. **Evidence before opinion.** The mock triager answers from the bundle, not from the
+   author's world.
+3. **The two headline questions are mandatory.** H1: would a hostile mock triager accept
+   this as valid? H2: can it be reproduced exactly? Both must be answered with evidence.
+4. **A clean sandbox is mandatory.** No author caches, no global aliases, only declared
+   dependencies.
+5. **Reproduce literally, twice, with the negative control.** A guess is a defect.
+6. **Severity cannot exceed the demonstrated impact.**
+7. **Summary and Impact are the backbone.** If they are weak, the report fails.
+8. **Defects are owned.** Every defect names the skill that must fix it.
+9. **No PASS on a defect you did not test.** "Looks fine" is not a result.
+10. **The operator files.** The gate only approves the draft.
+
+## DEPTH CONTRACT
+
+| Stage | Work | Exit condition |
+|---|---|---|
+| G1 run engine | invoke `sandbox-triager-mock-run`, get the evidence bundle | bundle exists |
+| G2 judge | invoke `hostile-gate-judge` on the bundle | battery answered |
+| G3 headline | confirm H1 and H2 are answered with evidence | verdicts stated |
+| G4 route | PASS to operator, FAIL to the owning skill | every P0/P1 has an owner |
+| G5 re-gate | after fixes, rerun the engine from a fresh sandbox | PASS or repeat |
+
+## GATES
+
+| Gate | Signal | Action |
+| 0 | Scope or excluded class not checked | FAIL, quote the scope and the exclusion line before any other gate |
+|---|---|---|
+| A | Report cannot be read without the chat | FAIL, self-containment defect |
+| B | No sandbox run was performed | FAIL, run `sandbox-triager-mock-run` first |
+| C | Package has no checksums or a file is missing | FAIL, `evidence-pack` |
+| D | A step has no expected observation | FAIL, owning skill |
+| E | Negative control succeeds too | FAIL, evidence does not prove the claim |
+| F | Impact is asserted without numbers | FAIL, `report-director` |
+| G | Severity exceeds the demonstrated path | FAIL, `report-director` |
+| H | Summary or Impact is a wall of text | FAIL, platform standard |
+| I | Nearest duplicate is not addressed | FAIL, `report-director` |
+| J | H1 or H2 is missing | FAIL, `report-director` |
+| K | Any fix touches a claim | re-gate from a fresh sandbox, not from the changed sentence |
+| L | A chain or report is not proven end to end | FAIL, proof defect, tester skill |
+| M | Every claim is accepted, nothing rejected | run the agreement audit and add a counter-hypothesis |
+| N | Only P2/P3 notes remain | PASS WITH NOTES |
+| O | Zero P0/P1 and notes resolved or justified | PASS |
+
+## SEVERITY
+
+| Level | Meaning |
+|---|---|
+| P0 | Cannot reproduce |
+| P1 | Claim unsupported |
+| P2 | Report is not self-contained |
+| P3 | Presentation |
+
+A PASS requires zero P0 and zero P1. P2 blocks PASS unless justified. P3 are notes.
+
+## OUTPUT
+
+```text
+audit/hostile-<finding-id>.md      human verdict and defects
+audit/hostile-<finding-id>.json    machine verdict and defect list
+audit/hostile-gate.tsv             one row per gate: pass, fail, reason
+```
+
+The headline verdicts (H1 accept as valid, H2 reproduce exactly) come from
+`hostile-gate-judge` and are copied into the gate output.
+
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request, a response and a control.** Without the control, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS.
+3. **A 200 is not success.** Parse the body; error bodies and silent discards return 200.
+4. **Minimum proof.** One record plus a count, never a bulk extract.
+5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Final hostile gate before a draft is delivered, and the orchestrator of the hostile triage pair.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| a finding is undervalued | `escalation-on-landing`, `escalation-thinking` |
+| coverage gap suspected | `what-did-imiss`, `expansion-loop` |
+| ready to write | `report-director` |
+| the campaign is stalled or drifting | `total-kill`, `campaign-autopilot` |
+| role or orchestration question | `agent-roles` |
+
+## AGGRESSION HOOK
+
+An audit that finds nothing is itself a claim requiring evidence. Name what was checked, what was skipped, and why. A clean surface with no test list is a miss.
+
+**Planner output:** `state/audit/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+
+## HANDOFF
+
+A PASS goes to the operator with the package and the hostile report. A FAIL goes to the
+owning skill named in the defect row. The author fixes, rebuilds the package, and returns
+to `sandbox-triager-mock-run` for a fresh sandbox run. The report is not delivered until
+the gate passes.
+
+## FILING RULE (hard)
+
+- The agent drafts. The operator files.
+- Never submit a report, send an email or message, post a public comment, or share a report
+  link with the program or any third party.
+- Prepare the package and the exact submission fields, then stop at
+  READY_FOR_OPERATOR_REVIEW.
+- This gate approves a draft. It does not file it.
+
+## BOUNDARY
+
+Runs the gate: builds the sandbox, executes the reproduction, produces the evidence bundle. The judgment persona that answers the hard questions is `hostile-gate-judge`.

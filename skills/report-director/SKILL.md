@@ -74,7 +74,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 | 5 Falsify | Defender, cold-reader, duplicate and OOS (internal) | Surviving objections recorded |
 | 6 Package | PoC, evidence, hashes, README | Clean-sandbox run |
 | 7 Lint | `scripts/report_pack.py lint` | No errors, warnings justified |
-| 8 Hostile | `hostile-triager` with only the package | PASS or defects owned and fixed |
+| 8 Hostile | `hostile-gate-runner` with only the package | PASS or defects owned and fixed |
 
 ## PLATFORM DERIVATION (downstream of the base)
 
@@ -204,7 +204,7 @@ A report whose headline depends on an inferred edge is not ready. A report whose
 
 ## HOSTILE GATE
 
-Before handoff, run `hostile-triager` with the report and package only.
+Before handoff, run `hostile-gate-runner` with the report and package only.
 
 ```bash
 python3 scripts/hostile_gate.py --report <finding-id>.md --package dist/finding-id \
@@ -231,7 +231,7 @@ The report is not delivered before the hostile gate passes.
 | E | Reproduction references an external path | embed it in the package |
 | F | Lint errors | fix and rerun; justify warnings in the handoff |
 | G | A platform derivation was written without its template loaded | load the template, derive from the base, never let its cap shrink the base |
-| H | Hostile gate not run | run `hostile-triager`, then hand off only on PASS |
+| H | Hostile gate not run | run `hostile-gate-runner`, then hand off only on PASS |
 | I | Hostile gate returns FAIL | route defects to owners and re-gate |
 | J | Total-kill answer missing | state YES with path, or NO with the cap |
 | K | A chain is not proven end to end | list the defect, send to tester, loop back |
@@ -254,7 +254,7 @@ evidence/
 screenshots/
 SHA256SUMS.txt
 audit/report_gate.tsv        # one row per gate: pass, fail, reason
-audit/hostile.json           # hostile-triager verdict and defects
+audit/hostile.json           # hostile-gate-runner verdict and defects
 
 # derived platform submissions (optional, one per targeted platform)
 SUBMISSION.md                              # platform fields for the derived submission
@@ -280,7 +280,7 @@ hackerone_submission_<finding-id>.md       # HackerOne submission, derived from 
 |---|---|
 | the proof is incomplete | `verification-gate` |
 | duplicate or scope doubt | `triage-validation`, `triage-audit` |
-| before delivery | `hostile-triager`, `hostile-triager-mock` |
+| before delivery | `hostile-gate-runner`, `hostile-gate-judge` |
 | platform field trimming | `bugcrowd-report` or `hackerone-report` |
 | the operator must file | stop at READY_FOR_OPERATOR_REVIEW |
 

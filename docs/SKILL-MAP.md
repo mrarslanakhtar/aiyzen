@@ -23,7 +23,7 @@ build when two skills own the same job without a boundary that explains the spli
 | Audit what was missed | `what-did-imiss` | |
 | Decide it is worth it | `impact-first` | |
 | Write the report | `report-director` then `hackerone-report` or `bugcrowd-report` | |
-| Hostile gate | `hostile-triager` (runs) and `hostile-triager-mock` (judges) | |
+| Hostile gate | `hostile-gate-runner` (runs) and `hostile-gate-judge` (judges) | |
 | Orchestrate the campaign | `campaign-autopilot` | |
 
 ## Adjacent pairs and who owns what
@@ -38,7 +38,7 @@ build when two skills own the same job without a boundary that explains the spli
 | `mobile-pentest` / `apk-redteam-pipeline` / `ios-redteam-pipeline` | methodology, versus artifact acquisition and unpack |
 | `hunt-cache-poison` / `hunt-cache-deception` | poison a shared cache, versus make a private response cacheable |
 | `hunt-graphql` / `hunt-fintech-graphql` | generic GraphQL, versus a ledger behind GraphQL |
-| `hostile-triager` / `hostile-triager-mock` | runner, versus judge |
+| `hostile-gate-runner` / `hostile-gate-judge` | runner, versus judge |
 | `hackerone-report` / `bugcrowd-report` | same spine, different severity model, cap and fields |
 | `escalation-on-landing` / `chain-hunt` | make one finding stronger, versus join several |
 | `total-kill` / `campaign-autopilot` | choose and finish one kill, versus sequence the whole campaign |
@@ -59,3 +59,22 @@ build when two skills own the same job without a boundary that explains the spli
 A confirmed result must leave a skill by name: escalate, chain, prove, or route. A
 skill that produces a finding and stops dead is a defect, not a result. That is
 what `route-skills` and the routing block exist to prevent.
+
+## Knowledge and proof are one loop
+
+The vault and the audit are not two systems. They feed each other:
+
+| From | To | Why |
+|---|---|---|
+| `obsidian-memory` | `chain-hunt` | a chain becomes a node with one edge per hop |
+| `obsidian-memory` | `total-kill` | the chosen kill path becomes a node, so the graph shows the plan |
+| `obsidian-memory` | `verification-gate` | a proven claim becomes an evidence node |
+| `obsidian-memory` | `what-did-imiss` | `vault-gaps.tsv` is the audit's structural input |
+| `what-did-imiss` | `obsidian-memory` | structural gaps go back to the curator |
+| `what-did-imiss` | `hunt-*` | testable gaps go to the class owner |
+| `what-did-imiss` | `escalation-on-landing` | an unproven edge is not a chain |
+| `chain-hunt` | `obsidian-memory` | every confirmed edge is recorded, or the graph is stale |
+| `total-kill` | `obsidian-memory` | the kill is a readable path, not a paragraph |
+| `verification-gate` | `obsidian-memory` | proof without a node is invisible next session |
+
+Rule: a node without provenance is a claim, and a claim without a node is lost work. The graph and the audit both fail on either.

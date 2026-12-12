@@ -439,7 +439,7 @@ These numbers are typical for a 1-week external red-team engagement on a mid-siz
 |---|---|
 | the proof is incomplete | `verification-gate` |
 | duplicate or scope doubt | `triage-validation`, `triage-audit` |
-| before delivery | `hostile-triager`, `hostile-triager-mock` |
+| before delivery | `hostile-gate-runner`, `hostile-gate-judge` |
 | platform field trimming | `bugcrowd-report` or `hackerone-report` |
 | the operator must file | stop at READY_FOR_OPERATOR_REVIEW |
 

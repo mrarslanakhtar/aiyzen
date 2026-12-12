@@ -195,7 +195,7 @@ An audit that finds nothing is itself a claim requiring evidence. Name what was 
 - Missing coverage -> owning `hunt-*` skill or `expansion-loop`.
 - Missing evidence -> `evidence-pack`.
 - Report framing -> `report-director`.
-- Final challenge -> `hostile-triager`.
+- Final challenge -> `hostile-gate-runner`.
 - Re-audit -> `what-did-imiss`.
 
 ## FILING RULE (hard)

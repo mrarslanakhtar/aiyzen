@@ -18,7 +18,7 @@ The output is a gate result, PASS or a defect list.
 ## WHEN TO USE
 
 - After `triage-validation` and after `escalation-attempts` / `chain-hunt`.
-- Before `report-director` or `hostile-triager`.
+- Before `report-director` or `hostile-gate-runner`.
 
 ## DEMONSTRATE, DO NOT HEDGE
 
@@ -127,9 +127,9 @@ audit/verification_gate_result.md
 | something untested is undermining the proof | `what-did-imiss` |
 | gate passed, write the report | `report-director` |
 | the kill is not finished | `total-kill` |
+| the proof should be a node with its evidence | `obsidian-memory` |
 
 **Planner output:** `state/verification/<finding>.json` with the nine gate answers and `verdict`, plus `next_skill` when it fails.
-
 ## HANDOFF
 
 - Fix mechanism or reachability -> the matching `hunt-*` skill.

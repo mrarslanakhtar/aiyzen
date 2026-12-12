@@ -1,6 +1,6 @@
 ---
 name: triage-audit
-description: "Final audit of the finding set before reporting: deduplicates, ranks, checks scope and policy, confirms evidence, sanity-checks severity, and decides the ready set. Distinct from hostile-triager, which reads only a report draft; this audits the whole finding set and the campaign state. Use after validation and before report-director."
+description: "Final audit of the finding set before reporting: deduplicates, ranks, checks scope and policy, confirms evidence, sanity-checks severity, and decides the ready set. Distinct from hostile-gate-runner, which reads only a report draft; this audits the whole finding set and the campaign state. Use after validation and before report-director."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -18,7 +18,7 @@ The output is a triage verdict per finding and one ready set.
 ## WHEN TO USE
 
 - After `verification-gate` passes on several findings.
-- Before `report-director` and `hostile-triager`.
+- Before `report-director` and `hostile-gate-runner`.
 - At the end of each campaign round.
 
 ## IRON RULES
@@ -92,7 +92,8 @@ audit/ready_set.md
 | ready to write | `report-director` |
 | the campaign is stalled or drifting | `total-kill`, `campaign-autopilot` |
 | role or orchestration question | `agent-roles` |
-
+| coverage gaps, not just disposition | `what-did-imiss` |
+| the draft must survive the adversarial gate | `hostile-gate-runner` |
 ## AGGRESSION HOOK
 
 An audit that finds nothing is itself a claim requiring evidence. Name what was checked, what was skipped, and why. A clean surface with no test list is a miss.
@@ -102,7 +103,7 @@ An audit that finds nothing is itself a claim requiring evidence. Name what was 
 ## HANDOFF
 
 - Report -> `report-director`.
-- Final hostile read -> `hostile-triager`.
+- Final hostile read -> `hostile-gate-runner`.
 - Missed surface -> `what-did-imiss`.
 
 ## FILING RULE (hard)

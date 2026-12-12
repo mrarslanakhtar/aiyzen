@@ -74,7 +74,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 
 - Produce md, docx and pdf.
 - Reference evidence folders.
-- Hand to `hostile-triager`.
+- Hand to `hostile-gate-runner`.
 
 ## THE BACKBONE
 
@@ -166,7 +166,7 @@ Zendesk MFA sits at `<support-host>/auth/v3/mfa/manage?locale=<lang>`, then `/au
 | C | agent panel not tested | record customer versus agent scope honestly |
 | D | summary has no number | add the ticket and attachment counts |
 | E | impact is generic | rewrite as root cause to consequence |
-| F | draft complete | hand to `hostile-triager` |
+| F | draft complete | hand to `hostile-gate-runner` |
 
 ## OUTPUT
 
@@ -197,7 +197,7 @@ evidence/tickets/
 |---|---|
 | the proof is incomplete | `verification-gate` |
 | duplicate or scope doubt | `triage-validation`, `triage-audit` |
-| before delivery | `hostile-triager`, `hostile-triager-mock` |
+| before delivery | `hostile-gate-runner`, `hostile-gate-judge` |
 | platform field trimming | `bugcrowd-report` or `hackerone-report` |
 | the operator must file | stop at READY_FOR_OPERATOR_REVIEW |
 
@@ -211,7 +211,7 @@ The report is not a summary of effort. It is the strongest true claim the eviden
 
 - Testing gaps -> `zendesk-hunt`.
 - Evidence packaging -> `evidence-pack`.
-- Final hostile read -> `hostile-triager`.
+- Final hostile read -> `hostile-gate-runner`.
 - Platform fields -> `hackerone-report` or `bugcrowd-report`.
 
 ## FILING RULE (hard)

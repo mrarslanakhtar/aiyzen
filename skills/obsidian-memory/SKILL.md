@@ -263,7 +263,10 @@ vault-gaps.tsv
 | the graph reports a missing test | `what-did-imiss`, then the owning `hunt-*` |
 | the campaign needs a next path | `total-kill` |
 | a finding landed | `escalation-on-landing` |
-
+| the chain should be visible in the graph | `chain-hunt` |
+| one path to an asset should be a node | `total-kill` |
+| a proven claim needs its evidence node | `verification-gate` |
+| which findings are worth keeping | `impact-first` |
 ## AGGRESSION HOOK
 
 Notes are the memory the next session reads. Record the decision and the reason, not the activity.

@@ -9,7 +9,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **03 - ESCALATION** — `chain-hunt`, `escalation-attempts`, `escalation-ladders`, `escalation-on-landing`, `escalation-thinking`, `phpinfo-to-rce`, `route-skills`, `total-kill`
 - **04 - VERIFICATION** — `evidence-hygiene`, `evidence-pack`, `exploit-completion`, `triage-validation`, `verification-gate`
 - **05 - REPORT** — `bugcrowd-report`, `hackerone-report`, `redteam-report-template`, `report-director`, `zendesk-report`
-- **06 - TRIAGER-AUDIT** — `advisor-consult`, `agent-roles`, `campaign-autopilot`, `expansion-loop`, `hostile-triager`, `hostile-triager-mock`, `impact-first`, `mid-engagement-ir-detection`, `sandbox-triager-mock-run`, `state-log`, `triage-audit`, `what-did-imiss`
+- **06 - TRIAGER-AUDIT** — `advisor-consult`, `agent-roles`, `campaign-autopilot`, `expansion-loop`, `hostile-gate-runner`, `hostile-gate-judge`, `impact-first`, `mid-engagement-ir-detection`, `sandbox-triager-mock-run`, `state-log`, `triage-audit`, `what-did-imiss`
 - **07 - NOTES** — `kill-shot`, `obsidian-memory`, `total-kill`
 
 ## Intent to skill
@@ -30,7 +30,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | a second instance of the same chain shape | `hunt-variant` |
 | a secret or credential surfaced | `escalation-on-landing`, `info-disclosure` |
 | attempt succeeded, needs formal proof | `verification-gate` |
-| before delivery | `hostile-triager`, `hostile-triager-mock` |
+| before delivery | `hostile-gate-runner`, `hostile-gate-judge` |
 | browser-side execution | `hunt-cors`, `hunt-csrf`, `hunt-dom`, `hunt-xss` |
 | cached or shared response | `hunt-cache-deception`, `hunt-cache-poison` |
 | campaign stalled or drifting | `advisor-consult`, `campaign-autopilot`, `steering-gate` |
@@ -156,7 +156,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **apk-redteam-pipeline** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **asset-harvest** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **bb-local-toolkit** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
-- **bugcrowd-report** -> `bugcrowd-report`, `hackerone-report`, `hostile-triager`, `hostile-triager-mock`, `triage-audit`, `triage-validation`, `verification-gate`
+- **bugcrowd-report** -> `bugcrowd-report`, `hackerone-report`, `hostile-gate-runner`, `hostile-gate-judge`, `triage-audit`, `triage-validation`, `verification-gate`
 - **burp-mcp** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **campaign-autopilot** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
 - **chain-hunt** -> `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
@@ -172,10 +172,10 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **evidence-pack** -> `chain-hunt`, `escalation-attempts`, `escalation-on-landing`, `evidence-hygiene`, `evidence-pack`, `report-director`, `total-kill`, `triage-audit`, `triage-validation`
 - **expansion-loop** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
 - **exploit-completion** -> `chain-hunt`, `escalation-attempts`, `escalation-on-landing`, `hunt-variant`, `total-kill`, `verification-gate`
-- **hackerone-report** -> `bugcrowd-report`, `hackerone-report`, `hostile-triager`, `hostile-triager-mock`, `triage-audit`, `triage-validation`, `verification-gate`
+- **hackerone-report** -> `bugcrowd-report`, `hackerone-report`, `hostile-gate-runner`, `hostile-gate-judge`, `triage-audit`, `triage-validation`, `verification-gate`
 - **host-coverage** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
-- **hostile-triager** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
-- **hostile-triager-mock** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
+- **hostile-gate-runner** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
+- **hostile-gate-judge** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
 - **hunt-api-misconfig** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `hunt-write-gap`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-aspnet** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-ato** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-auth-bypass`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
@@ -274,9 +274,9 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **recon-ledger** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **recon-scope-triage** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **redteam-mindset** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
-- **redteam-report-template** -> `bugcrowd-report`, `hackerone-report`, `hostile-triager`, `hostile-triager-mock`, `triage-audit`, `triage-validation`, `verification-gate`
+- **redteam-report-template** -> `bugcrowd-report`, `hackerone-report`, `hostile-gate-runner`, `hostile-gate-judge`, `triage-audit`, `triage-validation`, `verification-gate`
 - **regression-hunting** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
-- **report-director** -> `bugcrowd-report`, `hackerone-report`, `hostile-triager`, `hostile-triager-mock`, `triage-audit`, `triage-validation`, `verification-gate`
+- **report-director** -> `bugcrowd-report`, `hackerone-report`, `hostile-gate-runner`, `hostile-gate-judge`, `triage-audit`, `triage-validation`, `verification-gate`
 - **sandbox-triager-mock-run** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
 - **scope-policy** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **security-arsenal** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
@@ -295,4 +295,4 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **what-did-imiss** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `impact-first`, `total-kill`, `verification-gate`
 - **wp-plugin-cve-hunt** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **zendesk-hunt** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
-- **zendesk-report** -> `bugcrowd-report`, `hackerone-report`, `hostile-triager`, `hostile-triager-mock`, `triage-audit`, `triage-validation`, `verification-gate`
+- **zendesk-report** -> `bugcrowd-report`, `hackerone-report`, `hostile-gate-runner`, `hostile-gate-judge`, `triage-audit`, `triage-validation`, `verification-gate`

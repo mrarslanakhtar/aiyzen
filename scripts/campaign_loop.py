@@ -258,7 +258,7 @@ def build_prompt(state, d):
         )
     if phase == "hostile":
         return common + (
-            "\nPhase HOSTILE. Load hostile-triager.\n"
+            "\nPhase HOSTILE. Load hostile-gate-runner.\n"
             "Read only the report and the package. Copy them to a clean sandbox, reproduce every step literally, "
             "run the negative control, then attack the Summary, Impact, evidence, scope, duplicate and severity.\n"
             "Run scripts/hostile_gate.py for the mechanical checks. Write audit/hostile.json and audit/hostile.md.\n"

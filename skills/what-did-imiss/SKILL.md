@@ -403,9 +403,9 @@ Coverage table, tool failures, challenged claims, dedupe log.
 | the miss is a whole vulnerability class | the matching `hunt-*` from the `total-kill` router |
 | the miss is proof quality | `verification-gate` |
 | too many misses to rank | `impact-first`, `total-kill` |
+| the fixed draft must pass the gate | `hostile-gate-runner` |
 
 **Planner output:** `state/miss-audit/<round>.md` with a ranked gap list, each row naming `owning_skill`.
-
 ## HANDOFF
 
 - Next high-impact lead -> `total-kill`.

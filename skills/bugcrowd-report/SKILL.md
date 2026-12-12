@@ -255,7 +255,7 @@ SHA256SUMS.txt
 
 ## HOSTILE GATE
 
-Before handoff, run `hostile-triager` with the report and package only. The report is not delivered until the gate returns PASS or PASS WITH NOTES.
+Before handoff, run `hostile-gate-runner` with the report and package only. The report is not delivered until the gate returns PASS or PASS WITH NOTES.
 
 ## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
 
@@ -275,7 +275,7 @@ Before handoff, run `hostile-triager` with the report and package only. The repo
 |---|---|
 | the proof is incomplete | `verification-gate` |
 | duplicate or scope doubt | `triage-validation`, `triage-audit` |
-| before delivery | `hostile-triager`, `hostile-triager-mock` |
+| before delivery | `hostile-gate-runner`, `hostile-gate-judge` |
 | platform field trimming | `bugcrowd-report` or `hackerone-report` |
 | the operator must file | stop at READY_FOR_OPERATOR_REVIEW |
 
@@ -314,7 +314,7 @@ The report is ready when the claim fits one sentence, the Summary and Impact pas
 
 ## FORBIDDEN SECTIONS (the standard)
 - A report must NOT carry a "what is not claimed" / "not claimed" section or a duplicate-differentiation / dedup section. Those are self-killers: they hand the triager a reason to reject or merge.
-- The negative checks (duplicate, OOS, latent) happen inside the engine (triage-validation, verification-gate, hostile-triager), not in the submission prose.
+- The negative checks (duplicate, OOS, latent) happen inside the engine (triage-validation, verification-gate, hostile-gate-runner), not in the submission prose.
 - The linter errors on any heading matching those phrases; phrase-level self-killers remain warnings.
 - Keep the impact argument positive: state what the attacker can do, the missing control, the reach, the scale, what it unlocks, the worst case.
 

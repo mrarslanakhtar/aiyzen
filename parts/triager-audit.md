@@ -8,8 +8,8 @@
 | `agent-roles` | Role hierarchy: planner / worker / critic as OpenCode subagents, human-in-the-loop approval gate, dual-graph blackboard |
 | `campaign-autopilot` | End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, chain, |
 | `expansion-loop` | Aggressive campaign orchestrator that refuses surface-level testing: breadth x depth frontier state machine, 2 |
-| `hostile-triager` | Final hostile gate and orchestrator: sequences sandbox-triager-mock-run then hostile-triager-mock, enforces loop-back, stops at READY_FOR_OPERATOR_REVIEW |
-| `hostile-triager-mock` | Judgment persona: hostile mock triager on a separate machine with zero context; answers the hard-question battery and returns H1 (accept as valid) and H2 (reproduce exactly) |
+| `hostile-gate-runner` | Final hostile gate and orchestrator: sequences sandbox-triager-mock-run then hostile-gate-judge, enforces loop-back, stops at READY_FOR_OPERATOR_REVIEW |
+| `hostile-gate-judge` | Judgment persona: hostile mock triager on a separate machine with zero context; answers the hard-question battery and returns H1 (accept as valid) and H2 (reproduce exactly) |
 | `impact-first` | Quality over quantity doctrine for the whole engine. Prefer a few reproducible Critical and High findings with |
 | `mid-engagement-ir-detection` | Methodology for detecting client SOC patches, attacker activity, and security-state changes that occur DURING  |
 | `sandbox-triager-mock-run` | Execution engine: builds a clean isolated sandbox, runs the reproduction twice with the negative control, emits the evidence bundle (facts, no judgment) |

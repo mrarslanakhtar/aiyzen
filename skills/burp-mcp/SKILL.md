@@ -108,7 +108,7 @@ This skill supplies capability, not findings. Route every result it produces to 
 
 ## HANDOFF
 
-- Confirmed exchange -> `finding_value.py` (score) and `hostile-triager-mock` (critic).
+- Confirmed exchange -> `finding_value.py` (score) and `hostile-gate-judge` (critic).
 - Source->sink leads -> `hunt-variant` for the family.
 - Weak finding -> `escalation-thinking` (iterate/escalate/chain).
 

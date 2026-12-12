@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""hostile_gate.py - mechanical checks for the hostile-triager gate.
+"""hostile_gate.py - mechanical checks for the hostile-gate-runner gate.
 
-The semantic reproduction is done by the hostile-triager skill. This script
+The semantic reproduction is done by the hostile-gate-runner skill. This script
 checks the parts a machine can decide: package integrity, self-containment,
 required report sections, request/response evidence, placeholders, banned
 characters and unresolved paths.

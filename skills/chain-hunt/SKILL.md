@@ -306,9 +306,9 @@ $O/audit/followups.jsonl    chain gaps from round-audit
 | the chain is built and needs proof | `verification-gate` |
 | a second instance of the same chain shape | `hunt-variant` |
 | is this worth the spend | `impact-first` |
+| the chain should be readable in the vault | `obsidian-memory` |
 
 **Planner output:** `state/chains.jsonl` row per chain with `edges[]`, each edge carrying request, response and control, plus `next_skill` for the weakest edge.
-
 ## HANDOFF
 
 - Component findings -> owning `hunt-*` skill.

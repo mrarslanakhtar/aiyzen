@@ -21,7 +21,7 @@ The point is not more agents for their own sake. It is one decision per role, so
 |---|---|---|---|
 | **Planner** | decompose the goal into intents, prioritise by value, pick the next shot | `campaign-autopilot`, `advisor-consult`, `intent_plan.py` | controller / advisor subagent |
 | **Worker** | execute exactly one intent, return one fact with evidence | matching `hunt-*` skill | a scoped subagent per intent |
-| **Critic** | challenge every claim, verify proof, block weak findings | `hostile-triager-mock`, `reality_check.py`, `quality_gate.py` | independent subagent, no chat context |
+| **Critic** | challenge every claim, verify proof, block weak findings | `hostile-gate-judge`, `reality_check.py`, `quality_gate.py` | independent subagent, no chat context |
 | **Operator** | file reports, approve intrusive/irreversible actions | `report-director` + the human | the human |
 
 The **dual graph** is the blackboard: `asset_graph.py` says *what exists* (domain -> subdomain -> service -> endpoint), `intent_plan.py` says *what we are trying to prove* (goal -> class -> intent -> expected fact). Findings anchor the two.
@@ -107,7 +107,7 @@ An audit that finds nothing is itself a claim requiring evidence. Name what was 
 
 - Plan -> `campaign-autopilot` + `advisor-consult`.
 - Work -> matching `hunt-*` skill as a subagent.
-- Critique -> `hostile-triager-mock` + `quality_gate.py`.
+- Critique -> `hostile-gate-judge` + `quality_gate.py`.
 - File -> `report-director`, then the operator.
 
 ## FILING RULE (hard)

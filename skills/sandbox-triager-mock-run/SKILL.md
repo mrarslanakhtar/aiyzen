@@ -1,7 +1,7 @@
 ---
 name: sandbox-triager-mock-run
 part: triager-audit
-description: "Execution engine of the hostile gate. Builds a clean isolated sandbox with zero author context, actually runs the report reproduction steps twice from fresh copies, runs the negative control, verifies package integrity, and emits an evidence bundle plus mechanical verdicts. No judgment here: it produces the facts that hostile-triager-mock answers from. Use before hostile-triager-mock, and whenever a report claims a reproduction that was never run in isolation."
+description: "Execution engine of the hostile gate. Builds a clean isolated sandbox with zero author context, actually runs the report reproduction steps twice from fresh copies, runs the negative control, verifies package integrity, and emits an evidence bundle plus mechanical verdicts. No judgment here: it produces the facts that hostile-gate-judge answers from. Use before hostile-gate-judge, and whenever a report claims a reproduction that was never run in isolation."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -16,7 +16,7 @@ only job is to build a clean environment that knows nothing about the author, ru
 report's reproduction literally, and hand back evidence: what was executed, what returned,
 what matched, what drifted, what is missing.
 
-You produce the evidence bundle. `hostile-triager-mock` consumes it and decides. You do not
+You produce the evidence bundle. `hostile-gate-judge` consumes it and decides. You do not
 decide validity. You do not soften a failure. A step that fails is recorded as failed.
 
 Assume the separate-machine reality: no chat history, no author memory, no cached
@@ -129,7 +129,7 @@ defects:       level, code, message
 mechanical:    self-contained yes | no, deterministic yes | no, control-proves yes | no
 ```
 
-This bundle is the input to `hostile-triager-mock`. Do not add a verdict of "valid" or
+This bundle is the input to `hostile-gate-judge`. Do not add a verdict of "valid" or
 "invalid" here. Facts only.
 
 ## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
@@ -170,7 +170,7 @@ An audit that finds nothing is itself a claim requiring evidence. Name what was 
 
 ## HANDOFF
 
-Pass the evidence bundle to `hostile-triager-mock`. If the bundle contains P0 defects, the
+Pass the evidence bundle to `hostile-gate-judge`. If the bundle contains P0 defects, the
 mock triager will almost certainly reject; your job is to make the rejection specific, not
 to prevent it.
 
