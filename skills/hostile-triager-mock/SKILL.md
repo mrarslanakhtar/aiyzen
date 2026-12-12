@@ -265,3 +265,7 @@ gate passes.
 - Never submit a report, send an email or message, post a public comment, or share a report
   link with the program or any third party.
 - This persona approves a draft. It does not file it.
+
+## BOUNDARY
+
+The judgment persona only. It consumes the bundle produced by `hostile-triager` and returns the two verdicts; it does not build or run anything.

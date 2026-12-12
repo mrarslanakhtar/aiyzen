@@ -237,3 +237,6 @@ A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A
 
 **Planner output:** `state/tests/hunt-write-gap/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
 
+## BOUNDARY
+
+Owns one specific asymmetry: read is protected, write is not. Broad API misconfiguration is `hunt-api-misconfig`; privileged field values are `hunt-mass-assignment`.

@@ -543,3 +543,6 @@ A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A
 
 **Planner output:** `state/tests/hunt-auth-bypass/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
 
+## BOUNDARY
+
+Owns the bypass primitive: SAML and parser differentials, header trust, token acceptance. The takeover that follows is `hunt-ato`. Token forging is `hunt-jwt-crypto`; assertion-layer XML is `hunt-saml`.

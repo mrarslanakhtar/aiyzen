@@ -235,3 +235,6 @@ A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A
 
 **Planner output:** `state/tests/hunt-ato/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
 
+## BOUNDARY
+
+Owns the outcome: a path that ends in another principal's session (reset, email change, OAuth link, MFA). `hunt-auth-bypass` owns the entry primitive and `hunt-mfa-bypass` owns the factor. Start here when the goal is a session; start at auth-bypass when the goal is the door.

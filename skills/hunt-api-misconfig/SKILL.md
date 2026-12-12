@@ -363,3 +363,6 @@ A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A
 
 **Planner output:** `state/tests/hunt-api-misconfig/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
 
+## BOUNDARY
+
+Surveys API misconfiguration: verbs, method override, prototype pollution, general authz shape. Field injection is `hunt-mass-assignment`; the denied-read but open-write case is `hunt-write-gap`. Survey here, exploit there.

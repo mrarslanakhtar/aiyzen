@@ -138,3 +138,7 @@ the gate passes.
 - Prepare the package and the exact submission fields, then stop at
   READY_FOR_OPERATOR_REVIEW.
 - This gate approves a draft. It does not file it.
+
+## BOUNDARY
+
+Runs the gate: builds the sandbox, executes the reproduction, produces the evidence bundle. The judgment persona that answers the hard questions is `hostile-triager-mock`.

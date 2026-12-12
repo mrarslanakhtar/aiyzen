@@ -273,3 +273,6 @@ A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A
 
 **Planner output:** `state/tests/hunt-mass-assignment/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
 
+## BOUNDARY
+
+Owns field injection: sending role, admin, owner, price or balance the UI never sends. If the gap is a protected GET with an open write, that is `hunt-write-gap`; if it is verbs or CORS/JWT shape, that is `hunt-api-misconfig`.

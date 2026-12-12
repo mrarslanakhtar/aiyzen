@@ -271,3 +271,7 @@ curl --max-time 30 --connect-timeout 10 -sk "$WEBSHELL_URL?c=cat /etc/passwd | h
 | proof | `verification-gate` |
 
 **Planner output:** `state/phpinfo/<host>.json` with the exec check result and `next_skill`.
+
+## BOUNDARY
+
+A specialized playbook under `hunt-rce`. Start at `hunt-rce` for the class and come here only when an exposed phpinfo is the entry condition.

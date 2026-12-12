@@ -288,3 +288,6 @@ A leaked key is a waypoint. Push to role assumption, then the data the role can 
 
 **Planner output:** `state/tests/hunt-cloud-misconfig/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
 
+## BOUNDARY
+
+Finds the exposure: public buckets, leaked keys, exposed services. What the credential can reach is `cloud-iam-deep`; how to exploit it is `cloud-pentest`.
