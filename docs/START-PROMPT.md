@@ -68,22 +68,15 @@ defect. If you find one, fix it and say so.
 
 5) ENGINE WIRING — ARTEX (skip if ARTEX is absent)
    - ARTEX runs from a container. Skills are a bind mount, so a sync is live immediately.
-     Engine code is baked into the image, so code changes need a deploy.
-     Build the frontend once if the embedded dist is empty, then build WITH the tag:
-       cd ~/ARTEX
-       [ -d server/webui/dist ] && [ -n "$(ls -A server/webui/dist)" ] || {
-         (cd web && NEXT_EXPORT=1 npm run build:static)
-         mkdir -p server/webui/dist && cp -a web/out/. server/webui/dist/
-       }
-       go build -tags embedui -ldflags "-s -w" -o artex ./cmd/artex
-       docker cp artex artex-artex-1:/app/artex
-       docker restart artex-artex-1
-   - The tag is not optional. Without `-tags embedui` the binary serves
-     "Frontend is not embedded in this binary" instead of the UI. Confirm the fix:
-       strings artex | grep -c "Frontend is not embedded"     # must be 0
-       curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/   # 200
-   - `docker compose build` may fail on hosts without buildx (the Dockerfile uses
-     FROM --platform=$BUILDPLATFORM). If it fails, use the binary swap above and say so.
+     Engine code is baked into the image, so code changes need a deploy. Use the one
+     command; it builds the frontend when needed, builds WITH `-tags embedui`, swaps the
+     binary, restarts, verifies the UI and resumes the tasks it paused:
+       bash ~/arsenal-skills/scripts/deploy-artex.sh
+     It exits non-zero if the UI does not answer 200 or the binary still has the frontend
+     stub. `--image` rebuilds the whole image instead of swapping the binary; `--no-pause`
+     skips pausing running tasks.
+   - Never run `go build` without `-tags embedui`. Without the tag the binary serves
+     "Frontend is not embedded in this binary" instead of the UI.
    - Bind the full skill set to the working agents. A partial binding is the quiet
      failure: the router names a skill, the agent cannot load it, and the load is
      reported as "missing". Run:
