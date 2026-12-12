@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Move a report bundle through its lifecycle, but only on evidence.
 
-States and folders under 10_reports/:
+The reports root is always <project>/10_reports, directly under the project
+directory. Never 01_reports and never nested. States and folders under it:
   <NN>_<slug>_p<sev>/                       draft (work in progress)
   ready_for_operator_review/<bundle>/       every gate passed
   submitted/open/<bundle>/                  operator filed it, decision pending

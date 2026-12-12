@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic report bundle names.
 
-One finding ships one numbered folder under 10_reports, and the primary file is
+One finding ships one numbered folder under <project>/10_reports (fixed root, never 01_reports or nested), and the primary file is
 named after the vulnerability, never report.md or submission.md.
 
     <index>_<slug>_p<severity>/                  folder, for example 03_tenant-idor-invoices_p2

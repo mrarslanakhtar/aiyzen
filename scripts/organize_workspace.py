@@ -40,6 +40,10 @@ DEFAULT = {
 }
 
 REPORTS_RE = re.compile(r"^(\d{2}_reports|reports?)$", re.I)
+# nested reports inside these are vault/memory/state artifacts, not the project
+# reports root; lifting them would corrupt the vault and the memory tree.
+NESTED_SKIP = {"00_memory", "state", "audit", "archive", "09_archives",
+               "07_env", "03_vaults", "08_vault"}
 
 
 def is_numbered(name):
@@ -56,6 +60,10 @@ def nested_reports(d):
             continue
         if REPORTS_RE.match(child):
             continue  # top-level, handled by plan()
+        if child.lower() in NESTED_SKIP or "vault" in child.lower():
+            continue
+        if os.path.isdir(os.path.join(cp, ".obsidian")):
+            continue
         try:
             names = os.listdir(cp)
         except OSError:

@@ -67,3 +67,14 @@ def test_nested_reports_is_lifted_to_root(tmp_path):
     assert r.returncode == 0, r.stderr
     assert (tmp_path / "10_reports").is_dir()
     assert not (tmp_path / "01_working" / "reports").exists()
+
+
+def test_vault_and_memory_reports_are_not_lifted(tmp_path):
+    (tmp_path / "08_vault" / "Reports").mkdir(parents=True)
+    (tmp_path / "08_vault" / ".obsidian").mkdir()
+    (tmp_path / "00_memory" / "reports").mkdir(parents=True)
+    r = run(tmp_path, "--apply")
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "08_vault" / "Reports").is_dir()
+    assert (tmp_path / "00_memory" / "reports").is_dir()
+    assert not (tmp_path / "10_reports").exists()
