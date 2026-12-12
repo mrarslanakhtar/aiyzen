@@ -11,7 +11,6 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 SK = REPO / "skills"
 OUT_DOC = REPO / "docs/routing-index.md"
 OUT_MIN = REPO / "docs/routing-index.min.md"
-OUT_ROOT = SK / "ROUTING.md"
 OUT_SKILL = SK / "route-skills" / "SKILL.md"
 
 parts_md = (REPO / "PARTS.md").read_text(encoding="utf-8")
@@ -68,7 +67,6 @@ for n in sorted(skills):
 
 text = "\n".join(lines) + "\n"
 OUT_DOC.write_text(text, encoding="utf-8")
-OUT_ROOT.write_text(text, encoding="utf-8")
 
 # compact intent table for prompt injection
 core = [("a finding is confirmed and needs to get stronger", "escalation-on-landing"),
