@@ -306,6 +306,47 @@ The following real, verified bug-bounty / coordinated-disclosure cases extend th
 4. **Minimum proof.** One record plus a count, never a bulk extract, never another tenant's data beyond what proves the class.
 5. **No impact, no finding.** If it cannot chain to an asset and cannot demonstrate a consequence, it is a note, and notes do not go in the report.
 
+## FEEDERS — build the business model before testing
+
+You cannot hunt money from a payload list. Business logic is a property of the model, so the first job is to assemble it. A test without a model is a guess.
+
+### Where the inputs come from
+
+| Feeder | What to take | Why it matters |
+|---|---|---|
+| Engine state (`state/scope.json`, `state/*.jsonl`, `findings/`) | roles, entitlements, plan fields, previous money findings | the actors and the rules already observed |
+| **Obsidian hub** (`Targets/<t>/Overview.md`, `Identities/`, `Chains/`, `Root Causes/`, `Sessions/`) | who exists, what each identity can do, which money path was already seen | the human-readable model, and the loops that were left open |
+| JS bundles (`urls/js.txt`, `mine/`) | `price`, `plan`, `seat`, `quota`, `coupon`, `limit`, feature flags, client-side checks | where the client believes the rules are |
+| API responses and error bodies | plan object, quota counters, currency, rounding, limit messages | where the server states the rules |
+| Pricing, help, ToS, changelog pages | published prices, seat rules, refund policy, trial terms | the intended behaviour to violate |
+| Receipts, invoices, confirmation emails | real line items, tax, discounts, totals | the arithmetic you must reconcile |
+| UI flow inventory | signup, upgrade, downgrade, cancel, renew, refund, invite, redeem, withdraw, transfer | the state machine and its guards |
+| Prior findings and chains | business-class history, filed exclusions | do not re-file; reuse the primitive |
+
+### The model (fill before any test)
+
+`actors[]`, `plans[]`, `prices[]`, `limits[]`, `flows[]`, `state_machine[]`, `invariants[]`.
+
+Run the collector, then complete it by hand:
+
+```bash
+python3 ~/.aiyzen/scripts/business_model.py --dir ~/recon/<target> --vault <vault>
+```
+
+It scans state, findings, the JS corpus and the vault, writes `state/business/model.json` and `model.md`, and marks each field **material** or **unknown**. An unknown field is a blocker: do not test money until it is filled.
+
+### Invariants to break
+
+- price x quantity equals total, one currency, after rounding
+- refund never exceeds paid, and only once
+- seats and quota never exceed the plan, including after downgrade
+- a coupon, gift or referral redeems exactly once
+- a trial runs once per identity, not per session or device
+- a cancelled or downgraded state cannot be replayed into the paid state
+- every server decision uses a server-side value, never a client-supplied one
+
+Read the hub before the bundle: the vault already knows which identities exist and which money path was seen. If the vault has no business node, write one through `obsidian-memory` so the next session starts from the model, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** the business logic class, and the tests that prove it.
@@ -322,6 +363,10 @@ The following real, verified bug-bounty / coordinated-disclosure cases extend th
 | the campaign needs one path to an asset | `total-kill` |
 | too many weak leads to rank | `impact-first` |
 | something untested is suspected | `what-did-imiss` |
+| the model needs the hub, identities or prior money chains | `obsidian-memory` |
+| the model needs the coverage picture | `what-did-imiss` |
+| a price quirk needs a sibling endpoint | `hunt-variant` |
+| the money path should be a node in the vault | `obsidian-memory` |
 
 ## AGGRESSION HOOK
 
