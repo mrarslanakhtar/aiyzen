@@ -114,7 +114,7 @@ python3 scripts/report_lifecycle.py --reports-root "$REPORTS" promote --bundle "
 
 ```bash
 python3 scripts/report_lifecycle.py --reports-root "$REPORTS" filed \
-  --bundle "$BUNDLE" --platform bugcrowd --ref H1-123 --url https://hackerone.com/reports/123
+  --bundle "$BUNDLE" --platform bugcrowd --ref H1-123 --url https://platform.invalid/report/123
 ```
 
 **L4 decided.** Requires a verdict. Reward is optional.
