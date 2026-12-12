@@ -97,18 +97,59 @@ def check_bash(text, path, errors, warnings):
             os.unlink(tmp)
 
 
+def check_references(text, path, names, errors):
+    """Every skill named in a routing table or a handoff must exist."""
+    # routing rows: | gap | `skill` |
+    for row in re.findall(r"^\|.*\|\s*`([a-z0-9][a-z0-9-]+)`\s*\|\s*$", text, re.M):
+        if row not in names:
+            errors.append(f"{path}: routing row names missing skill `{row}`")
+    # any hunt-* token must exist, wherever it appears
+    for tok in set(re.findall(r"`(hunt-[a-z0-9-]+)`", text)):
+        if tok not in names:
+            errors.append(f"{path}: references missing skill `{tok}`")
+
+
+def check_planner(text, path, errors):
+    if "ROUTING AND BOUNDARY" in text and "Planner output" not in text:
+        errors.append(f"{path}: routing block without a Planner output line")
+
+
+def check_description(fm_desc, path, seen, errors):
+    if not fm_desc:
+        errors.append(f"{path}: empty description")
+        return
+    if len(fm_desc) > 1024:
+        errors.append(f"{path}: description longer than 1024 chars")
+    if "\n" in fm_desc:
+        errors.append(f"{path}: description contains a newline")
+    if fm_desc in seen:
+        errors.append(f"{path}: duplicate description (also {seen[fm_desc]})")
+    else:
+        seen[fm_desc] = path
+
+
+def description_of(text):
+    m = re.search(r'^description:\s*"?(.*?)"?\s*$', text, re.M)
+    return m.group(1) if m else ""
+
+
 def main():
     errors, warnings = [], []
     files = skill_files()
     if not files:
         print("no skills found", file=sys.stderr)
         return 2
+    names = {os.path.basename(os.path.dirname(p)) for p in files}
+    seen_desc = {}
     for path in files:
         text = open(path).read()
         check_frontmatter(text, path, errors)
         check_sections(text, path, errors)
         check_tools(text, path, warnings)
         check_bash(text, path, errors, warnings)
+        check_references(text, path, names, errors)
+        check_planner(text, path, errors)
+        check_description(description_of(text), path, seen_desc, errors)
     imported = sum(1 for p in files if is_imported(open(p).read()))
     for w in warnings:
         print("WARN", w)

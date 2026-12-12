@@ -160,6 +160,32 @@ Targets/<target>/Sessions/YYYY-MM-DD.md
 .obsidian/graph.json
 ```
 
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request, a response and a control.** Without the control, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS.
+3. **A 200 is not success.** Parse the body; error bodies and silent discards return 200.
+4. **Minimum proof.** One record plus a count, never a bulk extract.
+5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Turn the whole ongoing engagement into an interconnected Obsidian work hub and graph: Work Hub map of content, one note per target, finding, identity, evidence index, session, part and skill, with wikilinks and graph col.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| the vault needs a refresh | `obsidian-memory` |
+| the campaign needs a next path | `total-kill` |
+| a finding landed | `escalation-on-landing` |
+
+## AGGRESSION HOOK
+
+Notes are the memory the next session reads. Record the decision and the reason, not the activity.
+
+**Planner output:** `state/notes/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+
 ## HANDOFF
 `campaign-autopilot` calls the sync after every audit. `report-director` reads the overview for the case narrative. A human operator reads the overview first. NotebookLM or another research tool may summarize external sources, but it is not the operational memory.
 

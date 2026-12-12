@@ -117,6 +117,35 @@ dist/<id>/REPORT.md
 dist/<id>/SHA256SUMS.txt
 ```
 
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request, a response and a control.** Without the control, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS.
+3. **A 200 is not success.** Parse the body; error bodies and silent discards return 200.
+4. **Minimum proof.** One record plus a count, never a bulk extract.
+5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Capture, redact and package evidence for a finding: request and response pairs, screenshots, HAR, logs, hashes, chain of custody, and a self-contained zip that reproduces without the author's machine.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| the mechanism is not yet proven | `escalation-on-landing`, `escalation-attempts` |
+| the impact needs a second finding | `chain-hunt` |
+| the evidence package is thin | `evidence-pack`, `evidence-hygiene` |
+| duplicate or scope doubt | `triage-validation`, `triage-audit` |
+| the gate passes | `report-director` |
+| the kill is not finished | `total-kill` |
+
+## AGGRESSION HOOK
+
+A gate that passes on an inference is worse than no gate. Prove the mechanism, then the reach, then the impact. If any of the nine answers is inferred rather than observed, the verdict is open, not passed.
+
+**Planner output:** `state/verify/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+
 ## HANDOFF
 `report-director` reads the package to write the evidence index and the "what is not claimed" section. `triage-validation` reads the request and response to pass the 7-Question Gate. The operator receives the package and the lint result.
 

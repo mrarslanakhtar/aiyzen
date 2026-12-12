@@ -127,6 +127,35 @@ urls/in_scope.txt         filtered URL list
 urls/out_of_scope.txt     dropped URLs with the rule that dropped them
 ```
 
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request, a response and a control.** Without the control, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS.
+3. **A 200 is not success.** Parse the body; error bodies and silent discards return 200.
+4. **Minimum proof.** One record plus a count, never a bulk extract.
+5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Ingest a scope or policy file and turn it into a deterministic engagement contract: in-scope assets, out-of-scope assets and paths, seeds, excluded bug classes, method and rate rules.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| mapping is done and the class needs testing | the matching `hunt-*` from the `total-kill` router |
+| a primitive appeared while mapping | `escalation-on-landing` |
+| need one path from surface to an asset | `total-kill` |
+| coverage doubt or a suspected skip | `what-did-imiss`, `recon-ledger` |
+| ownership or scope question | `recon-scope-triage`, `scope-policy` |
+| a secret or credential surfaced | `info-disclosure`, then `escalation-on-landing` |
+
+## AGGRESSION HOOK
+
+Mapping is not progress until a primitive exists. A host list, a path list and a JS bundle are inputs, not results. Push until the map names a testable surface for a specific class, or record the exact gate that stops it.
+
+**Planner output:** `state/recon/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+
 ## HANDOFF
 `campaign_loop` reads `state/scope.json` in every phase prompt. `asset-harvest`, `url-js-harvest`, `js-endpoint-mining`, `info-disclosure`, `identity-impersonation` and every `hunt-*` skill check the contract before a request. The final audit counts out-of-scope drops as evidence of enforcement, not as lost coverage.
 

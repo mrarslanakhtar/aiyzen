@@ -257,6 +257,34 @@ SHA256SUMS.txt
 
 Before handoff, run `hostile-triager` with the report and package only. The report is not delivered until the gate returns PASS or PASS WITH NOTES.
 
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request, a response and a control.** Without the control, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS.
+3. **A 200 is not success.** Parse the body; error bodies and silent discards return 200.
+4. **Minimum proof.** One record plus a count, never a bulk extract.
+5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Write, rewrite, audit and package Bugcrowd submissions to a neutral, decision-maker grade standard.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| the proof is incomplete | `verification-gate` |
+| duplicate or scope doubt | `triage-validation`, `triage-audit` |
+| before delivery | `hostile-triager`, `hostile-triager-mock` |
+| platform field trimming | `bugcrowd-report` or `hackerone-report` |
+| the operator must file | stop at READY_FOR_OPERATOR_REVIEW |
+
+## AGGRESSION HOOK
+
+The report is not a summary of effort. It is the strongest true claim the evidence supports, with the counter-control that makes it undeniable. Cut anything that does not make the finding bigger or more certain.
+
+**Planner output:** `state/report/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+
 ## HANDOFF
 The report is ready when the claim fits one sentence, the Summary and Impact pass the shape gates, the VRT and P-level are argued, every claim has a level and an artifact, the package reproduces in a clean sandbox, the duplicate and OOS checks are recorded in the engine (not argued in the report), and the linter passes. Then it goes to the operator.
 
@@ -289,3 +317,16 @@ The report is ready when the claim fits one sentence, the Summary and Impact pas
 - The negative checks (duplicate, OOS, latent) happen inside the engine (triage-validation, verification-gate, hostile-triager), not in the submission prose.
 - The linter errors on any heading matching those phrases; phrase-level self-killers remain warnings.
 - Keep the impact argument positive: state what the attacker can do, the missing control, the reach, the scale, what it unlocks, the worst case.
+
+## PLATFORM BOUNDARY
+
+This skill and `hackerone-report` share the same spine (C-level, technical, remainder Summary and Impact) and the same evidence bar. They differ in the only places that matter:
+
+| | Bugcrowd (this skill) | HackerOne |
+|---|---|---|
+| Severity model | P1 to P5 with VRT class | CVSS 3.1 plus program bands |
+| Hard cap | description 24,500 characters, trimmed by `bugcrowd_report_template` | no field cap of that kind |
+| Priority field | VRT selection is mandatory | CVSS vector and justification |
+| Reward ask | optional bounty request section | not part of the submission |
+
+Write the base report once with `report-director`, then derive. Do not maintain two divergent bodies.

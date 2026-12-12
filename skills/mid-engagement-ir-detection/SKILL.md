@@ -412,3 +412,24 @@ This is a more valuable deliverable than "I confirmed SQLi" alone, because it ca
 - **`enterprise-vpn-attack`** + **`vmware-vcenter-attack`** — Critical-infrastructure CVE exploitation is the highest-noise activity; expect SOC to patch within hours. Engagement flow: confirmed VPN/vCenter CVE → baseline capture BEFORE exploitation attempt → if appliance updates mid-test, capture as defensive-action finding → report both the original CVE AND the IR-response.
 - **`redteam-report-template`** — IR-observation findings get their own Subject in the deliverable, framed differently from technical-vuln findings. Engagement flow: `mid-engagement-ir-detection` captures behavior-change event → `triage-validation` 7-Question Gate (specifically: "is the behavior-change attributable to my activity?") → `redteam-report-template` packages as a "client capability observation" with explicit timeline and detection-latency metric.
 <!-- upstream-body:end -->
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Methodology for detecting client SOC patches, attacker activity, and security-state changes that occur DURING a red-team engagement — and converting those observations into deliverable findings.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| a finding is undervalued | `escalation-on-landing`, `escalation-thinking` |
+| coverage gap suspected | `what-did-imiss`, `expansion-loop` |
+| ready to write | `report-director` |
+| the campaign is stalled or drifting | `total-kill`, `campaign-autopilot` |
+| role or orchestration question | `agent-roles` |
+
+## AGGRESSION HOOK
+
+An audit that finds nothing is itself a claim requiring evidence. Name what was checked, what was skipped, and why. A clean surface with no test list is a miss.
+
+**Planner output:** `state/audit/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+

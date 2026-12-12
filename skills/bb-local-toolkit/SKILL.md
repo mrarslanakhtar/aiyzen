@@ -1617,3 +1617,25 @@ Then this skill loads automatically when you ask about bug bounty, recon, or vul
 - **`security-arsenal`** — When the payload library needs a tool to fire payloads at scale. Workflow primitive: `security-arsenal` is the payload syntax; this skill names the ffuf / dalfox / ghauri install that delivers them.
 - **`bb-methodology`** — When Phase 1 (Recon) or Phase 3 (Discovery) needs tooling routed. Workflow primitive: `bb-methodology`'s "Tool Routing by Phase" table is general; this skill resolves the abstract tool names to concrete local paths.
 <!-- upstream-body:end -->
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Use the full bug bounty workflow when you also need the local path of a tool, wordlist, or clone (SecLists, jhaddix, ffuf, dalfox, ghauri, trufflehog).
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| mapping is done and the class needs testing | the matching `hunt-*` from the `total-kill` router |
+| a primitive appeared while mapping | `escalation-on-landing` |
+| need one path from surface to an asset | `total-kill` |
+| coverage doubt or a suspected skip | `what-did-imiss`, `recon-ledger` |
+| ownership or scope question | `recon-scope-triage`, `scope-policy` |
+| a secret or credential surfaced | `info-disclosure`, then `escalation-on-landing` |
+
+## AGGRESSION HOOK
+
+Mapping is not progress until a primitive exists. A host list, a path list and a JS bundle are inputs, not results. Push until the map names a testable surface for a specific class, or record the exact gate that stops it.
+
+**Planner output:** `state/recon/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+

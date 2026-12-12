@@ -218,7 +218,7 @@ curl --max-time 30 --connect-timeout 10 -sk -X POST "https://target.com/api/prof
 
 ## Related Skills
 
-- **`hunt-frameworks`** — Node.js-specific vulnerabilities including prototype pollution in Express/Next.js.
+- **`hunt-nodejs`** — Node.js-specific vulnerabilities including prototype pollution in Express/Next.js.
 - **`hunt-xss`** — DOM XSS often exploitable through client-side prototype pollution.
 - **`hunt-api-misconfig`** — Object merge on request bodies without `hasOwnProperty` checks.
 <!-- upstream-body:end -->

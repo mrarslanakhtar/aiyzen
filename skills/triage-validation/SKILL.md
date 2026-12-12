@@ -501,3 +501,25 @@ The 7 questions are the umbrella; the discipline rules from `bb-methodology` are
 
 When a question is hard to answer "yes" to, the cross-linked rule tells you which artifact to produce to make the answer yes. Q6 is the one most engagements stumble on; that's why three discipline rules back it.
 <!-- upstream-body:end -->
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Finding validation before writing any report — 7-Question Gate (all 7 questions), 4 pre-submission gates, always-rejected list, conditionally valid with chain table, CVSS 3.1 quick reference, severity decision guide, rep.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| the mechanism is not yet proven | `escalation-on-landing`, `escalation-attempts` |
+| the impact needs a second finding | `chain-hunt` |
+| the evidence package is thin | `evidence-pack`, `evidence-hygiene` |
+| duplicate or scope doubt | `triage-validation`, `triage-audit` |
+| the gate passes | `report-director` |
+| the kill is not finished | `total-kill` |
+
+## AGGRESSION HOOK
+
+A gate that passes on an inference is worse than no gate. Prove the mechanism, then the reach, then the impact. If any of the nine answers is inferred rather than observed, the verdict is open, not passed.
+
+**Planner output:** `state/verify/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+

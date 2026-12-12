@@ -281,7 +281,7 @@ someone else's balance" is real impact; "I sent a malformed amount and got a 400
 3. **Does the finding move value the attacker didn't have, or reveal data they shouldn't see** —
    not just "the mutation accepted an unexpected input type and the API returned an error
    message." A verbose GraphQL error leaking a stack trace on a malformed `Money` scalar is a
-   `hunt-source-leak`-class finding, not a fintech-logic one — don't conflate the two in a report.
+   `info-disclosure`-class finding, not a fintech-logic one — don't conflate the two in a report.
 
 ---
 

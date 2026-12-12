@@ -194,6 +194,35 @@ $O/state/identities.jsonl      identity ledger with confidence
 $O/hosts.txt                   OSINT-derived hosts (fed back)
 ```
 
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request, a response and a control.** Without the control, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS.
+3. **A 200 is not success.** Parse the body; error bodies and silent discards return 200.
+4. **Minimum proof.** One record plus a count, never a bulk extract.
+5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Aggressive company, personnel and breach footprint: subsidiary and domain graph, email-pattern discovery, employee and username enumeration, document metadata, code-repo and cloud leakage, breach corpora and single-attem.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| mapping is done and the class needs testing | the matching `hunt-*` from the `total-kill` router |
+| a primitive appeared while mapping | `escalation-on-landing` |
+| need one path from surface to an asset | `total-kill` |
+| coverage doubt or a suspected skip | `what-did-imiss`, `recon-ledger` |
+| ownership or scope question | `recon-scope-triage`, `scope-policy` |
+| a secret or credential surfaced | `info-disclosure`, then `escalation-on-landing` |
+
+## AGGRESSION HOOK
+
+Mapping is not progress until a primitive exists. A host list, a path list and a JS bundle are inputs, not results. Push until the map names a testable surface for a specific class, or record the exact gate that stops it.
+
+**Planner output:** `state/recon/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+
 ## HANDOFF
 Emails → `identity-impersonation` (signup/reset tests); hosts → `asset-harvest`/`host-coverage`; usernames → social/brand checks; documents → `info-disclosure`; credentials → validation ladder; repos/buckets → `js-endpoint-mining` and `info-disclosure`.
 

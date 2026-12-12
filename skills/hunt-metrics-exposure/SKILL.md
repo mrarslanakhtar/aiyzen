@@ -195,3 +195,25 @@ curl --max-time 30 --connect-timeout 10 -sk "${TARGET}/telescope/requests" | hea
 
 ---
 <!-- upstream-body:end -->
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Hunt public /metrics, /health, and actuator endpoints leaking AI usage, DB pools, and operational intelligence.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| mapping is done and the class needs testing | the matching `hunt-*` from the `total-kill` router |
+| a primitive appeared while mapping | `escalation-on-landing` |
+| need one path from surface to an asset | `total-kill` |
+| coverage doubt or a suspected skip | `what-did-imiss`, `recon-ledger` |
+| ownership or scope question | `recon-scope-triage`, `scope-policy` |
+| a secret or credential surfaced | `info-disclosure`, then `escalation-on-landing` |
+
+## AGGRESSION HOOK
+
+Mapping is not progress until a primitive exists. A host list, a path list and a JS bundle are inputs, not results. Push until the map names a testable surface for a specific class, or record the exact gate that stops it.
+
+**Planner output:** `state/recon/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+

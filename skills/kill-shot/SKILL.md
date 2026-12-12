@@ -34,6 +34,40 @@ Do not use this file as the playbook. Load `total-kill` and run its depth contra
 
 Not defined here. Severity follows the asset actually reached, per `total-kill`.
 
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request, a response and a control.** Without the control, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS.
+3. **A 200 is not success.** Parse the body; error bodies and silent discards return 200.
+4. **Minimum proof.** One record plus a count, never a bulk extract.
+5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Pointer only.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| the vault needs a refresh | `obsidian-memory` |
+| the campaign needs a next path | `total-kill` |
+| a finding landed | `escalation-on-landing` |
+
+## AGGRESSION HOOK
+
+Notes are the memory the next session reads. Record the decision and the reason, not the activity.
+
+**Planner output:** `state/notes/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+
+## SCOPE AND RATE
+
+- Authorized engagements only, inside declared scope.
+- No denial of service, stress or volumetric testing.
+- Space requests; record throttling rather than fighting it.
+- Test only with accounts we own.
+- Stop and record on repeated 5xx.
+
 ## OUTPUT
 
 ```text

@@ -473,7 +473,7 @@ Data leakage
 ## Related Skills
 
 - `hunt-firebase` — Firebase/Firestore/GCP sibling exploitation (similar anon-key pattern)
-- `hunt-source-leak` — API key discovery in JS bundles, .env, source maps
+- `info-disclosure` — API key discovery in JS bundles, .env, source maps
 - `hunt-idor` — RLS-bypass via organization_id is an IDOR variant
 - `hunt-api-misconfig` — REST API endpoint enumeration methodology
 - `hunt-cors` — CORS on Supabase REST API endpoints

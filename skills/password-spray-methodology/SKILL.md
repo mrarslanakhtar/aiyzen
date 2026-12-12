@@ -228,7 +228,7 @@ done
 | M365 ROPC | ≤30 req/sec to login.microsoftonline.com (per IP) | Authorized engagement |
 | M365 Smart Lockout | ≤1 attempt per user LIFETIME per engagement | Mathematical guarantee |
 | Okta /authn | ≤2 attempts per user lifetime; slower than Entra (tuner-different anti-automation) | Authorized engagement |
-| Exchange OWA | Test 5 rapid attempts first; if uniform, spray slowly | `exchange-owa-attack` |
+| Exchange OWA | Test 5 rapid attempts first; if uniform, spray slowly | `m365-entra-attack` |
 | SharePoint SOAP | No rate limit observed on SP2013; still go slow | `hunt-sharepoint` |
 | Kerberos (Kerbrute) | Pre-auth enumeration is zero-lockout; a password spray with a wrong password increments `badPwdCount` and respects domain lockout, so pace one password per user per lockout window | Public research |
 | IP Rotation Bypass | `X-Forwarded-For`, `X-Real-IP`, `X-Originating-IP`, `CF-Connecting-IP`, `True-Client-IP` | `hunt-brute-force` |
@@ -310,7 +310,7 @@ hashcat --stdout -r /usr/share/hashcat/rules/best64.rule target_words.txt | sort
 |----------|----------|---------------|------------|-----------|
 | **M365 ROPC** | `login.microsoftonline.com/common/oauth2/token` | Python `attempt()` with state file | ≤1/user/lifetime | `m365-entra-attack` |
 | **Okta** | `<tenant>.okta.com/api/v1/authn` | curl POST `{"username":"...","password":"..."}` | ≤2/user/lifetime | `okta-attack` |
-| **Exchange OWA** | `/owa/auth.owa` (POST), `/ews/Exchange.asmx` (Basic) | curl HTTP POST or Basic Auth | Test 5 rapid first | `exchange-owa-attack` |
+| **Exchange OWA** | `/owa/auth.owa` (POST), `/ews/Exchange.asmx` (Basic) | curl HTTP POST or Basic Auth | Test 5 rapid first | `m365-entra-attack` |
 | **Kerberos (AD)** | KDC (TCP 88) | `kerbrute passwordspray --dc <DC> -d <DOMAIN> users.txt '<password>'` | Counts as a failed logon; respect the domain lockout threshold | — |
 | **SMB / WinRM** | TCP 445 / 5985 | `netexec smb 10.0.0.0/24 -u users.txt -p passwords.txt --continue-on-success` | Per-service | — |
 | **SharePoint SOAP** | `/_vti_bin/Authentication.asmx` | POST SOAP Login envelope | No rate limit on SP2013 farms | `hunt-sharepoint` |
@@ -500,7 +500,7 @@ All tests verify password spray readiness.
 
 - **`m365-entra-attack`** — M365-specific ROPC validation, AADSTS code reference, OneDrive user enumeration, Smart Lockout math, tenant discovery
 - **`okta-attack`** — Okta-specific spray endpoint, error codes, factor enumeration, lockout discipline
-- **`exchange-owa-attack`** — OWA rate-limit testing, Basic Auth spray, NTLM Type-2 domain extraction, government naming patterns
+- **`m365-entra-attack`** — OWA rate-limit testing, Basic Auth spray, NTLM Type-2 domain extraction, government naming patterns
 - **`hunt-brute-force`** — Four rate-limit states, shadow-throttle detection, IP rotation bypass, OTP brute methodology
 - **`hunt-auth-bypass`** — Legacy Protocol Matrix (WordPress XMLRPC, Citrix, F5, Atlassian spray endpoints)
 - **`hunt-sharepoint`** — SharePoint SOAP Authentication.asmx anonymous credential brute-force (no rate limit)

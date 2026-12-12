@@ -418,7 +418,7 @@ Standalone IDOR gets paid at Low-Medium for cross-tenant *read*. The real money 
 - **B.** Log in as the to-be-removed user; capture session cookie or PAT.
 - **C.** Have the org admin remove the user via the normal flow. Wait. Re-issue API calls using the captured token — IDOR is now *temporal* (the user no longer has permission per the policy table, but the cached auth context still passes).
 - **Impact:** Weeks of post-termination cross-tenant access; GDPR/CCPA breach exposure; potential extortion leverage.
-- **Real shape:** Shopify removed-staff persistence class (2022). Cross-refs `hunt-misc` Chain 1 — same root cause shape, different starting primitive.
+- **Real shape:** Shopify removed-staff persistence class (2022). Cross-refs `security-arsenal` Chain 1 — same root cause shape, different starting primitive.
 
 ### Chain 6 — Double-IDOR (`/users/{id}/orders → /orders/{order_id}/refund`) → Financial Impact on Victim Merchant
 
@@ -436,7 +436,7 @@ Cross-references:
 - `hunt-ato` — Chain 1, 5
 - `hunt-xss` — Chain 2
 - `hunt-graphql` — Chains 3, 4
-- `hunt-misc` — Chain 5
+- `security-arsenal` — Chain 5
 - `hunt-business-logic` — Chain 6
 
 ---

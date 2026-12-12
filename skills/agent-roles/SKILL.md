@@ -75,6 +75,34 @@ state/approvals.jsonl      human-in-the-loop approval rows
 findings/                  worker facts with evidence
 ```
 
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request, a response and a control.** Without the control, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS.
+3. **A 200 is not success.** Parse the body; error bodies and silent discards return 200.
+4. **Minimum proof.** One record plus a count, never a bulk extract.
+5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Explicit role hierarchy for the campaign so one controller does not try to be everything: a planner decomposes and prioritises, workers execute one intent each, a critic challenges every claim, and the operator owns fili.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| a finding is undervalued | `escalation-on-landing`, `escalation-thinking` |
+| coverage gap suspected | `what-did-imiss`, `expansion-loop` |
+| ready to write | `report-director` |
+| the campaign is stalled or drifting | `total-kill`, `campaign-autopilot` |
+| role or orchestration question | `agent-roles` |
+
+## AGGRESSION HOOK
+
+An audit that finds nothing is itself a claim requiring evidence. Name what was checked, what was skipped, and why. A clean surface with no test list is a miss.
+
+**Planner output:** `state/audit/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+
 ## HANDOFF
 
 - Plan -> `campaign-autopilot` + `advisor-consult`.

@@ -161,6 +161,34 @@ $O/state/candidates.tsv   proven or likely findings
 $O/findings/              one file per proven finding: request, response, impact
 ```
 
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request, a response and a control.** Without the control, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS.
+3. **A 200 is not success.** Parse the body; error bodies and silent discards return 200.
+4. **Minimum proof.** One record plus a count, never a bulk extract.
+5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Aggressive campaign orchestrator that refuses surface-level testing: breadth x depth frontier state machine, 21-cell per-host matrix, mandatory vertical (anon-user-admin-tenant) and horizontal (A->B, tenant A->B) passes,.
+
+**It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
+
+| If you need | Load |
+|---|---|
+| a finding is undervalued | `escalation-on-landing`, `escalation-thinking` |
+| coverage gap suspected | `what-did-imiss`, `expansion-loop` |
+| ready to write | `report-director` |
+| the campaign is stalled or drifting | `total-kill`, `campaign-autopilot` |
+| role or orchestration question | `agent-roles` |
+
+## AGGRESSION HOOK
+
+An audit that finds nothing is itself a claim requiring evidence. Name what was checked, what was skipped, and why. A clean surface with no test list is a miss.
+
+**Planner output:** `state/audit/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
+
 ## HANDOFF
 Candidate → evidence package → falsification → report. Unmarked cells → the owning skill (`url-js-harvest`, `js-endpoint-mining`, `info-disclosure`, `identity-impersonation`, `osint-footprint`). Exhaustion is declared only when the obligations above hold and no re-entry trigger is live.
 

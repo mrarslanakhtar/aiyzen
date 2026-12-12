@@ -3,8 +3,8 @@
 #
 # Non-destructive by design:
 #   - symlink mode: replace an existing symlink or fill a gap; never touch a real directory
-#   - copy mode:   refresh a real directory that is byte-identical to the repo;
-#                  keep anything that differs (a native or locally edited skill)
+#   - copy mode:   mirror the repo exactly (for containerised harnesses that cannot
+#                  resolve host symlinks); the repo always wins
 #
 # Nothing is deleted. Nothing is moved. Native skills survive untouched.
 set -uo pipefail
@@ -43,14 +43,12 @@ for entry in "${targets[@]}"; do
         k=$((k+1))
       fi
     else
-      if [ -L "$dst" ]; then
-        rm -f "$dst"; cp -a "$skill" "$dst"; r=$((r+1))
-      elif [ ! -e "$dst" ]; then
-        cp -a "$skill" "$dst"; f=$((f+1))
-      elif diff -rq --exclude=__pycache__ "$skill" "$dst" >/dev/null 2>&1; then
+      # copy mode: the repo always wins. These roots are read-only mirrors for a
+      # containerised harness, never a place to edit a skill.
+      if [ -e "$dst" ]; then
         rm -rf "$dst"; cp -a "$skill" "$dst"; r=$((r+1))
       else
-        k=$((k+1))   # differs from the repo: keep the native version
+        cp -a "$skill" "$dst"; f=$((f+1))
       fi
     fi
   done
