@@ -235,7 +235,8 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 | coverage doubt or a suspected skip | `what-did-imiss`, `recon-ledger` |
 | ownership or scope question | `recon-scope-triage`, `scope-policy` |
 | a secret or credential surfaced | `info-disclosure`, then `escalation-on-landing` |
-
+| the surface is mapped and the class needs tests | `test-matrix` |
+| the mapped surface should be a node with provenance | `obsidian-memory` |
 ## AGGRESSION HOOK
 
 Mapping is not progress until a primitive exists. A host list, a path list and a JS bundle are inputs, not results. Push until the map names a testable surface for a specific class, or record the exact gate that stops it.

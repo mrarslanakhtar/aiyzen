@@ -14,6 +14,7 @@ jobs:
       - run: python3 scripts/validate-skills.py
       - run: python3 scripts/check_public.py
       - run: python3 scripts/check_overlap.py
+      - run: python3 scripts/check_interconnect.py
       - run: python3 -m py_compile aiyzen/*.py scripts/*.py
       - run: python3 -m pip install --quiet pytest
       - run: python3 -m pytest tests/ -q

@@ -92,6 +92,22 @@ notes/steering/<surface>.md   verdict, angles, reopen condition
 audit/steering.jsonl          one row per verdict: surface, verdict, angles, condition, date
 ```
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** the anti-quit gate. It decides whether a surface may be called clean, and it fails a "hardened" verdict that rests on static reading or one payload.
+
+**It does not:** test the surface (the `hunt-*` owns the class), or prove a finding (`verification-gate`).
+
+| If you need | Load |
+|---|---|
+| a stalled hunt needs new angles | `lead-watchdog` |
+| the worklist needs more leads | `what-did-imiss` |
+| an angle needs depth, not breadth | `escalation-on-landing` |
+| the campaign should relaunch the angles | `campaign-autopilot` |
+| the closure should be a node | `obsidian-memory` |
+
+**Planner output:** `state/steering/<surface>.json` with `verdict`, `angles[]`, `reopen_condition`, `next_skill`.
+
 ## HANDOFF
 
 - Angles to run -> the assigned worker lens (via the orchestrator).
