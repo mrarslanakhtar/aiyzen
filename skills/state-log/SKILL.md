@@ -53,7 +53,7 @@ python3 ~/.aiyzen/scripts/state_log.py summary --target "$T"
 ```
 
 ## ROW FORMAT
-`state/loop.jsonl` is tab separated:
+`state/loop.jsonl` is tab separated (machine readers also accept one JSON object per line):
 
 | Field | Example | Meaning |
 |---|---|---|

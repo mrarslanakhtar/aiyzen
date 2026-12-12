@@ -109,3 +109,9 @@ def test_invalid_regex_is_false_not_crash():
 
 def test_clean_rule_strips_whitespace():
     assert scope_check.match_rule("  example.com  ", "https://example.com/") is True
+
+def test_deny_cidr_wins_over_in_scope_cidr():
+    # An in-scope /8 must not re-allow a denied /16 inside it.
+    scope = _scope(["10.0.0.0/8"], ["10.1.0.0/16"])
+    assert scope_check.evaluate(scope, "http://10.2.3.4/")[0] is True
+    assert scope_check.evaluate(scope, "http://10.1.2.3/")[0] is False

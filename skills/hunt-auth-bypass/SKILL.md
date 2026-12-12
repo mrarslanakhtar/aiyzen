@@ -210,7 +210,7 @@ When a target has a custom, branded login UI (e.g. `customlogin.aspx`, `/auth/si
 3. Probe the legacy endpoint anonymously to confirm it's reachable and not 403/404.
 4. Test with synthetic credentials to confirm it accepts native credential format and returns differential responses (success vs failure).
 5. Verify there is no rate limit, no lockout, no CAPTCHA — burst 10 requests at the same user, confirm uniform timing.
-6. Report as **Critical / High** depending on chain to ATO: an anonymous + unlimited credential brute-force endpoint is consistently Critical on bug-bounty programs.
+6. Report on impact, not on the burst: 10 uniform-timing requests show no throttle, they do not prove unlimited attempts. Critical only when the endpoint is anonymous, unthrottled, and the guessed credential opens an account or an admin action; otherwise High or Medium.
 
 **Lesson from a authorized engagement:** A an enterprise dealer portal on SharePoint 2013 had a custom branded `customlogin.aspx`. The hunt-auth-bypass skill was loaded but the matrix above did not exist in this document — and the WordPress XMLRPC pattern was not connected to the SharePoint equivalent. `/_vti_bin/Authentication.asmx` was reachable anonymously, accepted unlimited credential attempts with no rate limit and no lockout, and was the highest-impact finding in the engagement. Walking this matrix on the first pass would have surfaced it immediately.
 

@@ -416,6 +416,7 @@ This class is not testable from a payload list alone. Gather the material first;
 | engine state | `recon/`, host matrix, `state/scope.json` | hosts, ports, protocols in scope |
 | vault | `Overview.md`, `Chains/`, prior protocol findings | what was concluded |
 | headers and config | CDN, cache, CORS, HSTS, certificate chain | the front-end behaviour |
+| cache vantage | the PoP/node and egress IP that answered, and a second vantage on the same node | a HIT from your own edge proves nothing about another client |
 | DNS and CT | CNAME, SAN, PTR | origins and names behind the edge |
 | proxy notes | request smuggling and cache tests already run | avoid repeating a failed parser test |
 

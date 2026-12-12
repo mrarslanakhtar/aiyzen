@@ -244,7 +244,7 @@ Apply Gate #1 (run-twice) and #2 (anchor). A reproducible leak that exposes
 Inspect response headers for LLM provider/model signals:
 ```
 x-openai-model: gpt-4-1106-preview       ← OpenAI backend
-x-anthropic-version: 2025-06-15          ← Anthropic backend
+anthropic-ratelimit-requests-limit: 1000  ← Anthropic backend (rate-limit headers)
 x-bedrock-region: us-east-1              ← AWS Bedrock backend
 x-azure-openai-deployment: gpt-4          ← Azure OpenAI
 ```

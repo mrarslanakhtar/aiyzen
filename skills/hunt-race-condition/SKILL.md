@@ -565,6 +565,7 @@ This class is not testable from a payload list alone. Gather the material first;
 | JS and source | handlers, route tables, bundles with source maps | where the value is consumed |
 | error bodies | full stack traces, verbose errors, DB/ORM hints | the parser and the engine |
 | WAF notes | blocked payload log | which filter shape is already known |
+| timing baseline | `T_single` and `T_parallel` for the same request, plus the serialization fingerprint | without it a 200+409 pair is indistinguishable from a serialised server |
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
 

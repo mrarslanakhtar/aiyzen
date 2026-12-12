@@ -294,7 +294,8 @@ curl -s "https://target.com/api/fetch" \
 
 ### Cloud Metadata Payloads
 ```bash
-# GCP - requires Metadata-Flavor header (test if server adds it automatically)
+# GCP - the header is mandatory; a bare GET returns 400. Test whether the fetcher adds it.
+# curl -H 'Metadata-Flavor: Google' 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token'
 http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token
 http://169.254.169.254/computeMetadata/v1/project/project-id
 http://metadata/computeMetadata/v1/
@@ -585,17 +586,15 @@ The following real, verified bug-bounty / coordinated-disclosure cases extend th
 
 ## INPUTS — collect before you test
 
-This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
-
 | Source | Take | Why |
 |---|---|---|
-| engine state | `state/params.txt`, `urls/`, `mine/` | the injectable parameter surface |
-| vault | `Overview.md`, prior injection findings, `Chains/` | what was tried and what fired |
-| JS and source | handlers, route tables, bundles with source maps | where the value is consumed |
-| error bodies | full stack traces, verbose errors, DB/ORM hints | the parser and the engine |
-| WAF notes | blocked payload log | which filter shape is already known |
+| injectable surface | `state/params.txt`, `urls/`, `mine/`, every parameter that takes a URL or host | a fetch needs a sink |
+| OOB listener | one `interactsh` hostname **per candidate parameter**, logged before sending | blind SSRF is unfalsifiable without attribution |
+| internal map | port and service scans, k8s/mesh endpoints, cloud provider from banners | what the fetch could reach |
+| metadata baseline | the same request with a harmless external URL, captured | a differential, not a guess |
+| egress control | proxy, WAF and allowlist notes, plus a known-blocked URL result | a 403 from the proxy is not a reachable host |
 
-If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+If a row is empty, that is the finding: write the gap in the ledger and route it.
 
 ## ROUTING AND BOUNDARY
 

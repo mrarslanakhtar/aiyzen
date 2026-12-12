@@ -250,7 +250,7 @@ A 200 that returns only your own data, or a 401, is not proof.
 
 | Source | Take | Why |
 |---|---|---|
-| key material | `/.well-known/jwks.json` raw JWK to PEM, or the PEM in the bundle | key confusion needs the public key, not the token |
+| key material | `/.well-known/jwks.json` raw JWK to PEM (`jwcrypto`/Nimbus `JwkUtils`), or the PEM in the bundle | key confusion needs the public key, not the token |
 | second token | a second token signed by the same key | `rsa_sign2n` recovery when no JWKS exists |
 | secret corpus | wordlist for `hashcat -m 16500` | weak HMAC |
 | target inventory | admin-only endpoints | aim the forged token |

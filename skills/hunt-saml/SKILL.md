@@ -118,7 +118,7 @@ cat recon/$TARGET/urls.txt | grep -iE "saml|sso|login.*redirect|oauth|idp|sp"
 2. Delete the entire <Signature> element
 3. Change NameID to admin@company.com
 4. Re-encode: base64 -w0 saml.xml  (POST binding = raw base64, NO compression; Redirect binding uses raw DEFLATE — not gzip)
-5. Submit — if server doesn't verify signature presence = admin ATO
+5. Submit and prove a real post-auth session: a 302 or Set-Cookie alone is not success (many SPs set a cookie then reject). Require the authenticated page to render the altered NameID, then perform one admin action.
 ```
 
 ### Attack 4: XXE in SAML Assertion

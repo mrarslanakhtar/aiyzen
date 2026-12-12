@@ -42,7 +42,9 @@ def rows(path):
                 try:
                     out.append(json.loads(line))
                 except json.JSONDecodeError:
-                    pass
+                    parts = line.split("\t")
+                    if len(parts) >= 2:
+                        out.append({"id": parts[0], "status": parts[1]})
     except OSError:
         pass
     return out
