@@ -1,7 +1,7 @@
 ---
 name: report-lifecycle
 part: report
-description: "Move a report bundle through its real lifecycle only on evidence: draft, ready_for_operator_review after every gate passes, submitted/open after the operator files it, submitted/decided after the verdict. Owns the folder moves, the submission record, the decision record, 10_reports/INDEX.md and the note append. Use when the report director or hostile gate finishes a bundle, or when the operator says filed, submitted, decided, duplicate, N/A or paid."
+description: "Move a report bundle through its real lifecycle only on evidence: draft, ready_for_operator_review after every gate passes, submitted/open after the operator files it, submitted/decided after the verdict. Owns the folder moves, the submission record, the decision record, 10_reports/INDEX.md and the note append. Use when the report director or hostile gate finishes a bundle, or when the operator says promote, put it in operator review, ready for review, filed, submitted, decided, duplicate, N/A or paid."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
