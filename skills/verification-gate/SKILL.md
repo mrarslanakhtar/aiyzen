@@ -112,6 +112,24 @@ audit/verification_gate_<finding_id>.tsv
 audit/verification_gate_result.md
 ```
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** the formal proof gate: mechanism, reachability, security property, impact, prerequisites, evidence, falsification, duplicate and freshness.
+
+**It does not:** escalate (`escalation-on-landing`), chain (`chain-hunt`), or package the evidence (`evidence-pack`).
+
+| If the gap is | Load |
+|---|---|
+| the mechanism is not yet proven | `escalation-on-landing`, `escalation-attempts` |
+| the impact needs a chain | `chain-hunt` |
+| proof exists but the evidence package is thin | `evidence-pack`, `evidence-hygiene` |
+| duplicate or scope doubt | `triage-validation`, `triage-audit` |
+| something untested is undermining the proof | `what-did-imiss` |
+| gate passed, write the report | `report-director` |
+| the kill is not finished | `total-kill` |
+
+**Planner output:** `state/verification/<finding>.json` with the nine gate answers and `verdict`, plus `next_skill` when it fails.
+
 ## HANDOFF
 
 - Fix mechanism or reachability -> the matching `hunt-*` skill.

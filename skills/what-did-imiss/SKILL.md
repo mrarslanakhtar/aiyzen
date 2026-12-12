@@ -357,6 +357,23 @@ Coverage table, tool failures, challenged claims, dedupe log.
 - Ignoring tool failures because the rest of the hunt looked productive.
 - Turning the audit into a second hunt; it recommends, it does not execute.
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** auditing coverage: which endpoints, parameters, cells, identities, chains and root causes the hunt skipped.
+
+**It does not:** escalate a specific finding (`escalation-on-landing`) or prove one (`verification-gate`).
+
+| If the gap is | Load |
+|---|---|
+| the miss is a missing ladder | `escalation-on-landing` |
+| the miss is an untested hop in a chain | `chain-hunt` |
+| the miss is a payload that never landed | `exploit-completion` |
+| the miss is a whole vulnerability class | the matching `hunt-*` from the `total-kill` router |
+| the miss is proof quality | `verification-gate` |
+| too many misses to rank | `impact-first`, `total-kill` |
+
+**Planner output:** `state/miss-audit/<round>.md` with a ranked gap list, each row naming `owning_skill`.
+
 ## HANDOFF
 
 - Next high-impact lead -> `total-kill`.

@@ -255,3 +255,19 @@ curl --max-time 30 --connect-timeout 10 -sk "$WEBSHELL_URL?c=cat /etc/passwd | h
 - Uploaded webshell MUST return `id` or `whoami` output proving code execution.
 - Document the full chain: phpinfo → disable_functions analysis → upload vector → webshell → RCE.
 <!-- upstream-body:end -->
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** the specific phpinfo-to-execution playbook.
+
+**It does not:** general escalation discipline (`escalation-on-landing`), sequencing (`total-kill`) or proof (`verification-gate`).
+
+| If the gap is | Load |
+|---|---|
+| need the escalation rules around this playbook | `escalation-on-landing` |
+| the playbook worked, now reach an asset | `total-kill` |
+| combine with another finding | `chain-hunt` |
+| the payload will not execute | `exploit-completion` |
+| proof | `verification-gate` |
+
+**Planner output:** `state/phpinfo/<host>.json` with the exec check result and `next_skill`.

@@ -88,6 +88,24 @@ audit/escalation_<finding_id>.tsv
 audit/escalation_summary.md
 ```
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** running individual escalation attempts and recording each one honestly.
+
+**It does not:** hold the per-class playbook (that is `escalation-on-landing`), force new thinking (`escalation-thinking`), or sequence a whole kill (`total-kill`).
+
+| If the gap is | Load |
+|---|---|
+| no ladder for this class | `escalation-on-landing` |
+| the finding keeps failing and needs a different lens | `escalation-thinking` |
+| the attempt will not fire | `exploit-completion` |
+| two findings should combine | `chain-hunt` |
+| sequence attempts into one path to a terminal asset | `total-kill` |
+| attempt succeeded, needs formal proof | `verification-gate` |
+| which finding deserves the next attempt | `impact-first`, `total-kill` |
+
+**Planner output:** `state/escalation_attempts.jsonl`, one row per attempt with `premise`, `test`, `result`, `bound`, and `next_skill`.
+
 ## HANDOFF
 
 - Chain construction -> `chain-hunt`.

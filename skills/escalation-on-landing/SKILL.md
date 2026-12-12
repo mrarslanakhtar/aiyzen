@@ -438,3 +438,22 @@ The ledger is authoritative. The end-state file is what a report is written from
 ## DEFINITION OF DONE
 
 Conclusive: escalated to the maximum reachable impact with request, response, control and impact statement, or closed with the test list and bounds that prove the ceiling, or stopped at a named hard gate with the exact operator input needed. Anything else is still open.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** the per-class escalation matrix, the recursive loop protocol, the mutation axes and the escalation ledger contract.
+
+**It does not:** sequence a whole campaign to one terminal asset (`total-kill`), compose multiple findings (`chain-hunt`), or prove the result (`verification-gate`).
+
+| If the gap is | Load |
+|---|---|
+| which kill to pursue and how to sequence it | `total-kill` |
+| combine this finding with another | `chain-hunt` |
+| run and record one attempt in isolation | `escalation-attempts` |
+| the finding keeps failing, needs a new lens | `escalation-thinking` |
+| the payload will not fire | `exploit-completion` |
+| same shape elsewhere | `hunt-variant` |
+| proof | `verification-gate` |
+| coverage doubt | `what-did-imiss` |
+
+**Planner output:** `<task>/ESCALATION_LEDGER.md` plus one end-state file per finding, each with `loops`, `premises`, `end_state`, `next_skill`.

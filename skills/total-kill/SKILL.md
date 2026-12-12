@@ -128,7 +128,13 @@ A gate is not a stop. It is a named work item with an owner and an unlock.
 
 If the shortest edge is gated, do not silently switch to a weaker kill. Either break the gate or record it as a hard gate on the primary path.
 
-## GAP DIAGNOSIS
+## ROUTING AND BOUNDARY
+
+**This skill owns:** sequencing. Which path to pursue, whether it reaches a terminal asset, and when it counts as a kill (C1 to C7).
+
+**It does not:** supply the per-class moves (`escalation-on-landing`), run one attempt (`escalation-attempts`), or join findings (`chain-hunt`).
+
+### GAP DIAGNOSIS
 
 When a hop fails, do not improvise. Diagnose the gap, then route it to the owning skill. This is the section the planner reads.
 
@@ -173,6 +179,8 @@ When a hop fails, do not improvise. Diagnose the gap, then route it to the ownin
 
 
 **Naming note.** Every skill named here ships in the AIYZEN repo. Some harnesses additionally carry local-only skills (`web2-vuln-classes`, `llm-redteam`, `mcp-server-audit`, `mobile-pentest`, `cloud-pentest`, `jsmax`, `client-reverse`). If the harness has one, prefer it; the rows above list the portable fallback so a handoff never dangles.
+
+**Planner output:** `state/total_kill/kill-queue.json` (primary, next_edge, next_skill, next_test, success, gate, loop).
 
 **Router rule:** a failed hop must produce one row of this table in the kill record. A hop with no diagnosis is an unexplained failure, and unexplained failures are how campaigns drift.
 

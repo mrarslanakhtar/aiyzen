@@ -98,6 +98,23 @@ state/thinking.jsonl      one row per (finding, lens, test): id, lens, hypothesi
 state/values.jsonl        re-scored by finding_value.py after each landing
 ```
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** forcing reconsideration of a weak finding through the three lenses, so it is not killed early.
+
+**It does not:** supply the class ladder (`escalation-on-landing`), execute and log the attempt (`escalation-attempts`), or prove the result (`verification-gate`).
+
+| If the gap is | Load |
+|---|---|
+| need the concrete moves for this class | `escalation-on-landing` |
+| need the attempt executed and recorded | `escalation-attempts` |
+| thinking is exhausted, combine with another finding | `chain-hunt` |
+| decide whether this deserves more loops | `impact-first`, `total-kill` |
+| suspect an untested surface is hiding the answer | `what-did-imiss` |
+| ready to prove it | `verification-gate` |
+
+**Planner output:** `state/thinking/<finding>.md` per finding per lens, with `lens`, `hypothesis`, `result`, `next_skill`.
+
 ## HANDOFF
 
 - A lift found -> `verification-gate` to prove it, then re-score with `finding_value.py`.

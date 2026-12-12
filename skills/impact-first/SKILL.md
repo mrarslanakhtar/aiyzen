@@ -112,6 +112,23 @@ audit/impact_ranking.tsv
 audit/impact_decision.md
 ```
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** the doctrine of what is worth chasing: fund loss, PII, auth bypass, gated data, production tampering, privilege escalation.
+
+**It does not:** run the escalation (`escalation-on-landing`), build the chain (`chain-hunt`), or prove it (`verification-gate`).
+
+| If the gap is | Load |
+|---|---|
+| worth chasing, but no ladder | `escalation-on-landing` |
+| worth chasing, needs a sequenced path | `total-kill` |
+| worth chasing, needs a second finding | `chain-hunt` |
+| not sure what was missed | `what-did-imiss` |
+| worth reporting, needs proof | `verification-gate` |
+| proof complete, needs a report | `report-director` |
+
+**Planner output:** `state/impact/<finding>.json` with `class`, `reach`, `ceiling`, `worth` and `next_skill`.
+
 ## HANDOFF
 
 - Next high-impact lead -> `total-kill`.

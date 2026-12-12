@@ -56,6 +56,22 @@ state/variants_tested.tsv   each sibling: pattern, place, result, evidence
 findings/                   one file per confirmed variant
 ```
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** finding and testing sibling instances of a confirmed bug shape across endpoints, parameters, methods and identities.
+
+**It does not:** escalate the original (`escalation-on-landing`), compose findings (`chain-hunt`), or audit coverage (`what-did-imiss`).
+
+| If the gap is | Load |
+|---|---|
+| found a variant, escalate it | `escalation-on-landing` |
+| two variants should combine | `chain-hunt` |
+| variant hunting dried up, audit coverage | `what-did-imiss`, `host-coverage` |
+| decide whether variants reach an asset | `total-kill` |
+| prove a variant | `verification-gate` |
+
+**Planner output:** `state/variants/<finding>.jsonl`, one row per sibling with `surface`, `test`, `result`, `next_skill`.
+
 ## HANDOFF
 
 - Confirmed variant -> matching `hunt-*` skill for depth, then `finding_value.py` to re-score.

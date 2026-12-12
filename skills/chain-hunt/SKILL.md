@@ -108,6 +108,8 @@ Add a template only when the edge can be tested with a concrete request.
 
 ## TOTAL KILL
 
+The authoritative definition of a kill lives in `total-kill` (criteria C1 to C7, terminal-asset taxonomy, hostile reproduction gate). This section is the chain-local heuristic: it scores a chain's endpoint so chains can be compared to each other. A chain that scores 5 here is still not a kill until it passes `total-kill`.
+
 The engine is not trying to collect findings. It is trying to answer one question:
 
 > What is the strongest path from one confirmed weakness to total control, total data, or total money for this company?
@@ -130,6 +132,8 @@ For every candidate chain, record:
 The top three chains by `kill_potential x score` become the report's compound impact candidates. A chain with a high kill potential but an inferred edge is labeled as a hypothesis, not a result.
 
 ## RECURSIVE LOOP
+
+The mutation axes, the two-loop rule and the per-class ladders live in `escalation-on-landing`. This loop is the chain-level version: after each confirmed edge, extend the graph and re-score.
 
 After every confirmed edge:
 
@@ -286,6 +290,24 @@ $O/state/chains.jsonl       chain ledger
 $O/chains/C1.md             optional narrative per confirmed chain
 $O/audit/followups.jsonl    chain gaps from round-audit
 ```
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** composing two or more confirmed findings into one path, and proving each transition.
+
+**It does not:** escalate a single finding (that is `escalation-on-landing`), run one attempt (`escalation-attempts`), or decide whether a chain is worth the hours (`total-kill`).
+
+| If the gap is | Load |
+|---|---|
+| one finding, no composition yet | `escalation-on-landing` |
+| a chain link exists but the transition will not fire | `exploit-completion` |
+| a hole in the chain nobody has tested | `what-did-imiss`, `hunt-variant` |
+| which chain to pursue, or whether it reaches an asset | `total-kill` |
+| the chain is built and needs proof | `verification-gate` |
+| a second instance of the same chain shape | `hunt-variant` |
+| is this worth the spend | `impact-first` |
+
+**Planner output:** `state/chains.jsonl` row per chain with `edges[]`, each edge carrying request, response and control, plus `next_skill` for the weakest edge.
 
 ## HANDOFF
 
