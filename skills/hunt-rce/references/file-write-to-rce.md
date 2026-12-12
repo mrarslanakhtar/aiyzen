@@ -106,6 +106,17 @@ If a request field is printed into the file, the body is code. Test:
 
 Minimum proof: a unique marker in the file, the same marker in the execution output or read-back, and a negative control with a benign value.
 
+## 6b. Content-addressed storage paths
+
+A write into content-addressed storage is not a dead end. The stored path is often derived, not random:
+
+```
+path = <h40[:3]>/<h40>-<authorUuid>.<ext>
+h40  = SHA1(checksumString + "-" + authorUuid)
+```
+
+The attacker can obtain the content token by writing the same bytes to their own account and reading their own checksum. That turns the path from a secret into a computed value. The universal edge is a surface that leaks the foreign checksum or content; see `hunt-idor/references/object-reference-idor.md` for the full write-time reference test, the checksum-leak matrix and the proof bar.
+
 ## 7. Modern and out-of-the-box chains
 
 ### PHP

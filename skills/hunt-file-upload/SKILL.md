@@ -209,6 +209,19 @@ curl -s -X POST "https://$TARGET/api/import" \
 
 ---
 
+## STORED PATH AND CHECKSUM ORACLE
+
+The upload response is not the end of the test. It is the map of the storage layer.
+
+1. Record the exact response shape: `id`, `path`, `url`, `checksum`, `src`, `preview`, `author`, `mime`, `size`. A `checksum` or content token here is a path oracle.
+2. Upload the same bytes twice and from a second owned account. Same content token means content-addressed storage; a changed path with the same token means the path also binds the uploader.
+3. Test a write DTO that accepts a foreign `fileId` plus `path` on your own board or tenant. Direct read 403 plus a successful reference write is the IDOR; a 200 alone is not the proof until the download returns the foreign bytes with an exact hash.
+4. If only the exact path is accepted, resolve the construction. A common shape is `path = <h40[:3]>/<h40>-<authorUuid>.<ext>` with `h40 = SHA1(checksumString + "-" + authorUuid)`. The attacker can obtain the content token by uploading the same bytes to their own account and reading their own `checksum`.
+5. The universal edge is a `checksum` or content leak for the foreign object. Hunt state, search, builders, exports, download headers, capability URLs and preprod serializers; a 403 on one surface does not close the others.
+6. Prove with two owned identities, a non-member attacker, a 200 reference write and an exact sha256 on the download. Controls: attacker to victim container 403, anonymous 401.
+
+Deep reference: `hunt-idor/references/object-reference-idor.md`.
+
 ## Related Skills & Chains
 
 - **`hunt-rce`** — File upload is the most common path to RCE on classic PHP/JSP/ASPX stacks once you find a directly-served upload directory or a deserializer-fed processor. Chain primitive: polyglot `GIF89a;<?php system($_GET['c']);?>` bypasses magic-byte check + `.phtml` extension bypasses allowlist → `GET /uploads/shell.phtml?c=id` → RCE; or PHP `phar://` upload to a sink calling `file_exists()` on the attacker-controlled path → PHP object deserialization → RCE.

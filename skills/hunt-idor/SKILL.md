@@ -182,6 +182,13 @@ state.currentUser.organizationId
     - Confirm User B has NO legitimate access to User A's resource
     - Screenshot/log the 200 OK vs expected 403/404
 
+11. **Test reference writes and derived storage paths**
+    - A create/update DTO may authorize the container in the URL and still accept a foreign `fileId`, `attachmentId` or `path` in the body
+    - Test create, update, copy, move, duplicate, batch, import, template and snapshot DTOs with the victim's reference
+    - If only the exact path is accepted, resolve the path construction; content-addressed storage often derives it from `sha1(checksum + authorUuid)`
+    - Upload the same bytes to your own account and read your own `checksum` as an oracle, then test whether any surface leaks the foreign checksum
+    - Deep reference: `references/object-reference-idor.md`
+
 ---
 
 ## Payload & Detection Patterns
@@ -450,6 +457,10 @@ Cross-references:
 - **`triage-validation`** — Run the Pre-Severity Gate before claiming Critical on an IDOR that returns 200 but doesn't actually leak data (empty array, redacted fields, "access denied" in body with 200 status). The 200-but-no-data IDOR is the #1 N/A driver on H1/Bugcrowd.
 <!-- upstream-body:end -->
 
+## REFERENCES
+
+- `references/object-reference-idor.md` — reference writes, content-addressed paths, checksum oracle and the checksum-leak matrix.
+
 ## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
 
 1. **A finding is a request and a response and a control.** Without the control that rules out the benign explanation, it is a hypothesis.
@@ -486,6 +497,7 @@ Shared map: `docs/FEEDERS.md`. A class-specific row beats a generic one: if it i
 | too many weak leads to rank | `impact-first` |
 | something untested is suspected | `what-did-imiss` |
 | the object id is a race or quota candidate | `hunt-race-condition` |
+| a write DTO accepts a foreign object reference or a storage path | `references/object-reference-idor.md` |
 ## AGGRESSION HOOK
 
 A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A session anomaly is a waypoint to a second principal's session. Do not close an authorization finding at the first object that returns 403; enumerate the method set and the sibling set first.

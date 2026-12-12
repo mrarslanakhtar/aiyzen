@@ -410,7 +410,7 @@ The operator files. Once a submission exists, the harness can read it back inste
 guessing: the Hacker API returns the real state, severity, VRT id and activity history.
 
 `report-lifecycle` owns the script; it resolves the token by itself (environment first,
-then `~/.bashrc`) and never prints it.
+then `~/.bashrc`) and never prints it. For live program scope, use `scope-policy/references/bugcrowd-live-fetch.md`.
 
 ```bash
 SCRIPT=~/.config/opencode/skills/report-lifecycle/scripts/bugcrowd_submissions.py

@@ -12,7 +12,7 @@ platforms: [linux]
 ## MISSION
 Convert a human scope or policy document into machine-enforced rules before the first request. Every later skill checks the rule set. An asset that does not match an in-scope pattern is out of scope by default, and any matching out-of-scope rule wins.
 
-For a Bugcrowd program the authoritative scope and brief come from the Hacker API, not a hand-typed file: `aiyzen fetch-scope --target <name> --bugcrowd <engagement-code>` (needs `BUGCROWD_API_TOKEN`, the token from https://bugcrowd.com/settings/api_credentials). It writes `state/scope.json` and `scope.md`, backs up any existing ones, and keeps the campaign scope snapshot in sync. List engagements with `python3 scripts/bugcrowd_fetch.py --list`. The fetched scope still goes through this skill's normalize/deny-wins contract before any request.
+For a Bugcrowd program the authoritative scope and brief come from the Hacker API, not a hand-typed file: `aiyzen fetch-scope --target <name> --bugcrowd <engagement-code>` (needs `BUGCROWD_API_TOKEN`, the token from https://bugcrowd.com/settings/api_credentials). It writes `state/scope.json` and `scope.md`, backs up any existing ones, and keeps the campaign scope snapshot in sync. List engagements with `python3 scripts/bugcrowd_fetch.py --list`. The fetched scope still goes through this skill's normalize/deny-wins contract before any request. Deep reference: `references/bugcrowd-live-fetch.md` (slug→UUID, scope endpoint, pagination, operator-overrule rule).
 
 ## IMPACT CONTRACT
 
