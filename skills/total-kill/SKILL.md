@@ -1,6 +1,6 @@
 ---
 name: total-kill
-description: "The kill engine. A total kill is a demonstrated, repeatable, end-to-end path from an unprivileged start to a terminal asset with every hop evidenced and no lab-only assumption. This skill defines the terminal-asset taxonomy, the seven kill criteria, the kill score, depth-first sequencing, the kill graph, gate-breaking, the kill ledger and the hostile reproduction gate. Use whenever the campaign needs a P1 rather than another finding, when a chain is half-assembled, or when the work is drifting into breadth. Supersedes kill-shot."
+description: "The kill engine. A total kill is a demonstrated, repeatable, end-to-end path from an unprivileged start to a terminal asset with every hop evidenced and no lab-only assumption. This skill defines the terminal-asset taxonomy, the seven kill criteria, the kill score, depth-first sequencing, the kill graph, gate-breaking, the kill ledger, the hostile reproduction gate, and a 40-row gap-to-skill router so a failed hop routes to the exact owning skill instead of drifting. Use whenever the campaign needs a P1 rather than another finding, when a chain is half-assembled, or when the work is drifting into breadth. Supersedes kill-shot."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -85,6 +85,18 @@ START (unprivileged)
 
 For each edge: the transition request, the response, and a control. An edge with no capture is a hypothesis and must be drawn dashed.
 
+## VIABILITY CHECK
+
+Before committing hours to a kill, answer five questions cheaply. A kill that fails this check is parked, not started.
+
+1. Does a primitive already exist, or is one hop away?
+2. Can the terminal asset be touched from the current capability without a new account, a new tenant, or a victim action?
+3. Is the start position genuinely unprivileged (C1), or does it assume admin?
+4. Is there a production-equivalent path with no lab dependency (C4), or only a sandbox one?
+5. Is the impact quantifiable today (C7), or is it still a story?
+
+Two "no" answers mean the kill is not ready. Record the reason and pick the next candidate. One "no" is allowed if the gate is named.
+
 ## THE COMPLETION LADDER
 
 Run this on the current hop, not on the whole campaign.
@@ -115,6 +127,98 @@ A gate is not a stop. It is a named work item with an owner and an unlock.
 | External input | needs a victim action, mailbox, second tenant | stage it, or record it as a hard gate with the exact input |
 
 If the shortest edge is gated, do not silently switch to a weaker kill. Either break the gate or record it as a hard gate on the primary path.
+
+## GAP DIAGNOSIS
+
+When a hop fails, do not improvise. Diagnose the gap, then route it to the owning skill. This is the section the planner reads.
+
+| Symptom | Diagnosis | Owning skill |
+|---|---|---|
+| no primitive at all | surface not mapped | `asset-harvest`, `url-js-harvest`, `js-endpoint-mining`, `host-coverage` |
+| surface mapped, no class identified | classification missing | `security-arsenal`, `test-matrix` |
+| hidden or undocumented endpoints | inventory incomplete | `hunt-shadow-api`, `hunt-schema-enumeration`, `js-endpoint-mining` |
+| a finding exists, needs strength | escalation missing | `escalation-on-landing` |
+| the primitive will not fire | execution incomplete | `exploit-completion`, `hunt-variant` |
+| input rejected by a filter | bypass missing | `escalation-on-landing` class matrix + the matching `hunt-*` |
+| two findings, no chain | composition missing | `chain-hunt` |
+| chain has a hole | coverage gap | `what-did-imiss`, `hunt-variant` |
+| likely duplicate of a filed item | disposition unclear | `triage-validation`, `triage-audit` |
+| cannot prove it cleanly | evidence missing | `verification-gate`, `evidence-pack`, `evidence-hygiene` |
+| proof only works in a lab | C4 failure | `exploit-completion`, then re-run the gate table |
+| 401/403 on the hop | access control | `401-403-bypass`, `hunt-auth-bypass`, `hunt-write-gap` |
+| need a session or identity | auth primitive | `hunt-session`, `identity-impersonation`, `hunt-ato` |
+| token or crypto problem | token logic | `hunt-jwt-crypto`, `hunt-oauth`, `hunt-saml` |
+| second factor in the way | MFA | `hunt-mfa-bypass` |
+| object or tenant boundary | authorization | `hunt-idor`, `hunt-api-misconfig`, `hunt-mass-assignment` |
+| server-side fetch | SSRF | `hunt-ssrf` |
+| template, query, command, path | injection | `hunt-sqli`, `hunt-nosqli`, `hunt-ssti`, `hunt-crlf`, `hunt-lfi`, `hunt-xxe`, `hunt-rce` |
+| upload or document parser | file handling | `hunt-file-upload`, `hunt-deserialization` |
+| timing or ordering | race | `hunt-race-condition` |
+| cached or shared response | cache | `hunt-cache-poison`, `hunt-cache-deception` |
+| front-end and back-end disagree | smuggling | `hunt-http-smuggling`, `hunt-client-desync` |
+| browser-side execution | client | `hunt-xss`, `hunt-dom`, `hunt-cors`, `hunt-csrf` |
+| money, price, seats, credits | business logic | `hunt-business-logic`, `hunt-fintech-graphql` |
+| API shape, batching, schema | API surface | `hunt-graphql`, `hunt-websocket`, `hunt-grpc` |
+| cloud identity or storage | cloud | `cloud-iam-deep`, `hunt-cloud-misconfig` |
+| container or cluster | infrastructure | `hunt-k8s`, `enterprise-vpn-attack` |
+| CI/CD or build supply chain | pipeline | `hunt-cicd`, `supply-chain-attack-recon` |
+| mobile app or deep link | mobile | `apk-redteam-pipeline`, `ios-redteam-pipeline`, `hunt-subdomain` |
+| LLM, agent or MCP | AI surface | `hunt-llm-ai`, `hunt-mcp-security`, `hunt-rag-vector` |
+| identity provider | IdP | `m365-entra-attack`, `okta-attack`, `zendesk-hunt` |
+| signed or obfuscated client traffic | client reverse | `js-deobfuscation`, then `hunt-api-misconfig` once the signer is reproduced |
+| dangling DNS or takeover | takeover | `hunt-subdomain` |
+| secrets in artifacts | disclosure | `info-disclosure`, `js-endpoint-mining` |
+| campaign stalled or drifting | orchestration | `campaign-autopilot`, `advisor-consult`, `steering-gate` |
+| coverage is thin | breadth | `expansion-loop`, `host-coverage`, `test-matrix`, `recon-ledger` |
+
+
+**Naming note.** Every skill named here ships in the AIYZEN repo. Some harnesses additionally carry local-only skills (`web2-vuln-classes`, `llm-redteam`, `mcp-server-audit`, `mobile-pentest`, `cloud-pentest`, `jsmax`, `client-reverse`). If the harness has one, prefer it; the rows above list the portable fallback so a handoff never dangles.
+
+**Router rule:** a failed hop must produce one row of this table in the kill record. A hop with no diagnosis is an unexplained failure, and unexplained failures are how campaigns drift.
+
+## DISPATCH BRIEF
+
+Any handoff from this skill carries a brief the receiving skill can act on without re-reading the engagement:
+
+```text
+kill:          K<id>, <terminal asset>
+start:         <anonymous | normal user | tenant X>
+capability:    <what we can do right now, with the capture path>
+failed edge:   <the hop that did not fire>
+hypothesis:    <the one-line theory>
+next test:     <the exact request or check>
+success:       <what proves the hop>
+stop:          <what falsifies it>
+owning skill:  <from the router>
+gate:          <the exact unlock if one is needed>
+```
+
+A handoff without `next test` and `success` is not a dispatch, it is a wish.
+
+## PLANNER CONTRACT
+
+Write the queue to `state/total_kill/kill-queue.json` so the planner can dispatch without reading prose:
+
+```json
+{
+  "primary": "K1",
+  "kills": [
+    {
+      "kill_id": "K1",
+      "asset": "cross-tenant PII corpus",
+      "status": "open",
+      "next_edge": "read-capability -> cross-tenant-record",
+      "next_skill": "hunt-idor",
+      "next_test": "GET /api/v4/folders/{A-id} with tenant-B session",
+      "success": "200 with tenant-A body",
+      "gate": null,
+      "loop": 2
+    }
+  ]
+}
+```
+
+The planner reads `primary` and dispatches `next_skill` with `next_test` and `success`. When a hop lands, the controller updates `next_edge`, `loop` and `status` and re-writes the file. One file, one primary, no ambiguity.
 
 ## THE KILL LEDGER
 
@@ -218,11 +322,14 @@ If the legacy planner is present (`~/.aiyzen/scripts/killshot_plan.py`), use it 
 
 ## HANDOFF
 
+Every handoff uses the dispatch brief above and names the skill from the router. The common routes:
+
 - Per-hop escalation -> `escalation-on-landing`
+- Execution that will not fire -> `exploit-completion`
 - Multi-finding composition -> `chain-hunt`
-- Proof and evidence -> `verification-gate`, `evidence-pack`
+- Proof and evidence -> `verification-gate`, `evidence-pack`, `evidence-hygiene`
 - Duplicate and scope check -> `triage-validation`, `triage-audit`
-- Report -> `report-director`, `hackerone-report`, `bugcrowd-report`
+- Report -> `report-director`, then the platform skill
 - Vault refresh -> `obsidian-memory`
 
 ## DEFINITION OF DONE
