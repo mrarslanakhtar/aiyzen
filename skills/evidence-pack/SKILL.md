@@ -66,7 +66,7 @@ Verification: search the package for `eyJ`, `Bearer `, `@`, `session=`, `token=`
 
 ## PACKAGE LAYOUT
 ```text
-REPORT.md
+<slug>_p<sev>.md   the main report, named after the vulnerability (never REPORT.md)
 README.md
 poc/            scripts and sources used by the steps
 logs/           raw command output
@@ -79,11 +79,11 @@ SHA256SUMS.txt
 Build and lint:
 ```bash
 python3 ~/.aiyzen/scripts/report_pack.py pack \
-  --report REPORT.md --platform hackerone --out dist/idor-001 \
+  --report "$REPORT" --platform hackerone --out dist/idor-001 \
   --poc "$F/poc" --logs "$F/logs" --evidence "$F/evidence" --screenshots "$F/screenshots"
 
 python3 ~/.aiyzen/scripts/report_pack.py lint \
-  --report REPORT.md --platform hackerone --package dist/idor-001
+  --report "$REPORT" --platform hackerone --package dist/idor-001
 ```
 
 ## CLEAN-SANDBOX RUN
@@ -92,7 +92,7 @@ tmp=$(mktemp -d)
 cp -r dist/idor-001 "$tmp/package"
 cd "$tmp/package"
 sha256sum -c SHA256SUMS.txt
-# run the steps from REPORT.md only; do not use anything outside the package
+# run the steps from the main report only; do not use anything outside the package
 ```
 
 ## GATES (routing, never decorative)
@@ -112,7 +112,7 @@ findings/<id>/logs/
 findings/<id>/evidence/
 findings/<id>/screenshots/
 findings/<id>/SHA256SUMS.txt
-dist/<id>/REPORT.md
+dist/<id>/<slug>_p<sev>.md
 dist/<id>/SHA256SUMS.txt
 ```
 

@@ -2,13 +2,14 @@
 """report_pack.py - build a self-contained report package and checksum it.
 
 Usage:
-  python3 scripts/report_pack.py pack --report REPORT.md --platform hackerone \
+  python3 scripts/report_pack.py pack --report 10_reports/03_tenant-idor-invoices_p2/tenant-idor-invoices_p2.md --platform hackerone \
       --out dist/acme-idor --poc poc --evidence evidence --screenshots screenshots
-  python3 scripts/report_pack.py lint --report REPORT.md --platform hackerone
+  python3 scripts/report_pack.py lint --report 10_reports/03_tenant-idor-invoices_p2/tenant-idor-invoices_p2.md --platform hackerone
 """
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -20,11 +21,11 @@ SKILLS = {
 }
 README = """# Report package
 
-This package is self-contained. Start with REPORT.md. The reproduction steps
+This package is self-contained. Start with the main report named after the vulnerability. The reproduction steps
 embed or create everything they need; no external path is required.
 
 Layout:
-- REPORT.md: the submission body
+- <slug>_p<sev>.md: the main report and submission body (never REPORT.md)
 - poc/: scripts and sources used by the steps
 - logs/: raw command output
 - evidence/: artifacts cited outside the steps
@@ -47,6 +48,12 @@ def cmd_pack(args):
     if not os.path.exists(args.report):
         print(f"report not found: {args.report}", file=sys.stderr)
         return 3
+    base = os.path.basename(args.report)
+    forbidden = {"report.md", "submission.md", "description.md", "full-report.md", "quick-report.md"}
+    if base.lower() in forbidden or not re.search(r"_p[1-5]\.md$", base):
+        print(f"refusing {base}: name the report <slug>_p<1-5>.md (see scripts/report_naming.py)",
+              file=sys.stderr)
+        return 2
     if os.path.exists(args.out):
         # Guard the only destructive call: never wipe a directory that looks
         # like a live campaign (state/campaign.json present).
@@ -56,7 +63,7 @@ def cmd_pack(args):
             return 3
         shutil.rmtree(args.out)
     os.makedirs(args.out, exist_ok=True)
-    shutil.copy2(args.report, os.path.join(args.out, "REPORT.md"))
+    shutil.copy2(args.report, os.path.join(args.out, base))
     with open(os.path.join(args.out, "README.md"), "w", encoding="utf-8") as fh:
         fh.write(README)
     for name in ("poc", "evidence", "logs", "screenshots", "attachments"):

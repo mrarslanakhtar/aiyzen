@@ -2,10 +2,10 @@
 """Lint a Bugcrowd report for structure, VRT/priority, evidence, and tone.
 
 Usage:
-    python3 check_report.py REPORT.md
-    python3 check_report.py REPORT.md --package .
-    python3 check_report.py REPORT.md --tier quick
-    python3 check_report.py REPORT.md --no-paths
+    python3 check_report.py <slug>_p<sev>.md
+    python3 check_report.py <slug>_p<sev>.md --package .
+    python3 check_report.py <slug>_p<sev>.md --tier quick
+    python3 check_report.py <slug>_p<sev>.md --no-paths
 
 Exits 1 on errors. Warnings do not fail unless --strict is set.
 No third-party dependencies.
@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 EXTERNAL_PREFIXES = ("evidence/", "logs/", "poc/", "screenshots/", "repro/", "reference/", "attachments/")
-KNOWN_FILES = ("REPORT.md", "README.md", "SHA256SUMS.txt")
+KNOWN_FILES = ("README.md", "SHA256SUMS.txt")
 
 REQUIRED_FULL = [
     "summary", "target", "expected", "actual", "root cause", "steps to reproduce",
@@ -267,7 +267,7 @@ class Linter:
         token = re.sub(r":\d[\d,\-]*$", "", token)
         if not token or any(ch in token for ch in "*…<>=") or " " in token:
             return True
-        if token in KNOWN_FILES:
+        if token in KNOWN_FILES or re.search(r"_p[1-5]\.md$", token):
             return True
         if not token.startswith(EXTERNAL_PREFIXES):
             return True
@@ -514,7 +514,7 @@ class Linter:
         if first and not first.lower().startswith("# summary"):
             self.warn("description", "should start at '# Summary'; the title and metadata are separate Bugcrowd fields")
         if re.search(r"\*\*(Target|VRT|Severity):\*\*", text):
-            self.warn("description", "contains metadata lines; keep them in SUBMISSION.md, not the description")
+            self.warn("description", "contains metadata lines; keep them in README.md, not the description")
         for line in text.splitlines():
             for token in BACKTICK_RE.findall(line):
                 if any(token.startswith(p) for p in ("logs/", "poc/", "audit/", "evidence/", "attachments/", "screenshots/", "repro/")):

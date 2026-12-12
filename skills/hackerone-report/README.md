@@ -70,7 +70,7 @@ skill: hackerone-report
 Or run the linter directly:
 
 ```bash
-python3 scripts/check_report.py REPORT.md --package . --tier full
+python3 scripts/check_report.py 10_reports/03_tenant-idor-invoices_p2/tenant-idor-invoices_p2.md --package 10_reports/03_tenant-idor-invoices_p2 --tier full
 ```
 
 Workflow:

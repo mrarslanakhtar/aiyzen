@@ -7,8 +7,8 @@ required report sections, request/response evidence, placeholders, banned
 characters and unresolved paths.
 
 Usage:
-  python3 scripts/hostile_gate.py --report REPORT.md --package dist/finding-id
-  python3 scripts/hostile_gate.py --report REPORT.md --package . --json-out audit/hostile.json
+  python3 scripts/hostile_gate.py --report "$REPORT" --package dist/<slug>_p<sev>
+  python3 scripts/hostile_gate.py --report "$REPORT" --package . --json-out audit/hostile.json
 """
 import argparse
 import hashlib

@@ -42,7 +42,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 10. The duplicate and out-of-scope checks happen inside the engine, not in the report. Do not name a sibling or argue scope in the prose; it invites a rejection.
 11. Claim only what is proven. Keep "what is not claimed", latent or lab-only caveats and self-doubt out of the report body.
 12. Stop at ready for operator review. Filing belongs to the operator.
-13. Two reports per finding: `<finding-id>.md` (main, full template) and `SUBMISSION.md` plus `bugcrowd_submission_file_<finding-id>.md` (the pasted body). Never name a file `REPORT.md`.
+13. One bundle folder per finding: `10_reports/<NN>_<slug>_p<sev>/`, with the main report at `<slug>_p<sev>.md` and the pasted body at `bugcrowd_description_<slug>_p<sev>.md`. The slug is the vulnerability title, filler words removed, at most four words. Never name a file `report.md`, `submission.md`, `SUBMISSION.md` or `description.md`. Generate the names with `scripts/report_naming.py`, never by hand.
 
 ## NO REJECTION EXCUSE (self-killers)
 
@@ -229,26 +229,50 @@ Run three passes:
 | F | the report argues duplicates or OOS | move it to the engine ledger, keep the report clean |
 | G | Lint fails | fix the error; justify every warning |
 
-## OUTPUT
+## OUTPUT AND NAMING
 
-Every finding ships two reports, never a file called `REPORT.md`.
+Every finding ships one numbered bundle. The primary file is named after the vulnerability, never `report.md` or `submission.md`.
 
-- `<finding-id>.md` — the main report, full template (title, metadata block, actor model, steps, impact, remediation, references).
-- `SUBMISSION.md` — the Bugcrowd fields (Title, Target, VRT, Severity, URL) plus the description body.
-- `bugcrowd_submission_file_<finding-id>.md` — the description body on its own, 24,800 to 25,000 characters including spaces. The main report file has no length limit.
+Generate the names, do not invent them:
+
+```bash
+python3 scripts/report_naming.py --title "Cross-tenant IDOR on invoices" --severity 2 --index 3
+# folder = 03_cross-tenant-idor-invoices_p2
+# main   = cross-tenant-idor-invoices_p2.md
+# body   = bugcrowd_description_cross-tenant-idor-invoices_p2.md
+```
+
+The slug rule: lowercase, hyphenated, filler words removed, first four words of the title. Severity is `p1` to `p5`.
 
 ```
-<finding-id>.md
-SUBMISSION.md
-bugcrowd_submission_file_<finding-id>.md
-README.md
-poc/
-logs/
-evidence/
-screenshots/
-attachments/
-SHA256SUMS.txt
+10_reports/
+  03_cross-tenant-idor-invoices_p2/
+    cross-tenant-idor-invoices_p2.md                 # main report, full template, no length limit
+    bugcrowd_description_cross-tenant-idor-invoices_p2.md   # pasted body, 24,100 to 24,500 chars
+    README.md                                        # Title, Target, VRT, Severity, URL, files
+    poc/
+    logs/
+    evidence/
+    screenshots/
+    attachments/
+    policy.txt
+    SHA256SUMS.txt
 ```
+
+Lifecycle wrappers are allowed and keep the same numbered folder inside them:
+
+```
+10_reports/pending/03_cross-tenant-idor-invoices_p2/
+10_reports/submitted/03_cross-tenant-idor-invoices_p2/
+10_reports/parked/03_cross-tenant-idor-invoices_p2/
+```
+
+Rules:
+
+- The folder and the main file carry the same slug and severity; only the folder has the `NN_` index.
+- The Bugcrowd fields live in `README.md`, not in the description body. The description file is the paste field and nothing else.
+- A file called `report.md`, `submission.md`, `SUBMISSION.md` or `description.md` is a defect; rename the bundle.
+- Validate before handing to the operator: `python3 scripts/report_naming.py --check <bundle> --platform bugcrowd`.
 
 ## HOSTILE GATE
 

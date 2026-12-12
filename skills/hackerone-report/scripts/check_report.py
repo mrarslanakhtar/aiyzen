@@ -2,10 +2,10 @@
 """Lint a HackerOne report for structure, evidence discipline, and tone.
 
 Usage:
-    python3 check_report.py REPORT.md
-    python3 check_report.py REPORT.md --package .
-    python3 check_report.py REPORT.md --tier quick
-    python3 check_report.py REPORT.md --strict
+    python3 check_report.py <slug>_p<sev>.md
+    python3 check_report.py <slug>_p<sev>.md --package .
+    python3 check_report.py <slug>_p<sev>.md --tier quick
+    python3 check_report.py <slug>_p<sev>.md --strict
 
 Exits 1 if any error is found. Warnings do not fail unless --strict is set.
 No third-party dependencies.
@@ -24,7 +24,7 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 
 EXTERNAL_PREFIXES = ("evidence/", "logs/", "poc/", "screenshots/", "repro/", "reference/")
-KNOWN_FILES = ("REPORT.md", "README.md", "SHA256SUMS.txt")
+KNOWN_FILES = ("README.md", "SHA256SUMS.txt")
 
 REQUIRED_FULL = [
     "summary",
@@ -271,7 +271,7 @@ class Linter:
         token = re.sub(r":\d[\d,\-]*$", "", token)
         if not token or any(ch in token for ch in "*…<>=") or " " in token:
             return True
-        if token in KNOWN_FILES:
+        if token in KNOWN_FILES or re.search(r"_p[1-5]\.md$", token):
             return True
         if not token.startswith(EXTERNAL_PREFIXES):
             return True

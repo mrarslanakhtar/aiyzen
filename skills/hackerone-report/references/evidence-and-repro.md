@@ -178,7 +178,7 @@ Record the result in the package README: date, clean home, marker list, pass cou
 ## Package layout
 
 ```
-REPORT.md              # the argument
+<slug>_p<sev>.md              # the argument
 README.md              # triager guide, must match the report
 poc/                   # scripts and sources used by the PoC
 logs/                  # raw outputs cited by the report
@@ -189,7 +189,7 @@ SHA256SUMS.txt         # every file
 
 Rules:
 
-- `README.md` and `REPORT.md` must agree on severity, step count, and file count. A stale README is a credibility defect; check it after every edit.
+- `README.md` and `<slug>_p<sev>.md` must agree on severity, step count, and file count. A stale README is a credibility defect; check it after every edit.
 - Raw logs are unedited. If they contain local paths, say so once.
 - Screenshots have a text input file so they can be re-rendered.
 - The manifest is generated last and verifies inside the zip.

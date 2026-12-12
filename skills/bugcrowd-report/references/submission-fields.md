@@ -174,7 +174,7 @@ Attach only what adds value. The report must stand alone.
 Suggested layout:
 
 ```
-REPORT.md
+<slug>_p<sev>.md (never REPORT.md, report.md or submission.md)
 README.md
 poc/
 logs/

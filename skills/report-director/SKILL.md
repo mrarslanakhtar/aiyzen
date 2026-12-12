@@ -61,7 +61,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 7. **The package must reproduce from itself.** No author-machine paths, no missing files.
 8. **The operator files.** The director stops at ready for operator review.
 9. **No rejection excuse (self-killers).** The report carries no duplicate or scope pre-emption, no hedge, no "what is not claimed", no apology, no self-deprecation, no comparison to other findings, no dating metadata. The negative checks stay in the engine. A "not" that is not the proven impact is a self-killer.
-10. **One base, bounded derivations.** `<finding-id>.md` is the full platform-agnostic base report and the source of truth. Platform files are derived from it: `SUBMISSION.md` and `bugcrowd_submission_file_<finding-id>.md` for Bugcrowd, and a HackerOne submission file when that platform is targeted. Never `REPORT.md`. Never let a derived file become the source of truth.
+10. **One base, bounded derivations, one bundle name.** The base report is `10_reports/<NN>_<slug>_p<sev>/<slug>_p<sev>.md` and is the source of truth. The slug is the vulnerability title with filler words removed, at most four words. Platform files are derived from it: `bugcrowd_description_<slug>_p<sev>.md` and `hackerone_submission_<slug>_p<sev>.md`. Never name a file `report.md`, `submission.md`, `SUBMISSION.md` or `description.md`, and never let a derived file become the source of truth. Names come from `scripts/report_naming.py`.
 11. **Amplify Impact.** The Impact section states what the attacker can do, the missing control, who reaches it, the scale, what the first success unlocks, the worst case. The space where caveats used to sit is now strength. If a line does not make the finding bigger, cut it.
 
 ## DEPTH CONTRACT
@@ -160,14 +160,15 @@ Use those traits without copying the corpus voice. Keep the language plain, spec
 3. Build the package with:
 
 ```bash
-python3 scripts/report_pack.py pack --report <finding-id>.md --platform hackerone \
-  --out dist/finding-id --poc poc --evidence evidence --logs logs --screenshots screenshots
+# REPORT is the bundle's main file, for example 10_reports/03_tenant-idor-invoices_p2/tenant-idor-invoices_p2.md
+python3 scripts/report_pack.py pack --report "$REPORT" --platform hackerone \
+  --out "$OUT" --poc poc --evidence evidence --logs logs --screenshots screenshots
 ```
 
 4. Lint before handoff:
 
 ```bash
-python3 scripts/report_pack.py lint --report <finding-id>.md --platform hackerone --package dist/finding-id
+python3 scripts/report_pack.py lint --report "$REPORT" --platform hackerone --package "$OUT"
 ```
 
 The `--platform` flag only selects the lint profile and packaging fields. The base report itself stays platform-agnostic; the flag never makes the finding HackerOne-only or Bugcrowd-only.
@@ -205,7 +206,7 @@ A report whose headline depends on an inferred edge is not ready. A report whose
 Before handoff, run `hostile-gate-runner` with the report and package only.
 
 ```bash
-python3 scripts/hostile_gate.py --report <finding-id>.md --package dist/finding-id \
+python3 scripts/hostile_gate.py --report "$REPORT" --package "$OUT" \
   --json-out audit/hostile.json
 ```
 
@@ -236,28 +237,45 @@ The report is not delivered before the hostile gate passes.
 | M | A clean or killed surface has no steering verdict | run `steering-gate`, record `CLOSURE CONFIRMED` with a reopen condition |
 | N | Report does not match the lead file | reconcile claim, evidence and verdicts before continuing |
 
-## OUTPUT
+## OUTPUT AND BUNDLE LAYOUT
 
-The full platform-agnostic base report is the deliverable. Platform files are derivations, produced only when a platform is targeted.
+The full platform-agnostic base report is the deliverable. It lives in its own numbered bundle and is named after the vulnerability, not `report.md`.
+
+```bash
+python3 scripts/report_naming.py --title "Cross-tenant IDOR on invoices" --severity 2 --index 3
+# folder = 03_cross-tenant-idor-invoices_p2
+# main   = cross-tenant-idor-invoices_p2.md
+# bugcrowd = bugcrowd_description_cross-tenant-idor-invoices_p2.md
+```
 
 ```
-<finding-id>.md              # FULL platform-agnostic base report (source of truth)
-README.md
-poc_<ref>.py                 # optional
-run1.log                     # only with a script
-run2.log                     # only with a script
-logs/
-evidence/
-screenshots/
-SHA256SUMS.txt
-audit/report_gate.tsv        # one row per gate: pass, fail, reason
-audit/hostile.json           # hostile-gate-runner verdict and defects
+10_reports/
+  03_cross-tenant-idor-invoices_p2/
+    cross-tenant-idor-invoices_p2.md          # FULL base report (source of truth)
+    README.md                                 # platform fields, links, package inventory
+    poc_<ref>.py                              # optional
+    run1.log                                  # only with a script
+    run2.log                                  # only with a script
+    logs/
+    evidence/
+    screenshots/
+    policy.txt
+    SHA256SUMS.txt
+    audit/report_gate.tsv                     # one row per gate: pass, fail, reason
+    audit/hostile.json                        # hostile-gate-runner verdict and defects
 
-# derived platform submissions (optional, one per targeted platform)
-SUBMISSION.md                              # platform fields for the derived submission
-bugcrowd_submission_file_<finding-id>.md   # Bugcrowd DESCRIPTION, derived and trimmed
-hackerone_submission_<finding-id>.md       # HackerOne submission, derived from the same base
+    # derived platform submissions, only when that platform is targeted
+    bugcrowd_description_cross-tenant-idor-invoices_p2.md
+    hackerone_submission_cross-tenant-idor-invoices_p2.md
 ```
+
+Rules:
+
+- Folder: `<NN>_<slug>_p<sev>`, `NN` is the report index (`01`, `02`, ...), `slug` is the title in at most four words, `sev` is `p1` to `p5`.
+- Main file: `<slug>_p<sev>.md`, the same slug and severity without `NN`.
+- Lifecycle wrappers `pending/`, `submitted/` and `parked/` keep the same numbered folder inside them.
+- Forbidden names in any bundle: `report.md`, `submission.md`, `SUBMISSION.md`, `description.md`.
+- Validate before the hostile gate: `python3 scripts/report_naming.py --check <bundle>`.
 
 ## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
 

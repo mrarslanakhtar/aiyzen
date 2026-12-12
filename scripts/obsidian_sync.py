@@ -175,8 +175,17 @@ def write_overview(vault, target, state, d, hosts, findings, identities, reports
     ev = os.path.join(tdir, "Evidence", "Evidence Index.md")
     lines.append("[[Targets/%s/Evidence/Evidence Index|Evidence Index]]" % target if os.path.exists(ev) else "No evidence index yet.")
     lines += ["", "## Links", ""]
-    report = os.path.join(d, "REPORT.md")
-    if os.path.exists(report):
+    report = ""
+    for root, _dirs, files in os.walk(d):
+        for fn in files:
+            if re.search(r"_p[1-5]\.md$", fn):
+                report = os.path.join(root, fn)
+                break
+        if report:
+            break
+    if not report and os.path.exists(os.path.join(d, "REPORT.md")):
+        report = os.path.join(d, "REPORT.md")
+    if report:
         lines.append(f"- Report source: `{report}`")
     lines += [f"- Machine state: `{d}`", "", "## Latest audit", ""]
     audit_files = sorted(

@@ -156,7 +156,7 @@ Attach the package zip only when it adds value. The report must stand alone.
 Zip layout:
 
 ```
-REPORT.md
+<slug>_p<sev>.md
 README.md
 poc/
 logs/

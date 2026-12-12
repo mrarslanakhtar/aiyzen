@@ -214,10 +214,10 @@ Run three passes:
 
 ## OUTPUT
 
-Every finding ships two reports, never a file called `REPORT.md`: `<finding-id>.md` (main, full template) and `SUBMISSION.md` (platform fields plus `bugcrowd_submission_file_<finding-id>.md` body, renamed HackerOne-style as `submission_file_<finding-id>.md`).
+Every finding ships one numbered bundle, never a file called `REPORT.md` or `submission.md`: `10_reports/<NN>_<slug>_p<sev>/` with the base at `<slug>_p<sev>.md` and the HackerOne body at `hackerone_submission_<slug>_p<sev>.md`. The slug is the title with filler words removed, at most four words. Generate names with `scripts/report_naming.py`.
 
 ```
-<finding-id>.md
+<slug>_p<sev>.md
 README.md
 poc/
 logs/
