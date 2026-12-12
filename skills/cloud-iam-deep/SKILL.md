@@ -105,7 +105,7 @@ client_secret pattern + UUID    # Azure AD app credential
   "type": "service_account",
   "project_id": "...",
   "private_key_id": "...",
-  "private_key": "-----BEGIN PRIVATE KEY-----..."
+  "private_key": "BEGIN PRIVATE KEY block..."
 }
 
 # K8s SA token (JWT format — decode to confirm)

@@ -96,7 +96,7 @@ For each JS file:
     *   **Admin & Internal Entry Points**: Look for pointers to admin paths, resources, or data (e.g., `/api/admin`, `window.adminUrl`, subdomains like `admin-dev.target.com`).
     *   **Critical Data & Leakage**: 
         - **PII**: Hardcoded email lists, phone numbers, or user IDs.
-        - **Infrastructure**: Internal IP addresses (10.x, 172.x, 192.x), S3 bucket names, SSH keys (`-----BEGIN RSA PRIVATE KEY-----`).
+        - **Infrastructure**: Internal IP addresses (10.x, 172.x, 192.x), S3 bucket names, SSH keys (`BEGIN PRIVATE KEY block`).
         - **Logic**: PostMessage vulnerabilities, insecure storage, sensitive data in comments.
 3.  **Map Findings**: Maintain a mapping of `JS_URL -> Findings`.
 

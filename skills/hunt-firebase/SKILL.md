@@ -417,7 +417,7 @@ If you find a Firebase/GCP service account JSON file:
 #   "type": "service_account",
 #   "project_id": "...",
 #   "private_key_id": "...",
-#   "private_key": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n",
+#   "private_key": "BEGIN PRIVATE KEY block\n...\n-----END PRIVATE KEY-----\n",
 #   "client_email": "...@....gserviceaccount.com",
 #   "client_id": "...",
 #   "auth_uri": "https://accounts.google.com/o/oauth2/auth",
