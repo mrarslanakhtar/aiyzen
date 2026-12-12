@@ -73,8 +73,9 @@ defect. If you find one, fix it and say so.
      binary, restarts, verifies the UI and resumes the tasks it paused:
        bash ~/arsenal-skills/scripts/deploy-artex.sh
      It exits non-zero if the UI does not answer 200 or the binary still has the frontend
-     stub. `--image` rebuilds the whole image instead of swapping the binary; `--no-pause`
-     skips pausing running tasks.
+     stub. `--image` rebuilds the whole image with docker compose instead of swapping the
+     binary (validated: the Dockerfile no longer needs buildx); `--no-pause` skips pausing
+     running tasks.
    - Never run `go build` without `-tags embedui`. Without the tag the binary serves
      "Frontend is not embedded in this binary" instead of the UI.
    - Bind the full skill set to the working agents. A partial binding is the quiet
