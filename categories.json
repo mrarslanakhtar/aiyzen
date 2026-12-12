@@ -529,10 +529,11 @@
       ],
       "entry": "what-did-imiss",
       "description": "What did we miss: coverage, evidence, graph and readiness.",
-      "count": 8,
+      "count": 9,
       "skills": [
         "advisor-consult",
         "expansion-loop",
+        "lead-watchdog",
         "mid-engagement-ir-detection",
         "state-log",
         "steering-gate",

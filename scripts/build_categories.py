@@ -30,7 +30,7 @@ VERIFICATION = ["verification-gate", "impact-first"]
 REPORTING = ["report-director", "hackerone-report", "bugcrowd-report",
              "redteam-report-template", "zendesk-report", "evidence-pack", "evidence-hygiene"]
 AUDIT = ["what-did-imiss", "triage-audit", "triage-validation", "advisor-consult",
-         "mid-engagement-ir-detection", "state-log", "expansion-loop", "steering-gate"]
+         "mid-engagement-ir-detection", "state-log", "expansion-loop", "steering-gate", "lead-watchdog"]
 MEMORY = ["obsidian-memory", "lead-file"]
 ORCHESTRATION = ["campaign-autopilot", "agent-roles", "route-skills"]
 TOOLING = ["security-arsenal", "test-matrix", "burp-mcp", "jsmax", "web2-vuln-classes"]

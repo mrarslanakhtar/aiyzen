@@ -363,6 +363,21 @@ def run_lead_audit(d):
             "path": os.path.join(d, "audit", "stale_leads.tsv")}
 
 
+def run_watchdog(d):
+    """Catch leads that lost their pursuer: no intent, or one attempt only."""
+    script = os.path.join(os.path.dirname(__file__), "watchdog.py")
+    if not os.path.isfile(script):
+        return None
+    try:
+        r = subprocess.run([sys.executable, script, "--dir", d],
+                           capture_output=True, text=True, timeout=120)
+    except Exception as e:
+        return {"launch": -1, "summary": f"watchdog failed: {e}"}
+    m = re.search(r"launch=(\d+)", r.stdout)
+    return {"launch": int(m.group(1)) if m else -1,
+            "path": os.path.join(d, "audit", "watchdog-launch.jsonl")}
+
+
 def cmd_round(args):
     d = tdir(args.base, args.target)
     state = load_state(d)
@@ -374,12 +389,19 @@ def cmd_round(args):
     # round means the vault and the work have diverged; route it, do not ignore it.
     la = run_lead_audit(d)
     state["lead_audit"] = {"ts": now(), **(la or {})}
+    wd = run_watchdog(d)
+    state["watchdog"] = {"ts": now(), **(wd or {})}
     vault = find_vault(d, args.target, getattr(args, "vault", None))
     vg = run_vault_graph(vault)
     state["vault_check"] = {"ts": now(), "vault": vault, **(vg or {})}
     state["updated"] = now()
     save_state(d, state)
     print(out.strip())
+    if wd:
+        if wd["launch"] == 0:
+            print("watchdog: no orphan or single-attempt lead")
+        else:
+            print(f"watchdog: {wd['launch']} leads need a new intent (see {wd.get('path')})")
     if la:
         if la["stale"] == 0:
             print("stale leads: none (every open lead has more than one attempt)")
@@ -399,7 +421,11 @@ def cmd_run(args):
     agent_cmd = args.agent_cmd or os.environ.get("AIYZEN_AGENT_CMD") or "opencode run --agent build"
     cmdv = shlex.split(agent_cmd)
     start = time.time()
-    max_rounds = args.max_rounds or state.get("max_rounds", 6)
+    continuous = bool(getattr(args, "continuous", False))
+    max_rounds = args.max_rounds or (999 if continuous else state.get("max_rounds", 6))
+    if continuous:
+        # keep going while value rises; stop on the budget ceiling or a long flat run
+        state["stall_rounds"] = max(8, int(state.get("stall_rounds") or 3))
     budget = state.get("budget", {})
     max_calls = args.max_calls or state.get("max_calls") or budget.get("max_calls") or 40
     if getattr(args, "stall_rounds", None):
@@ -597,6 +623,7 @@ def main():
     p.add_argument("--agent-cmd")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--once", action="store_true")
+    p.add_argument("--continuous", action="store_true", help="run until the budget ceiling or a long flat run, no manual prompts")
     p.set_defaults(func=cmd_run)
 
     args = ap.parse_args()

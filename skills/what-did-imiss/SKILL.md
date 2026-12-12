@@ -109,11 +109,14 @@ python3 ~/.aiyzen/scripts/vault_graph.py --vault <vault> --check
 Read `vault-graph.json` and `vault-gaps.tsv`, then answer five reconciliations:
 
 | Check | Defect | Owner |
+| an engine fact has no intent pursuing it | orphan lead: work lost between notes | `lead-watchdog` |
 | a finding in the engine DB has no vault node | missing node: a result nobody can read | `obsidian-memory` |
 | a vault finding has no engine id, or its id is unknown to the DB | phantom node: stale, invented, or mis-typed | `obsidian-memory`, then this skill if the claim is real |
 | a finding node has no `source` or no `evidence` | provenance gap: the claim cannot be checked | `obsidian-memory` |
 | a report node lists no findings | lost source: the report cannot be traced to what it reports | `obsidian-memory` (and `report-director` if the finding is real) |
 | a root cause has no findings, or a finding has no root cause | orphaned class: the grouping is broken | this skill: find the missing finding, or merge the class |
+
+**Orphan leads.** Every fact or lead must be pursued by at least one intent. A lead with no intent is a missing lead, not a note: `scripts/watchdog.py` writes the queue and `lead-watchdog` relaunches it. Run both in this mode.
 
 **Single-attempt leads.** A lead that was probed once and left is neither proven nor closed. `scripts/lead_audit.py` writes `audit/stale_leads.tsv` with the next angle per lead. Every row becomes a new intent on that angle; a lead may only close after two different-premise negatives or a named gate. This is the failure that let a live campaign lose a candidate for days while a human watched the feed.
 

@@ -28,6 +28,8 @@ The loop keeps going while progress happens and stops on a sensible ceiling, nev
 - **Budget ceilings.** Wall-clock (`max_minutes`) and agent calls (`max_calls`, default 40) are the stop of last resort. At the ceiling it does one wrap-up round: ship the best proven (the floor), then stop. That is what stops it from going bankrupt.
 
 ## IRON RULES
+
+1. **An intent closes only at a conclusive end:** PROVEN, CLOSED-NEGATIVE after two different-premise loops, or a HARD GATE with the exact unlock named. "One try then next move" is a defect, and `lead-watchdog` reopens it.
 1. **Scope first.** No phase starts without `state/scope.json` and a passing scope check.
 2. **One phase at a time.** Each phase produces artifacts before the next begins.
 3. **Every hunt round ends with an audit.** No round is closed on a feeling.

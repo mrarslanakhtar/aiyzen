@@ -24,7 +24,7 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 | `verification` | `verification-gate` | 2 | verification, proof, prove |
 | `reporting` | `report-director` | 7 | report, reporting, write, submission |
 | `hostile` | `hostile-gate-runner` | 5 | hostile, gate, triager, judge |
-| `audit` | `what-did-imiss` | 8 | audit, fact, auditor, miss, coverage |
+| `audit` | `what-did-imiss` | 9 | audit, fact, auditor, miss, coverage |
 | `memory` | `obsidian-memory` | 2 | memory, obsidian, vault, hub, notes |
 | `orchestration` | `campaign-autopilot` | 3 | orchestration, campaign, loop, roles |
 | `tooling` | `security-arsenal` | 5 | tooling, arsenal, matrix, burp |
@@ -109,7 +109,7 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 
 ### Audit (`audit`)
 
-`advisor-consult`, `expansion-loop`, `mid-engagement-ir-detection`, `state-log`, `steering-gate`, `triage-audit`, `triage-validation`, `what-did-imiss`
+`advisor-consult`, `expansion-loop`, `lead-watchdog`, `mid-engagement-ir-detection`, `state-log`, `steering-gate`, `triage-audit`, `triage-validation`, `what-did-imiss`
 
 ### Memory and hub (`memory`)
 
