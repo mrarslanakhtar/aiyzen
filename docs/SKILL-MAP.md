@@ -43,6 +43,7 @@ build when two skills own the same job without a boundary that explains the spli
 | `hackerone-report` / `bugcrowd-report` | same spine, different severity model, cap and fields |
 | `escalation-on-landing` / `chain-hunt` | make one finding stronger, versus join several |
 | `total-kill` / `campaign-autopilot` | choose and finish one kill, versus sequence the whole campaign |
+| `historical-sweep` / `url-js-harvest` | archived legacy surface across all related roots, versus the live crawl of one surface |
 | `what-did-imiss` / `triage-audit` | coverage audit (what was missed), versus disposition audit (what is ready to file) |
 | `lead-file` / `state-log` | the durable per-finding file, versus the machine rows every test writes |
 | `sandbox-triager-mock-run` / `hostile-gate-runner` | executes the reproduction, versus sequences the gate and hands it the report |

@@ -13,10 +13,11 @@
       ],
       "entry": "asset-harvest",
       "description": "Map the estate before testing: hosts, URLs, JS, endpoints, ownership.",
-      "count": 17,
+      "count": 18,
       "skills": [
         "asset-harvest",
         "bb-local-toolkit",
+        "historical-sweep",
         "host-coverage",
         "hunt-metrics-exposure",
         "hunt-shadow-api",

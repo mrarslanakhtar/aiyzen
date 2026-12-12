@@ -179,6 +179,17 @@ grep -iE 'password|hash' "$O/osint/breach.txt" | head -50 > "$O/osint/creds.txt"
 - `theHarvester -b all` needs API keys for several sources; check per-source counts.
 - Email candidate generation can explode; cap by known employee count and validate via holehe.
 
+## RELATION GRAPH (feeds historical-sweep)
+
+Emit one row per discovered relation. The historical sweep refuses a main-only graph.
+
+```text
+$O/osint/relations.jsonl
+{"domain":"acme.com","related_domain":"acme.co.uk","relation":"alias","source":"rdap","confidence":"observed","evidence":"..."}
+```
+
+Collect from RDAP/WHOIS, certificate SANs, Wikipedia and SEC filings, Crunchbase, annual reports, acquisition announcements, press releases, job posts, app stores, GitHub orgs and shared ASN/certificate/MX infrastructure. Mark a relation `inferred` until a document or certificate ties it to the target.
+
 ## OUTPUT
 ```
 $O/osint/emails.txt            target-attributed emails
@@ -189,6 +200,7 @@ $O/osint/breach.txt            leaked-credential hits
 $O/osint/maigret/              per-username account maps
 $O/osint/metadata.txt          document metadata
 $O/osint/github_search.json    code-repo hits
+$O/osint/relations.jsonl       alias, parent, subsidiary, acquisition and brand graph
 $O/state/identities.jsonl      identity ledger with confidence
 $O/hosts.txt                   OSINT-derived hosts (fed back)
 ```
@@ -228,6 +240,7 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 | coverage doubt or a suspected skip | `what-did-imiss`, `recon-ledger` |
 | ownership or scope question | `recon-scope-triage`, `scope-policy` |
 | a secret or credential surfaced | `info-disclosure`, then `escalation-on-landing` |
+| the relation graph is ready for archived endpoints | `historical-sweep` |
 
 ## AGGRESSION HOOK
 

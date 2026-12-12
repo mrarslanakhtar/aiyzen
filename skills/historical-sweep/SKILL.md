@@ -1,0 +1,258 @@
+---
+name: historical-sweep
+part: recon
+description: "Historical and archived asset sweep across every related root, not just the main domain: aliases, parent company, subsidiaries, acquisitions and brand domains are all swept for archived subdomains, legacy endpoints, parameters and JavaScript. Enforces that osint-footprint, asset-harvest, recon-ledger, url-js-harvest and host-coverage have already produced the relation graph and live baseline, then feeds the hub, the planner and the Obsidian vault and emits leads with the owning next skill. Use for archived endpoint discovery, legacy API hunting, pre-acquisition surface mapping, or when the operator says historical sweep, archived endpoints, waymore, wayback or all related domains."
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# historical-sweep
+
+## MISSION
+
+Find what the live site no longer links to. Archived URLs, retired APIs and old subdomains are where legacy authentication and object checks are weakest, but only if the sweep covers **every related root**: the main domain, its aliases, the parent company, subsidiaries, acquisitions and brand domains.
+
+A sweep of the main domain alone is a defect, not a result. This skill refuses it.
+
+## WHEN TO USE
+
+- The article's path: `subfinder` plus `waymore` plus `xnLinkFinder` to find a legacy API that the live app no longer advertises.
+- Before a deep test round, to recover endpoints missing from the live crawl.
+- A new acquisition, subsidiary, parent or brand is added to scope.
+- The operator says historical sweep, archived endpoints, wayback, waymore, legacy API or all related domains.
+
+## IRON RULES
+
+1. **Relations first.** No relation graph, no sweep. `osint/relations.jsonl` must exist and contain every alias, parent, subsidiary, acquisition and brand root. Main-only is refused.
+2. **Every root gets its own coverage equation.** Per domain: discovered = live + archived + JS + fuzzed, and each term is counted. A domain with one source is not swept.
+3. **Archived is a claim, not a finding.** A historical URL is a candidate. It becomes a finding only after a live request, a control and a body diff.
+4. **Timestamp and source every URL.** Wayback, Common Crawl, OTX, URLScan and VirusTotal are different witnesses; keep the source and the capture date.
+5. **Legacy is the target.** Rank `/wt-api`, `/api/v1`, `/rest`, `/rpc`, `/graphql`, `/internal`, `admin`, `upload`, `publish`, `export` above modern static paths.
+6. **One lead, one owner.** Every lead carries `next_skill`, `next_test` and `success`. A lead without an owner is a note, not a lead.
+7. **Feed the three consumers.** The hub (`obsidian-memory`), the planner (`state/historical/leads.jsonl`) and the vault must receive the result in the same run.
+8. **No filing.** The skill collects and routes; the operator files.
+
+## PREREQUISITE GATE (hard, checked before any request)
+
+The harness must have run these first. If a row is missing, stop and run the owner; do not sweep the main domain as a substitute.
+
+| Artifact | Owner | Why |
+|---|---|---|
+| `osint/relations.jsonl` | `osint-footprint` | aliases, parent, subsidiaries, acquisitions, brand roots |
+| `hosts.txt` | `asset-harvest` | the current in-scope host inventory |
+| `recon/ledger.tsv` or `state/sources.tsv` | `recon-ledger` | source parity, so a gap is visible |
+| `state/disposition.tsv` | `host-coverage` | every host already dispositioned |
+| `urls/clean.txt` | `url-js-harvest` | the live URL baseline to diff against |
+| `state/scope.json` | `scope-policy` | which related roots are allowed |
+
+The relation graph is the key one. Schema, one JSON object per line:
+
+```json
+{"domain": "acme.com", "related_domain": "acme.co.uk", "relation": "alias|parent|subsidiary|acquisition|brand", "source": "crunchbase", "confidence": "observed|inferred", "evidence": "row or URL"}
+```
+
+## RELATION MODEL
+
+| Relation | Question | Sources |
+|---|---|---|
+| alias | same company, another ccTLD or spelling | RDAP, certificate SANs, DNS, brand pages |
+| parent | who owns the target | Wikipedia, SEC filings, Crunchbase, annual report |
+| subsidiary | what the target owns | annual report, press releases, job posts, app stores |
+| acquisition | old company and its domains | acquisition announcements, archived press pages, Crunchbase |
+| brand | product or campaign domains | certificate SANs, GitHub orgs, marketing pages |
+| shared infra | ASN, certificate, MX or analytics shared with a sibling | ASN/CIDR, CT, DNS, favicon hash |
+
+A relation is `inferred` until a document or a certificate ties it to the target. `inferred` roots still get swept, but they are labelled.
+
+## TOOL INVENTORY
+
+The machine list is `skills/historical-sweep/tools.json` and is checked by `scripts/historical_sweep.py check-tools`.
+
+| Tool | Role |
+|---|---|
+| `subfinder` | subdomains for every related root |
+| `amass`, `assetfinder`, `chaos` | additional subdomain and org sources |
+| `waymore` | archived URLs and response bodies (Wayback, Common Crawl, OTX, URLScan, VirusTotal) |
+| `waybackurls`, `waybackpack`, `gau` | Wayback and multi-source URL recovery |
+| `katana`, `gospider`, `getJS` | live crawl and JavaScript discovery |
+| `jsfetch` | render JavaScript-bearing pages headlessly |
+| `xnLinkFinder` | endpoints, parameters and paths from archived responses |
+| `httpx`, `dnsx` | resolve and fingerprint historical hosts |
+| `anew`, `unfurl`, `qsreplace`, `gf`, `ffuf` | dedupe, split, classify and fuzz |
+| `urlscan` | URLScan search and result API (key) |
+| `waymore` sources | AlienVault OTX, Common Crawl, VirusTotal, URLScan |
+| `maigret`, `holehe` | identity footprint for related orgs |
+| Caido | manual proxy replay (desktop; optional) |
+| Burp Suite via MCP | Repeater replay and mutation; the MCP server is on `127.0.0.1:9876` |
+
+API-key sources are optional. Without `URLSCAN_API_KEY` or `VIRUSTOTAL_API_KEY`, the free sources (Wayback, Common Crawl, OTX) still run; record which sources were unavailable.
+
+## DEPTH CONTRACT
+
+| Stage | Work | Exit |
+|---|---|---|
+| H1 gate | verify relation graph, host inventory, ledger, disposition, live baseline, scope | every prerequisite present |
+| H2 domains | list every alias, parent, subsidiary, acquisition and brand root | no main-only set |
+| H3 collect | per root: subfinder, waymore, waybackurls, gau, then live crawl | per-root source counts |
+| H4 normalize | dedupe, split, drop static, keep source and date | one clean URL set |
+| H5 classify | rank legacy and object-bearing endpoints | `historical/legacy.tsv` |
+| H6 leads | one row per lead with owner, test and success | `state/historical/leads.jsonl` |
+| H7 feed | hub note, vault index, planner file, ledger rows | all three consumers updated |
+
+## PROTOCOL
+
+**H1 gate.**
+
+```bash
+python3 scripts/historical_sweep.py gate --dir "$TARGET"
+```
+
+**H2 related domains.**
+
+```bash
+python3 scripts/historical_sweep.py domains --dir "$TARGET"
+```
+
+**H3 plan the sweep.** The planner writes commands; it never executes them.
+
+```bash
+python3 scripts/historical_sweep.py plan --dir "$TARGET" --out "$TARGET/historical/plan.sh"
+```
+
+The plan runs, per related domain:
+
+```bash
+subfinder -d "$DOMAIN" -all -silent
+waymore -i "$DOMAIN" -mode B -oU "historical/raw/$DOMAIN.urls.txt" -oR "historical/responses/$DOMAIN/"
+waybackurls "$DOMAIN"
+gau "$DOMAIN" --threads 5
+```
+
+Then against the live set:
+
+```bash
+httpx -l historical/subs.txt -silent -o historical/live.txt
+katana -list historical/live.txt -jc -silent -o historical/live_urls.txt
+xnLinkFinder -i historical/responses/ -o historical/links.txt
+```
+
+**H4 normalize.** Dedupe with `anew`, split with `unfurl`, drop static assets, keep the source column.
+
+**H5 classify.** Rank legacy and object-bearing endpoints first: `/wt-api`, `/api/v1`, `/rest`, `/rpc`, `/graphql`, `/internal`, `admin`, `upload`, `publish`, `export`, and any parameter named `id`, `uid`, `rowId`, `tableId`, `portalId`, `account`, `tenant`, `org`.
+
+**H6 leads.** Generate and write the planner file.
+
+```bash
+python3 scripts/historical_sweep.py leads --dir "$TARGET" --write
+```
+
+**H7 feed.**
+- `obsidian-memory`: one `Analysis/Historical Sweep` note plus a `Leads/Historical Leads` index; every lead links the target and its evidence file.
+- `plan_next.py`: reads `state/historical/leads.jsonl` and dispatches `next_skill`.
+- `recon-ledger`: add the historical sources to the parity table.
+
+## COVERAGE EQUATION
+
+Per related root:
+
+```text
+names      = subfinder + amass + assetfinder + chaos + CT + DNS
+urls       = wayback + common crawl + otx + urlscan + virustotal
+live       = httpx over names
+js         = katana + getJS + jsfetch
+extracted  = xnLinkFinder + unfurl
+```
+
+A root is swept only when all five terms are counted, even when a term is zero. The zero is the finding.
+
+## LEAD CLASSIFICATION
+
+| Signal in the historical endpoint | Owner |
+|---|---|
+| object id, rowId, tableId, portalId, account, tenant | `hunt-idor` |
+| url, redirect, next, callback, webhook | `hunt-ssrf`, `hunt-open-redirect` |
+| upload, attach, import, export, file | `hunt-file-upload` |
+| login, oauth, saml, sso, token, jwt | `hunt-auth-bypass`, `hunt-jwt-crypto` |
+| admin, internal, debug, actuator, console | `hunt-api-misconfig`, `info-disclosure` |
+| graphql, gql | `hunt-graphql` |
+| old JS bundle or source map | `js-deobfuscation`, `js-endpoint-mining` |
+
+Each lead row:
+
+```json
+{"id": "H0001", "endpoint": "https://host/wt-api/x?tableId=1", "class": "object access", "next_skill": "hunt-idor", "next_test": "replay anonymously and with two identities", "success": "a different object or a mutation", "priority": 0}
+```
+
+## OUTPUT
+
+```text
+$TARGET/historical/domains.txt          related roots with relation and confidence
+$TARGET/historical/subs.txt             names from every root
+$TARGET/historical/live.txt             resolved historical hosts
+$TARGET/historical/raw/*.urls.txt       per-domain archived URLs
+$TARGET/historical/responses/<domain>/  archived response bodies
+$TARGET/historical/urls.raw.txt         union before dedupe
+$TARGET/historical/urls.clean.txt       normalized, source-tagged
+$TARGET/historical/links.txt            xnLinkFinder output
+$TARGET/historical/legacy.tsv           ranked legacy/object endpoints
+$TARGET/historical/sources.tsv          source, domain, count, date
+$TARGET/historical/coverage.tsv         per-domain equation
+$TARGET/state/historical/leads.jsonl    planner input
+$TARGET/state/historical/sweep.json     counts, sources, gaps
+```
+
+## INPUTS
+
+| Source | Take | Why |
+|---|---|---|
+| `osint/relations.jsonl` | every alias, parent, subsidiary, acquisition and brand root | the sweep boundary |
+| `hosts.txt`, `state/known.txt` | current host inventory | dedupe and diff |
+| `recon/ledger.tsv`, `state/sources.tsv` | source parity | prove a zero is real |
+| `urls/clean.txt`, `urls/js.txt` | live baseline | diff live against archived |
+| `state/disposition.tsv`, `state/gaps.tsv` | host state | no host is silently skipped |
+| `state/scope.json` | allowed roots and exclusions | never sweep an unowned alias |
+| `tools.json` | tool list and install command | missing tool is a named gap |
+
+## GATES
+
+| Gate | Signal | Action |
+|---|---|---|
+| A | relation graph missing or main-only | refuse; run `osint-footprint` |
+| B | asset or live baseline missing | refuse; run `asset-harvest`, `url-js-harvest` |
+| C | a related root has no coverage row | stop; finish the root before leads |
+| D | archived URL failed live replay | record dead, keep the source and date |
+| E | a lead has no `next_skill` | drop it or assign the owner |
+| F | a source key is missing | record unavailable; do not claim the source ran |
+| G | the vault or planner file was not written | the run is incomplete |
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** the historical layer across all related roots, the archived URL corpus, the legacy ranking and the historical lead file.
+
+**It does not:** confirm a finding, test authentication or file anything.
+
+| If you need | Load |
+|---|---|
+| the relation graph is missing | `osint-footprint` |
+| the live host inventory is stale | `asset-harvest` |
+| source parity is unclear | `recon-ledger` |
+| a host has no disposition | `host-coverage` |
+| the live URL baseline is missing | `url-js-harvest` |
+| an endpoint needs an object test | `hunt-idor` |
+| an archived route needs an auth test | `hunt-auth-bypass` |
+| a lead joins another finding | `chain-hunt` |
+| a lead should become one path to an asset | `total-kill` |
+| the graph must show the new leads | `obsidian-memory` |
+
+**Planner output:** `state/historical/leads.jsonl`, one row per lead with `next_skill`, `next_test`, `success`, `priority`.
+
+## HANDOFF
+
+`obsidian-memory` writes `Targets/<target>/Analysis/Historical Sweep.md` and `Targets/<target>/Leads/Historical Leads.md`. `plan_next.py` dispatches the top lead by `priority`. `recon-ledger` records the historical sources. The campaign loop reads the lead file every round.
+
+## FILING RULE (hard)
+
+- The agent collects and routes. The operator files.
+- Never submit, send or publish anything from the sweep.
+- Stop at ready for operator review when a lead is confirmed by the owning hunt skill.

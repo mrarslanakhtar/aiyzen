@@ -12,6 +12,7 @@ Full map: `ROUTING.md`.
 | coverage doubt, something untested | `what-did-imiss` |
 | the GraphQL layer sits in front of a ledger, wallet or payment backend | `hunt-fintech-graphql` |
 | the response is cached under a static path and served to another user | `hunt-cache-deception` |
+| the ready set passed the gate and must enter the operator queue | `report-lifecycle` |
 | the endpoint is unthrottled and a credential is worth guessing | `hunt-brute-force` |
 | the payload class is already known but the move is missing | `escalation-on-landing` |
 | the model needs the hub, identities or prior money chains | `obsidian-memory` |
@@ -22,6 +23,7 @@ Full map: `ROUTING.md`.
 | the client deliverable must survive the hostile gate | `hostile-gate-runner` |
 | thinking is exhausted, combine with another finding | `chain-hunt` |
 | the assertion grants a session and can be replayed | `hunt-session` |
+| the relation graph is ready for archived endpoints | `historical-sweep` |
 | suspect an untested surface is hiding the answer | `what-did-imiss` |
 | the surface is mapped and the class needs tests | `test-matrix` |
 | the finding set needs disposition, not coverage | `triage-audit` |
@@ -30,5 +32,3 @@ Full map: `ROUTING.md`.
 | the reset or invite flow leaks a token by mail | `hunt-forgot-password` |
 | proof exists but the evidence package is thin | `evidence-hygiene`, `evidence-pack` |
 | the `state` parameter is missing or reusable | `hunt-csrf` |
-| the workspace belongs to an active campaign | `campaign-autopilot` |
-| the evidence needs a self-contained package | `evidence-pack` |

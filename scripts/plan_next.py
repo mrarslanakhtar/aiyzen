@@ -48,6 +48,15 @@ def main():
     a = ap.parse_args()
     root = os.path.abspath(a.root)
 
+    hist = [r for r in load_jsonl(os.path.join(root, "state/historical/leads.jsonl"))
+            if r.get("next_skill")]
+    if hist:
+        hist.sort(key=lambda r: r.get("priority", 9))
+        r = hist[0]
+        emit(r["next_skill"], r.get("next_test"), r.get("success"),
+             "historical lead waiting", "state/historical/leads.jsonl", "recon")
+        return
+
     q = load_json(os.path.join(root, "state/total_kill/kill-queue.json"))
     if q:
         primary = q.get("primary")
