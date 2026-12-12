@@ -277,6 +277,50 @@ Rules:
 - A file called `report.md`, `submission.md`, `SUBMISSION.md` or `description.md` is a defect; rename the bundle.
 - Validate before handing to the operator: `python3 scripts/report_naming.py --check <bundle> --platform bugcrowd`.
 
+
+## DESCRIPTION DERIVATION (canonical)
+
+The description is not written from scratch. It is derived from the base report and it is the one file Bugcrowd pastes into the description field.
+
+| Item | Value |
+|---|---|
+| Input | `<slug>_p<sev>.md` from `report-director`, no length limit |
+| Output | `bugcrowd_description_<slug>_p<sev>.md`, 24,100 to 24,500 chars |
+| Template | `templates/bugcrowd-description.md` (the operator's canonical template) |
+| Provenance | `references/bugcrowd-description-template-source.md` and the byte-identical original at `references/bugcrowd-description-template-original.md` |
+| Trimming | `templates/trimming-guide.md` |
+| Linter | `scripts/check_description.py` |
+
+Spine order: Summary, The Target (with How It Works), Steps to Reproduce, Impact, Remediation, optional Bounty request, courtesy closing.
+
+The template shape, in order:
+
+1. Summary: paragraph 1 for regular readers (lead with the win, worst case), paragraph 2 for triagers (the missing control and what was executed), optional third only if the finding needs it.
+2. The attack path: 2 to 3 plain lines, then 6 or 7 steps, each mixing what the attacker does with what it achieves.
+3. The Target: high-level scope, then what the application does, what data it holds and the owner.
+4. How it works: the single line from one request to the final impact.
+5. Steps to Reproduce: Mechanism, Setup, then numbered steps with real commands, real output, a negative control and **What This Proves** in every step.
+6. Impact: paragraph 1 C-level, paragraph 2 technical, then What the attacker gets, What was exposed, What is missing, The worst case, Severity, Detection.
+7. Remediation: minimal, structural, secrets, regression test, detect and rotate.
+8. Courtesy closing, one or two human lines.
+9. Optional Bounty request only when the operator explicitly asks.
+
+Rules:
+
+- Cap 24,500; target 24,100 to 24,500. Trim repeated output, internal IDs and anything the base proves twice. Never cut the Summary verdict, Impact backbone, end-to-end proof, negative control or courtesy closing.
+- Forbidden in the body: "What Is Not Claimed", "Duplicate Differentiation", OOS rebuttal. Those stay in the engine ledger and README.
+- Important sentences in bold or italic. Assertive proof voice. No emojis, no AI-cliche filler.
+- The description stands alone: a triager may never open the zip.
+- Lint before the gate:
+
+```bash
+BUNDLE="10_reports/03_cross-tenant-idor-invoices_p2"
+DESCRIPTION="$BUNDLE/bugcrowd_description_cross-tenant-idor-invoices_p2.md"
+python3 scripts/check_description.py "$DESCRIPTION" --package "$BUNDLE"
+```
+
+The linter enforces the cap and the forbidden sections. It does not replace a human read.
+
 ## HOSTILE GATE
 
 Before handoff, run `hostile-gate-runner` with the report and package only. The report is not delivered until the gate returns PASS or PASS WITH NOTES.
@@ -337,11 +381,16 @@ The report is ready when the claim fits one sentence, the Summary and Impact pas
 - `references/submission-fields.md`
 - `references/vuln-classes.md`
 - `references/frameworks.md`
+- `templates/bugcrowd-description.md`
+- `references/bugcrowd-description-template-source.md`
+- `references/bugcrowd-description-template-original.md`
+- `templates/trimming-guide.md`
 - `templates/full-report.md`
 - `templates/quick-report.md`
 - `templates/metadata-block.md`
 - `examples/worked-p2.md`
 - `scripts/check_report.py`
+- `scripts/check_description.py`
 
 ## FILING RULE (hard)
 
