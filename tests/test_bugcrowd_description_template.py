@@ -56,3 +56,10 @@ def test_linter_forbids_self_killer_section(tmp_path):
     r = _lint(tmp_path, text)
     assert r.returncode == 1
     assert "not claimed" in (r.stdout + r.stderr).lower()
+
+
+def test_skill_names_the_canonical_template_and_allows_adjustment():
+    text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    assert "skills/bugcrowd-report/templates/bugcrowd-description.md" in text
+    assert "canonical" in text.lower()
+    assert "gunjaish" in text or "situational" in text.lower()

@@ -182,6 +182,6 @@ MIT. See `LICENSE`.
 
 ## Description template
 
-The canonical Bugcrowd description template is `templates/bugcrowd-description.md`, with `templates/trimming-guide.md`. The operator-authored original and its provenance are kept at `references/bugcrowd-description-template-original.md` and `references/bugcrowd-description-template-source.md`. It derives the paste body from the base report and is linted by `scripts/check_description.py` at the 24,500 cap.
+The canonical Bugcrowd description template is `templates/bugcrowd-description.md`, with `templates/trimming-guide.md`. The skill must read that file before writing and follow its spine, while allowing the situational additions the template explicitly permits. The operator-authored original and its provenance are kept at `references/bugcrowd-description-template-original.md` and `references/bugcrowd-description-template-source.md`. It derives the paste body from the base report and is linted by `scripts/check_description.py` at the 24,500 cap.
 
 This replaces the separate `bugcrowd_report_template` skill. That skill is now a pointer to this one; the template files live here, under the skill that owns the whole Bugcrowd workflow.

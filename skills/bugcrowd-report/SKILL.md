@@ -1,7 +1,7 @@
 ---
 name: bugcrowd-report
 part: report
-description: "Write, rewrite, audit and package Bugcrowd submissions to a neutral, decision-maker grade standard. Strength-forward: the report argues only our strongest points and hands the triager no caveat. Enforces the C-level, technical, remainder Summary and Impact backbone, VRT selection and P1 to P5 severity rationale, Impact amplification in the space where caveats used to sit (what the attacker can do, missing control, reach, scale, what it unlocks, worst case), humanized prose with no emojis or em dashes, evidence and reproduction discipline, no self-killers (no duplicate/OOS pre-emption, no what-is-not-claimed, no hedge), and a self-contained package."
+description: "Write, rewrite, audit and package Bugcrowd submissions to a neutral, decision-maker grade standard. The description body follows the operator-authored canonical template at `skills/bugcrowd-report/templates/bugcrowd-description.md`, with the situational adjustments that template permits. Strength-forward: the report argues only our strongest points and hands the triager no caveat. Enforces the C-level, technical, remainder Summary and Impact backbone, VRT selection and P1 to P5 severity rationale, Impact amplification in the space where caveats used to sit (what the attacker can do, missing control, reach, scale, what it unlocks, worst case), humanized prose with no emojis or em dashes, evidence and reproduction discipline, no self-killers (no duplicate/OOS pre-emption, no what-is-not-claimed, no hedge), and a self-contained package."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -29,6 +29,37 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 - If the action was not run, label the claim inferred and keep it out of the headline. Never upgrade an assumption by changing its tense.
 - Total kill means every link in the chain was executed end to end, with real output on disk, not a past-tense sentence.
 
+
+## CANONICAL DESCRIPTION TEMPLATE (read first)
+
+The Bugcrowd description body must follow the operator-authored template:
+
+```text
+skills/bugcrowd-report/templates/bugcrowd-description.md
+```
+
+Read that file before writing the description. It is the canonical shape. `templates/full-report.md`, `templates/quick-report.md`, an older copy, or a template invented in the chat is not a substitute for the description body.
+
+What the template fixes:
+
+- Spine order: Summary, The Target (with How It Works), Steps to Reproduce, Impact, Remediation, optional Bounty request, courtesy closing.
+- Summary: two paragraphs, regular reader then triager; optional third only when the finding needs it.
+- Attack path: 2 to 3 plain lines, then 6 or 7 steps that mix what the attacker does with what it achieves.
+- Steps: Mechanism, Setup, numbered steps, real command and output, negative control, and **What This Proves** in every step.
+- Impact: C-level paragraph, technical paragraph, What the attacker gets, What was exposed, What is missing, The worst case, Severity, Detection.
+- Remediation: minimal, structural, secrets, regression test, detect and rotate.
+- Courtesy closing, one or two human lines.
+
+What the template allows:
+
+- Dynamic adjustment. The template says "thori bohat gunjaish": add a section, merge two steps, change a line count, or add a table when the finding demands it. Do not pad to look thorough.
+- The optional Bounty request only when the operator explicitly asks for it.
+- Bold or italic on the sentences that carry the claim.
+
+What is fixed even when adjusting: the spine order, the Summary and Impact backbone, the end-to-end proof, the negative control, the 24,500 cap, the forbidden sections and the courtesy closing.
+
+If the template file cannot be read, stop and report a missing input. Do not invent a different description shape.
+
 ## IRON RULES
 1. One root cause per report.
 2. Title: root cause, target, impact, worst case, 300 characters or fewer.
@@ -42,7 +73,8 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 10. The duplicate and out-of-scope checks happen inside the engine, not in the report. Do not name a sibling or argue scope in the prose; it invites a rejection.
 11. Claim only what is proven. Keep "what is not claimed", latent or lab-only caveats and self-doubt out of the report body.
 12. Stop at ready for operator review. Filing belongs to the operator.
-13. One bundle folder per finding: `10_reports/<NN>_<slug>_p<sev>/`, with the main report at `<slug>_p<sev>.md` and the pasted body at `bugcrowd_description_<slug>_p<sev>.md`. The slug is the vulnerability title, filler words removed, at most four words. Never name a file `report.md`, `submission.md`, `SUBMISSION.md` or `description.md`. Generate the names with `scripts/report_naming.py`, never by hand.
+13. **The description follows the canonical template.** `templates/bugcrowd-description.md` is the operator-authored shape; situational additions are allowed exactly as the template says, but the spine and the backbone are fixed.
+14. One bundle folder per finding: `10_reports/<NN>_<slug>_p<sev>/`, with the main report at `<slug>_p<sev>.md` and the pasted body at `bugcrowd_description_<slug>_p<sev>.md`. The slug is the vulnerability title, filler words removed, at most four words. Never name a file `report.md`, `submission.md`, `SUBMISSION.md` or `description.md`. Generate the names with `scripts/report_naming.py`, never by hand.
 
 ## NO REJECTION EXCUSE (self-killers)
 
@@ -341,6 +373,7 @@ This class is not testable from a payload list alone. Gather the material first;
 | findings | the validated set and their evidence | what is reportable |
 | engine state | `state/reports/`, triage verdicts | what is ready |
 | vault | `Reports/`, `Evidence/`, `Root Causes/` | the narrative and the leaf links |
+| canonical template | `skills/bugcrowd-report/templates/bugcrowd-description.md` | the exact description body shape; read it before writing |
 | platform rules | scope, severity model, caps, exclusions | the format |
 | gate output | `hostile-gate-runner` verdict | whether it may be delivered |
 
