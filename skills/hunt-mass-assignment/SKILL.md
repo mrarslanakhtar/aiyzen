@@ -250,17 +250,15 @@ mutation UpdateProfile {
 
 ## INPUTS — collect before you test
 
-This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
-
 | Source | Take | Why |
 |---|---|---|
-| engine state | `mine/urls.txt`, `state/params.txt`, `state/loop.jsonl` | the object surface and what was already replayed |
-| vault | `Overview.md`, `Identities/`, prior IDOR findings | roles, tenants, earlier object tests |
-| two live identities | one per role and per tenant where possible | an IDOR needs two principals |
-| object inventory | IDs captured from list endpoints, exports and emails | what to replay |
-| API shape | OpenAPI, JS route tables, error bodies | batch and alternate selectors |
+| field delta | full GET user object versus accepted write keys, including fields never rendered | the writable surface |
+| ORM fingerprint | `$fillable`/`$guarded`, DRF serializer fields, Mongoose schema, Prisma model from errors | the allowlist |
+| privileged catalogue | role, plan, tier and org ids observed in the product | submit a real privileged value, not a guess |
+| one account | a single owned identity with its object | the class does not need two tenants |
 
-If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+Shared map: `docs/FEEDERS.md`. A class-specific row beats a generic one: if it is empty, that is the finding.
+
 
 ## ROUTING AND BOUNDARY
 
@@ -269,7 +267,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
 
 | If you need | Load |
-|---|---|
 | the finding is confirmed and needs to get stronger | `escalation-on-landing` |
 | the payload will not land | `exploit-completion` |
 | the same shape should be checked elsewhere | `hunt-variant` |
@@ -278,7 +275,7 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 | the campaign needs one path to an asset | `total-kill` |
 | too many weak leads to rank | `impact-first` |
 | something untested is suspected | `what-did-imiss` |
-
+| the write goes through GraphQL input | `hunt-graphql`, `hunt-fintech-graphql` |
 ## AGGRESSION HOOK
 
 A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A session anomaly is a waypoint to a second principal's session. Do not close an authorization finding at the first object that returns 403; enumerate the method set and the sibling set first.

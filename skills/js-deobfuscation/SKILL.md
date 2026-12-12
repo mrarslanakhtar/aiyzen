@@ -136,7 +136,6 @@ grep -rhoE '"[a-zA-Z0-9@/_-]+"\s*:\s*"[0-9]+\.[0-9]+\.[0-9]+"' "$O/deob" 2>/dev/
 
 ## DECISION GATES (routing, never stopping)
 | Gate | Signal | Action |
-|---|---|---|
 | A | map 200 with `{"version":3` | you own source; unpack, re-mine, skip beautify for that bundle |
 | B | map returns HTML shell | path rewrite; probe exact bundle path + `.map` only |
 | C | `webcrack` modules == 1 | not webpack; synchrony + beautify + route grep |
@@ -191,7 +190,6 @@ $O/state/retire.txt      dependency CVE hits
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | scope | `state/scope.json`, `scope.md`, program rules | what may be touched |
 | vault | `Overview.md`, `Sessions/`, `Evidence/` | what was already mapped |
 | corpus | subs, DNS, CT, ASN, JS-derived hosts | the raw surface |

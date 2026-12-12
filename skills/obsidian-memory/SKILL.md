@@ -195,7 +195,6 @@ The chat is a workspace, not storage. The vault is storage.
 If the Obsidian MCP exposes no tools, or the vault is in the wrong place, fix it here. Full page: `docs/OBSIDIAN.md`.
 
 | Symptom | Cause | Fix |
-|---|---|---|
 | MCP loads, no obsidian tools | `obsidian-mcp` started without `serve --vault id=path` | write the full command, restart OpenCode |
 | `VAULT_NOT_INITIALIZED` | vault has no `.obsidian` directory | create `.obsidian`, or open the folder once in Obsidian |
 | Vault under Windows Documents | old default `~/Documents/Obsidian/Main` | use the WSL per-engagement path `<engagement>/vault` |
@@ -216,7 +215,6 @@ If the transcript is gone, those three reads restore the campaign. If the vault 
 
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
-|---|---|---|
 | A | No vault path | use the default, create `Targets/<target>` |
 | B | Overview older than the latest round | re-run the sync |
 | C | Session note has a secret | redact and reference the evidence file |
@@ -250,6 +248,17 @@ vault-gaps.tsv
 3. **A 200 is not success.** Parse the body; error bodies and silent discards return 200.
 4. **Minimum proof.** One record plus a count, never a bulk extract.
 5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
+
+## INPUTS
+
+The vault is the **output**. These are the inputs it mirrors.
+
+| Source | Take | Why |
+| engine database | findings, assets, intents, activity | the authoritative set |
+| campaign state | `state/loop.jsonl`, `audit/round-N.md`, `findings/` | what a tool saw |
+| graph health | `vault-graph.json`, `vault-gaps.tsv` | what is missing or unproven |
+| sessions | the latest session note | where the last run stopped |
+| dispatch map | `route-skills`, `categories.json` | what the next session should load |
 
 ## ROUTING AND BOUNDARY
 

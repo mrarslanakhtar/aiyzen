@@ -477,7 +477,6 @@ sort -u "$Z/identities.txt" -o "$Z/identities.txt"
 Generic address tiers, substitute the target domain:
 
 | Tier | Addresses | Why |
-|---|---|---|
 | 1 | `security@`, `support@`, `privacy@`, `info@`, `legal@`, `sales@` | core openers, near-universal |
 | 2 | `dpo@`, `compliance@`, `abuse@`, `bug-reports@`, `src@` | security and compliance |
 | 3 | `contact@`, `hello@`, `help@`, `helpdesk@`, `enquiries@`, `office@` | front door, forward into the org |
@@ -529,7 +528,6 @@ Never compare two identities in one browser profile. A shared cookie jar hides t
 Test each layer and record the result:
 
 | Layer | Question | Result values |
-|---|---|---|
 | Signup | Is email ownership verified? | none, link, OTP, blocked |
 | Verify mode | Is the check client-side, server-side, or absent? | client, server, absent, fail-open |
 | Verify bypass | Which class bypassed the check? | none, flag, response, idor, alias, token, surface |
@@ -709,7 +707,6 @@ Rules:
 ### Follow-up ladder
 
 | Day | Draft for the operator |
-|---|---|
 | 0 | Initial email |
 | 3 | Reply in the same thread, one short paragraph |
 | 7 | Alternate contact or the Zendesk mail address |
@@ -833,7 +830,6 @@ These come from live runs and save time on the next target.
 ## GATES (routing, never decorative)
 
 | Gate | Signal | Action |
-|---|---|---|
 | A | No Zendesk CNAME or `/hc/` path | confirm the desk platform; do not force the pattern |
 | B | Signup requires verification | switch to Playbook B; test email change |
 | C | Email change requires verification | test alias, plus-address, case, dots, subsidiary and IDN forms |
@@ -921,7 +917,6 @@ $O/zendesk/findings/
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `state/params.txt`, `urls/`, `mine/` | the injectable parameter surface |
 | vault | `Overview.md`, prior injection findings, `Chains/` | what was tried and what fired |
 | JS and source | handlers, route tables, bundles with source maps | where the value is consumed |
@@ -937,7 +932,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
 
 | If you need | Load |
-|---|---|
 | the finding is confirmed and needs to get stronger | `escalation-on-landing` |
 | the payload will not land | `exploit-completion` |
 | the same shape should be checked elsewhere | `hunt-variant` |

@@ -98,7 +98,6 @@ These two sections decide the submission. Write them first, revise them last, an
 Every report keeps the same transition: **C-level paragraph, technical paragraph, remainder**. The patterns change the remainder and the length, not the order. Choose one Summary pattern and one Impact pattern, name the choice in `audit/report_gate.tsv`, and keep the invariants.
 
 | Finding | Summary pattern | Impact pattern |
-|---|---|---|
 | IDOR, data exposure, missing auth | Evidence-led or Standard | Quantified table or Consequence stack |
 | Auth bypass, SSO, identity | Standard | Consequence stack |
 | Chain or multi-step abuse | Path-led | Chain delta |
@@ -191,7 +190,6 @@ Detail: `references/vrt-and-severity.md`.
 
 ## SEVERITY AND P-LEVEL
 | Level | Typical label | Typical scope |
-|---|---|---|
 | P1 | Critical | Broad compromise, high-value asset, low prerequisite |
 | P2 | High | Significant impact with a realistic prerequisite |
 | P3 | Medium | Bounded impact, compensating controls |
@@ -223,7 +221,6 @@ Run three passes:
 
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
-|---|---|---|
 | A | Summary is one paragraph or generic | rewrite in the C-level, technical, remainder order before anything else |
 | B | Impact has no numbers or actors | return to evidence and quantify |
 | C | VRT is guessed or missing | select the exact category or explain the parent |
@@ -270,7 +267,6 @@ Before handoff, run `hostile-gate-runner` with the report and package only. The 
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | findings | the validated set and their evidence | what is reportable |
 | engine state | `state/reports/`, triage verdicts | what is ready |
 | vault | `Reports/`, `Evidence/`, `Root Causes/` | the narrative and the leaf links |
@@ -286,7 +282,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
 
 | If you need | Load |
-|---|---|
 | the proof is incomplete | `verification-gate` |
 | duplicate or scope doubt | `triage-validation`, `triage-audit` |
 | before delivery | `hostile-gate-runner`, `hostile-gate-judge` |
@@ -338,7 +333,6 @@ The report is ready when the claim fits one sentence, the Summary and Impact pas
 This skill and `hackerone-report` share the same spine (C-level, technical, remainder Summary and Impact) and the same evidence bar. They differ in the only places that matter:
 
 | | Bugcrowd (this skill) | HackerOne |
-|---|---|---|
 | Severity model | P1 to P5 with VRT class | CVSS 3.1 plus program bands |
 | Hard cap | description 24,500 characters, trimmed by `bugcrowd_report_template` | no field cap of that kind |
 | Priority field | VRT selection is mandatory | CVSS vector and justification |

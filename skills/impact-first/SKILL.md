@@ -117,7 +117,6 @@ audit/impact_decision.md
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | claim | finding, request, response, control | what must be proven |
 | engine state | `state/verification/`, retest log | what was run |
 | vault | `Evidence/`, `Reports/` | the proof on record |
@@ -133,7 +132,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** run the escalation (`escalation-on-landing`), build the chain (`chain-hunt`), or prove it (`verification-gate`).
 
 | If the gap is | Load |
-|---|---|
 | worth chasing, but no ladder | `escalation-on-landing` |
 | worth chasing, needs a sequenced path | `total-kill` |
 | worth chasing, needs a second finding | `chain-hunt` |

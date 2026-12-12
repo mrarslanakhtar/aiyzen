@@ -369,17 +369,15 @@ Before claiming ANY session finding:
 
 ## INPUTS — collect before you test
 
-This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
-
 | Source | Take | Why |
 |---|---|---|
-| engine state | `state/identities.tsv`, `state/scope.json`, login and session captures | who exists and which stage each identity reached |
-| vault | `Targets/<t>/Identities/`, `Sessions/`, `Root Causes/` | accounts already created and flows already seen |
-| IdP and app config | discovery doc, `.well-known`, SAML metadata, OAuth client list | the trust relationships to abuse |
-| token samples | one live token per role, decoded | claims, lifetime, binding |
-| prior findings | `findings/`, filed exclusions | do not re-file a closed auth item |
+| cookie jars | two per account, pre-auth and post-auth from the same jar, plus the forced `session=AAAA` result | fixation and rotation |
+| state changes | logout, password-change and email-change request pairs, old cookie replayed against the authenticated baseline | invalidation |
+| entropy sample | a freshly issued session ID series | predictability |
+| refresh pair | RT1 to RT2 rotation plus old-RT1 replay result | reuse detection |
 
-If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+Shared map: `docs/FEEDERS.md`. A class-specific row beats a generic one: if it is empty, that is the finding.
+
 
 ## ROUTING AND BOUNDARY
 
@@ -397,7 +395,7 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 | the campaign needs one path to an asset | `total-kill` |
 | too many weak leads to rank | `impact-first` |
 | something untested is suspected | `what-did-imiss` |
-
+| the cookie is accepted cross-site | `hunt-csrf` |
 ## AGGRESSION HOOK
 
 A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A session anomaly is a waypoint to a second principal's session. Do not close an authorization finding at the first object that returns 403; enumerate the method set and the sibling set first.

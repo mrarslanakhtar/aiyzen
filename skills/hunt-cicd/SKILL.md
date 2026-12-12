@@ -333,7 +333,6 @@ trufflehog docker --image ORG/IMAGE:latest --only-verified
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `state/params.txt`, `urls/`, `mine/` | the injectable parameter surface |
 | vault | `Overview.md`, prior injection findings, `Chains/` | what was tried and what fired |
 | JS and source | handlers, route tables, bundles with source maps | where the value is consumed |

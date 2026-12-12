@@ -93,7 +93,6 @@ audit/escalation_summary.md
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | finding | request, response, control, evidence path | what actually fired |
 | engine state | `ESCALATION_LEDGER.md`, `state/thinking.jsonl` | which premises were already mutated |
 | vault | `Root Causes/`, `Chains/`, prior escalations | the class and its siblings |

@@ -42,7 +42,6 @@ The output is a variant ledger: each sibling tested, confirmed or falsified, wit
 ## GATES
 
 | Gate | Signal | Action |
-|---|---|---|
 | A | a confirmed finding with no variant pass | run it before closing |
 | B | a source->sink row not traced | trace it or mark unreachable |
 | C | a sibling exploded or was skipped | record the reason |
@@ -69,7 +68,6 @@ findings/                   one file per confirmed variant
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | findings | two or more confirmed results with captures | the links |
 | engine state | `state/chains.jsonl`, transition attempts | what was already joined |
 | vault | `Chains/`, `Root Causes/` | the graph |
@@ -77,6 +75,14 @@ This class is not testable from a payload list alone. Gather the material first;
 | gates | missing transition, missing tenant, missing capture | the unlock |
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
+## INPUTS
+
+| original finding | the request, response and control in `findings/<id>.md` | the shape to repeat |
+| sibling surface | `mine/urls.txt`, `state/params.txt`, route tables | where the same shape may exist |
+| ledger | `state/variants.jsonl` | one row per sibling, no second ledger |
+| identities | `state/identities.tsv` | a variant may differ only by actor |
+| prior tests | `state/loop.jsonl` | do not re-test a sibling already done |
 
 ## ROUTING AND BOUNDARY
 

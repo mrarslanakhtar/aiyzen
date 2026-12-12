@@ -151,7 +151,6 @@ grep -iE 'password|hash' "$O/osint/breach.txt" | head -50 > "$O/osint/creds.txt"
 
 ## DECISION GATES (routing, never stopping)
 | Gate | Signal | Action |
-|---|---|---|
 | A | email domain ≠ target and MX ≠ target | third party; discard or attribute explicitly |
 | B | breach hit older than policy lifetime and MFA enforced | low value; test once, record result, keep as username oracle |
 | C | username on 20+ services | public/high-profile identity; pivot to impersonation angle |
@@ -207,7 +206,6 @@ $O/hosts.txt                   OSINT-derived hosts (fed back)
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | scope | `state/scope.json`, `scope.md`, program rules | what may be touched |
 | vault | `Overview.md`, `Sessions/`, `Evidence/` | what was already mapped |
 | corpus | subs, DNS, CT, ASN, JS-derived hosts | the raw surface |

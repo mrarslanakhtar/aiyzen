@@ -109,12 +109,13 @@ python3 ~/.aiyzen/scripts/vault_graph.py --vault <vault> --check
 Read `vault-graph.json` and `vault-gaps.tsv`, then answer five reconciliations:
 
 | Check | Defect | Owner |
-|---|---|---|
 | a finding in the engine DB has no vault node | missing node: a result nobody can read | `obsidian-memory` |
 | a vault finding has no engine id, or its id is unknown to the DB | phantom node: stale, invented, or mis-typed | `obsidian-memory`, then this skill if the claim is real |
 | a finding node has no `source` or no `evidence` | provenance gap: the claim cannot be checked | `obsidian-memory` |
 | a report node lists no findings | lost source: the report cannot be traced to what it reports | `obsidian-memory` (and `report-director` if the finding is real) |
 | a root cause has no findings, or a finding has no root cause | orphaned class: the grouping is broken | this skill: find the missing finding, or merge the class |
+
+**Single-attempt leads.** A lead that was probed once and left is neither proven nor closed. `scripts/lead_audit.py` writes `audit/stale_leads.tsv` with the next angle per lead. Every row becomes a new intent on that angle; a lead may only close after two different-premise negatives or a named gate. This is the failure that let a live campaign lose a candidate for days while a human watched the feed.
 
 Graph-derived test gaps (route these to hunt skills, not to the curator):
 
@@ -249,7 +250,6 @@ grep -E '/(admin|internal|debug|private|v[0-9]+)/' "$A/endpoints.unproved" 2>/de
 
 ## GAP TAXONOMY
 | Type | Definition | Example anchor |
-|---|---|---|
 | `surface_gap` | discovered asset/endpoint/parameter never tested | URL in `mine/urls.txt`, absent from `proof.tsv` |
 | `cell_gap` | matrix cell unmarked or `n/a` without evidence | row in `gaps.tsv` |
 | `identity_gap` | tested in one state only (anon, user A, one tenant) | endpoint in `loop.jsonl` with one identity |
@@ -351,7 +351,6 @@ Coverage table, tool failures, challenged claims, dedupe log.
 
 ## DECISION GATES (routing, never stopping)
 | Gate | Signal | Action |
-|---|---|---|
 | A | state files missing or empty | mark audit `limited`; audit the summary and report the missing evidence as a gap |
 | B | host in `hosts.txt` absent from `loop.jsonl` | `surface_gap`; assign to `expansion-loop` with a first request |
 | C | endpoint in `urls/` or `mine/urls.txt` absent from `proof.tsv` | `surface_gap`; probe method x host, then identity |
@@ -394,7 +393,6 @@ Coverage table, tool failures, challenged claims, dedupe log.
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `state/`, `audit/`, `findings/`, coverage ledger | what was actually tested |
 | vault | `vault-graph.json`, `vault-gaps.tsv`, `Sessions/` | which claims exist and how they connect |
 | database | findings, assets, intents, activity | the authoritative set |
@@ -418,6 +416,8 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 | the miss is proof quality | `verification-gate` |
 | too many misses to rank | `impact-first`, `total-kill` |
 | the fixed draft must pass the gate | `hostile-gate-runner` |
+| the finding set needs disposition, not coverage | `triage-audit` |
+| a claim needs a reality check from the log | `state-log` |
 
 **Planner output:** `state/miss-audit/<round>.md` with a ranked gap list, each row naming `owning_skill`.
 ## HANDOFF

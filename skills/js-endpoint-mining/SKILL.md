@@ -160,7 +160,6 @@ grep -oE '[a-zA-Z0-9_-]{6,}\.(js|mjs)' "$O/mine/all.js" 2>/dev/null | sort -u > 
 
 ## DECISION GATES (routing, never stopping)
 | Gate | Signal | Action |
-|---|---|---|
 | A | three engines return identical lists | extraction saturated; shift budget to proof matrix + params + auth diff |
 | B | 200 with identical body on unrelated paths | catch-all router; require JSON content-type or body diff |
 | C | `.git` recovered | clone and mine history in parallel; JS mining continues |
@@ -216,7 +215,6 @@ $O/state/git.txt        hosts with exposed .git
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | scope | `state/scope.json`, `scope.md`, program rules | what may be touched |
 | vault | `Overview.md`, `Sessions/`, `Evidence/` | what was already mapped |
 | corpus | subs, DNS, CT, ASN, JS-derived hosts | the raw surface |
@@ -232,7 +230,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
 
 | If you need | Load |
-|---|---|
 | mapping is done and the class needs testing | the matching `hunt-*` from the `total-kill` router |
 | a primitive appeared while mapping | `escalation-on-landing` |
 | need one path from surface to an asset | `total-kill` |

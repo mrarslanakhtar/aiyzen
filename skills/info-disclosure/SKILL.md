@@ -51,7 +51,6 @@ Find data the target did not mean to publish, prove it is real rather than place
 
 ## ARTIFACT MATRIX (probe order: cheapest first, all classes)
 | Class | Paths |
-|---|---|
 | VCS | `.git/HEAD`, `.git/config`, `.svn/entries`, `.hg/requires`, `.bzr/README` |
 | env/config | `.env`, `.env.local`, `.env.prod`, `.env.bak`, `config.json`, `config.php.bak`, `settings.py`, `application.yml` |
 | backups | `backup.zip`, `backup.tar.gz`, `backup.sql`, `db.sql`, `dump.sql`, `site.zip`, `www.zip`, `*.old`, `*.save` |
@@ -151,7 +150,6 @@ done
 
 ## DECISION GATES (routing, never stopping)
 | Gate | Signal | Action |
-|---|---|---|
 | A | `.git/HEAD` 200 | clone now, mine history, keep other classes running in parallel |
 | B | 200 but body is SPA shell for `.env` | soft-404; reject and continue |
 | C | secret found | verify with its service; fail = informational |
@@ -182,7 +180,6 @@ done
 
 ## VRT MAPPING
 | Evidence | VRT category | Typical priority |
-|---|---|---|
 | repo/env with live creds | Sensitive Data Exposure > Credentials | P1-P2 |
 | ticket/helpdesk internal data | Broken Authentication and Session Management | P1 |
 | customer PII endpoint | Sensitive Data Exposure > PII | P1-P2 |
@@ -215,7 +212,6 @@ $O/disclosure/apk.txt        mobile secrets
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | scope | `state/scope.json`, `scope.md`, program rules | what may be touched |
 | vault | `Overview.md`, `Sessions/`, `Evidence/` | what was already mapped |
 | corpus | subs, DNS, CT, ASN, JS-derived hosts | the raw surface |
@@ -231,7 +227,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
 
 | If you need | Load |
-|---|---|
 | mapping is done and the class needs testing | the matching `hunt-*` from the `total-kill` router |
 | a primitive appeared while mapping | `escalation-on-landing` |
 | need one path from surface to an asset | `total-kill` |

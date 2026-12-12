@@ -279,7 +279,6 @@ C:\Windows\System32\inetsrv\config\applicationHost.config
 ## Bypass Table
 
 | Filter | Bypass |
-|--------|--------|
 | Strips `../` once | `....//` or `..../\` (re-forms `../` after strip) |
 | URL-decodes once | `%252f` (double-encode `/`), `%252e` for dots |
 | Decodes once, blocks `..` | Encode dots: `%2e%2e%2f` / overlong `%c0%ae` (legacy) |

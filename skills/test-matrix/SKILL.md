@@ -88,7 +88,6 @@ audit/gap_queue.tsv
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | payload references | `security-arsenal`, wordlists, gf patterns | what to send |
 | engine state | `state/params.txt`, `urls/` | where to send it |
 | vault | prior tests and dead ends | do not repeat |

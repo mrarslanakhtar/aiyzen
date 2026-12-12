@@ -983,7 +983,6 @@ Same rule applies to blind boolean oracles where the diff is response-length or 
 ## INPUTS — collect before you test
 
 | Source | Take | Why |
-|---|---|---|
 | class and parameter | the exact endpoint, parameter and reflection point | which payload set to open |
 | engine state | `state/params.txt`, `urls/` | where the payload goes |
 | prior results | `state/loop.jsonl`, dead ends | what already failed and why |

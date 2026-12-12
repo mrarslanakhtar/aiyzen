@@ -37,7 +37,6 @@ C4 is where most campaigns lose the argument. A kill that needs a lab certificat
 Rank by what a program pays and what a hostile triager cannot argue down.
 
 | Asset class | Examples | Weight |
-|---|---|---|
 | Identity | persistent session or credential of a principal we do not own, cross-tenant admin | 10 |
 | Money | fund movement, balance or price manipulation, entitlement gain, billing bypass | 10 |
 | Data | bulk customer PII, cross-tenant corpus, secrets that unlock a further asset | 9 |
@@ -117,7 +116,6 @@ L6  on two negative loops, mark the edge DEAD with bounds and take the next edge
 A gate is not a stop. It is a named work item with an owner and an unlock.
 
 | Gate class | What it looks like | How it is broken |
-|---|---|---|
 | Authentication | 401/403 on the hop | session, token, or a parallel entry point that skips it |
 | Step-up | MFA or re-auth prompt | a flow that does not require it, or a race |
 | Authorisation | 403 on an object owned by another | method, route, batch, or an alternate object selector |
@@ -133,7 +131,6 @@ If the shortest edge is gated, do not silently switch to a weaker kill. Either b
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | findings | confirmed results with evidence | candidate paths |
 | engine state | kill queue, chains, coverage | what is open |
 | vault | `Chains/`, `Root Causes/`, `Reports/` | what is already composed |
@@ -153,7 +150,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 When a hop fails, do not improvise. Diagnose the gap, then route it to the owning skill. This is the section the planner reads.
 
 | Symptom | Diagnosis | Owning skill |
-|---|---|---|
 | no primitive at all | surface not mapped | `asset-harvest`, `url-js-harvest`, `js-endpoint-mining`, `host-coverage` |
 | surface mapped, no class identified | classification missing | `security-arsenal`, `test-matrix` |
 | hidden or undocumented endpoints | inventory incomplete | `hunt-shadow-api`, `hunt-schema-enumeration`, `js-endpoint-mining` |
@@ -193,7 +189,7 @@ When a hop fails, do not improvise. Diagnose the gap, then route it to the ownin
 | the kill path should be a node in the graph | `obsidian-memory` |
 
 
-**Naming note.** Every skill named here ships in the AIYZEN repo. Some harnesses additionally carry local-only skills (`web2-vuln-classes`, `llm-redteam`, `mcp-server-audit`, `mobile-pentest`, `cloud-pentest`, `jsmax`, `client-reverse`). If the harness has one, prefer it; the rows above list the portable fallback so a handoff never dangles.
+**Naming note.** Every skill named here ships in this repo, including `web2-vuln-classes`, `llm-redteam`, `mcp-server-audit`, `mobile-pentest`, `cloud-pentest`, `jsmax` and `client-reverse`. Three of them are pointers (`jsmax`, `llm-redteam`, `mcp-server-audit`) to the native owner; the router names the owner, not the pointer.
 
 **Planner output:** `state/total_kill/kill-queue.json` (primary, next_edge, next_skill, next_test, success, gate, loop).
 
@@ -276,7 +272,6 @@ If the answer is no, the kill is `gated` on C4 and the report says so. Do not dr
 ## DEPTH CONTRACT
 
 | Stage | Work | Exit condition |
-|---|---|---|
 | K1 map | list candidate kills from the vault, state, findings and gaps | candidate table with asset class |
 | K2 select | score and pick the primary kill | one primary, others parked with a reason |
 | K3 graph | draw entry → primitive → capability → asset with edges | each edge has a capture or is dashed |
@@ -307,7 +302,6 @@ If the answer is no, the kill is `gated` on C4 and the report says so. Do not dr
 ## FAILURE MODES
 
 | Failure | Symptom | Correction |
-|---|---|---|
 | Lab illusion | works only with CDP, trusted CA, debug build, root | run C4; find the production-equivalent path or gate it |
 | Primitive worship | report stops at "file write" or "SSRF confirmed" | run the completion ladder to an asset |
 | Breadth churn | many leads, no asset | revert to one primary kill |

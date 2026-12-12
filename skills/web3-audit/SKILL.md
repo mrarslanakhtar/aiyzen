@@ -680,7 +680,6 @@ Severity claims must use Immunefi's severity matrix exactly; don't invent severi
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | artifacts | contract source, ABI, deployed address, verified bytecode | what is live |
 | engine state | chain, RPC, token params, holder distribution | the economic model |
 | vault | prior contract findings, `Chains/` | what was proven |

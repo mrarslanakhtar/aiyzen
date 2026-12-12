@@ -511,7 +511,6 @@ This skill covers ONLY the redaction / sanitization / hygiene layer that sits be
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | findings | the validated set and their evidence | what is reportable |
 | engine state | `state/reports/`, triage verdicts | what is ready |
 | vault | `Reports/`, `Evidence/`, `Root Causes/` | the narrative and the leaf links |
@@ -527,7 +526,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
 
 | If you need | Load |
-|---|---|
 | the mechanism is not yet proven | `escalation-on-landing`, `escalation-attempts` |
 | the impact needs a second finding | `chain-hunt` |
 | the evidence package is thin | `evidence-pack`, `evidence-hygiene` |

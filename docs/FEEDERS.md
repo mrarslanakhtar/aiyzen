@@ -28,6 +28,14 @@ Where they disagree, the database wins, then the state files, then the vault.
 | Vault graph | `vault-graph.json`, `vault-gaps.tsv` | which claims exist, and which are unproven |
 | Program rules | `https://www.hackerone.com/...`, `wrike.com/security/report` or the program page | severity model and exclusions |
 | Prior filings | `findings/filed-findings.md`, `10_reports/` | do not re-file a closed item |
+| Ranked set | `state/values.jsonl` | the ready set and the value bar |
+| Kill path | `state/total_kill/kill-queue.json`, `kills.jsonl` | the chosen path and its criteria |
+| Proof status | `state/verification/<id>.json`, `audit/verification_gate_*.tsv` | what passed the gate |
+| Attempt record | `state/completion/<attempt>.md` | expected vs observed vs delta |
+| Variants | `state/variants.jsonl` | sibling tests and their result |
+| Hostile run | `audit/sandbox-run-<id>.json`, `dist/<id>/SHA256SUMS.txt` | the isolated reproduction |
+| Lead file | `notes/<REF>-<slug>.md` | the durable per-finding file |
+| Stale leads | `audit/stale_leads.tsv` | open leads tried only once, with the next angle |
 
 ## Collecting tools
 

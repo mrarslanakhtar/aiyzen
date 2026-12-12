@@ -155,7 +155,6 @@ sort -u "$O/state/known.txt" -o "$O/state/known.txt"
 
 ## DECISION GATES (routing, never stopping)
 | Gate | Signal | Action |
-|---|---|---|
 | A | <20 hosts on a company with certificate history | a source failed silently; fix source parity before brute |
 | B | puredns output ≈ input | wildcard DNS; capture the A record, filter, re-run |
 | C | host in `edge.txt` with no target SAN | CDN noise; exclude from path testing, keep for takeover/DNS checks |
@@ -214,7 +213,6 @@ $O/state/expansion.jsonl  per-pass growth
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | scope | `state/scope.json`, `scope.md`, program rules | what may be touched |
 | vault | `Overview.md`, `Sessions/`, `Evidence/` | what was already mapped |
 | corpus | subs, DNS, CT, ASN, JS-derived hosts | the raw surface |

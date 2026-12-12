@@ -76,7 +76,6 @@ $O/cache-deception/anon.b
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `recon/`, host matrix, `state/scope.json` | hosts, ports, protocols in scope |
 | vault | `Overview.md`, `Chains/`, prior protocol findings | what was concluded |
 | headers and config | CDN, cache, CORS, HSTS, certificate chain | the front-end behaviour |

@@ -174,7 +174,6 @@ $O/findings/              one file per proven finding: request, response, impact
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `state/`, `audit/`, `findings/`, coverage ledger | what was actually tested |
 | vault | `vault-graph.json`, `vault-gaps.tsv`, `Sessions/` | which claims exist and how they connect |
 | database | findings, assets, intents, activity | the authoritative set |

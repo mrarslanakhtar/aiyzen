@@ -144,7 +144,6 @@ Assign the band in the brief. A ref outside the worker's band is a collision, no
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `state/`, `audit/`, `findings/` | the machine truth |
 | vault | `Work Hub.md`, `Targets/`, `Sessions/` | the readable mirror |
 | findings | the nodes to write with provenance | what to record |
@@ -160,7 +159,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, chain, prove or report.
 
 | If you need | Load |
-|---|---|
 | the class playbook for a finding | ``escalation-on-landing`` (the escalation that fills it) |
 | the finding needs to get stronger | `escalation-on-landing` |
 | the payload will not land | `exploit-completion` |

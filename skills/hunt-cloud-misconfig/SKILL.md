@@ -268,7 +268,6 @@ No CVE assigned specifically to AWS RUM as of 2026-05. The attack class is docum
 A bucket name is not guessed, it is harvested. Before testing storage, collect the names from the corpus and record the source of each one.
 
 | Feeder | What to take | Why |
-|---|---|---|
 | JS bundles (`urls/js.txt`, `mine/`) | `s3.amazonaws.com`, `storage.googleapis.com`, `blob.core.windows.net`, `bucketName` strings, upload config | the frontend names the bucket it uploads to |
 | HTML, robots, sitemap, docs | direct object URLs and CDN paths | served assets point at the origin |
 | DNS and CNAME (`recon/`, `subs`) | `bucket.s3…`, `storage.googleapis.com`, `blob.core…`, `cloudfront.net` | a CNAME is a bucket with a hostname |
@@ -314,7 +313,6 @@ Writes `state/cloud/candidates.json` and `candidates.md`: provider, name, URLs, 
 **It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
 
 | If you need | Load |
-|---|---|
 | the finding is confirmed and needs to get stronger | `escalation-on-landing` |
 | the payload will not land | `exploit-completion` |
 | the same shape should be checked elsewhere | `hunt-variant` |

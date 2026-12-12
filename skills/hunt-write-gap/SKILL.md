@@ -214,17 +214,15 @@ curl --max-time 30 --connect-timeout 10 -sk -X PATCH "${TARGET}/subscribers?user
 
 ## INPUTS — collect before you test
 
-This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
-
 | Source | Take | Why |
 |---|---|---|
-| engine state | `mine/urls.txt`, `state/params.txt`, `state/loop.jsonl` | the object surface and what was already replayed |
-| vault | `Overview.md`, `Identities/`, prior IDOR findings | roles, tenants, earlier object tests |
-| two live identities | one per role and per tenant where possible | an IDOR needs two principals |
-| object inventory | IDs captured from list endpoints, exports and emails | what to replay |
-| API shape | OpenAPI, JS route tables, error bodies | batch and alternate selectors |
+| root listing | PostgREST/Supabase table list and supported operators as anon key and as user JWT | the writable shape |
+| synthetic row | one owned row with a unique marker, plus readback and restore command | a write probe must be restorable |
+| auth states | the same PATCH under anon key, user JWT and no auth, with `Prefer: return=representation` | the gap |
+| scope | `state/scope.json` | which project is in scope |
 
-If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+Shared map: `docs/FEEDERS.md`. A class-specific row beats a generic one: if it is empty, that is the finding.
+
 
 ## ROUTING AND BOUNDARY
 
@@ -242,7 +240,8 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 | the campaign needs one path to an asset | `total-kill` |
 | too many weak leads to rank | `impact-first` |
 | something untested is suspected | `what-did-imiss` |
-
+| the backend is Supabase/PostgREST | `hunt-supabase` |
+| the write crosses to another user's object | `hunt-idor` |
 ## AGGRESSION HOOK
 
 A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A session anomaly is a waypoint to a second principal's session. Do not close an authorization finding at the first object that returns 403; enumerate the method set and the sibling set first.

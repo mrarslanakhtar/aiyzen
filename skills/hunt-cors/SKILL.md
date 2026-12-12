@@ -367,7 +367,6 @@ Every automated hit is a lead, not a finding. Reproduce 5a/5b in a browser.
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `state/identities.tsv`, `state/scope.json`, login and session captures | who exists and which stage each identity reached |
 | vault | `Targets/<t>/Identities/`, `Sessions/`, `Root Causes/` | accounts already created and flows already seen |
 | IdP and app config | discovery doc, `.well-known`, SAML metadata, OAuth client list | the trust relationships to abuse |

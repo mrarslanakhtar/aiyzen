@@ -124,7 +124,6 @@ printf '%s\turls=%s\tjs=%s\thosts=%s\n' "$(date -Is)" "$(wc -l < "$O/urls/clean.
 
 ## DECISION GATES (routing, never stopping)
 | Gate | Signal | Action |
-|---|---|---|
 | A | 200 page source has `.js` but crawl sees none | render mode missing; re-crawl with `-jc`, check inline scripts |
 | B | every fuzz hit is 200 with identical length | soft-404; add `-C 404 --filter-lines` and re-fuzz |
 | C | katana returns API paths but no links | JSON-only app; switch to API wordlists and JS mining |
@@ -179,7 +178,6 @@ $O/state/growth.tsv   per-pass growth
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | scope | `state/scope.json`, `scope.md`, program rules | what may be touched |
 | vault | `Overview.md`, `Sessions/`, `Evidence/` | what was already mapped |
 | corpus | subs, DNS, CT, ASN, JS-derived hosts | the raw surface |

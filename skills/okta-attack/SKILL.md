@@ -336,7 +336,6 @@ Okta FastPass is push-based + device-bound. Bypasses:
 ## Common Okta tenant configuration patterns
 
 | Indicator | Configuration |
-|---|---|
 | `<tenant>.okta.com/api/v1/iam/orgs` returns 401 (not 404) | API IAM endpoints enabled — admin attack surface |
 | `customize/sign-in` page reachable anon | Tenant brand customization is public — useful intel |
 | Multiple `*.okta.com` SAN certs | Multi-tenant org (less common) |
@@ -487,7 +486,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
 
 | If you need | Load |
-|---|---|
 | the finding is confirmed and needs to get stronger | `escalation-on-landing` |
 | the payload will not land | `exploit-completion` |
 | the same shape should be checked elsewhere | `hunt-variant` |

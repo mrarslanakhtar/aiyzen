@@ -434,7 +434,6 @@ These numbers are typical for a 1-week external red-team engagement on a mid-siz
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | findings | the validated set and their evidence | what is reportable |
 | engine state | `state/reports/`, triage verdicts | what is ready |
 | vault | `Reports/`, `Evidence/`, `Root Causes/` | the narrative and the leaf links |
@@ -450,7 +449,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
 
 | If you need | Load |
-|---|---|
 | the proof is incomplete | `verification-gate` |
 | duplicate or scope doubt | `triage-validation`, `triage-audit` |
 | before delivery | `hostile-gate-runner`, `hostile-gate-judge` |

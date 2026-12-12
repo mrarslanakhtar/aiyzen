@@ -520,17 +520,15 @@ app.post('/api/admin/delete', deleteUser);         // no server-side check
 
 ## INPUTS — collect before you test
 
-This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
-
 | Source | Take | Why |
 |---|---|---|
-| engine state | `state/identities.tsv`, `state/scope.json`, login and session captures | who exists and which stage each identity reached |
-| vault | `Targets/<t>/Identities/`, `Sessions/`, `Root Causes/` | accounts already created and flows already seen |
-| IdP and app config | discovery doc, `.well-known`, SAML metadata, OAuth client list | the trust relationships to abuse |
-| token samples | one live token per role, decoded | claims, lifetime, binding |
-| prior findings | `findings/`, filed exclusions | do not re-file a closed auth item |
+| host banners | `state/headers.tsv`: Server, X-Powered-By, X-AspNet-Version, X-SharePointHealthScore, SPRequestGuid, X-Jenkins | map each host to a legacy-protocol row |
+| anonymous probes | `/xmlrpc.php` system.listMethods body, `/_vti_bin/Authentication.asmx?WSDL`, `/EWS/Exchange.asmx`, `/actuator/mappings`, `trace.axd` | the legacy endpoints where this class lands |
+| throttle baseline | 10-request same-user burst per endpoint: timing, 429, lockout | the unthrottled proof |
+| federation config | SAML metadata, OAuth client list, `state/scope.json` | the trust boundary |
 
-If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+Shared map: `docs/FEEDERS.md`. A class-specific row beats a generic one: if it is empty, that is the finding.
+
 
 ## ROUTING AND BOUNDARY
 
@@ -539,7 +537,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
 
 | If you need | Load |
-|---|---|
 | the finding is confirmed and needs to get stronger | `escalation-on-landing` |
 | the payload will not land | `exploit-completion` |
 | the same shape should be checked elsewhere | `hunt-variant` |
@@ -548,7 +545,8 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 | the campaign needs one path to an asset | `total-kill` |
 | too many weak leads to rank | `impact-first` |
 | something untested is suspected | `what-did-imiss` |
-
+| the endpoint is unthrottled and a credential is worth guessing | `hunt-brute-force` |
+| the legacy endpoint is XML-RPC on WordPress | `hunt-wordpress` |
 ## AGGRESSION HOOK
 
 A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A session anomaly is a waypoint to a second principal's session. Do not close an authorization finding at the first object that returns 403; enumerate the method set and the sibling set first.

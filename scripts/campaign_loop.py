@@ -347,6 +347,22 @@ def run_vault_graph(vault):
             "path": os.path.join(vault, "vault-gaps.tsv")}
 
 
+
+def run_lead_audit(d):
+    """No lead dies from one attempt. Flag any open lead with a single try."""
+    script = os.path.join(os.path.dirname(__file__), "lead_audit.py")
+    if not os.path.isfile(script):
+        return None
+    try:
+        r = subprocess.run([sys.executable, script, "--dir", d],
+                           capture_output=True, text=True, timeout=120)
+    except Exception as e:
+        return {"stale": -1, "summary": f"lead audit failed: {e}"}
+    m = re.search(r"stale leads: (\d+)", r.stdout)
+    return {"stale": int(m.group(1)) if m else -1,
+            "path": os.path.join(d, "audit", "stale_leads.tsv")}
+
+
 def cmd_round(args):
     d = tdir(args.base, args.target)
     state = load_state(d)
@@ -356,12 +372,19 @@ def cmd_round(args):
     state["history"].append({"ts": now(), "phase": "audit", "status": "incomplete" if rc else "covered", "note": out.strip().splitlines()[0] if out.strip() else ""})
     # graph drift check: nodes are claims, edges are proofs. A graph gap after a
     # round means the vault and the work have diverged; route it, do not ignore it.
+    la = run_lead_audit(d)
+    state["lead_audit"] = {"ts": now(), **(la or {})}
     vault = find_vault(d, args.target, getattr(args, "vault", None))
     vg = run_vault_graph(vault)
     state["vault_check"] = {"ts": now(), "vault": vault, **(vg or {})}
     state["updated"] = now()
     save_state(d, state)
     print(out.strip())
+    if la:
+        if la["stale"] == 0:
+            print("stale leads: none (every open lead has more than one attempt)")
+        else:
+            print(f"stale leads: {la['stale']} -> relaunch with a different premise (see {la.get('path')})")
     if vg:
         if vg["gaps"] == 0:
             print(f"vault graph: ok ({vg['summary']})")

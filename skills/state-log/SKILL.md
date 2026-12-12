@@ -103,7 +103,6 @@ A row for one identity is one test. The audit counts the missing identities as g
 
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
-|---|---|---|
 | A | A test happened but no row | append it immediately |
 | B | Identity missing | replay in the next identity before closing the endpoint |
 | C | Evidence path empty on a finding | create the file or demote the finding |
@@ -134,7 +133,6 @@ state/challenges.jsonl  counter-hypothesis and disconfirming test rows
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `state/`, `audit/`, `findings/`, coverage ledger | what was actually tested |
 | vault | `vault-graph.json`, `vault-gaps.tsv`, `Sessions/` | which claims exist and how they connect |
 | database | findings, assets, intents, activity | the authoritative set |

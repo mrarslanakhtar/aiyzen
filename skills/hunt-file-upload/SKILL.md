@@ -232,7 +232,6 @@ curl -s -X POST "https://$TARGET/api/import" \
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `state/params.txt`, `urls/`, `mine/` | the injectable parameter surface |
 | vault | `Overview.md`, prior injection findings, `Chains/` | what was tried and what fired |
 | JS and source | handlers, route tables, bundles with source maps | where the value is consumed |
@@ -248,7 +247,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
 
 | If you need | Load |
-|---|---|
 | the finding is confirmed and needs to get stronger | `escalation-on-landing` |
 | the payload will not land | `exploit-completion` |
 | the same shape should be checked elsewhere | `hunt-variant` |

@@ -59,7 +59,6 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 For each headline claim, run the action and keep the artifact. The word in the report must point to the artifact.
 
 | Claim | Action to run | Artifact |
-|---|---|---|
 | Data read | open the view and read the rows | screenshot or saved text |
 | Download | fetch the attachment | file on disk with size |
 | Bypass | request the protected route without the control | response body |
@@ -73,7 +72,6 @@ If the artifact is missing, the claim is inferred, not demonstrated.
 A claim can reproduce to the byte and still be wrong because the interpretation is wrong. Before the gate passes, answer these against the source, not from memory:
 
 | Check | Question | Fails when |
-|---|---|---|
 | Field definition | Does the spec define the field the way the claim assumes? | `original_amount` called "the requested amount" when the spec says amount including fees or initial before conversion |
 | Input validity | Is the input in the format the spec requires? | 25.005 EUR called a rounding bug when amounts carry the currency-exponent decimals (EUR 2) |
 | Object class | Is the object a real, freshly created object, not a seeded demo or preview fixture? | An "immortal" page that `preview_tokens` dispenses with `is_demo: true` |
@@ -98,7 +96,6 @@ element	severity	description	owner_skill	next_action
 ## GATES
 
 | Gate | Signal | Action |
-|---|---|---|
 | A | a claim is inferred or hypothetical | send to the owner skill to observe it |
 | B | impact is stated but not shown | send to `escalation-attempts` |
 | C | evidence is stale | re-run and refresh |
@@ -117,7 +114,6 @@ audit/verification_gate_result.md
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | claim | finding, request, response, control | what must be proven |
 | engine state | `state/verification/`, retest log | what was run |
 | vault | `Evidence/`, `Reports/` | the proof on record |

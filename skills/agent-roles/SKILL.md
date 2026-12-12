@@ -59,7 +59,6 @@ Before an intrusive or irreversible action, record the approval so it is auditab
 ## GATES
 
 | Gate | Signal | Action |
-|---|---|---|
 | A | worker grading its own finding | route to the critic |
 | B | worker result has no captured evidence | mark inferred, reject |
 | C | an intrusive action with no approval row | stop, get approval |
@@ -88,7 +87,6 @@ findings/                  worker facts with evidence
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | scope | `state/scope.json`, program rules | the boundary |
 | engine state | `state/loop.jsonl`, `state/rank.tsv`, budget | where the campaign is |
 | vault | `Overview.md`, latest `Sessions/` | the state a human can read |

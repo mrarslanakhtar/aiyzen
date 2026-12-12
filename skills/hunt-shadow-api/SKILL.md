@@ -243,7 +243,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
 
 | If you need | Load |
-|---|---|
 | mapping is done and the class needs testing | the matching `hunt-*` from the `total-kill` router |
 | a primitive appeared while mapping | `escalation-on-landing` |
 | need one path from surface to an asset | `total-kill` |

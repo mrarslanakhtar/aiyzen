@@ -211,17 +211,15 @@ A passwordless-signup / magic-login / OTP-login endpoint that sets or resets a p
 
 ## INPUTS — collect before you test
 
-This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
-
 | Source | Take | Why |
 |---|---|---|
-| engine state | `state/identities.tsv`, `state/scope.json`, login and session captures | who exists and which stage each identity reached |
-| vault | `Targets/<t>/Identities/`, `Sessions/`, `Root Causes/` | accounts already created and flows already seen |
-| IdP and app config | discovery doc, `.well-known`, SAML metadata, OAuth client list | the trust relationships to abuse |
-| token samples | one live token per role, decoded | claims, lifetime, binding |
-| prior findings | `findings/`, filed exclusions | do not re-file a closed auth item |
+| victim mailbox | controlled catch-all inbox plus the raw reset MIME: Return-Path, Received, full link | paths 1 and 2 need the delivered mail |
+| identity record | per identity: identifier type, verified vs pending, invite outstanding, MFA on/off, recovery questions | `state/identities.tsv` has no such columns |
+| login oracle | bcrypt cost and response length per candidate, `candidates.txt` | path 7 timing and length oracle |
+| token sample | one live token per role, decoded | claim and binding for the session paths |
 
-If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+Shared map: `docs/FEEDERS.md`. A class-specific row beats a generic one: if it is empty, that is the finding.
+
 
 ## ROUTING AND BOUNDARY
 
@@ -240,7 +238,7 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 | too many weak leads to rank | `impact-first` |
 | something untested is suspected | `what-did-imiss` |
 | the auth bypass is the entry to a full account takeover | `hunt-auth-bypass` |
-
+| the reset or invite flow leaks a token by mail | `hunt-forgot-password` |
 ## AGGRESSION HOOK
 
 A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A session anomaly is a waypoint to a second principal's session. Do not close an authorization finding at the first object that returns 403; enumerate the method set and the sibling set first.

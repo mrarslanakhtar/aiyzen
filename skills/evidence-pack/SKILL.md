@@ -97,7 +97,6 @@ sha256sum -c SHA256SUMS.txt
 
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
-|---|---|---|
 | A | Response without request | recapture both together |
 | B | Single identity | capture the second identity or tenant |
 | C | No negative control | add the control observation |
@@ -130,7 +129,6 @@ dist/<id>/SHA256SUMS.txt
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | findings | the validated set and their evidence | what is reportable |
 | engine state | `state/reports/`, triage verdicts | what is ready |
 | vault | `Reports/`, `Evidence/`, `Root Causes/` | the narrative and the leaf links |

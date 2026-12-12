@@ -287,8 +287,6 @@ curl -H "Metadata: true" \
 
 ## Azure privesc patterns
 
-| You have | Escalate via |
-|---|---|
 | `Microsoft.Authorization/roleAssignments/write` on tenant | Self-assign Owner |
 | `Microsoft.Authorization/roleDefinitions/write` | Modify role def to add powers |
 | `Microsoft.Compute/virtualMachines/runCommand/action` | Run command on VM (with VM's MI) |
@@ -330,8 +328,6 @@ gcloud container clusters list 2>&1 | head
 
 ## GCP privesc patterns
 
-| You have | Escalate via |
-|---|---|
 | `iam.serviceAccounts.getAccessToken` on higher-priv SA | Get token for that SA |
 | `iam.serviceAccounts.implicitDelegation` | Chain through delegate SAs |
 | `iam.serviceAccounts.signBlob` / `signJwt` on higher SA | Forge JWT for that SA |
@@ -381,8 +377,6 @@ kubectl --token=$TOKEN --server=https://k8s.target.com:6443 --insecure-skip-tls-
 
 ### K8s privesc patterns
 
-| You have | Escalate via |
-|---|---|
 | `pods/exec` on high-priv pod | exec into pod with admin SA token |
 | `pods/create` + `serviceaccounts/use` | Create pod mounting admin SA token |
 | `secrets/get` | Read any service-account token in cluster |
@@ -441,7 +435,6 @@ kubectl --token=$TOKEN --server=https://k8s.target.com:6443 --insecure-skip-tls-
 ## Severity scoring guidance
 
 | Finding | Severity |
-|---|---|
 | AWS access key with `*:*` in policy → confirmed admin | Critical |
 | GCP SA JSON with `roles/owner` on production project | Critical |
 | Azure MI on internet-exposed VM with Owner role | Critical |
@@ -539,7 +532,6 @@ Blackbox (the normal case) — fire a permission probe across high-value service
 ### Severity rubric
 
 | Finding | Severity | Justification |
-|---|---|---|
 | Unauth role with `*:*` or `AdministratorAccess` | **Critical** (9.8+) | Full AWS account takeover |
 | Unauth role with `s3:Get*` / `s3:List*` on production customer buckets, or `dynamodb:Scan` on user tables | **Critical** (9.1-9.8) | Mass PII / data breach |
 | Unauth role with `appsync:GraphQL` on production API, or `lambda:InvokeFunction` on internal lambdas | **Critical** (9.0) | Authenticated backend access |
@@ -595,7 +587,6 @@ Cross-reference: `hunt-cloud-misconfig` → `CloudWatch RUM weaponization` cover
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `state/params.txt`, `urls/`, `mine/` | the injectable parameter surface |
 | vault | `Overview.md`, prior injection findings, `Chains/` | what was tried and what fired |
 | JS and source | handlers, route tables, bundles with source maps | where the value is consumed |
@@ -611,7 +602,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
 
 | If you need | Load |
-|---|---|
 | the finding is confirmed and needs to get stronger | `escalation-on-landing` |
 | the payload will not land | `exploit-completion` |
 | the same shape should be checked elsewhere | `hunt-variant` |

@@ -79,7 +79,6 @@ Hand the confirmed edge to `chain-hunt` and record the transition.
 ## GATES
 
 | Gate | Signal | Action |
-|---|---|---|
 | A | a weak finding has zero lens rows | force the three lenses now |
 | B | a lens has no concrete test | write the test before moving on |
 | C | a lens landed | capture evidence and re-score with `finding_value.py` |
@@ -103,7 +102,6 @@ state/values.jsonl        re-scored by finding_value.py after each landing
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | finding | request, response, control, evidence path | what actually fired |
 | engine state | `ESCALATION_LEDGER.md`, `state/thinking.jsonl` | which premises were already mutated |
 | vault | `Root Causes/`, `Chains/`, prior escalations | the class and its siblings |

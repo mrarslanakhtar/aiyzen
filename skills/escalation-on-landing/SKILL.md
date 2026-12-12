@@ -36,6 +36,7 @@ A Medium is a waypoint. A Low is not a reason to stop. A write primitive is a qu
 8. **A 400 on one encoding is not a filter proof.** A first negative internal target does not make an SSRF blind.
 9. **Chain before you close.** One finding is the input to the next.
 10. **Close only at bounded exhaustion, never at the first success.**
+11. **One attempt is not a test.** An intent that fires once and returns is churn: the lead stays open until P1 is proven, two different-premise negatives are recorded, or a hard gate is named. `lead_audit.py` finds these; relaunch them before starting anything new.
 11. **Never inflate.** An inferred arrow, a co-location, or an unrun rung never raises severity.
 
 ## THE FOUR QUESTIONS
@@ -413,7 +414,6 @@ Never leave a Medium unexamined because the first model declined or the first an
 Assign only what the evidence supports, and let the ladder decide the ceiling.
 
 | Level | Evidence bar | Typical shape |
-|---|---|---|
 | Critical | cross-tenant or cross-identity access, unauthenticated RCE, auth bypass with a session, fund loss | proven with request, response, control |
 | High | privilege escalation inside a tenant, admin action from a member, mass PII, SSRF with internal reach | proven with request, response, control |
 | Medium | single-object cross-user read, stored XSS in a trusted origin, replay without a second principal | proven, impact argued |
@@ -444,11 +444,11 @@ Conclusive: escalated to the maximum reachable impact with request, response, co
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | finding | request, response, control, evidence path | what actually fired |
 | engine state | `ESCALATION_LEDGER.md`, `state/thinking.jsonl` | which premises were already mutated |
 | vault | `Root Causes/`, `Chains/`, prior escalations | the class and its siblings |
-| class matrix | `escalation-on-landing` | the ladder for this class |
+| class matrix | the section below in this file | the ladder for this class |
+| scope | `state/scope.json`, program exclusions | do not escalate a class the program excludes |
 | hard gates | what is missing: second tenant, victim capture, owned domain | the exact unlock |
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.

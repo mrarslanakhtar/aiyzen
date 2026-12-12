@@ -84,7 +84,6 @@ audit/ready_set.md
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `state/`, `audit/`, `findings/`, coverage ledger | what was actually tested |
 | vault | `vault-graph.json`, `vault-gaps.tsv`, `Sessions/` | which claims exist and how they connect |
 | database | findings, assets, intents, activity | the authoritative set |
@@ -92,6 +91,14 @@ This class is not testable from a payload list alone. Gather the material first;
 | scope | program rules | what counts as a gap |
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
+## INPUTS
+
+| ranked set | `state/values.jsonl` | the top rows are the ready set |
+| prior filings | `findings/filed-findings.md` | duplicate and first-reporter risk |
+| verification | `state/verification/<id>.json`, `audit/verification_gate_*.tsv` | proof status per finding |
+| report state | `state/reports/`, `audit/ready_set.md` | what is already written |
+| scope | `state/scope.json` | excluded classes and assets |
 
 ## ROUTING AND BOUNDARY
 

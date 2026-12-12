@@ -389,7 +389,6 @@ curl -s "https://hackerone.com/graphql" \
 ## Technology Fingerprinting
 
 | Signal | Technology |
-|---|---|
 | Cookie: `XSRF-TOKEN` + `*_session` | Laravel |
 | Cookie: `PHPSESSID` | PHP |
 | Header: `X-Powered-By: Express` | Node.js/Express |
@@ -631,8 +630,6 @@ grep -rn "TODO\|FIXME\|not signed\|not verified\|for now" --include="*.rs" | gre
 
 Use these when chaining open redirect into OAuth code theft:
 
-| Bypass | Payload | Notes |
-|--------|---------|-------|
 | Double URL encoding | `%252F%252F` | Decodes to `//` after double decode |
 | Backslash | `https://target.com\@evil.com` | Some parsers normalize `\` to `/` |
 | Missing protocol | `//evil.com` | Protocol-relative |
@@ -664,7 +661,6 @@ Use these when chaining open redirect into OAuth code theft:
 
 ### Magic Bytes Reference
 | Type | Hex |
-|------|-----|
 | JPEG | `FF D8 FF` |
 | PNG | `89 50 4E 47 0D 0A 1A 0A` |
 | GIF | `47 49 46 38` |
@@ -1556,7 +1552,6 @@ This requires [prerequisites] and leaves [detection/reversibility].
 When payout is being downgraded, use these counters:
 
 | Program Says | You Counter With |
-|---|---|
 | "Requires authentication" | "Attacker needs only a free account (no special role)" |
 | "Limited impact" | "Affects [N] users / [PII type] / [$ amount]" |
 | "Already known" | "Show me the report number -- I searched and found none" |
@@ -1639,7 +1634,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
 
 | If you need | Load |
-|---|---|
 | mapping is done and the class needs testing | the matching `hunt-*` from the `total-kill` router |
 | a primitive appeared while mapping | `escalation-on-landing` |
 | need one path from surface to an asset | `total-kill` |

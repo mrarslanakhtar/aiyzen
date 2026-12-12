@@ -116,7 +116,6 @@ grep -E '/[0-9]{2,}/|/[0-9a-f-]{30,}' "$O/urls/clean.txt" 2>/dev/null | wc -l >>
 
 ## DECISION GATES (routing, never stopping)
 | Gate | Signal | Action |
-|---|---|---|
 | A | reduction <5% on first run | corpus already canonical; continue the full role split and param typing |
 | B | reduction >90% | single-template crawl; return to `url-js-harvest` with `-jc` and alternate ports |
 | C | params = 3 on every URL | single-endpoint app; parameter mining is low yield, pivot to auth/logic |
@@ -175,7 +174,6 @@ $O/state/coverage.tsv        per-round accounting
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | scope | `state/scope.json`, `scope.md`, program rules | what may be touched |
 | vault | `Overview.md`, `Sessions/`, `Evidence/` | what was already mapped |
 | corpus | subs, DNS, CT, ASN, JS-derived hosts | the raw surface |

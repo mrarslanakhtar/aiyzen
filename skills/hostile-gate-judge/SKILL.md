@@ -178,7 +178,6 @@ Models tend to agree with the operator. The gate must not.
 ## SEVERITY
 
 | Level | Meaning | Examples |
-|---|---|---|
 | P0 | Cannot reproduce | missing prerequisite, step fails, target unreachable, package will not run |
 | P1 | Claim unsupported | impact not shown, severity above evidence, wrong identity, no negative control |
 | P2 | Report is not self-contained | external path, undeclared tool, ambiguous step, missing artifact, weak evidence |
@@ -244,7 +243,6 @@ evidence -> verification-gate -> triage-validation -> triage-audit -> report-dir
 ```
 
 | Stage | Owner | Produces |
-|---|---|---|
 | proof | `verification-gate` | a claim that survives falsification |
 | validity | `triage-validation` | in scope, not a duplicate, worth a report |
 | readiness | `triage-audit` | the ranked ready set |
@@ -265,7 +263,6 @@ Planner linkage: every skill here writes its artifact under `state/` and names `
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | report | the draft and its exact reproduction steps | what is being tested |
 | bundle | evidence package, hashes, captures | what exists to check |
 | engine state | gate runs, prior verdicts | what was already run |
@@ -273,6 +270,15 @@ This class is not testable from a payload list alone. Gather the material first;
 | gates | operator input needed to run the repro | the unlock |
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
+## INPUTS
+
+Only the bundle is admissible. Reading the campaign history is a defect, not context.
+
+| sandbox bundle | `audit/sandbox-run-<finding-id>.json` and `.md` | the only permitted reality |
+| package | `dist/<finding-id>/` and `SHA256SUMS.txt` inside the bundle | what was reproduced |
+| scope copy | `state/scope.json` as carried inside the bundle | in/out of scope at run time |
+| preview fixtures | `preview_tokens`, `is_demo` markers | what the triager would see |
 
 ## ROUTING AND BOUNDARY
 
@@ -311,4 +317,4 @@ gate passes.
 
 ## BOUNDARY
 
-The judgment persona only. It consumes the bundle produced by `hostile-gate-runner` and returns the two verdicts; it does not build or run anything.
+The judgment persona only. It consumes the bundle produced by `sandbox-triager-mock-run`, handed over by `hostile-gate-runner`, and returns the two verdicts. It does not build, run or read history.

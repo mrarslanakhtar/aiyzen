@@ -199,7 +199,6 @@ window.__sign({id: 999, ts: Date.now()})// → get a valid sig for ANY payload y
 For every input to the signer, classify it. This is the **whole game** — it tells you what you can mutate and whether you even need the secret.
 
 | Input | Type | Attacker-mutable? | Implication |
-|---|---|---|---|
 | `timestamp` / `ts` | per-request | yes (you set it) | fine — regenerate per replay; check the validity window |
 | `nonce` / `requestId` | per-request random | yes | fine — generate fresh; check if server enforces uniqueness (replay protection) |
 | `deviceId` / `uuid` | per-session | yes (one value, reusable) | grab once, pin it — usually constant for your session |
@@ -306,7 +305,6 @@ Same spine, harder shell. These ship an SDK that emits an opaque sensor blob (`X
 ## WHAT'S SUBMITTABLE vs N/A
 
 | Finding | Verdict |
-|---|---|
 | "I reversed your client signing algorithm" | **N/A** — not a vuln by itself |
 | Signed request replays unchanged forever (no timestamp/nonce freshness) | **Low/Medium** — replay-attack window; report it |
 | Sign omits endpoint/payload → forge requests without the secret (CoinMate pattern) | **Medium/High** — request forgery |
@@ -321,7 +319,6 @@ Same spine, harder shell. These ship an SDK that emits an opaque sensor blob (`X
 ## TOOL MAP (standard tools — no special MCP needed)
 
 | Need | Tool |
-|---|---|
 | capture the real request | Burp Suite proxy, or mitmproxy, or DevTools Network → Copy as cURL |
 | break on the signed request | Chrome DevTools → Sources → XHR/fetch Breakpoints |
 | read minified code | DevTools `{}` pretty-print + `Ctrl+Shift+F` global search |
@@ -352,7 +349,6 @@ See `references/browser-js-signing.md` for the full browser-JS staging detail, t
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | engine state | `recon/`, host matrix, `state/scope.json` | hosts, ports, protocols in scope |
 | vault | `Overview.md`, `Chains/`, prior protocol findings | what was concluded |
 | headers and config | CDN, cache, CORS, HSTS, certificate chain | the front-end behaviour |
@@ -368,7 +364,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, chain, prove or report.
 
 | If you need | Load |
-|---|---|
 | the class playbook for a finding | ``hunt-api-misconfig`` (the API tests the recovered signer unlocks) |
 | the finding needs to get stronger | `escalation-on-landing` |
 | the payload will not land | `exploit-completion` |

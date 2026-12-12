@@ -100,7 +100,6 @@ not run, unless the operator explicitly allows mutation. Never touch production 
 ## GATES
 
 | Gate | Signal | Action |
-|---|---|---|
 | A | No author path is reachable in the sandbox | continue |
 | B | Package has no checksums or a file is missing | record P1 integrity defect, continue |
 | C | A command references an undeclared variable or file | record P1 self-containment defect |
@@ -152,7 +151,6 @@ evidence -> verification-gate -> triage-validation -> triage-audit -> report-dir
 ```
 
 | Stage | Owner | Produces |
-|---|---|---|
 | proof | `verification-gate` | a claim that survives falsification |
 | validity | `triage-validation` | in scope, not a duplicate, worth a report |
 | readiness | `triage-audit` | the ranked ready set |
@@ -173,7 +171,6 @@ Planner linkage: every skill here writes its artifact under `state/` and names `
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | report | the draft and its exact reproduction steps | what is being tested |
 | bundle | evidence package, hashes, captures | what exists to check |
 | engine state | gate runs, prior verdicts | what was already run |

@@ -447,7 +447,6 @@ Reference: polyfill.io was compromised in 2024 to serve malicious payloads. Pres
 ## Tooling
 
 | Tool | Purpose |
-|---|---|
 | **`trufflehog`** | Filesystem/git/docker secret scan |
 | **`gitleaks`** | Git history secret scan |
 | **`dependency-confusion`** (Confused) | npm scope/PyPI checks |
@@ -464,7 +463,6 @@ Reference: polyfill.io was compromised in 2024 to serve malicious payloads. Pres
 ## Severity scoring guidance
 
 | Finding | Severity |
-|---|---|
 | Internal package name + no scope-mapping + unclaimed on public npm + actively in builds | **Critical** — Dep-confusion RCE |
 | Internal package name + scope-mapping in `.npmrc` but `_authToken` leaked | **Critical** — direct registry push |
 | Pull_request_target workflow + secrets exposed + PR-controlled code execution | **Critical** — Org-wide token theft |
@@ -678,7 +676,6 @@ Twelve well-documented public cases, mapped to the recon surface above. Each ent
 ### Coverage map: cases → recon skill steps
 
 | Step in skill | Anchoring case(s) |
-|---|---|
 | Step 1 — GitHub org discovery | Birsan 2021, XZ 2024 |
 | Step 2 — Public repo artefact mining | Codecov 2021, XZ 2024, PHP 2021 |
 | Step 3 — Internal package-name discovery | Birsan 2021 |
@@ -738,7 +735,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
 
 | If you need | Load |
-|---|---|
 | mapping is done and the class needs testing | the matching `hunt-*` from the `total-kill` router |
 | a primitive appeared while mapping | `escalation-on-landing` |
 | need one path from surface to an asset | `total-kill` |

@@ -31,8 +31,8 @@ The backbone, gate and structure rules in this skill are a FLOOR. They guarantee
 
 The base is never trimmed by report-director. Derivation is a separate, downstream step:
 
-- `bugcrowd_report_template` reads the base and derives the Bugcrowd submission: the DESCRIPTION body trimmed to the 24,100 to 24,500 character cap, plus VRT category and P1 to P5 fields.
-- `hackerone_report_template` reads the base and derives the HackerOne submission: title, structured sections, CWE and CVSS.
+- `bugcrowd-report` reads the base and derives the Bugcrowd submission: the DESCRIPTION body trimmed to the 24,100 to 24,500 character cap, plus VRT category and P1 to P5 fields.
+- `hackerone-report` reads the base and derives the HackerOne submission: title, structured sections, CWE and CVSS.
 - A derived submission may drop detail the platform does not need. It may never contradict, soften or inflate the base. If a derivation needs a fact the base lacks, fix the base first, then re-derive.
 
 report-director owns the base and its evidence. The platform templates own the shape of each submission.
@@ -81,7 +81,6 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 The director writes the platform-agnostic base first. Platform-specific shape is a later, optional derivation. Pick a target only to know what fields and caps the derived file will need; it never constrains the base.
 
 | Target | Derivation owner | What it produces |
-|---|---|---|
 | HackerOne | `hackerone_report_template` (`hackerone-report`) | Submission title, structured sections, CWE/CVSS, HackerOne fields, derived from the base |
 | Bugcrowd | `bugcrowd_report_template` (`bugcrowd-report`) | DESCRIPTION body trimmed to the 24,100 to 24,500 cap, VRT category, P1 to P5, Bugcrowd fields |
 | Both platforms | Both, in sequence | One base, two derivations, identical root cause and evidence |
@@ -94,7 +93,6 @@ Load the platform template only when deriving that platform's submission. Do not
 Summary and Impact are the backbone of the base report. They are not one fixed paragraph count. Every base report keeps the order **C-level paragraph, technical paragraph, remainder** and states its verdict and numbers up front. Choose one Summary pattern and one Impact pattern, name the choice in `audit/report_gate.tsv`, and keep the invariants below. This is the minimum shape a report must clear. It does not limit how much more the director adds around it: depth, evidence, appendix tables, diagrams, chain analysis, remediation detail and new sections are all encouraged.
 
 | Finding | Summary | Impact |
-|---|---|---|
 | IDOR, data exposure, missing auth | Evidence-led or Standard | Quantified table or Consequence stack |
 | Auth bypass, SSO, identity | Standard | Consequence stack |
 | Chain or multi-step abuse | Path-led | Chain delta |
@@ -221,7 +219,6 @@ The report is not delivered before the hostile gate passes.
 
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
-|---|---|---|
 | A | Summary is one paragraph | rewrite in the C-level, technical, remainder order |
 | B | Impact has no actor or number | return to evidence and quantify |
 | B2 | Confirmed chain is not reflected in Impact | add the compound path section |
@@ -282,7 +279,6 @@ evidence -> verification-gate -> triage-validation -> triage-audit -> report-dir
 ```
 
 | Stage | Owner | Produces |
-|---|---|---|
 | proof | `verification-gate` | a claim that survives falsification |
 | validity | `triage-validation` | in scope, not a duplicate, worth a report |
 | readiness | `triage-audit` | the ranked ready set |
@@ -303,12 +299,11 @@ Planner linkage: every skill here writes its artifact under `state/` and names `
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | findings | the validated set and their evidence | what is reportable |
 | engine state | `state/reports/`, triage verdicts | what is ready |
 | vault | `Reports/`, `Evidence/`, `Root Causes/` | the narrative and the leaf links |
 | platform rules | scope, severity model, caps, exclusions | the format |
-| gate output | `hostile-gate-runner` verdict | whether it may be delivered |
+| gate | the hostile verdict is produced **after** this stage, not read here | delivery is gated downstream |
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
 

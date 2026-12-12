@@ -259,7 +259,7 @@ A chain with a confirmed prefix and an inferred final step is scored on the conf
 ## ENGINE INTEGRATION
 
 - `campaign-autopilot` runs the `chain` phase after `validate` and before `audit`.
-- `round-audit` reads `state/chains.jsonl` and emits `chain_orphan` for confirmed findings that enable nothing, and `chain_unverified` for candidate chains without a proven transition.
+- `what-did-imiss` (per-round via `round_audit.py`) reads `state/chains.jsonl` and emits `chain_orphan` for confirmed findings that enable nothing, and `chain_unverified` for candidate chains without a proven transition.
 - `expansion-loop` includes chain potential in surface scoring.
 - `what-did-imiss` lists chain gaps in the final audit.
 - `report-director` adds a compound impact section for confirmed chains and a separate inferred note for the rest.
@@ -296,7 +296,6 @@ $O/audit/followups.jsonl    chain gaps from round-audit
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | findings | two or more confirmed results with captures | the links |
 | engine state | `state/chains.jsonl`, transition attempts | what was already joined |
 | vault | `Chains/`, `Root Causes/` | the graph |
@@ -312,7 +311,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate a single finding (that is `escalation-on-landing`), run one attempt (`escalation-attempts`), or decide whether a chain is worth the hours (`total-kill`).
 
 | If the gap is | Load |
-|---|---|
 | one finding, no composition yet | `escalation-on-landing` |
 | a chain link exists but the transition will not fire | `exploit-completion` |
 | a hole in the chain nobody has tested | `what-did-imiss`, `hunt-variant` |

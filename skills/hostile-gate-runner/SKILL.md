@@ -56,7 +56,6 @@ control, total data, or total money gets an unconditional yes, with the path sho
 
 | Gate | Signal | Action |
 | 0 | Scope or excluded class not checked | FAIL, quote the scope and the exclusion line before any other gate |
-|---|---|---|
 | A | Report cannot be read without the chat | FAIL, self-containment defect |
 | B | No sandbox run was performed | FAIL, run `sandbox-triager-mock-run` first |
 | C | Package has no checksums or a file is missing | FAIL, `evidence-pack` |
@@ -115,7 +114,6 @@ evidence -> verification-gate -> triage-validation -> triage-audit -> report-dir
 ```
 
 | Stage | Owner | Produces |
-|---|---|---|
 | proof | `verification-gate` | a claim that survives falsification |
 | validity | `triage-validation` | in scope, not a duplicate, worth a report |
 | readiness | `triage-audit` | the ranked ready set |
@@ -136,9 +134,10 @@ Planner linkage: every skill here writes its artifact under `state/` and names `
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | report | the draft and its exact reproduction steps | what is being tested |
-| bundle | evidence package, hashes, captures | what exists to check |
+| bundle | `dist/<finding-id>/` + `SHA256SUMS.txt` | the package to reproduce from |
+| sandbox run | `audit/sandbox-run-<finding-id>.json` | the execution this gate sequences |
+| gate record | `audit/hostile.json`, `audit/report_gate.tsv` | the verdict trail |
 | engine state | gate runs, prior verdicts | what was already run |
 | vault | `Reports/`, `Evidence/` | the leaf links |
 | gates | operator input needed to run the repro | the unlock |
@@ -152,7 +151,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
 
 | If you need | Load |
-|---|---|
 | a finding is undervalued | `escalation-on-landing`, `escalation-thinking` |
 | coverage gap suspected | `what-did-imiss`, `expansion-loop` |
 | ready to write | `report-director` |
@@ -185,4 +183,4 @@ the gate passes.
 
 ## BOUNDARY
 
-Runs the gate: builds the sandbox, executes the reproduction, produces the evidence bundle. The judgment persona that answers the hard questions is `hostile-gate-judge`.
+Sequences the gate: hands the report to `sandbox-triager-mock-run`, which builds the sandbox and runs the reproduction, then hands its bundle to `hostile-gate-judge`.

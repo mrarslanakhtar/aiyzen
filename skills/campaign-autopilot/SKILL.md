@@ -105,7 +105,8 @@ A round is one `hunt` pass over the current worklist, followed by `validate`, `c
 6. Every chain writes a row in `state/chains.jsonl` with `chain_log.py`.
 7. Close the round by running `what-did-imiss` in per-round mode (`scripts/round_audit.py`), not with a summary sentence.
 8. Run `total-kill`: the planner derives the top three open leads from the vault and state, the mapped skills execute them, results go to `state/kill_shots.jsonl`, then re-plan. Do not wait for a hand-written prompt.
-9. Run the graph drift check: `python3 scripts/vault_graph.py --vault <vault> --check` (the round command does it automatically and prints the gap count). `gaps=0` means the vault and the work agree. Any gap is a work item for `obsidian-memory` and its `owner` column says where it goes; hand the file to `what-did-imiss` at the next audit.
+9. Run the lead audit: `python3 scripts/lead_audit.py --dir <dir>` (the round command does it automatically). Any open lead with a single attempt appears in `audit/stale_leads.tsv` with a next angle. Relaunch each one as a new intent on that angle, and launch at least two genuinely new aggressive intents per round. A round that adds no new intent is stalled, not finished.
+10. Run the graph drift check: `python3 scripts/vault_graph.py --vault <vault> --check` (the round command does it automatically and prints the gap count). `gaps=0` means the vault and the work agree. Any gap is a work item for `obsidian-memory` and its `owner` column says where it goes; hand the file to `what-did-imiss` at the next audit.
 
 ## CHECKPOINTS
 Stop and report to the operator when any of these is true:
@@ -157,7 +158,6 @@ If `state/campaign.json` is missing but `state/loop.jsonl` exists, rebuild the c
 
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
-|---|---|---|
 | A | No scope contract | run `scope-policy` before anything else |
 | B | Phase artifact missing | repeat the phase; do not advance |
 | C | Round ends without an audit | run `what-did-imiss` per-round mode before the next round |
@@ -196,7 +196,6 @@ findings/                 evidence per finding
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | scope | `state/scope.json`, program rules | the boundary |
 | engine state | `state/loop.jsonl`, `state/rank.tsv`, budget | where the campaign is |
 | vault | `Overview.md`, latest `Sessions/` | the state a human can read |
@@ -212,7 +211,6 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 **It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.
 
 | If you need | Load |
-|---|---|
 | a finding is undervalued | `escalation-on-landing`, `escalation-thinking` |
 | coverage gap suspected | `what-did-imiss`, `expansion-loop` |
 | ready to write | `report-director` |

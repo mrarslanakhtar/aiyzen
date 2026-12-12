@@ -111,7 +111,6 @@ An unanswered question becomes a written assumption in `state/scope.json` under 
 
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
-|---|---|---|
 | A | No in-scope asset parsed | stop and re-read the source; never guess |
 | B | Wildcard and apex both needed | use `**.domain` or list both explicitly |
 | C | Excluded path or method | filter before the request, not after the finding |
@@ -140,7 +139,6 @@ urls/out_of_scope.txt     dropped URLs with the rule that dropped them
 This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
 
 | Source | Take | Why |
-|---|---|---|
 | scope | `state/scope.json`, `scope.md`, program rules | what may be touched |
 | vault | `Overview.md`, `Sessions/`, `Evidence/` | what was already mapped |
 | corpus | subs, DNS, CT, ASN, JS-derived hosts | the raw surface |
