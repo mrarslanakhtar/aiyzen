@@ -319,7 +319,7 @@ def find_vault(d, target, override=None):
     base = os.path.basename(os.path.normpath(d))
     for cand in (os.path.join(d, base + "_obsidian_vault"),
                  os.path.join(d, "vault"),
-                 os.path.join(d, target + "-vault"),
+                 os.path.join(d, target + "-vault"),  # legacy name, read-only fallback
                  os.path.join(d, target + " vault")):
         if os.path.isdir(cand):
             return cand

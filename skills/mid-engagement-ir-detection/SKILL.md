@@ -419,11 +419,12 @@ This class is not testable from a payload list alone. Gather the material first;
 
 | Source | Take | Why |
 |---|---|---|
-| engine state | `state/`, `audit/`, `findings/`, coverage ledger | what was actually tested |
-| vault | `vault-graph.json`, `vault-gaps.tsv`, `Sessions/` | which claims exist and how they connect |
-| database | findings, assets, intents, activity | the authoritative set |
-| prior audits | `MISSED.md`, followups | what was already found missing |
-| scope | program rules | what counts as a gap |
+| baseline | the pre-change request, status, body length and timing for each proven finding | a change is a diff, not a feeling |
+| replay | the same request re-sent, with status, body and timing recorded side by side | the signal |
+| clock | UTC timestamps for every baseline and replay | attributes the change to a window |
+| coverage ledger | which cells were tested and when | orders the change against our own work |
+| access logs | WAF blocks, 403/429 bursts, login-lockout counts | separates a client patch from attacker activity |
+| identity state | our own accounts before and after: locked, disabled, session killed | a lockout is not an anti-automation myth |
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
 

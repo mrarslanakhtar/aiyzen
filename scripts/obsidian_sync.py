@@ -183,8 +183,9 @@ def write_overview(vault, target, state, d, hosts, findings, identities, reports
                 break
         if report:
             break
-    if not report and os.path.exists(os.path.join(d, "REPORT.md")):
-        report = os.path.join(d, "REPORT.md")
+    # legacy fallback: old bundles used REPORT.md; new bundles use <slug>_p<sev>.md
+    if not report and os.path.exists(os.path.join(d, "REPORT.md")):  # legacy
+        report = os.path.join(d, "REPORT.md")  # legacy
     if report:
         lines.append(f"- Report source: `{report}`")
     lines += [f"- Machine state: `{d}`", "", "## Latest audit", ""]

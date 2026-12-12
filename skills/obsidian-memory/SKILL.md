@@ -178,7 +178,7 @@ python3 ~/.aiyzen/scripts/obsidian_sync.py --target rapyd --base /home/arslan
 python3 ~/.aiyzen/scripts/obsidian_sync.py \
   --target gartenhaus-2026-001 \
   --base ~/zenguard_identity/work/outputs \
-  --vault ~/zenguard_identity/work/outputs/gartenhaus-2026-001/vault
+  --vault ~/zenguard_identity/work/outputs/gartenhaus-2026-001/gartenhaus-2026-001_obsidian_vault
 ```
 
 With an Obsidian MCP server the same files are available through read, write, search, append and link tools. Direct file writes work without the MCP and survive every session.
@@ -228,7 +228,7 @@ If the Obsidian MCP exposes no tools, or the vault is in the wrong place, fix it
 | Vault under Windows Documents | old default `~/Documents/Obsidian/Main` | use `<project_dir>/<directory_name>_obsidian_vault` |
 | New engagement missing | vault not in the MCP command | rerun the installer, or add `--vault id=path` |
 | Edits not persisting | vault on `/mnt/c` or read only | move the vault into WSL |
-| More than ten vaults | MCP limit | keep ten or fewer, merge older ones into the shared vault |
+| More than ten vaults | MCP limit | keep ten or fewer; archive a closed project's vault, never merge projects into one |
 
 Always verify with `obsidian-mcp doctor --vault id=path`. The vault lives in WSL inside the engagement, and the installer writes the correct MCP command plus `.obsidian`.
 
