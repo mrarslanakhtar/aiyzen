@@ -980,6 +980,18 @@ Same rule applies to blind boolean oracles where the diff is response-length or 
 4. **Minimum proof.** One record plus a count, never a bulk extract, never another tenant's data beyond what proves the class.
 5. **No impact, no finding.** If it cannot chain to an asset and cannot demonstrate a consequence, it is a note, and notes do not go in the report.
 
+## INPUTS — collect before you test
+
+| Source | Take | Why |
+|---|---|---|
+| class and parameter | the exact endpoint, parameter and reflection point | which payload set to open |
+| engine state | `state/params.txt`, `urls/` | where the payload goes |
+| prior results | `state/loop.jsonl`, dead ends | what already failed and why |
+| filters | WAF behaviour, blocked payload log | the encoding ladder |
+| capture | proxy, CA, scope filter | how to record the proof |
+
+Shared map: `docs/FEEDERS.md`. An empty row is itself the finding: record it and route it.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Security payloads, bypass tables, wordlists, gf pattern names, always-rejected bug list, and conditionally-valid-with-chain table.
