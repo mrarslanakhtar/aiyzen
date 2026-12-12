@@ -194,6 +194,20 @@ audit/hostile-<finding-id>.md      human verdict, battery answers, defects
 audit/hostile-<finding-id>.json    machine verdict, battery, defect list
 ```
 
+The JSON is the machine contract `report-lifecycle` reads. Required keys:
+
+```json
+{
+  "finding": "<finding-id>",
+  "accept_valid": true,
+  "reproduce": "yes",
+  "total_kill": false,
+  "defects": []
+}
+```
+
+`reproduce` is `yes`, `partial` or `no`. `accept_valid` is a boolean. A human-only verdict does not move the bundle.
+
 Report format:
 
 ```markdown

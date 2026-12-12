@@ -116,6 +116,7 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 | coverage gaps, not just disposition | `what-did-imiss` |
 | the draft must survive the adversarial gate | `hostile-gate-runner` |
 | write the base report | `report-director` |
+| the ready set passed the gate and must enter the operator queue | `report-lifecycle` |
 ## AGGRESSION HOOK
 
 An audit that finds nothing is itself a claim requiring evidence. Name what was checked, what was skipped, and why. A clean surface with no test list is a miss.

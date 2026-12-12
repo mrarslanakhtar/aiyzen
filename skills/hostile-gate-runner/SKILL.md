@@ -40,7 +40,7 @@ control, total data, or total money gets an unconditional yes, with the path sho
 7. **Summary and Impact are the backbone.** If they are weak, the report fails.
 8. **Defects are owned.** Every defect names the skill that must fix it.
 9. **No PASS on a defect you did not test.** "Looks fine" is not a result.
-10. **The operator files.** The gate only approves the draft.
+10. **The operator files.** On PASS the runner calls `report-lifecycle promote`, which moves the bundle to `ready_for_operator_review`; the gate never files and never invents a submission.
 
 ## DEPTH CONTRACT
 
@@ -49,7 +49,7 @@ control, total data, or total money gets an unconditional yes, with the path sho
 | G1 run engine | invoke `sandbox-triager-mock-run`, get the evidence bundle | bundle exists |
 | G2 judge | invoke `hostile-gate-judge` on the bundle | battery answered |
 | G3 headline | confirm H1 and H2 are answered with evidence | verdicts stated |
-| G4 route | PASS to operator, FAIL to the owning skill | every P0/P1 has an owner |
+| G4 route | PASS: `report-lifecycle promote` and hand over the ready bundle; FAIL: back to the owning skill | every P0/P1 has an owner and a ready bundle exists on PASS |
 | G5 re-gate | after fixes, rerun the engine from a fresh sandbox | PASS or repeat |
 
 ## GATES
@@ -110,7 +110,8 @@ One path from proof to delivery. Every skill in it names the next, so a finished
 evidence -> verification-gate -> triage-validation -> triage-audit -> report-director
   -> platform skill (hackerone-report | bugcrowd-report | redteam-report-template | zendesk-report)
   -> evidence-pack -> hostile-gate-runner -> sandbox-triager-mock-run -> hostile-gate-judge
-  -> READY_FOR_OPERATOR_REVIEW
+  -> report-lifecycle -> ready_for_operator_review -> operator files
+  -> submitted/open -> operator decision -> submitted/decided
 ```
 
 | Stage | Owner | Produces |
@@ -123,6 +124,7 @@ evidence -> verification-gate -> triage-validation -> triage-audit -> report-dir
 | run | `hostile-gate-runner` | the gate sequenced end to end |
 | execute | `sandbox-triager-mock-run` | a clean-room run, twice, plus the control |
 | judge | `hostile-gate-judge` | the two verdicts |
+| promote | `report-lifecycle` | moves the bundle to `ready_for_operator_review` only when every gate passed |
 | stop | operator | filing |
 
 Hub linkage: each stage writes a node, not a paragraph. The report is a **leaf** that links the findings it covers (`[[Work Hub]] -> Target -> Report`), the package is an evidence node, and the verdict is recorded against the report. `obsidian-memory` owns the nodes; a report with no finding link is a graph gap.
@@ -137,7 +139,7 @@ This class is not testable from a payload list alone. Gather the material first;
 | report | the draft and its exact reproduction steps | what is being tested |
 | bundle | `dist/<finding-id>/` + `SHA256SUMS.txt` | the package to reproduce from |
 | sandbox run | `audit/sandbox-run-<finding-id>.json` | the execution this gate sequences |
-| gate record | `audit/hostile.json`, `audit/report_gate.tsv` | the verdict trail |
+| gate record | `audit/hostile.json`, `audit/hostile-gate.tsv`, `audit/hostile-<finding>.json` | the verdict trail the lifecycle reads |
 | engine state | gate runs, prior verdicts | what was already run |
 | vault | `Reports/`, `Evidence/` | the leaf links |
 | gates | operator input needed to run the repro | the unlock |

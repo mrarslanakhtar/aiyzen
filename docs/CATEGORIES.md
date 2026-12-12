@@ -22,7 +22,7 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 | `kill` | `total-kill` | 2 | kill, total, kill, asset |
 | `chaining` | `chain-hunt` | 3 | chain, chaining, compose, combine |
 | `verification` | `verification-gate` | 2 | verification, proof, prove |
-| `reporting` | `report-director` | 7 | report, reporting, write, submission |
+| `reporting` | `report-director` | 8 | report, reporting, write, submission |
 | `hostile` | `hostile-gate-runner` | 5 | hostile, gate, triager, judge |
 | `audit` | `what-did-imiss` | 9 | audit, fact, auditor, miss, coverage |
 | `memory` | `obsidian-memory` | 2 | memory, obsidian, vault, hub, notes |
@@ -101,7 +101,7 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 
 ### Reporting (`reporting`)
 
-`bugcrowd-report`, `evidence-hygiene`, `evidence-pack`, `hackerone-report`, `redteam-report-template`, `report-director`, `zendesk-report`
+`bugcrowd-report`, `evidence-hygiene`, `evidence-pack`, `hackerone-report`, `redteam-report-template`, `report-director`, `report-lifecycle`, `zendesk-report`
 
 ### Hostile gate (`hostile`)
 

@@ -259,13 +259,16 @@ The slug rule: lowercase, hyphenated, filler words removed, first four words of 
     SHA256SUMS.txt
 ```
 
-Lifecycle wrappers are allowed and keep the same numbered folder inside them:
+The lifecycle keeps the same numbered folder and changes only its parent:
 
 ```
-10_reports/pending/03_cross-tenant-idor-invoices_p2/
-10_reports/submitted/03_cross-tenant-idor-invoices_p2/
+10_reports/ready_for_operator_review/03_cross-tenant-idor-invoices_p2/
+10_reports/submitted/open/03_cross-tenant-idor-invoices_p2/
+10_reports/submitted/decided/03_cross-tenant-idor-invoices_p2/
 10_reports/parked/03_cross-tenant-idor-invoices_p2/
 ```
+
+`report-lifecycle` owns these moves and refuses `ready` until every gate passes.
 
 Rules:
 
@@ -300,6 +303,8 @@ This class is not testable from a payload list alone. Gather the material first;
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
 
 ## ROUTING AND BOUNDARY
+
+After the hostile gate passes, the bundle is promoted and recorded by `report-lifecycle`; this skill only derives the platform file.
 
 **This skill owns:** Write, rewrite, audit and package Bugcrowd submissions to a neutral, decision-maker grade standard.
 

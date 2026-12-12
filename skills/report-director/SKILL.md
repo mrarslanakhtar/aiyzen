@@ -273,9 +273,10 @@ Rules:
 
 - Folder: `<NN>_<slug>_p<sev>`, `NN` is the report index (`01`, `02`, ...), `slug` is the title in at most four words, `sev` is `p1` to `p5`.
 - Main file: `<slug>_p<sev>.md`, the same slug and severity without `NN`.
-- Lifecycle wrappers `pending/`, `submitted/` and `parked/` keep the same numbered folder inside them.
+- After every gate passes, `report-lifecycle` moves the bundle to `10_reports/ready_for_operator_review/<bundle>/`; `submitted/open`, `submitted/decided` and `parked` keep the same numbered folder inside them.
 - Forbidden names in any bundle: `report.md`, `submission.md`, `SUBMISSION.md`, `description.md`.
 - Validate before the hostile gate: `python3 scripts/report_naming.py --check <bundle>`.
+- At closure run `python3 scripts/report_lifecycle.py promote --bundle <bundle>`; it refuses while any gate artifact is missing or failing.
 
 ## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
 
@@ -293,7 +294,8 @@ One path from proof to delivery. Every skill in it names the next, so a finished
 evidence -> verification-gate -> triage-validation -> triage-audit -> report-director
   -> platform skill (hackerone-report | bugcrowd-report | redteam-report-template | zendesk-report)
   -> evidence-pack -> hostile-gate-runner -> sandbox-triager-mock-run -> hostile-gate-judge
-  -> READY_FOR_OPERATOR_REVIEW
+  -> report-lifecycle -> ready_for_operator_review -> operator files
+  -> submitted/open -> operator decision -> submitted/decided
 ```
 
 | Stage | Owner | Produces |
@@ -306,6 +308,7 @@ evidence -> verification-gate -> triage-validation -> triage-audit -> report-dir
 | run | `hostile-gate-runner` | the gate sequenced end to end |
 | execute | `sandbox-triager-mock-run` | a clean-room run, twice, plus the control |
 | judge | `hostile-gate-judge` | the two verdicts |
+| promote | `report-lifecycle` | the bundle in `ready_for_operator_review`, then `submitted/open`, then `submitted/decided` |
 | stop | operator | filing |
 
 Hub linkage: each stage writes a node, not a paragraph. The report is a **leaf** that links the findings it covers (`[[Work Hub]] -> Target -> Report`), the package is an evidence node, and the verdict is recorded against the report. `obsidian-memory` owns the nodes; a report with no finding link is a graph gap.

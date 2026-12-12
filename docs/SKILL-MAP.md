@@ -24,6 +24,7 @@ build when two skills own the same job without a boundary that explains the spli
 | Decide it is worth it | `impact-first` | |
 | Write the report | `report-director` then `hackerone-report` or `bugcrowd-report` | |
 | Hostile gate | `hostile-gate-runner` (runs) and `hostile-gate-judge` (judges) | |
+| File and decide | `report-lifecycle` moves the bundle and records the operator's filing and verdict | |
 | Orchestrate the campaign | `campaign-autopilot` | |
 
 ## Adjacent pairs and who owns what
@@ -93,7 +94,10 @@ Rule: a node without provenance is a claim, and a claim without a node is lost w
 | package | `evidence-pack`, `evidence-hygiene` | `hostile-gate-runner` |
 | run | `hostile-gate-runner` | `sandbox-triager-mock-run` |
 | execute | `sandbox-triager-mock-run` | `hostile-gate-judge` |
-| judge | `hostile-gate-judge` | operator, or back to `report-director` |
+| judge | `hostile-gate-judge` | `report-lifecycle`, or back to `report-director` |
+| promote | `report-lifecycle` | `ready_for_operator_review` |
+| file | operator, recorded by `report-lifecycle` | `submitted/open` |
+| decide | operator, recorded by `report-lifecycle` | `submitted/decided` |
 
 Hub linkage: `report-director` and `hostile-gate-runner` write nodes through `obsidian-memory`. A report is a leaf that links its findings; a report node with no finding is a graph gap that `what-did-imiss` will report. The vault path is `[[Work Hub]] -> Target -> Report`.
 

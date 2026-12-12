@@ -254,6 +254,8 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 
 ## ROUTING AND BOUNDARY
 
+After the hostile gate passes, the bundle is promoted and recorded by `report-lifecycle`; this skill only derives the platform file.
+
 **This skill owns:** Write, rewrite, audit and package HackerOne reports to a neutral, decision-maker grade standard.
 
 **It does not:** escalate, prove, report or file. Those belong to the skills below, and a result must leave this skill by name.

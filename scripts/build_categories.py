@@ -27,7 +27,7 @@ ESCALATION = ["escalation-on-landing", "escalation-attempts", "escalation-thinki
 KILL = ["total-kill", "kill-shot"]
 CHAINING = ["chain-hunt", "hunt-variant", "exploit-completion"]
 VERIFICATION = ["verification-gate", "impact-first"]
-REPORTING = ["report-director", "hackerone-report", "bugcrowd-report",
+REPORTING = ["report-director", "report-lifecycle", "hackerone-report", "bugcrowd-report",
              "redteam-report-template", "zendesk-report", "evidence-pack", "evidence-hygiene"]
 AUDIT = ["what-did-imiss", "triage-audit", "triage-validation", "advisor-consult",
          "mid-engagement-ir-detection", "state-log", "expansion-loop", "steering-gate", "lead-watchdog"]

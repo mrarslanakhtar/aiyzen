@@ -25,10 +25,10 @@ Full map: `ROUTING.md`.
 | suspect an untested surface is hiding the answer | `what-did-imiss` |
 | the surface is mapped and the class needs tests | `test-matrix` |
 | the finding set needs disposition, not coverage | `triage-audit` |
+| a moved artifact must be proven before handoff | `verification-gate` |
 | GET is protected but PATCH/POST/DELETE are not | `hunt-write-gap` |
 | the reset or invite flow leaks a token by mail | `hunt-forgot-password` |
 | proof exists but the evidence package is thin | `evidence-hygiene`, `evidence-pack` |
 | the `state` parameter is missing or reusable | `hunt-csrf` |
 | the workspace belongs to an active campaign | `campaign-autopilot` |
 | the evidence needs a self-contained package | `evidence-pack` |
-| the body is merged into an object prototype | `hunt-prototype-pollution` |

@@ -486,7 +486,7 @@
       ],
       "entry": "report-director",
       "description": "Base report, platform fields, evidence package.",
-      "count": 7,
+      "count": 8,
       "skills": [
         "bugcrowd-report",
         "evidence-hygiene",
@@ -494,6 +494,7 @@
         "hackerone-report",
         "redteam-report-template",
         "report-director",
+        "report-lifecycle",
         "zendesk-report"
       ]
     },
