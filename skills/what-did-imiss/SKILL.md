@@ -389,6 +389,20 @@ Coverage table, tool failures, challenged claims, dedupe log.
 - Ignoring tool failures because the rest of the hunt looked productive.
 - Turning the audit into a second hunt; it recommends, it does not execute.
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| engine state | `state/`, `audit/`, `findings/`, coverage ledger | what was actually tested |
+| vault | `vault-graph.json`, `vault-gaps.tsv`, `Sessions/` | which claims exist and how they connect |
+| database | findings, assets, intents, activity | the authoritative set |
+| prior audits | `MISSED.md`, followups | what was already found missing |
+| scope | program rules | what counts as a gap |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** auditing coverage: which endpoints, parameters, cells, identities, chains and root causes the hunt skipped.

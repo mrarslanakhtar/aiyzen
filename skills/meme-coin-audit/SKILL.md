@@ -427,6 +427,20 @@ If the mint is so illiquid that even split orders sandwich — that's the signal
 4. **Minimum proof.** One record plus a count, never a bulk extract, never another tenant's data beyond what proves the class.
 5. **No impact, no finding.** If it cannot chain to an asset and cannot demonstrate a consequence, it is a note, and notes do not go in the report.
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| artifacts | contract source, ABI, deployed address, verified bytecode | what is live |
+| engine state | chain, RPC, token params, holder distribution | the economic model |
+| vault | prior contract findings, `Chains/` | what was proven |
+| docs | tokenomics, admin keys, upgrade path | the trust assumptions |
+| fork notes | local fork and test harness | where a PoC can run safely |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Meme coin and token security audit — rug pull detection (honeypot, hidden mint, fee manipulation, LP lock bypass), Solana SPL token analysis (freeze authority, mint authority, metadata mutability), Token-2022 extension r.

@@ -131,6 +131,20 @@ Hub linkage: each stage writes a node, not a paragraph. The report is a **leaf**
 
 Planner linkage: every skill here writes its artifact under `state/` and names `next_skill`, so `plan_next.py` can dispatch the next stage without reading prose.
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| report | the draft and its exact reproduction steps | what is being tested |
+| bundle | evidence package, hashes, captures | what exists to check |
+| engine state | gate runs, prior verdicts | what was already run |
+| vault | `Reports/`, `Evidence/` | the leaf links |
+| gates | operator input needed to run the repro | the unlock |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Final hostile gate before a draft is delivered, and the orchestrator of the hostile triage pair.

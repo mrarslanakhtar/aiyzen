@@ -196,6 +196,20 @@ curl --max-time 30 --connect-timeout 10 -sk "${TARGET}/telescope/requests" | hea
 ---
 <!-- upstream-body:end -->
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| scope | `state/scope.json`, `scope.md`, program rules | what may be touched |
+| vault | `Overview.md`, `Sessions/`, `Evidence/` | what was already mapped |
+| corpus | subs, DNS, CT, ASN, JS-derived hosts | the raw surface |
+| engine state | `recon/`, `mine/`, coverage ledger | what is tested and what is not |
+| prior findings | filed exclusions | do not re-map a closed host as new |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Hunt public /metrics, /health, and actuator endpoints leaking AI usage, DB pools, and operational intelligence.

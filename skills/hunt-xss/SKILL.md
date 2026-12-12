@@ -519,6 +519,20 @@ Cross-references:
 4. **Minimum proof.** One record plus a count, never a bulk extract, never another tenant's data beyond what proves the class.
 5. **No impact, no finding.** If it cannot chain to an asset and cannot demonstrate a consequence, it is a note, and notes do not go in the report.
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| JS bundles | `urls/js.txt`, `mine/`, source maps | sinks, handlers, postMessage listeners |
+| engine state | `state/params.txt`, DOM sink inventory | which parameters reach a sink |
+| vault | prior XSS/DOM findings, `Chains/` | what was proven and what it reached |
+| CSP and headers | policy, trusted types, frame options | the control to bypass |
+| privileged origins | admin and support surfaces that render the value | where stored script pays |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** the xss class, and the tests that prove it.

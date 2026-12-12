@@ -298,6 +298,20 @@ Hub linkage: each stage writes a node, not a paragraph. The report is a **leaf**
 
 Planner linkage: every skill here writes its artifact under `state/` and names `next_skill`, so `plan_next.py` can dispatch the next stage without reading prose.
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| findings | the validated set and their evidence | what is reportable |
+| engine state | `state/reports/`, triage verdicts | what is ready |
+| vault | `Reports/`, `Evidence/`, `Root Causes/` | the narrative and the leaf links |
+| platform rules | scope, severity model, caps, exclusions | the format |
+| gate output | `hostile-gate-runner` verdict | whether it may be delivered |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Author the platform-agnostic BASE report from validated findings.

@@ -429,6 +429,20 @@ These numbers are typical for a 1-week external red-team engagement on a mid-siz
 4. **Minimum proof.** One record plus a count, never a bulk extract.
 5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| findings | the validated set and their evidence | what is reportable |
+| engine state | `state/reports/`, triage verdicts | what is ready |
+| vault | `Reports/`, `Evidence/`, `Root Causes/` | the narrative and the leaf links |
+| platform rules | scope, severity model, caps, exclusions | the format |
+| gate output | `hostile-gate-runner` verdict | whether it may be delivered |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Client-facing red-team deliverable format — codifies the Subject / Observations / Description / Impact / Recommendation / PoC structure used for external red-team engagements (not bug-bounty platform reports).

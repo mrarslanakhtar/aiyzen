@@ -368,6 +368,20 @@ WAF-block, and length-jitter explanations.
 - Blind boolean oracle confirmed but no useful attribute reachable: **Medium**
 <!-- upstream-body:end -->
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| engine state | `state/params.txt`, `urls/`, `mine/` | the injectable parameter surface |
+| vault | `Overview.md`, prior injection findings, `Chains/` | what was tried and what fired |
+| JS and source | handlers, route tables, bundles with source maps | where the value is consumed |
+| error bodies | full stack traces, verbose errors, DB/ORM hints | the parser and the engine |
+| WAF notes | blocked payload log | which filter shape is already known |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Hunt LDAP Injection and XPath Injection — authentication bypass, blind char-by-char attribute exfiltration, AD user/group enumeration, XML-store XPath bypass.

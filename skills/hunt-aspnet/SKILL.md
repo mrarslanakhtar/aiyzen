@@ -346,6 +346,20 @@ Before writing the report, confirm:
 4. **Minimum proof.** One record plus a count, never a bulk extract, never another tenant's data beyond what proves the class.
 5. **No impact, no finding.** If it cannot chain to an asset and cannot demonstrate a consequence, it is a note, and notes do not go in the report.
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| fingerprint | server header, generator meta, asset paths | the version gate |
+| plugin and theme list | HTML, JS, readme, changelog | what is installed and at what version |
+| source or changelog | public repo, release notes | the vulnerable code path |
+| vault | prior platform findings, filed exclusions | what was already reported |
+| error bodies | debug page, stack trace | the actual runtime |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Hunt ASP.NET-specific surface — ViewState deserialization (signed-only vs encrypted), machineKey recovery, dual-parser MAC-bypass anti-pattern, request-validator bypass, trace.axd/elmah.axd disclosure, load-balanced View.

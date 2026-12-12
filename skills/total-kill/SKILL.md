@@ -128,6 +128,20 @@ A gate is not a stop. It is a named work item with an owner and an unlock.
 
 If the shortest edge is gated, do not silently switch to a weaker kill. Either break the gate or record it as a hard gate on the primary path.
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| findings | confirmed results with evidence | candidate paths |
+| engine state | kill queue, chains, coverage | what is open |
+| vault | `Chains/`, `Root Causes/`, `Reports/` | what is already composed |
+| asset inventory | what counts as terminal for this target | the endpoint of the path |
+| gates | what is missing to prove the last hop | the unlock |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** sequencing. Which path to pursue, whether it reaches a terminal asset, and when it counts as a kill (C1 to C7).

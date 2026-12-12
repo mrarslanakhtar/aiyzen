@@ -1618,6 +1618,20 @@ Then this skill loads automatically when you ask about bug bounty, recon, or vul
 - **`bb-methodology`** — When Phase 1 (Recon) or Phase 3 (Discovery) needs tooling routed. Workflow primitive: `bb-methodology`'s "Tool Routing by Phase" table is general; this skill resolves the abstract tool names to concrete local paths.
 <!-- upstream-body:end -->
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| scope | `state/scope.json`, `scope.md`, program rules | what may be touched |
+| vault | `Overview.md`, `Sessions/`, `Evidence/` | what was already mapped |
+| corpus | subs, DNS, CT, ASN, JS-derived hosts | the raw surface |
+| engine state | `recon/`, `mine/`, coverage ledger | what is tested and what is not |
+| prior findings | filed exclusions | do not re-map a closed host as new |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Use the full bug bounty workflow when you also need the local path of a tool, wordlist, or clone (SecLists, jhaddix, ffuf, dalfox, ghauri, trufflehog).

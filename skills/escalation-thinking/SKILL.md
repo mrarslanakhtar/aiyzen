@@ -98,6 +98,20 @@ state/thinking.jsonl      one row per (finding, lens, test): id, lens, hypothesi
 state/values.jsonl        re-scored by finding_value.py after each landing
 ```
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| finding | request, response, control, evidence path | what actually fired |
+| engine state | `ESCALATION_LEDGER.md`, `state/thinking.jsonl` | which premises were already mutated |
+| vault | `Root Causes/`, `Chains/`, prior escalations | the class and its siblings |
+| class matrix | `escalation-on-landing` | the ladder for this class |
+| hard gates | what is missing: second tenant, victim capture, owned domain | the exact unlock |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** forcing reconsideration of a weak finding through the three lenses, so it is not killed early.

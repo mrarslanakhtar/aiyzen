@@ -407,6 +407,20 @@ The following real, verified bug-bounty / coordinated-disclosure cases extend th
 4. **Minimum proof.** One record plus a count, never a bulk extract, never another tenant's data beyond what proves the class.
 5. **No impact, no finding.** If it cannot chain to an asset and cannot demonstrate a consequence, it is a note, and notes do not go in the report.
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| engine state | `recon/`, host matrix, `state/scope.json` | hosts, ports, protocols in scope |
+| vault | `Overview.md`, `Chains/`, prior protocol findings | what was concluded |
+| headers and config | CDN, cache, CORS, HSTS, certificate chain | the front-end behaviour |
+| DNS and CT | CNAME, SAN, PTR | origins and names behind the edge |
+| proxy notes | request smuggling and cache tests already run | avoid repeating a failed parser test |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** the cache poison class, and the tests that prove it.

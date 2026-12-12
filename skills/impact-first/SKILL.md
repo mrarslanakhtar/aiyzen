@@ -112,6 +112,20 @@ audit/impact_ranking.tsv
 audit/impact_decision.md
 ```
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| claim | finding, request, response, control | what must be proven |
+| engine state | `state/verification/`, retest log | what was run |
+| vault | `Evidence/`, `Reports/` | the proof on record |
+| scope | program rules, exclusions | whether it counts |
+| repro | clean run notes, environment delta | reproducibility |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** the doctrine of what is worth chasing: fund loss, PII, auth bypass, gated data, production tampering, privilege escalation.

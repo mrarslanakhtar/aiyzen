@@ -248,6 +248,20 @@ mutation UpdateProfile {
 4. **Minimum proof.** One record plus a count, never a bulk extract, never another tenant's data beyond what proves the class.
 5. **No impact, no finding.** If it cannot chain to an asset and cannot demonstrate a consequence, it is a note, and notes do not go in the report.
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| engine state | `mine/urls.txt`, `state/params.txt`, `state/loop.jsonl` | the object surface and what was already replayed |
+| vault | `Overview.md`, `Identities/`, prior IDOR findings | roles, tenants, earlier object tests |
+| two live identities | one per role and per tenant where possible | an IDOR needs two principals |
+| object inventory | IDs captured from list endpoints, exports and emails | what to replay |
+| API shape | OpenAPI, JS route tables, error bodies | batch and alternate selectors |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Hunt mass assignment via sensitive field injection and ORM framework exploitation.

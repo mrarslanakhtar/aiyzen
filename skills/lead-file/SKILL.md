@@ -139,6 +139,20 @@ Assign the band in the brief. A ref outside the worker's band is a collision, no
 - The agent drafts and records. The operator files.
 - Never set `submitted` on your own. Stop at `ready` / READY_FOR_OPERATOR_REVIEW.
 
+## INPUTS — collect before you test
+
+This class is not testable from a payload list alone. Gather the material first; a test without it is a guess. Shared map: `docs/FEEDERS.md`.
+
+| Source | Take | Why |
+|---|---|---|
+| engine state | `state/`, `audit/`, `findings/` | the machine truth |
+| vault | `Work Hub.md`, `Targets/`, `Sessions/` | the readable mirror |
+| findings | the nodes to write with provenance | what to record |
+| graph | `vault-graph.json`, `vault-gaps.tsv` | what is broken |
+| prior session | latest session note | where the last run stopped |
+
+If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** the durable per-finding file on disk.
