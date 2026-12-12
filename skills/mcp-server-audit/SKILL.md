@@ -218,3 +218,22 @@ Fix: <allowlist | arg array | approval gate | redact | pin>
 
 Kill anything you can't prove with a concrete call. "Could be abused" is not a bug — show the call that abuses it.
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** MCP server security audit.
+
+**It does not:** escalate, chain, prove or report.
+
+| If you need | Load |
+|---|---|
+| the class playbook for a finding | ``hunt-mcp-security`` (the MCP hunt) |
+| the finding needs to get stronger | `escalation-on-landing` |
+| the payload will not land | `exploit-completion` |
+| two findings should combine | `chain-hunt` |
+| it needs formal proof | `verification-gate` |
+| the campaign needs one path to an asset | `total-kill` |
+| coverage doubt | `what-did-imiss` |
+| too many weak leads to rank | `impact-first` |
+
+**Planner output:** `state/tests/mcp-server-audit/results.jsonl` with `next_skill`.
+

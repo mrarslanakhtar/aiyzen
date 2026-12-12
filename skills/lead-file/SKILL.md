@@ -138,3 +138,24 @@ Assign the band in the brief. A ref outside the worker's band is a collision, no
 
 - The agent drafts and records. The operator files.
 - Never set `submitted` on your own. Stop at `ready` / READY_FOR_OPERATOR_REVIEW.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** the durable per-finding file on disk.
+
+**It does not:** escalate, chain, prove or report.
+
+| If you need | Load |
+|---|---|
+| the class playbook for a finding | ``escalation-on-landing`` (the escalation that fills it) |
+| the finding needs to get stronger | `escalation-on-landing` |
+| the payload will not land | `exploit-completion` |
+| two findings should combine | `chain-hunt` |
+| it needs formal proof | `verification-gate` |
+| the campaign needs one path to an asset | `total-kill` |
+| coverage doubt | `what-did-imiss` |
+| the file needs an owner skill | `total-kill` |
+| too many weak leads to rank | `impact-first` |
+
+**Planner output:** `state/tests/lead-file/results.jsonl` with `next_skill`.
+

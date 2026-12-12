@@ -1896,3 +1896,22 @@ Real payload used instead of a benign callback                             = STO
 
 ```
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** the 26-class reference.
+
+**It does not:** escalate, chain, prove or report.
+
+| If you need | Load |
+|---|---|
+| the class playbook for a finding | ``total-kill`` (the kill sequencing that picks a class) |
+| the finding needs to get stronger | `escalation-on-landing` |
+| the payload will not land | `exploit-completion` |
+| two findings should combine | `chain-hunt` |
+| it needs formal proof | `verification-gate` |
+| the campaign needs one path to an asset | `total-kill` |
+| coverage doubt | `what-did-imiss` |
+| too many weak leads to rank | `impact-first` |
+
+**Planner output:** `state/tests/web2-vuln-classes/results.jsonl` with `next_skill`.
+

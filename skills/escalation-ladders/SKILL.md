@@ -41,3 +41,24 @@ none — this skill produces no artifacts
 ```
 
 All outputs are defined by `escalation-on-landing`.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** a pointer, not the playbook.
+
+**It does not:** escalate, chain, prove or report.
+
+| If you need | Load |
+|---|---|
+| the class playbook for a finding | ``escalation-on-landing`` (the per-class matrix, the loop protocol and the ledger) |
+| the finding needs to get stronger | `escalation-on-landing` |
+| the payload will not land | `exploit-completion` |
+| two findings should combine | `chain-hunt` |
+| it needs formal proof | `verification-gate` |
+| the campaign needs one path to an asset | `total-kill` |
+| coverage doubt | `what-did-imiss` |
+| the file needs an owner skill | `total-kill` |
+| too many weak leads to rank | `impact-first` |
+
+**Planner output:** `state/tests/escalation-ladders/results.jsonl` with `next_skill`.
+

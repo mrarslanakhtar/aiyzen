@@ -124,3 +124,22 @@ For every finding, follow this structure in `jsmax_results.md`:
 ## Core Mandate
 Be aggressive. Think like a hunter. Don't just find keys; show what they can unlock. Focus on P1/P0 impact.
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** high-impact JavaScript mining.
+
+**It does not:** escalate, chain, prove or report.
+
+| If you need | Load |
+|---|---|
+| the class playbook for a finding | ``js-endpoint-mining`` (the full endpoint harvest) |
+| the finding needs to get stronger | `escalation-on-landing` |
+| the payload will not land | `exploit-completion` |
+| two findings should combine | `chain-hunt` |
+| it needs formal proof | `verification-gate` |
+| the campaign needs one path to an asset | `total-kill` |
+| coverage doubt | `what-did-imiss` |
+| too many weak leads to rank | `impact-first` |
+
+**Planner output:** `state/tests/jsmax/results.jsonl` with `next_skill`.
+

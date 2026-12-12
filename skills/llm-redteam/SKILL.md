@@ -140,3 +140,22 @@ This table is the ONE authoritative ASI mapping for the whole toolkit — `skill
 - For insecure-output XSS, confirm execution at the **downstream sink** with the XSS verifier (`tools/verifiers/xss.py` / `bughunter/tools/dom_xss_harness.py`), not in the chat reply.
 - Record the exact payload + response excerpt; the report must be reproducible verbatim.
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** LLM application red-teaming.
+
+**It does not:** escalate, chain, prove or report.
+
+| If you need | Load |
+|---|---|
+| the class playbook for a finding | ``hunt-llm-ai`` (the platform-specific AI tests) |
+| the finding needs to get stronger | `escalation-on-landing` |
+| the payload will not land | `exploit-completion` |
+| two findings should combine | `chain-hunt` |
+| it needs formal proof | `verification-gate` |
+| the campaign needs one path to an asset | `total-kill` |
+| coverage doubt | `what-did-imiss` |
+| too many weak leads to rank | `impact-first` |
+
+**Planner output:** `state/tests/llm-redteam/results.jsonl` with `next_skill`.
+
