@@ -1,7 +1,7 @@
 ---
 name: report-director
 part: report
-description: "Orchestrate the final report from validated findings: choose HackerOne or Bugcrowd, enforce the C-level, technical, remainder Summary and Impact backbone, route to the platform standard, run the evidence check (duplicate and scope checks stay internal so the report has no self-killers), lint, and build a self-contained package. Use after triage-validation and before operator review."
+description: "Author the platform-agnostic BASE report from validated findings. The director writes one comprehensive, fully detailed base report per root cause with no length limit and complete freedom over structure and content: it may add any sections, depth, tables, diagrams and evidence it judges necessary. Platform submissions are derived from this base (bugcrowd_report_template derives the Bugcrowd description under the 24,500 cap; hackerone_report_template derives the HackerOne submission). The director runs the evidence check, lint, hostile gate and self-contained package, then stops at READY_FOR_OPERATOR_REVIEW; the operator files."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -10,7 +10,32 @@ platforms: [linux]
 # report-director
 
 ## MISSION
-Turn validated findings into submission-ready reports that a triager can verify in one pass and a decision maker can fund without a second meeting. The director does not invent findings; it selects the platform standard, enforces the backbone, and refuses to package a report that fails the gates.
+Turn validated findings into the strongest complete report the evidence supports, so a triager can verify it in one pass and a decision maker can fund it without a second meeting. The director does not invent findings. It authors the full base report, refuses to package one that fails the gates, and stops before filing.
+
+## AUTHORITY AND SCOPE: THE PLATFORM-AGNOSTIC BASE REPORT
+
+report-director is the master author. It produces ONE full base report per root cause. That base is the source of truth. Every platform submission is derived from it, never the other way around.
+
+**What the base report is**
+
+- Comprehensive and detailed. Include everything the finding needs to be verified and understood: root cause, exact reproduction, full request and response evidence, impact, escalation, chains, remediation, preconditions, worst case, and anything else that strengthens the case.
+- No length limit. There is no word cap, no page cap and no sentence cap on the report as a whole. Length is set by the finding, not by a template.
+- Complete freedom of structure and content. The director may add, remove, merge, reorder or invent any section, subsection, table, diagram, appendix or argument it judges necessary. It is not confined to a fixed section list. If the finding calls for an unusual section, add it. If a standard section adds nothing, say why and drop it.
+- Platform-agnostic. The base is not written for HackerOne or Bugcrowd. It carries the full truth of the finding. Platform field names, VRT categories, severity bands and length caps are applied downstream, not here.
+
+**The minimum, never the maximum**
+
+The backbone, gate and structure rules in this skill are a FLOOR. They guarantee the report is never weaker than a known-good report. They never cap how far the director extends it. Add depth, evidence, narrative, tables, diagrams and new sections freely. Just do not fall below the floor.
+
+**How platform submissions are derived**
+
+The base is never trimmed by report-director. Derivation is a separate, downstream step:
+
+- `bugcrowd_report_template` reads the base and derives the Bugcrowd submission: the DESCRIPTION body trimmed to the 24,100 to 24,500 character cap, plus VRT category and P1 to P5 fields.
+- `hackerone_report_template` reads the base and derives the HackerOne submission: title, structured sections, CWE and CVSS.
+- A derived submission may drop detail the platform does not need. It may never contradict, soften or inflate the base. If a derivation needs a fact the base lacks, fix the base first, then re-derive.
+
+report-director owns the base and its evidence. The platform templates own the shape of each submission.
 
 ## IMPACT FIRST
 
@@ -30,40 +55,43 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 1. **One report per root cause.** Two fixes means two reports with a cross-reference.
 2. **Summary and Impact are written first and revised last.** Every other section supports them.
 3. **Neutral voice.** No aggressive framing, no defensive justification, no marketing language, no emojis, no em dashes, no decorative symbols.
-4. **Platform choice is explicit.** HackerOne uses `hackerone-report`; Bugcrowd uses `bugcrowd-report`.
+4. **Base first, platform second.** Author the platform-agnostic base report. Platform submissions (`bugcrowd_report_template`, `hackerone_report_template`) are derived from the base afterward. Never let a platform cap or field list shrink the base.
 5. **Evidence before prose.** A claim without a request, response, or labeled inference does not enter the report.
 6. **No pre-submission inflation.** Severity follows demonstrated impact, not the reward band.
 7. **The package must reproduce from itself.** No author-machine paths, no missing files.
 8. **The operator files.** The director stops at ready for operator review.
 9. **No rejection excuse (self-killers).** The report carries no duplicate or scope pre-emption, no hedge, no "what is not claimed", no apology, no self-deprecation, no comparison to other findings, no dating metadata. The negative checks stay in the engine. A "not" that is not the proven impact is a self-killer.
-10. **Two reports per finding.** `<finding-id>.md` is the main report and `SUBMISSION.md` carries the platform fields plus `bugcrowd_submission_file_<finding-id>.md`. Never `REPORT.md`.
+10. **One base, bounded derivations.** `<finding-id>.md` is the full platform-agnostic base report and the source of truth. Platform files are derived from it: `SUBMISSION.md` and `bugcrowd_submission_file_<finding-id>.md` for Bugcrowd, and a HackerOne submission file when that platform is targeted. Never `REPORT.md`. Never let a derived file become the source of truth.
 11. **Amplify Impact.** The Impact section states what the attacker can do, the missing control, who reaches it, the scale, what the first success unlocks, the worst case. The space where caveats used to sit is now strength. If a line does not make the finding bigger, cut it.
 
 ## DEPTH CONTRACT
 | Phase | Work | Exit condition |
 |---|---|---|
-| 1 Route | Platform, asset, weakness class, report tier | Standard file loaded, tier chosen |
+| 1 Frame | Asset, weakness class, audience, what the base must prove | Claim and scope fixed |
 | 2 Claim | One-sentence claim, actor, precondition, worst case | One root cause |
-| 3 Backbone | Summary three parts, Impact three parts | Shape gates pass |
-| 4 Mechanics | Root cause, reproduction, severity, fix, what is not claimed | Every section present |
+| 3 Backbone | Summary and Impact floor met (C-level, technical, remainder) | Floor gates pass |
+| 4 Mechanics | Root cause, reproduction, severity, fix, plus any added depth the finding needs | Floor sections present, extensions documented |
 | 5 Falsify | Defender, cold-reader, duplicate and OOS (internal) | Surviving objections recorded |
 | 6 Package | PoC, evidence, hashes, README | Clean-sandbox run |
 | 7 Lint | `scripts/report_pack.py lint` | No errors, warnings justified |
 | 8 Hostile | `hostile-triager` with only the package | PASS or defects owned and fixed |
 
-## PLATFORM ROUTING
-| Signal | Standard |
-|---|---|
-| HackerOne submission, CWE weakness, CVSS severity | `hackerone-report` |
-| Bugcrowd submission, VRT category, P1 to P5 | `bugcrowd-report` |
-| Both platforms | Write the finding once, map fields twice, keep the root cause identical |
-| Internal or client deliverable | Use the same backbone, then adapt the header and confidentiality block |
+## PLATFORM DERIVATION (downstream of the base)
 
-Load the full standard before drafting. Do not summarize the standard back to the user; execute it.
+The director writes the platform-agnostic base first. Platform-specific shape is a later, optional derivation. Pick a target only to know what fields and caps the derived file will need; it never constrains the base.
 
-## BACKBONE ENFORCEMENT
+| Target | Derivation owner | What it produces |
+|---|---|---|
+| HackerOne | `hackerone_report_template` (`hackerone-report`) | Submission title, structured sections, CWE/CVSS, HackerOne fields, derived from the base |
+| Bugcrowd | `bugcrowd_report_template` (`bugcrowd-report`) | DESCRIPTION body trimmed to the 24,100 to 24,500 cap, VRT category, P1 to P5, Bugcrowd fields |
+| Both platforms | Both, in sequence | One base, two derivations, identical root cause and evidence |
+| Internal or client deliverable | `redteam-report-template` or the base itself | Same base, adapted header and confidentiality block |
 
-Summary and Impact are the backbone. They are not one fixed paragraph count. Every report keeps the order **C-level paragraph, technical paragraph, remainder**. Choose one Summary pattern and one Impact pattern from the platform standard, name the choice in `audit/report_gate.tsv`, and keep the invariants.
+Load the platform template only when deriving that platform's submission. Do not let its cap or field list shorten the base. Do not summarize a standard back to the user; execute it.
+
+## BACKBONE ENFORCEMENT (a floor, never a ceiling)
+
+Summary and Impact are the backbone of the base report. They are not one fixed paragraph count. Every base report keeps the order **C-level paragraph, technical paragraph, remainder** and states its verdict and numbers up front. Choose one Summary pattern and one Impact pattern, name the choice in `audit/report_gate.tsv`, and keep the invariants below. This is the minimum shape a report must clear. It does not limit how much more the director adds around it: depth, evidence, appendix tables, diagrams, chain analysis, remediation detail and new sections are all encouraged.
 
 | Finding | Summary | Impact |
 |---|---|---|
@@ -85,7 +113,7 @@ Invariants:
 - actor, amount or scope, repeatability and precondition;
 - worst case explicit;
 - navigable consequence chain;
-- no paragraph over 6 sentences;
+- no backbone paragraph over 6 sentences (body and appendix sections may run longer where the evidence and story need it);
 - neutral voice, no emojis, em dashes, en dashes, arrows, ellipses, section signs or decorative symbols;
 - no comprehensive, robust, leverage, seamless, holistic, crucial, utilize.
 
@@ -100,7 +128,7 @@ When `chain-hunt` has a confirmed chain, the Impact section gets a second layer.
 3. **Confirmed versus inferred.** Only the confirmed prefix raises the score. Inferred steps are named separately and never folded into the headline.
 4. **One chain per section.** If the report contains two independent chains, use two subsections.
 
-If the chain is not confirmed, do not add a compound impact section. Mention the inferred path in "What is not claimed".
+If the chain is not confirmed, do not add a compound impact section. State the inferred path as an explicitly labeled inference in the escalation section, clearly separated from and below the confirmed prefix.
 
 ### Write the impact like the attacker uses it
 
@@ -143,6 +171,8 @@ python3 scripts/report_pack.py pack --report <finding-id>.md --platform hackeron
 ```bash
 python3 scripts/report_pack.py lint --report <finding-id>.md --platform hackerone --package dist/finding-id
 ```
+
+The `--platform` flag only selects the lint profile and packaging fields. The base report itself stays platform-agnostic; the flag never makes the finding HackerOne-only or Bugcrowd-only.
 
 ## SCRIPT GATE
 
@@ -200,7 +230,7 @@ The report is not delivered before the hostile gate passes.
 | D2 | Impact stops at the read | add what the attacker can do, reach, scale, what it unlocks, worst case |
 | E | Reproduction references an external path | embed it in the package |
 | F | Lint errors | fix and rerun; justify warnings in the handoff |
-| G | Platform standard not loaded | load it before writing another sentence |
+| G | A platform derivation was written without its template loaded | load the template, derive from the base, never let its cap shrink the base |
 | H | Hostile gate not run | run `hostile-triager`, then hand off only on PASS |
 | I | Hostile gate returns FAIL | route defects to owners and re-gate |
 | J | Total-kill answer missing | state YES with path, or NO with the cap |
@@ -210,28 +240,35 @@ The report is not delivered before the hostile gate passes.
 | N | Report does not match the lead file | reconcile claim, evidence and verdicts before continuing |
 
 ## OUTPUT
+
+The full platform-agnostic base report is the deliverable. Platform files are derivations, produced only when a platform is targeted.
+
 ```
-<finding-id>.md
-SUBMISSION.md
-bugcrowd_submission_file_<finding-id>.md
+<finding-id>.md              # FULL platform-agnostic base report (source of truth)
 README.md
-poc_<ref>.py   # optional
-run1.log       # only with a script
-run2.log       # only with a script
+poc_<ref>.py                 # optional
+run1.log                     # only with a script
+run2.log                     # only with a script
 logs/
 evidence/
 screenshots/
 SHA256SUMS.txt
-audit/report_gate.tsv   # one row per gate: pass, fail, reason
-audit/hostile.json      # hostile-triager verdict and defects
+audit/report_gate.tsv        # one row per gate: pass, fail, reason
+audit/hostile.json           # hostile-triager verdict and defects
+
+# derived platform submissions (optional, one per targeted platform)
+SUBMISSION.md                              # platform fields for the derived submission
+bugcrowd_submission_file_<finding-id>.md   # Bugcrowd DESCRIPTION, derived and trimmed
+hackerone_submission_<finding-id>.md       # HackerOne submission, derived from the same base
 ```
 
 ## HANDOFF
-Hand the package to the operator with: title, platform, CVSS or P-level, one-line claim, evidence level, duplicate statement, lint result, hostile verdict, and the exact files in the package. The operator decides submission timing and visibility.
+Hand the package to the operator with: title, targeted platform (if any), CVSS or P-level, one-line claim, evidence level, duplicate statement, lint result, hostile verdict, and the exact files in the package. The operator decides submission timing and visibility.
 
 ## RELATED
-- `hackerone-report`
-- `bugcrowd-report`
+- `hackerone_report_template` (`hackerone-report`): derives the HackerOne submission from the base
+- `bugcrowd_report_template` (`bugcrowd-report`): derives the Bugcrowd description (24,500 cap) from the base
+- `redteam-report-template`: client-facing adaptation of the same base
 - `triage-validation`
 - `evidence-hygiene`
 - `lead-file`
