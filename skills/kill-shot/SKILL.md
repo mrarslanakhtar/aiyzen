@@ -1,102 +1,43 @@
 ---
 name: kill-shot
-description: "Derive the next total-kill lead automatically from the Obsidian vault and state, instead of waiting for a hand-written prompt. Ranks open gaps, escalations, dead ends and chainless findings by reachable impact, maps each to the owning hunt skill, runs the top shots, records the outcome and re-plans. Use after every round and whenever the campaign feels stuck."
+description: "Pointer only. Superseded by total-kill, which now owns the terminal-asset taxonomy, the seven kill criteria, the kill score, depth-first sequencing, the kill graph, gate-breaking and the hostile reproduction gate. Kept so old references resolve: load total-kill instead."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 part: notes
+superseded_by: total-kill
 ---
 
-# kill-shot: derive the next kill, do not ask for it
+# kill-shot: superseded
+
+This skill became **`total-kill`**. The old version ranked three leads and re-planned, which produced breadth rather than a proven path. The replacement defines what a kill actually is and drives one path to a terminal asset.
 
 ## MISSION
 
-Keep the campaign pointed at the strongest reachable impact without a human writing a new prompt each time. Read the vault and state, rank open leads, run the top ones with the owning skills, record what happened, and re-plan.
-
-The output is a ranked shot queue plus executed results, not a description.
-
-## IMPACT FIRST
-
-One demonstrated chain to fund loss, PII, auth bypass, gated tenant data or privilege escalation beats another clean P3. Rank by reachable impact, not by count. See `impact-first`.
+Do not use this file as the playbook. Load `total-kill` and run its depth contract K1 to K7.
 
 ## IRON RULES
 
-1. **The vault is the source.** Read the target overview, analysis, gaps, dead ends and chainless findings. No lead, no shot.
-2. **Dedupe against the shot ledger.** A shot already tried is not re-derived unless new evidence reopens it.
-3. **Top three, then re-plan.** Do not fire twenty shallow shots.
-4. **Every shot names its owning skill.** A shot without an owner is not executable.
-5. **Record the result, including failure.** `confirmed`, `falsified`, `blocked`, with evidence.
-6. **Demonstrate.** Real request and response, marker in the target origin. Done, not can.
+1. One source of truth for kill work: `total-kill`.
+2. A primitive is a hop, not a kill. Do not report an SSRF, a file write or a replay as the end state.
+3. If a prompt names `kill-shot`, load `total-kill` and continue.
 
 ## DEPTH CONTRACT
 
-### Stage 1: plan
-
-```bash
-python3 ~/.aiyzen/scripts/killshot_plan.py --target "<target>" --base "<base>" --vault "<vault>"
-```
-
-- Writes `audit/kill_shots.tsv`, appends `state/kill_shots.jsonl`, and refreshes `Targets/<target>/Kill Shots.md`.
-- Reads analysis, gaps, dead ends, chainless findings.
-
-### Stage 2: select
-
-- Take the top three by rank.
-- If a shot needs a gate (an OTP session, a mailbox, a second tenant), satisfy the gate first or move to the next shot and record why.
-
-### Stage 3: execute
-
-- Run the mapped skill (`hunt-xss`, `hunt-idor`, `hunt-session`, `hunt-api-misconfig`, `hunt-forgot-password`, `hunt-brute-force`, `hunt-tls-network`, `hunt-open-redirect`, `hunt-ssrf`, `escalation-attempts`).
-- Capture the request, response and marker.
-
-### Stage 4: score
-
-- `confirmed` -> escalate with `escalation-attempts`, chain with `chain-hunt`.
-- `falsified` or `blocked` -> record and close or defer.
-- Update the ledger row.
-
-### Stage 5: re-plan
-
-- Re-run the planner. New evidence adds new leads.
-- Stop when a total kill is proven or bounded exhaustion is reached.
-
-## SHOT LEDGER
-
-```text
-rank	lead	skill	source	status	evidence
-```
-
-Status values: `open`, `confirmed`, `falsified`, `blocked`, `chained`.
-
-## GATES
-
-| Gate | Signal | Action |
+| Stage | Work | Exit condition |
 |---|---|---|
-| A | no vault or state | run `obsidian-memory` sync first |
-| B | top shot needs a gate | satisfy the gate or take the next shot |
-| C | shot confirmed | hand to `escalation-attempts` and `chain-hunt` |
-| D | three shots all falsified | re-plan before a fourth |
-| E | chain reaches a named impact | `verification-gate` then report |
-| F | ledger has no open shot | bounded exhaustion, stop |
+| P1 | recognise this stub as superseded | acknowledged |
+| P2 | load `total-kill` | loaded |
+| P3 | run K1 to K7 with the seven criteria | ledger row |
+
+## SEVERITY
+
+Not defined here. Severity follows the asset actually reached, per `total-kill`.
 
 ## OUTPUT
 
 ```text
-audit/kill_shots.tsv
-state/kill_shots.jsonl
-Targets/<target>/Kill Shots.md
+none — this skill produces no artifacts
 ```
 
-## HANDOFF
-
-- Execution -> the mapped `hunt-*` skill.
-- Escalation -> `escalation-attempts`.
-- Chaining -> `chain-hunt`.
-- Proof -> `verification-gate`.
-- Hub refresh -> `obsidian-memory`.
-- Report -> `report-director`, `zendesk-report`.
-
-## FILING RULE (hard)
-
-- The agent drafts. The operator files.
-- Never submit, send or publish. Stop at READY_FOR_OPERATOR_REVIEW.
+All outputs are defined by `total-kill`.

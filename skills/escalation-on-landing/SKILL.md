@@ -65,7 +65,7 @@ After each negative result, mutate **exactly one** premise and re-run.
 
 Premise axes: extension, path construction, content echo, encoding, actor, entry point, protocol, host, state, timing, parameter, dependency, execution order, trust assumption.
 
-Skills re-read on every loop: `escalation-attempts`, `escalation-thinking`, `chain-hunt`, `kill-shot`, `impact-first`, `verification-gate`, `hunt-variant`, `exploit-completion`, `what-did-imiss`. For injection-adjacent work add `hunt-rce`, `hunt-sqli`, `hunt-nosqli`, `hunt-ssti`, `hunt-crlf`, `hunt-lfi`, `hunt-xxe`, `hunt-deserialization`, `hunt-file-upload`, `hunt-csv-injection`, `hunt-ldap`, `hunt-xpath`.
+Skills re-read on every loop: `escalation-attempts`, `escalation-thinking`, `chain-hunt`, `total-kill`, `impact-first`, `verification-gate`, `hunt-variant`, `exploit-completion`, `what-did-imiss`. For injection-adjacent work add `hunt-rce`, `hunt-sqli`, `hunt-nosqli`, `hunt-ssti`, `hunt-crlf`, `hunt-lfi`, `hunt-xxe`, `hunt-deserialization`, `hunt-file-upload`, `hunt-csv-injection`, `hunt-ldap`, `hunt-xpath`.
 
 ### Three conclusive end states
 

@@ -22,7 +22,7 @@ The doctrine is now enforced by number, not prose: `scripts/finding_value.py` sc
 
 The loop keeps going while progress happens and stops on a sensible ceiling, never on a single medium breakthrough:
 
-- **Done only on a kill-shot.** The campaign reaches `report` only when a demonstrated critical/high exists (`quality_gate.py` killshot). Coverage alone does not end it.
+- **Done only on a total-kill.** The campaign reaches `report` only when a demonstrated critical/high exists (`quality_gate.py` killshot). Coverage alone does not end it.
 - **Keep going while the best value rises.** Each round re-scores findings; while the best value improves, the loop continues (hunt / deepen).
 - **Bounded pivots on stall.** If the best value is flat for `stall_rounds` (default 3), the engine pivots (deepen) up to `max_interventions` (default 3) times. If still flat, it wraps up with the strongest proven finding as a floor.
 - **Budget ceilings.** Wall-clock (`max_minutes`) and agent calls (`max_calls`, default 40) are the stop of last resort. At the ceiling it does one wrap-up round: ship the best proven (the floor), then stop. That is what stops it from going bankrupt.
@@ -104,7 +104,7 @@ A round is one `hunt` pass over the current worklist, followed by `validate`, `c
 5. Every candidate finding writes one row with `state_log.py finding`.
 6. Every chain writes a row in `state/chains.jsonl` with `chain_log.py`.
 7. Close the round by running `what-did-imiss` in per-round mode (`scripts/round_audit.py`), not with a summary sentence.
-8. Run `kill-shot`: the planner derives the top three open leads from the vault and state, the mapped skills execute them, results go to `state/kill_shots.jsonl`, then re-plan. Do not wait for a hand-written prompt.
+8. Run `total-kill`: the planner derives the top three open leads from the vault and state, the mapped skills execute them, results go to `state/kill_shots.jsonl`, then re-plan. Do not wait for a hand-written prompt.
 
 ## CHECKPOINTS
 Stop and report to the operator when any of these is true:
@@ -130,7 +130,7 @@ Checkpoint output: phase, round, coverage counts, top five follow-ups, open P1 c
 | `identity_pending` | `osint-footprint` then `identity-impersonation` |
 | `evidence_gap` | reproduce or demote through `report-director` |
 | `tool_gap` | rerun with a parity check before accepting zero |
-| `no_open_lead` | run `kill-shot` planner, then the mapped skill |
+| `no_open_lead` | run `total-kill` planner, then the mapped skill |
 | `port_lead_confirmed` | `escalation-attempts`, `chain-hunt`, `verification-gate` |
 
 The controller applies the table mechanically. The model only chooses within a row.

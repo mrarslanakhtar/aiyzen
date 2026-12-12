@@ -114,7 +114,7 @@ audit/impact_decision.md
 
 ## HANDOFF
 
-- Next high-impact lead -> `kill-shot`.
+- Next high-impact lead -> `total-kill`.
 
 - Escalation -> `escalation-attempts`.
 - Chaining -> `chain-hunt`.

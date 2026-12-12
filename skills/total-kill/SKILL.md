@@ -1,0 +1,230 @@
+---
+name: total-kill
+description: "The kill engine. A total kill is a demonstrated, repeatable, end-to-end path from an unprivileged start to a terminal asset with every hop evidenced and no lab-only assumption. This skill defines the terminal-asset taxonomy, the seven kill criteria, the kill score, depth-first sequencing, the kill graph, gate-breaking, the kill ledger and the hostile reproduction gate. Use whenever the campaign needs a P1 rather than another finding, when a chain is half-assembled, or when the work is drifting into breadth. Supersedes kill-shot."
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+part: escalation
+supersedes: kill-shot
+---
+
+# total-kill: one proven path to the thing that matters
+
+## MISSION
+
+Produce a **total kill**: a demonstrated, repeatable, end-to-end path from an unprivileged starting position to a terminal asset, with every hop evidenced and no assumption that only exists in a lab.
+
+The unit of progress is not a finding. It is a completed kill or a named gate on the shortest path to one.
+
+## WHAT A TOTAL KILL IS
+
+A kill must satisfy all seven criteria. A path missing any one is a lead, not a kill.
+
+| # | Criterion | Test |
+|---|---|---|
+| C1 | **Unprivileged start** | begins from an anonymous position, or from a normal user of the victim product, not from admin, not from an insider |
+| C2 | **Every hop evidenced** | each arrow has a transition request and response, captured, in order |
+| C3 | **Terminal asset reached** | the asset is touched, not inferred: the record returned, the shell executed, the fund moved |
+| C4 | **No lab-only assumption** | no CDP, no trusted CA, no debug flag, no patched client, no root, no modified shortcut, no custom tenant policy |
+| C5 | **Repeatable** | a second run from a clean state reproduces it |
+| C6 | **Controlled** | a negative control separates the mechanism from coincidence |
+| C7 | **Impact quantified** | records, tenants, dollars, hosts, principals, with the ceiling argued |
+
+C4 is where most campaigns lose the argument. A kill that needs a lab certificate is a demonstration, not a total kill.
+
+## TERMINAL ASSETS
+
+Rank by what a program pays and what a hostile triager cannot argue down.
+
+| Asset class | Examples | Weight |
+|---|---|---|
+| Identity | persistent session or credential of a principal we do not own, cross-tenant admin | 10 |
+| Money | fund movement, balance or price manipulation, entitlement gain, billing bypass | 10 |
+| Data | bulk customer PII, cross-tenant corpus, secrets that unlock a further asset | 9 |
+| Control | code execution on a production host, admin plane, CI/CD, cloud account | 9 |
+| Integrity | persistent modification of production data or behaviour | 8 |
+| Availability | only with explicit authorisation, usually excluded | 3 |
+
+A kill that reaches a data class of weight 9 outscores a cleaner one that reaches weight 5. Weight beats elegance.
+
+## THE SEVEN CRITERIA GATE
+
+Before declaring a kill, answer all seven in the kill record. A "no" anywhere returns the kill to `open` with a named blocker. There is no "mostly done".
+
+## KILL SCORE
+
+```text
+K = (asset_weight × reach × depth × repeatability × cleanliness) / cost
+
+reach         1 object = 1 · one account = 2 · one tenant = 4 · multi-tenant = 8
+depth         hops from entry to asset; fewer is stronger
+repeatability 1 if a clean rerun reproduces, 0 otherwise
+cleanliness   1 if C4 holds with no lab dependency, 0.5 if an assumption is disclosed
+cost          operator-hours and gate inputs consumed
+```
+
+Use the score to compare two candidate kills, never to inflate a report. A kill is yes or no; the score only orders the queue.
+
+## DEPTH-FIRST RULE
+
+The old breadth pattern (rank three, re-plan) produces many shallow results. This skill is depth-first:
+
+1. One kill at a time. Finish it or falsify it.
+2. Open a second only when the first is gated on something outside our control, and record the gate.
+3. Breadth is a fallback, not a strategy.
+
+## THE KILL GRAPH
+
+```text
+START (unprivileged)
+  → PRIMITIVE        one bug, one capability
+  → CAPABILITY       read / write / impersonate / execute
+  → ASSET            the thing with value
+  → IMPACT           what the customer loses
+```
+
+For each edge: the transition request, the response, and a control. An edge with no capture is a hypothesis and must be drawn dashed.
+
+## THE COMPLETION LADDER
+
+Run this on the current hop, not on the whole campaign.
+
+```text
+L1  enumerate the edges out of the current capability
+L2  score each edge: cost, information gain, and whether it reaches an asset-class asset
+L3  take the cheapest edge with the highest information gain
+L4  execute; capture request + response; if negative, mutate ONE premise and retry (two loops)
+L5  on success, record the new capability and recurse to L1
+L6  on two negative loops, mark the edge DEAD with bounds and take the next edge
+```
+
+`escalation-on-landing` owns the mutation axes and the per-class bypass ladders. This skill owns the sequencing and the completion test.
+
+## GATE-BREAKING
+
+A gate is not a stop. It is a named work item with an owner and an unlock.
+
+| Gate class | What it looks like | How it is broken |
+|---|---|---|
+| Authentication | 401/403 on the hop | session, token, or a parallel entry point that skips it |
+| Step-up | MFA or re-auth prompt | a flow that does not require it, or a race |
+| Authorisation | 403 on an object owned by another | method, route, batch, or an alternate object selector |
+| Input filter | 400/406 on the payload | encoding ladder from the class matrix |
+| Rate limit | 429 or soft throttle | concurrency, distribution, or a different endpoint |
+| Lab dependency | needs CDP, trusted CA, debug, root | find the production-equivalent path or the kill fails C4 |
+| External input | needs a victim action, mailbox, second tenant | stage it, or record it as a hard gate with the exact input |
+
+If the shortest edge is gated, do not silently switch to a weaker kill. Either break the gate or record it as a hard gate on the primary path.
+
+## THE KILL LEDGER
+
+One file per engagement, e.g. `<task>/TOTAL_KILL_LEDGER.md`. Machine rows in `state/total_kill/kills.jsonl`.
+
+```json
+{
+  "kill_id": "K1",
+  "start": "anonymous",
+  "terminal_asset": "cross-tenant PII corpus",
+  "asset_class": "data",
+  "hops": [
+    {"n": 1, "from": "START", "to": "read-capability", "request": "...", "response": "...", "control": "..."},
+    {"n": 2, "from": "read-capability", "to": "cross-tenant-record", "request": "...", "response": "...", "control": "..."}
+  ],
+  "criteria": {"C1": true, "C2": true, "C3": true, "C4": true, "C5": false, "C6": true, "C7": "12 records, 3 tenants"},
+  "score": 9.0,
+  "status": "open",
+  "blocker": "C5 pending clean rerun"
+}
+```
+
+Status values: `open`, `confirmed`, `falsified`, `gated`, `duplicate`. Nothing else.
+
+## THE HOSTILE REPRODUCTION GATE
+
+Before a kill is called confirmed, answer this as the triager who has never seen the engagement:
+
+> Given only the write-up and a clean machine, can I reproduce every hop without a lab certificate, a debug build, a modified client, or a privileged account?
+
+If the answer is no, the kill is `gated` on C4 and the report says so. Do not dress a lab path as a production path; that is the failure that cost Advisory 002 its credibility.
+
+## DEPTH CONTRACT
+
+| Stage | Work | Exit condition |
+|---|---|---|
+| K1 map | list candidate kills from the vault, state, findings and gaps | candidate table with asset class |
+| K2 select | score and pick the primary kill | one primary, others parked with a reason |
+| K3 graph | draw entry → primitive → capability → asset with edges | each edge has a capture or is dashed |
+| K4 drive | run the completion ladder hop by hop | hops confirmed or DEAD with bounds |
+| K5 gate | break the gate or record it | gate named with the exact unlock |
+| K6 prove | seven criteria + hostile reproduction | all seven true |
+| K7 bank | write the kill record and hand to verification | ledger row `confirmed` |
+
+## IRON RULES
+
+1. **One primary kill.** Everything else is parked and named.
+2. **No inferred final hop.** The asset is touched or the kill is open.
+3. **C4 is not negotiable.** A lab dependency is a disclosed gate, never a quiet assumption.
+4. **A primitive is not a kill.** SSRF, file write, IDOR read, replay: each is a hop.
+5. **Breadth is failure in disguise.** More findings is not progress.
+6. **A gate is a work item.** "Blocked" without a named unlock is not allowed.
+7. **Two loops per edge, then DEAD with bounds.**
+8. **Quantify or downgrade.** No number, no terminal-asset claim.
+9. **The agent drafts. The operator files.** Stop at READY_FOR_OPERATOR_REVIEW.
+
+## DECISION CLOCK
+
+- **0-30 min:** candidate table, asset classes, primary chosen.
+- **30-90 min:** kill graph drawn, first hops executed.
+- **90-180 min:** drive to the asset or hit a named gate.
+- **180 min+:** either the kill is confirmed, or it is `gated` with the exact unlock, or it is `falsified` with bounds. No silent continuation.
+
+## FAILURE MODES
+
+| Failure | Symptom | Correction |
+|---|---|---|
+| Lab illusion | works only with CDP, trusted CA, debug build, root | run C4; find the production-equivalent path or gate it |
+| Primitive worship | report stops at "file write" or "SSRF confirmed" | run the completion ladder to an asset |
+| Breadth churn | many leads, no asset | revert to one primary kill |
+| Inferred hop | "then it would allow..." | capture the hop or dash the edge |
+| Single-record proof | one record proves the class but not the scale | add a count or a second tenant |
+| Uncontrolled test | no negative control | add the control before claiming |
+| Gate avoidance | "blocked" with no name | name the control class and the unlock |
+| Severity inflation | score used as a severity | score orders the queue only |
+| Duplicate kill | same root cause as a filed item | check the exclusion list first |
+
+## SEVERITY
+
+Assign from the assets actually reached, not from the shape of the chain.
+
+| Level | Kill shape |
+|---|---|
+| Critical | identity, money, or control asset reached from unprivileged start with C1-C7 all true |
+| High | tenant-scoped control or bulk intra-tenant data, or a Critical missing one non-lab criterion |
+| Medium | single-object or single-account reach, controlled, reproducible |
+| Low | a hop with no reachable asset |
+
+A kill missing C4 is reported one level down and labelled with the gate.
+
+## OUTPUT
+
+```text
+state/total_kill/kills.jsonl              machine kill records
+<TASK>/TOTAL_KILL_LEDGER.md               human ledger and status board
+<TASK>/kill-graph/<kill-id>.md            the graph with captures per edge
+<TASK>/kill-endstate/<kill-id>.md         seven criteria, hostile gate, impact
+```
+
+If the legacy planner is present (`~/.aiyzen/scripts/killshot_plan.py`), use it to seed the candidate table. It is optional; the ledger is authoritative.
+
+## HANDOFF
+
+- Per-hop escalation -> `escalation-on-landing`
+- Multi-finding composition -> `chain-hunt`
+- Proof and evidence -> `verification-gate`, `evidence-pack`
+- Duplicate and scope check -> `triage-validation`, `triage-audit`
+- Report -> `report-director`, `hackerone-report`, `bugcrowd-report`
+- Vault refresh -> `obsidian-memory`
+
+## DEFINITION OF DONE
+
+A kill is done when C1 to C7 are all true, the hostile reproduction gate passes, the ledger row says `confirmed`, and the impact is quantified. Anything less is `open`, `gated` or `falsified`, and it says which.

@@ -359,7 +359,7 @@ Coverage table, tool failures, challenged claims, dedupe log.
 
 ## HANDOFF
 
-- Next high-impact lead -> `kill-shot`.
+- Next high-impact lead -> `total-kill`.
 Each follow-up names one owner:
 
 - surface/cell gaps → `expansion-loop`

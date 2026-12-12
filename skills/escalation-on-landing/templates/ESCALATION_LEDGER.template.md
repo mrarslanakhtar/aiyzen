@@ -5,7 +5,7 @@ Permanent operator directive: escalation-on-landing. No finding closes at Medium
 ## Recursive loop protocol
 - After each negative, mutate **exactly one** premise and re-run. Never repeat an identical failed test.
 - Axes: extension, path construction, content echo, encoding, actor, entry point, protocol, host, state, timing, parameter, dependency, execution order, trust assumption.
-- Skills re-loaded every loop: escalation-ladders, escalation-attempts, escalation-thinking, chain-hunt, kill-shot, impact-first, verification-gate, hunt-variant, exploit-completion, what-did-imiss (+ class skills when injection-adjacent).
+- Skills re-loaded every loop: escalation-ladders, escalation-attempts, escalation-thinking, chain-hunt, total-kill, impact-first, verification-gate, hunt-variant, exploit-completion, what-did-imiss (+ class skills when injection-adjacent).
 - End states only: **(a)** P1/Critical PROVEN (request + response + control + impact); **(b)** CLOSED-NEGATIVE (two different-premise loops + bounds + closure condition); **(c)** HARD GATE (exact operator input named).
 - Report per finding: loop count, mutated premises in order, end state.
 

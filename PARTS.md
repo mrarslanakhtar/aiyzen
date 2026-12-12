@@ -4,7 +4,7 @@ Seven lifecycle parts. Each skill carries a `part:` field.
 
 - **01 - RECON** (17): parts/recon.md
 - **02 - TEST** (90): parts/test.md
-- **03 - ESCALATION** (6): parts/escalation.md
+- **03 - ESCALATION** (7): parts/escalation.md
 - **04 - VERIFICATION** (5): parts/verification.md
 - **05 - REPORT** (5): parts/report.md
 - **06 - TRIAGER-AUDIT** (12): parts/triager-audit.md
@@ -19,7 +19,7 @@ Seven lifecycle parts. Each skill carries a `part:` field.
 `401-403-bypass`, `apk-redteam-pipeline`, `burp-mcp`, `cloud-iam-deep`, `enterprise-vpn-attack`, `hunt-api-misconfig`, `hunt-aspnet`, `hunt-ato`, `hunt-auth-bypass`, `hunt-brute-force`, `hunt-business-logic`, `hunt-cache-deception`, `hunt-cache-poison`, `hunt-captcha-bypass`, `hunt-cicd`, `hunt-clickjacking`, `hunt-client-desync`, `hunt-cloud-misconfig`, `hunt-cors`, `hunt-crlf`, `hunt-csrf`, `hunt-css-injection`, `hunt-csv-injection`, `hunt-deserialization`, `hunt-dom`, `hunt-email-injection`, `hunt-exceptional-conditions`, `hunt-file-upload`, `hunt-fintech-graphql`, `hunt-firebase`, `hunt-forgot-password`, `hunt-graphql`, `hunt-grpc`, `hunt-host-header`, `hunt-hpp`, `hunt-html-injection`, `hunt-http-smuggling`, `hunt-idor`, `hunt-jwt-crypto`, `hunt-k8s`, `hunt-laravel`, `hunt-ldap`, `hunt-lfi`, `hunt-llm-ai`, `hunt-mass-assignment`, `hunt-mcp-security`, `hunt-mfa-bypass`, `hunt-nestjs`, `hunt-nextjs`, `hunt-nodejs`, `hunt-nosqli`, `hunt-ntlm-info`, `hunt-oauth`, `hunt-open-redirect`, `hunt-prototype-pollution`, `hunt-race-condition`, `hunt-rag-vector`, `hunt-rce`, `hunt-saml`, `hunt-schema-enumeration`, `hunt-session`, `hunt-sharepoint`, `hunt-springboot`, `hunt-sqli`, `hunt-ssrf`, `hunt-ssti`, `hunt-subdomain`, `hunt-supabase`, `hunt-tls-network`, `hunt-variant`, `hunt-webhook`, `hunt-websocket`, `hunt-wordpress`, `hunt-write-gap`, `hunt-xpath`, `hunt-xs-leak`, `hunt-xss`, `hunt-xxe`, `identity-impersonation`, `ios-redteam-pipeline`, `m365-entra-attack`, `meme-coin-audit`, `okta-attack`, `password-spray-methodology`, `security-arsenal`, `test-matrix`, `vmware-vcenter-attack`, `web3-audit`, `wp-plugin-cve-hunt`, `zendesk-hunt`
 
 ### 03 - ESCALATION
-`chain-hunt`, `escalation-attempts`, `escalation-ladders` (pointer), `escalation-on-landing` (single source), `escalation-thinking`, `phpinfo-to-rce`
+`chain-hunt`, `escalation-attempts`, `escalation-ladders` (pointer), `escalation-on-landing` (single source), `escalation-thinking`, `phpinfo-to-rce`, `total-kill`
 
 ### 04 - VERIFICATION
 `evidence-hygiene`, `evidence-pack`, `exploit-completion`, `triage-validation`, `verification-gate`
@@ -31,5 +31,5 @@ Seven lifecycle parts. Each skill carries a `part:` field.
 `advisor-consult`, `agent-roles`, `campaign-autopilot`, `expansion-loop`, `hostile-triager`, `hostile-triager-mock`, `impact-first`, `mid-engagement-ir-detection`, `sandbox-triager-mock-run`, `state-log`, `triage-audit`, `what-did-imiss`
 
 ### 07 - NOTES
-`kill-shot`, `obsidian-memory`
+`kill-shot` (pointer to `total-kill`), `obsidian-memory`
 

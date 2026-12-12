@@ -102,7 +102,7 @@ state/values.jsonl        re-scored by finding_value.py after each landing
 
 - A lift found -> `verification-gate` to prove it, then re-score with `finding_value.py`.
 - A chain edge -> `chain-hunt`.
-- Exhausted and weak -> `state_log.py close --id X --reason no_impact`, then `kill-shot` for the next lead.
+- Exhausted and weak -> `state_log.py close --id X --reason no_impact`, then `total-kill` for the next lead.
 - Reporting -> only findings at or above the bar reach `report-director`.
 
 ## FILING RULE (hard)
