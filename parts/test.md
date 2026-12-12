@@ -94,3 +94,17 @@
 | `zendesk-hunt` | Find identity-trust failures in Zendesk-backed support portals. Classifies the support-portal redirect to find |
 | `burp-mcp` | Burp Suite MCP tools: capture proxy traffic, replay/mutate in Repeater, bind evidence |
 | `hunt-variant` | Variant analysis: one bug -> hunt the same source->sink / black-box shape everywhere |
+
+## How the testing skills compose
+
+Each testing skill carries four blocks:
+
+- `EVIDENCE AND FALSE-POSITIVE DISCIPLINE` — request, response and control; labelled evidence; a 200 is not success; minimum proof; no impact, no finding.
+- `SCOPE AND RATE` — authorized scope only, no DoS, spaced requests, owned accounts, stop on repeated 5xx.
+- `ROUTING AND BOUNDARY` — what the skill owns, what it does not, and which skill to load for each kind of gap.
+- `AGGRESSION HOOK` — the class-specific waypoint that must be pushed past before anything is reported.
+- `Planner output` — the machine artifact (`state/tests/<skill>/results.jsonl`) with a `next_skill` field.
+
+The handoff is always the same shape: a confirmed result leaves the testing skill and enters `escalation-on-landing`; a campaign that needs one path to an asset goes to `total-kill`; composition goes to `chain-hunt`; proof goes to `verification-gate`.
+
+Class families and their escalation ceilings: injection (auth bypass, data, execution), access (write, cross-tenant, admin), client (session, token, privileged origin), wire (second victim, cache poison, credential capture), cloud (role, data, control), platform (demonstrated exploitability), mobile (token delivery, session swap on a non-rooted device), LLM (tool abuse, exfiltration), business (funds, entitlement).

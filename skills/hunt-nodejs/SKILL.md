@@ -279,3 +279,45 @@ curl -s "https://$TARGET/api/file?path=/proc/self/cwd"       # working directory
 - Trust proxy → rate limit bypass: Medium
 - /proc/self/environ exfil: High (if cloud keys present)
 <!-- upstream-body:end -->
+
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request and a response and a control.** Without the control that rules out the benign explanation, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS. Never let an inference inherit the label of an observation.
+3. **A 200 is not success.** Parse the body. An error body, a silent discard or an empty list is a failure, and many APIs return 200 with all three.
+4. **Minimum proof.** One record plus a count, never a bulk extract, never another tenant's data beyond what proves the class.
+5. **No impact, no finding.** If it cannot chain to an asset and cannot demonstrate a consequence, it is a note, and notes do not go in the report.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Hunt Node.js specific vulnerabilities — Prototype Pollution → RCE chains (lodash/merge/assign), Express trust proxy misconfiguration, child_process/eval injection, template engine SSTI (EJS/Pug/Handlebars), path traversa.
+
+**It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
+
+| If you need | Load |
+|---|---|
+| the finding is confirmed and needs to get stronger | `escalation-on-landing` |
+| the payload will not land | `exploit-completion` |
+| the same shape should be checked elsewhere | `hunt-variant` |
+| two findings should combine | `chain-hunt` |
+| it needs formal proof | `verification-gate` |
+| the campaign needs one path to an asset | `total-kill` |
+| too many weak leads to rank | `impact-first` |
+| something untested is suspected | `what-did-imiss` |
+
+## AGGRESSION HOOK
+
+A version number is not a finding. Push to demonstrated exploitability with a working request, or record the exact control that blocks it. Framework-specific bugs are worth the time only when the version gate and the path both hold.
+
+**Escalation handoff:** on any confirmed result, load `escalation-on-landing` and open a ledger row before anything else. If the campaign needs a single path to an asset rather than another finding, load `total-kill`.
+
+**Planner output:** `state/tests/hunt-nodejs/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
+
+## SCOPE AND RATE
+
+- Authorized engagements only, inside the program's declared scope. Gathering may be broad; testing stays inside the boundary.
+- No denial of service, no stress, no volumetric testing.
+- Space requests. Record throttling rather than fighting it.
+- Test only with accounts we own, and record which account produced each result.
+- Stop and record on repeated 5xx or service degradation.
+

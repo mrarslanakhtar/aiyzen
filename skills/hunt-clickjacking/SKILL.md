@@ -126,3 +126,29 @@ Confirm ALL of the following, or it is not exploitable:
 
 A valid clickjacking report shows: (1) the target page rendered inside an attacker-controlled iframe in a real browser, (2) a sensitive state-changing action reachable by a framed click while the victim is authenticated (cookies survive the cross-site context), and (3) a screenshot/recording of the overlay. Reporting missing headers with no working frame PoC is a documentation-quality issue, not a vulnerability.
 <!-- upstream-body:end -->
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Hunt Clickjacking — missing X-Frame-Options / CSP frame-ancestors lets an attacker embed the target page in an invisible iframe and trick victims into clicking buttons they cannot see (UI redressing).
+
+**It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
+
+| If you need | Load |
+|---|---|
+| the finding is confirmed and needs to get stronger | `escalation-on-landing` |
+| the payload will not land | `exploit-completion` |
+| the same shape should be checked elsewhere | `hunt-variant` |
+| two findings should combine | `chain-hunt` |
+| it needs formal proof | `verification-gate` |
+| the campaign needs one path to an asset | `total-kill` |
+| too many weak leads to rank | `impact-first` |
+| something untested is suspected | `what-did-imiss` |
+
+## AGGRESSION HOOK
+
+`alert(1)` is not a finding. Push to session access, token read, a privileged origin, or a stored path. A DOM sink with no impact is a note, and a note that cannot chain is not worth the report.
+
+**Escalation handoff:** on any confirmed result, load `escalation-on-landing` and open a ledger row before anything else. If the campaign needs a single path to an asset rather than another finding, load `total-kill`.
+
+**Planner output:** `state/tests/hunt-clickjacking/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
+

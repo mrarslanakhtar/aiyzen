@@ -420,3 +420,37 @@ Add `-as` (auto-scan) for broader vuln coverage but slower.
 - **`hunt-ntlm-info`** — Some VPN appliances expose anonymous NTLM on management paths. Chain primitive: VPN admin portal NTLM Type-2 capture → `hunt-ntlm-info` AV_PAIR decode → internal AD forest name → `m365-entra-attack` Entra spray on synced tenant.
 - **`mid-engagement-ir-detection`** + **`redteam-report-template`** — VPN appliance CVE exploitation is high-noise; SOC patches fast. Chain primitive: confirmed CVE → baseline capture via `mid-engagement-ir-detection` → if appliance updates mid-test, capture the patched-state as a SECOND finding → run both findings through `triage-validation` → package via `redteam-report-template` with explicit critical-infrastructure framing.
 <!-- upstream-body:end -->
+
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request and a response and a control.** Without the control that rules out the benign explanation, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS. Never let an inference inherit the label of an observation.
+3. **A 200 is not success.** Parse the body. An error body, a silent discard or an empty list is a failure, and many APIs return 200 with all three.
+4. **Minimum proof.** One record plus a count, never a bulk extract, never another tenant's data beyond what proves the class.
+5. **No impact, no finding.** If it cannot chain to an asset and cannot demonstrate a consequence, it is a note, and notes do not go in the report.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** External SSL VPN / remote-access appliance attack matrix — Cisco ASA/AnyConnect, Fortinet FortiGate/FortiOS, Citrix NetScaler/ADC, Palo Alto GlobalProtect, Pulse Secure / Ivanti Connect Secure, SonicWall, F5 Big-IP.
+
+**It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
+
+| If you need | Load |
+|---|---|
+| the finding is confirmed and needs to get stronger | `escalation-on-landing` |
+| the payload will not land | `exploit-completion` |
+| the same shape should be checked elsewhere | `hunt-variant` |
+| two findings should combine | `chain-hunt` |
+| it needs formal proof | `verification-gate` |
+| the campaign needs one path to an asset | `total-kill` |
+| too many weak leads to rank | `impact-first` |
+| something untested is suspected | `what-did-imiss` |
+
+## AGGRESSION HOOK
+
+A leaked key is a waypoint. Push to role assumption, then the data the role can read. A version is not a vulnerability. A public bucket is a report only when it holds something a customer would want back.
+
+**Escalation handoff:** on any confirmed result, load `escalation-on-landing` and open a ledger row before anything else. If the campaign needs a single path to an asset rather than another finding, load `total-kill`.
+
+**Planner output:** `state/tests/enterprise-vpn-attack/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
+

@@ -61,6 +61,31 @@ $O/xs-leak/headers-auth.txt
 $O/xs-leak/samples.tsv
 ```
 
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Hunt cross-site leaks (XS-Leaks) that infer another user's state without reading the response.
+
+**It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
+
+| If you need | Load |
+|---|---|
+| the finding is confirmed and needs to get stronger | `escalation-on-landing` |
+| the payload will not land | `exploit-completion` |
+| the same shape should be checked elsewhere | `hunt-variant` |
+| two findings should combine | `chain-hunt` |
+| it needs formal proof | `verification-gate` |
+| the campaign needs one path to an asset | `total-kill` |
+| too many weak leads to rank | `impact-first` |
+| something untested is suspected | `what-did-imiss` |
+
+## AGGRESSION HOOK
+
+`alert(1)` is not a finding. Push to session access, token read, a privileged origin, or a stored path. A DOM sink with no impact is a note, and a note that cannot chain is not worth the report.
+
+**Escalation handoff:** on any confirmed result, load `escalation-on-landing` and open a ledger row before anything else. If the campaign needs a single path to an asset rather than another finding, load `total-kill`.
+
+**Planner output:** `state/tests/hunt-xs-leak/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
+
 ## HANDOFF
 Cache -> `hunt-cache-deception`; frame policy -> `hunt-clickjacking`; report -> `report-director`.
 
@@ -68,3 +93,12 @@ Cache -> `hunt-cache-deception`; frame policy -> `hunt-clickjacking`; report -> 
 - The agent drafts. The operator files.
 - Never submit, send or share the report, an email, a message or a link.
 - Prepare the package and stop at READY_FOR_OPERATOR_REVIEW.
+
+## SCOPE AND RATE
+
+- Authorized engagements only, inside the program's declared scope. Gathering may be broad; testing stays inside the boundary.
+- No denial of service, no stress, no volumetric testing.
+- Space requests. Record throttling rather than fighting it.
+- Test only with accounts we own, and record which account produced each result.
+- Stop and record on repeated 5xx or service degradation.
+

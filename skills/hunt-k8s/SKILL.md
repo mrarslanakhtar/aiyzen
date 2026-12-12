@@ -353,3 +353,29 @@ curl -sk "$SRV/apis/admissionregistration.k8s.io/v1/validatingwebhookconfigurati
 - Dashboard token-less data access, exposed Tiller: **High**
 - Read-only kubelet 10255, anon `/version`/`/pods` info disclosure: **Medium**
 <!-- upstream-body:end -->
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** Hunt Kubernetes & Docker — API anonymous access, kubelet 10250 exec (SPDY/WebSocket, NOT plain POST) and the simpler /run primitive, etcd 2379 unauth, dashboard skip-login, RBAC misconfig, secret/SA-token abuse, docker.s.
+
+**It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
+
+| If you need | Load |
+|---|---|
+| the finding is confirmed and needs to get stronger | `escalation-on-landing` |
+| the payload will not land | `exploit-completion` |
+| the same shape should be checked elsewhere | `hunt-variant` |
+| two findings should combine | `chain-hunt` |
+| it needs formal proof | `verification-gate` |
+| the campaign needs one path to an asset | `total-kill` |
+| too many weak leads to rank | `impact-first` |
+| something untested is suspected | `what-did-imiss` |
+
+## AGGRESSION HOOK
+
+A leaked key is a waypoint. Push to role assumption, then the data the role can read. A version is not a vulnerability. A public bucket is a report only when it holds something a customer would want back.
+
+**Escalation handoff:** on any confirmed result, load `escalation-on-landing` and open a ledger row before anything else. If the campaign needs a single path to an asset rather than another finding, load `total-kill`.
+
+**Planner output:** `state/tests/hunt-k8s/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
+

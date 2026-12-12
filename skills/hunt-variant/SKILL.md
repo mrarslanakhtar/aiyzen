@@ -56,9 +56,17 @@ state/variants_tested.tsv   each sibling: pattern, place, result, evidence
 findings/                   one file per confirmed variant
 ```
 
+## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
+
+1. **A finding is a request and a response and a control.** Without the control that rules out the benign explanation, it is a hypothesis.
+2. **Label the evidence.** OBSERVED, DERIVED, INFERRED, HYPOTHESIS. Never let an inference inherit the label of an observation.
+3. **A 200 is not success.** Parse the body. An error body, a silent discard or an empty list is a failure, and many APIs return 200 with all three.
+4. **Minimum proof.** One record plus a count, never a bulk extract, never another tenant's data beyond what proves the class.
+5. **No impact, no finding.** If it cannot chain to an asset and cannot demonstrate a consequence, it is a note, and notes do not go in the report.
+
 ## ROUTING AND BOUNDARY
 
-**This skill owns:** finding and testing sibling instances of a confirmed bug shape across endpoints, parameters, methods and identities.
+**This skill owns:** Variant analysis: once one bug is confirmed, hunt the same shape everywhere before moving on.
 
 **It does not:** escalate the original (`escalation-on-landing`), compose findings (`chain-hunt`), or audit coverage (`what-did-imiss`).
 
