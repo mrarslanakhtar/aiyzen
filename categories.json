@@ -1,0 +1,601 @@
+{
+  "version": 1,
+  "generated_by": "scripts/build_categories.py",
+  "categories": [
+    {
+      "id": "recon",
+      "label": "Recon and surface",
+      "triggers": [
+        "recon",
+        "surface",
+        "discovery",
+        "assets"
+      ],
+      "entry": "asset-harvest",
+      "description": "Map the estate before testing: hosts, URLs, JS, endpoints, ownership.",
+      "count": 17,
+      "skills": [
+        "asset-harvest",
+        "bb-local-toolkit",
+        "host-coverage",
+        "hunt-metrics-exposure",
+        "hunt-shadow-api",
+        "info-disclosure",
+        "js-deobfuscation",
+        "js-endpoint-mining",
+        "osint-footprint",
+        "recon-ledger",
+        "recon-scope-triage",
+        "redteam-mindset",
+        "regression-hunting",
+        "scope-policy",
+        "supply-chain-attack-recon",
+        "url-js-harvest",
+        "url-normalization"
+      ]
+    },
+    {
+      "id": "testing",
+      "label": "All testing",
+      "triggers": [
+        "testing",
+        "test",
+        "hunt"
+      ],
+      "entry": "test-matrix",
+      "description": "The full class set. Prefer a sub-category when you know the class.",
+      "count": 90,
+      "skills": [
+        "401-403-bypass",
+        "apk-redteam-pipeline",
+        "burp-mcp",
+        "cloud-iam-deep",
+        "enterprise-vpn-attack",
+        "hunt-api-misconfig",
+        "hunt-aspnet",
+        "hunt-ato",
+        "hunt-auth-bypass",
+        "hunt-brute-force",
+        "hunt-business-logic",
+        "hunt-cache-deception",
+        "hunt-cache-poison",
+        "hunt-captcha-bypass",
+        "hunt-cicd",
+        "hunt-clickjacking",
+        "hunt-client-desync",
+        "hunt-cloud-misconfig",
+        "hunt-cors",
+        "hunt-crlf",
+        "hunt-csrf",
+        "hunt-css-injection",
+        "hunt-csv-injection",
+        "hunt-deserialization",
+        "hunt-dom",
+        "hunt-email-injection",
+        "hunt-exceptional-conditions",
+        "hunt-file-upload",
+        "hunt-fintech-graphql",
+        "hunt-firebase",
+        "hunt-forgot-password",
+        "hunt-graphql",
+        "hunt-grpc",
+        "hunt-host-header",
+        "hunt-hpp",
+        "hunt-html-injection",
+        "hunt-http-smuggling",
+        "hunt-idor",
+        "hunt-jwt-crypto",
+        "hunt-k8s",
+        "hunt-laravel",
+        "hunt-ldap",
+        "hunt-lfi",
+        "hunt-llm-ai",
+        "hunt-mass-assignment",
+        "hunt-mcp-security",
+        "hunt-mfa-bypass",
+        "hunt-nestjs",
+        "hunt-nextjs",
+        "hunt-nodejs",
+        "hunt-nosqli",
+        "hunt-ntlm-info",
+        "hunt-oauth",
+        "hunt-open-redirect",
+        "hunt-prototype-pollution",
+        "hunt-race-condition",
+        "hunt-rag-vector",
+        "hunt-rce",
+        "hunt-saml",
+        "hunt-schema-enumeration",
+        "hunt-session",
+        "hunt-sharepoint",
+        "hunt-springboot",
+        "hunt-sqli",
+        "hunt-ssrf",
+        "hunt-ssti",
+        "hunt-subdomain",
+        "hunt-supabase",
+        "hunt-tls-network",
+        "hunt-variant",
+        "hunt-webhook",
+        "hunt-websocket",
+        "hunt-wordpress",
+        "hunt-write-gap",
+        "hunt-xpath",
+        "hunt-xs-leak",
+        "hunt-xss",
+        "hunt-xxe",
+        "identity-impersonation",
+        "ios-redteam-pipeline",
+        "m365-entra-attack",
+        "meme-coin-audit",
+        "okta-attack",
+        "password-spray-methodology",
+        "security-arsenal",
+        "test-matrix",
+        "vmware-vcenter-attack",
+        "web3-audit",
+        "wp-plugin-cve-hunt",
+        "zendesk-hunt"
+      ]
+    },
+    {
+      "id": "injection",
+      "label": "Injection and execution",
+      "triggers": [
+        "injection",
+        "rce",
+        "execution",
+        "sqli",
+        "ssti",
+        "xxe"
+      ],
+      "entry": "hunt-rce",
+      "description": "Input to an executing sink: SQL, NoSQL, templates, commands, files, XML, archives.",
+      "count": 16,
+      "skills": [
+        "hunt-crlf",
+        "hunt-css-injection",
+        "hunt-csv-injection",
+        "hunt-deserialization",
+        "hunt-email-injection",
+        "hunt-file-upload",
+        "hunt-html-injection",
+        "hunt-ldap",
+        "hunt-lfi",
+        "hunt-nosqli",
+        "hunt-rce",
+        "hunt-sqli",
+        "hunt-ssti",
+        "hunt-xpath",
+        "hunt-xxe",
+        "phpinfo-to-rce"
+      ]
+    },
+    {
+      "id": "auth",
+      "label": "Authentication and identity",
+      "triggers": [
+        "auth",
+        "authz",
+        "login",
+        "session",
+        "ato",
+        "sso",
+        "jwt",
+        "mfa"
+      ],
+      "entry": "hunt-auth-bypass",
+      "description": "Bypass the door, then the session: SAML, OAuth, JWT, MFA, reset, session.",
+      "count": 15,
+      "skills": [
+        "401-403-bypass",
+        "hunt-ato",
+        "hunt-auth-bypass",
+        "hunt-brute-force",
+        "hunt-captcha-bypass",
+        "hunt-cors",
+        "hunt-csrf",
+        "hunt-forgot-password",
+        "hunt-jwt-crypto",
+        "hunt-mfa-bypass",
+        "hunt-oauth",
+        "hunt-saml",
+        "hunt-session",
+        "identity-impersonation",
+        "password-spray-methodology"
+      ]
+    },
+    {
+      "id": "access",
+      "label": "Access control",
+      "triggers": [
+        "access",
+        "idor",
+        "authorization",
+        "bola",
+        "bfla"
+      ],
+      "entry": "hunt-idor",
+      "description": "Object and function authorization: IDOR, BOLA, misconfig, mass assignment, write-gap.",
+      "count": 4,
+      "skills": [
+        "hunt-api-misconfig",
+        "hunt-idor",
+        "hunt-mass-assignment",
+        "hunt-write-gap"
+      ]
+    },
+    {
+      "id": "client",
+      "label": "Client-side",
+      "triggers": [
+        "client",
+        "xss",
+        "dom",
+        "browser"
+      ],
+      "entry": "hunt-xss",
+      "description": "Script execution in a browser context, and what it reaches.",
+      "count": 4,
+      "skills": [
+        "hunt-clickjacking",
+        "hunt-dom",
+        "hunt-xs-leak",
+        "hunt-xss"
+      ]
+    },
+    {
+      "id": "infra",
+      "label": "Web infrastructure and protocols",
+      "triggers": [
+        "infra",
+        "protocol",
+        "cache",
+        "smuggling",
+        "graphql"
+      ],
+      "entry": "hunt-graphql",
+      "description": "Cache, smuggling, host header, GraphQL, gRPC, WebSocket, takeover, headers.",
+      "count": 19,
+      "skills": [
+        "client-reverse",
+        "hunt-cache-deception",
+        "hunt-cache-poison",
+        "hunt-client-desync",
+        "hunt-exceptional-conditions",
+        "hunt-fintech-graphql",
+        "hunt-graphql",
+        "hunt-grpc",
+        "hunt-host-header",
+        "hunt-hpp",
+        "hunt-http-smuggling",
+        "hunt-metrics-exposure",
+        "hunt-ntlm-info",
+        "hunt-schema-enumeration",
+        "hunt-shadow-api",
+        "hunt-subdomain",
+        "hunt-tls-network",
+        "hunt-webhook",
+        "hunt-websocket"
+      ]
+    },
+    {
+      "id": "cloud",
+      "label": "Cloud and enterprise",
+      "triggers": [
+        "cloud",
+        "iam",
+        "kubernetes",
+        "entra",
+        "okta",
+        "vpn"
+      ],
+      "entry": "hunt-cloud-misconfig",
+      "description": "Cloud exposure, IAM, containers, CI/CD, identity providers, VPN appliances.",
+      "count": 13,
+      "skills": [
+        "cloud-iam-deep",
+        "cloud-pentest",
+        "enterprise-vpn-attack",
+        "hunt-cicd",
+        "hunt-cloud-misconfig",
+        "hunt-firebase",
+        "hunt-k8s",
+        "hunt-sharepoint",
+        "hunt-supabase",
+        "m365-entra-attack",
+        "okta-attack",
+        "supply-chain-attack-recon",
+        "vmware-vcenter-attack"
+      ]
+    },
+    {
+      "id": "platform",
+      "label": "Frameworks and CMS",
+      "triggers": [
+        "platform",
+        "framework",
+        "wordpress",
+        "laravel",
+        "nextjs"
+      ],
+      "entry": "hunt-wordpress",
+      "description": "Framework-specific bugs where the version gate and the path both hold.",
+      "count": 8,
+      "skills": [
+        "hunt-aspnet",
+        "hunt-laravel",
+        "hunt-nestjs",
+        "hunt-nextjs",
+        "hunt-nodejs",
+        "hunt-springboot",
+        "hunt-wordpress",
+        "wp-plugin-cve-hunt"
+      ]
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile",
+      "triggers": [
+        "mobile",
+        "android",
+        "ios",
+        "apk",
+        "ipa"
+      ],
+      "entry": "apk-redteam-pipeline",
+      "description": "APK/IPA acquisition, unpack, runtime instrumentation and API replay.",
+      "count": 3,
+      "skills": [
+        "apk-redteam-pipeline",
+        "ios-redteam-pipeline",
+        "mobile-pentest"
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "AI and MCP",
+      "triggers": [
+        "ai",
+        "llm",
+        "mcp",
+        "agent",
+        "rag",
+        "prompt"
+      ],
+      "entry": "hunt-llm-ai",
+      "description": "Prompt injection, tool abuse, RAG poisoning, MCP authorization.",
+      "count": 5,
+      "skills": [
+        "hunt-llm-ai",
+        "hunt-mcp-security",
+        "hunt-rag-vector",
+        "llm-redteam",
+        "mcp-server-audit"
+      ]
+    },
+    {
+      "id": "web3",
+      "label": "Web3",
+      "triggers": [
+        "web3",
+        "contract",
+        "chain"
+      ],
+      "entry": "web3-audit",
+      "description": "Smart contracts and token mechanics.",
+      "count": 2,
+      "skills": [
+        "meme-coin-audit",
+        "web3-audit"
+      ]
+    },
+    {
+      "id": "business",
+      "label": "Business logic and money",
+      "triggers": [
+        "business",
+        "logic",
+        "money",
+        "price",
+        "billing"
+      ],
+      "entry": "hunt-business-logic",
+      "description": "Price, seat, credit, refund, coupon, rounding and entitlement.",
+      "count": 1,
+      "skills": [
+        "hunt-business-logic"
+      ]
+    },
+    {
+      "id": "escalation",
+      "label": "Escalation",
+      "triggers": [
+        "escalation",
+        "escalate"
+      ],
+      "entry": "escalation-on-landing",
+      "description": "Turn a Medium or Low into the strongest reachable impact, or a bounded ceiling.",
+      "count": 4,
+      "skills": [
+        "escalation-attempts",
+        "escalation-ladders",
+        "escalation-on-landing",
+        "escalation-thinking"
+      ]
+    },
+    {
+      "id": "kill",
+      "label": "Kill sequencing",
+      "triggers": [
+        "kill",
+        "total",
+        "kill",
+        "asset"
+      ],
+      "entry": "total-kill",
+      "description": "Choose one path to a terminal asset and prove all seven criteria.",
+      "count": 2,
+      "skills": [
+        "kill-shot",
+        "total-kill"
+      ]
+    },
+    {
+      "id": "chaining",
+      "label": "Chaining",
+      "triggers": [
+        "chain",
+        "chaining",
+        "compose",
+        "combine"
+      ],
+      "entry": "chain-hunt",
+      "description": "Join findings, prove each transition, score the compound impact.",
+      "count": 3,
+      "skills": [
+        "chain-hunt",
+        "exploit-completion",
+        "hunt-variant"
+      ]
+    },
+    {
+      "id": "verification",
+      "label": "Verification",
+      "triggers": [
+        "verification",
+        "proof",
+        "prove"
+      ],
+      "entry": "verification-gate",
+      "description": "The formal proof gate and the worth-it doctrine.",
+      "count": 2,
+      "skills": [
+        "impact-first",
+        "verification-gate"
+      ]
+    },
+    {
+      "id": "reporting",
+      "label": "Reporting",
+      "triggers": [
+        "report",
+        "reporting",
+        "write",
+        "submission"
+      ],
+      "entry": "report-director",
+      "description": "Base report, platform fields, evidence package.",
+      "count": 7,
+      "skills": [
+        "bugcrowd-report",
+        "evidence-hygiene",
+        "evidence-pack",
+        "hackerone-report",
+        "redteam-report-template",
+        "report-director",
+        "zendesk-report"
+      ]
+    },
+    {
+      "id": "hostile",
+      "label": "Hostile gate",
+      "triggers": [
+        "hostile",
+        "gate",
+        "triager",
+        "judge"
+      ],
+      "entry": "hostile-gate-runner",
+      "description": "Run the gate, execute the reproduction in isolation, judge the bundle.",
+      "count": 5,
+      "skills": [
+        "hostile-gate-judge",
+        "hostile-gate-runner",
+        "hostile-triager",
+        "hostile-triager-mock",
+        "sandbox-triager-mock-run"
+      ]
+    },
+    {
+      "id": "audit",
+      "label": "Audit",
+      "triggers": [
+        "audit",
+        "fact",
+        "auditor",
+        "miss",
+        "coverage"
+      ],
+      "entry": "what-did-imiss",
+      "description": "What did we miss: coverage, evidence, graph and readiness.",
+      "count": 8,
+      "skills": [
+        "advisor-consult",
+        "expansion-loop",
+        "mid-engagement-ir-detection",
+        "state-log",
+        "steering-gate",
+        "triage-audit",
+        "triage-validation",
+        "what-did-imiss"
+      ]
+    },
+    {
+      "id": "memory",
+      "label": "Memory and hub",
+      "triggers": [
+        "memory",
+        "obsidian",
+        "vault",
+        "hub",
+        "notes"
+      ],
+      "entry": "obsidian-memory",
+      "description": "Nodes with provenance, the graph, and the handoff to the next session.",
+      "count": 2,
+      "skills": [
+        "lead-file",
+        "obsidian-memory"
+      ]
+    },
+    {
+      "id": "orchestration",
+      "label": "Orchestration",
+      "triggers": [
+        "orchestration",
+        "campaign",
+        "loop",
+        "roles"
+      ],
+      "entry": "campaign-autopilot",
+      "description": "The campaign loop, role split and the dispatch map.",
+      "count": 3,
+      "skills": [
+        "agent-roles",
+        "campaign-autopilot",
+        "route-skills"
+      ]
+    },
+    {
+      "id": "tooling",
+      "label": "Tooling and reference",
+      "triggers": [
+        "tooling",
+        "arsenal",
+        "matrix",
+        "burp"
+      ],
+      "entry": "security-arsenal",
+      "description": "Payloads, wordlists, matrices and capture tooling.",
+      "count": 5,
+      "skills": [
+        "burp-mcp",
+        "jsmax",
+        "security-arsenal",
+        "test-matrix",
+        "web2-vuln-classes"
+      ]
+    }
+  ]
+}
