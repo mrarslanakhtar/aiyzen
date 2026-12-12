@@ -516,7 +516,7 @@ When a question is hard to answer "yes" to, the cross-linked rule tells you whic
 | duplicate or scope doubt | `triage-validation`, `triage-audit` |
 | the gate passes | `report-director` |
 | the kill is not finished | `total-kill` |
-
+| the whole set needs ranking before reporting | `triage-audit` |
 ## AGGRESSION HOOK
 
 A gate that passes on an inference is worse than no gate. Prove the mechanism, then the reach, then the impact. If any of the nine answers is inferred rather than observed, the verdict is open, not passed.

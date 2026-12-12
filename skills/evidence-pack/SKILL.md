@@ -139,7 +139,8 @@ dist/<id>/SHA256SUMS.txt
 | duplicate or scope doubt | `triage-validation`, `triage-audit` |
 | the gate passes | `report-director` |
 | the kill is not finished | `total-kill` |
-
+| the package must pass the adversarial gate | `hostile-gate-runner` |
+| the proof is not clean yet | `verification-gate` |
 ## AGGRESSION HOOK
 
 A gate that passes on an inference is worse than no gate. Prove the mechanism, then the reach, then the impact. If any of the nine answers is inferred rather than observed, the verdict is open, not passed.

@@ -128,6 +128,7 @@ audit/verification_gate_result.md
 | gate passed, write the report | `report-director` |
 | the kill is not finished | `total-kill` |
 | the proof should be a node with its evidence | `obsidian-memory` |
+| the gate passed, write the report | `report-director` |
 
 **Planner output:** `state/verification/<finding>.json` with the nine gate answers and `verdict`, plus `next_skill` when it fails.
 ## HANDOFF

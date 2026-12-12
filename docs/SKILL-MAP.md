@@ -78,3 +78,21 @@ The vault and the audit are not two systems. They feed each other:
 | `verification-gate` | `obsidian-memory` | proof without a node is invisible next session |
 
 Rule: a node without provenance is a claim, and a claim without a node is lost work. The graph and the audit both fail on either.
+
+## Report and gate pipeline
+
+| Stage | Owner | Next |
+|---|---|---|
+| proof | `verification-gate` | `triage-validation` |
+| validity | `triage-validation` | `triage-audit` |
+| readiness | `triage-audit` | `report-director` |
+| authoring | `report-director` | the platform skill |
+| platform | `hackerone-report`, `bugcrowd-report`, `redteam-report-template`, `zendesk-report` | `evidence-pack` |
+| package | `evidence-pack`, `evidence-hygiene` | `hostile-gate-runner` |
+| run | `hostile-gate-runner` | `sandbox-triager-mock-run` |
+| execute | `sandbox-triager-mock-run` | `hostile-gate-judge` |
+| judge | `hostile-gate-judge` | operator, or back to `report-director` |
+
+Hub linkage: `report-director` and `hostile-gate-runner` write nodes through `obsidian-memory`. A report is a leaf that links its findings; a report node with no finding is a graph gap that `what-did-imiss` will report. The vault path is `[[Work Hub]] -> Target -> Report`.
+
+Planner linkage: each stage writes `state/...` and names `next_skill`; `plan_next.py` emits the next stage, so the pipeline runs without a human reading the prose.

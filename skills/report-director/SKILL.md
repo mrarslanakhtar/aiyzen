@@ -270,6 +270,34 @@ hackerone_submission_<finding-id>.md       # HackerOne submission, derived from 
 4. **Minimum proof.** One record plus a count, never a bulk extract.
 5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
 
+## REPORT AND GATE PIPELINE
+
+One path from proof to delivery. Every skill in it names the next, so a finished draft never sits idle.
+
+```text
+evidence -> verification-gate -> triage-validation -> triage-audit -> report-director
+  -> platform skill (hackerone-report | bugcrowd-report | redteam-report-template | zendesk-report)
+  -> evidence-pack -> hostile-gate-runner -> sandbox-triager-mock-run -> hostile-gate-judge
+  -> READY_FOR_OPERATOR_REVIEW
+```
+
+| Stage | Owner | Produces |
+|---|---|---|
+| proof | `verification-gate` | a claim that survives falsification |
+| validity | `triage-validation` | in scope, not a duplicate, worth a report |
+| readiness | `triage-audit` | the ranked ready set |
+| authoring | `report-director` | the base report, no length limit |
+| platform | the platform skill | fields, caps, severity model |
+| package | `evidence-pack`, `evidence-hygiene` | a self-contained, redacted zip |
+| run | `hostile-gate-runner` | the gate sequenced end to end |
+| execute | `sandbox-triager-mock-run` | a clean-room run, twice, plus the control |
+| judge | `hostile-gate-judge` | the two verdicts |
+| stop | operator | filing |
+
+Hub linkage: each stage writes a node, not a paragraph. The report is a **leaf** that links the findings it covers (`[[Work Hub]] -> Target -> Report`), the package is an evidence node, and the verdict is recorded against the report. `obsidian-memory` owns the nodes; a report with no finding link is a graph gap.
+
+Planner linkage: every skill here writes its artifact under `state/` and names `next_skill`, so `plan_next.py` can dispatch the next stage without reading prose.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Author the platform-agnostic BASE report from validated findings.
@@ -283,7 +311,10 @@ hackerone_submission_<finding-id>.md       # HackerOne submission, derived from 
 | before delivery | `hostile-gate-runner`, `hostile-gate-judge` |
 | platform field trimming | `bugcrowd-report` or `hackerone-report` |
 | the operator must file | stop at READY_FOR_OPERATOR_REVIEW |
-
+| platform fields and caps | `hackerone-report`, `bugcrowd-report` |
+| the package needs custody and a zip | `evidence-pack` |
+| before delivery, run the gate | `hostile-gate-runner` |
+| the report should be a node in the vault | `obsidian-memory` |
 ## AGGRESSION HOOK
 
 The report is not a summary of effort. It is the strongest true claim the evidence supports, with the counter-control that makes it undeniable. Cut anything that does not make the finding bigger or more certain.

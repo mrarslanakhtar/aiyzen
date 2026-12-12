@@ -520,7 +520,7 @@ This skill covers ONLY the redaction / sanitization / hygiene layer that sits be
 | duplicate or scope doubt | `triage-validation`, `triage-audit` |
 | the gate passes | `report-director` |
 | the kill is not finished | `total-kill` |
-
+| the evidence needs a self-contained package | `evidence-pack` |
 ## AGGRESSION HOOK
 
 A gate that passes on an inference is worse than no gate. Prove the mechanism, then the reach, then the impact. If any of the nine answers is inferred rather than observed, the verdict is open, not passed.

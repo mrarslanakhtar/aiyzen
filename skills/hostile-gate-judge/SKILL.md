@@ -232,6 +232,34 @@ Runs: <from bundle>
 4. **Minimum proof.** One record plus a count, never a bulk extract.
 5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
 
+## REPORT AND GATE PIPELINE
+
+One path from proof to delivery. Every skill in it names the next, so a finished draft never sits idle.
+
+```text
+evidence -> verification-gate -> triage-validation -> triage-audit -> report-director
+  -> platform skill (hackerone-report | bugcrowd-report | redteam-report-template | zendesk-report)
+  -> evidence-pack -> hostile-gate-runner -> sandbox-triager-mock-run -> hostile-gate-judge
+  -> READY_FOR_OPERATOR_REVIEW
+```
+
+| Stage | Owner | Produces |
+|---|---|---|
+| proof | `verification-gate` | a claim that survives falsification |
+| validity | `triage-validation` | in scope, not a duplicate, worth a report |
+| readiness | `triage-audit` | the ranked ready set |
+| authoring | `report-director` | the base report, no length limit |
+| platform | the platform skill | fields, caps, severity model |
+| package | `evidence-pack`, `evidence-hygiene` | a self-contained, redacted zip |
+| run | `hostile-gate-runner` | the gate sequenced end to end |
+| execute | `sandbox-triager-mock-run` | a clean-room run, twice, plus the control |
+| judge | `hostile-gate-judge` | the two verdicts |
+| stop | operator | filing |
+
+Hub linkage: each stage writes a node, not a paragraph. The report is a **leaf** that links the findings it covers (`[[Work Hub]] -> Target -> Report`), the package is an evidence node, and the verdict is recorded against the report. `obsidian-memory` owns the nodes; a report with no finding link is a graph gap.
+
+Planner linkage: every skill here writes its artifact under `state/` and names `next_skill`, so `plan_next.py` can dispatch the next stage without reading prose.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Judgment persona of the hostile gate.
@@ -245,7 +273,8 @@ Runs: <from bundle>
 | ready to write | `report-director` |
 | the campaign is stalled or drifting | `total-kill`, `campaign-autopilot` |
 | role or orchestration question | `agent-roles` |
-
+| a failed verdict goes back to the author | `report-director` |
+| re-run the evidence in isolation | `sandbox-triager-mock-run` |
 ## AGGRESSION HOOK
 
 An audit that finds nothing is itself a claim requiring evidence. Name what was checked, what was skipped, and why. A clean surface with no test list is a miss.

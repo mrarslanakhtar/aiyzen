@@ -254,7 +254,8 @@ Before handoff, run `hostile-gate-runner` with the report and package only. The 
 | before delivery | `hostile-gate-runner`, `hostile-gate-judge` |
 | platform field trimming | `bugcrowd-report` or `hackerone-report` |
 | the operator must file | stop at READY_FOR_OPERATOR_REVIEW |
-
+| the base report and the package | `report-director` |
+| the report must survive the hostile gate | `hostile-gate-runner` |
 ## AGGRESSION HOOK
 
 The report is not a summary of effort. It is the strongest true claim the evidence supports, with the counter-control that makes it undeniable. Cut anything that does not make the finding bigger or more certain.
