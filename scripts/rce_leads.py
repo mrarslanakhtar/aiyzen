@@ -23,7 +23,8 @@ from pathlib import Path
 URL_FILES = (
     "urls/clean.txt", "urls/all.txt", "mine/urls.txt", "mine/params.txt",
     "historical/urls.clean.txt", "historical/artex/urls.clean.txt",
-    "state/historical/leads.jsonl", "state/historical/artex-leads.jsonl",
+    "state/historical/merged-leads.jsonl", "state/historical/leads.jsonl",
+    "state/historical/artex-leads.jsonl", "historical/merged/urls.clean.txt",
     "historical/legacy.tsv", "historical/sources.tsv",
 )
 WRITE_RE = re.compile(

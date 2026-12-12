@@ -40,6 +40,28 @@ The output is a triage verdict per finding and one ready set.
 - Classify each pair: exact, same root cause, different instance, related but distinct, distinct.
 - Merge exact and same root cause.
 
+### Stage 2b: live-submission dedupe (Bugcrowd)
+
+Local dedupe is not enough. The platform already holds what was filed, so read it before
+the ready set is locked. This is read-only; the operator files and decides.
+
+```bash
+SCRIPT=~/.config/opencode/skills/report-lifecycle/scripts/bugcrowd_submissions.py
+python3 "$SCRIPT" export --out 06_state/submissions.jsonl --details
+python3 "$SCRIPT" list --json
+```
+
+Compare each candidate against the live list by engagement, endpoint, state transition,
+VRT and root cause, not by title. A matching root cause already in `new`, `triaged`,
+`unresolved` or `resolved` changes the decision: merge, differentiate, or drop. Record the
+platform id and the comparison in `audit/triage_verdict.tsv` under `duplicate_of`.
+
+- A token that returns `401` is not an empty platform. Record `DEDUPE_UNVERIFIED`; do not
+  claim "no duplicate" without the read.
+- `state: informational | not_applicable` is a prior decision, not an open duplicate, but
+  it still constrains the claim.
+- Full API reference: `report-lifecycle/references/bugcrowd-hacker-api.md`.
+
 ### Stage 3: score
 
 - Scope, policy, reachability, impact, evidence, duplicate risk, freshness.

@@ -68,6 +68,27 @@ python3 ~/.aiyzen/scripts/state_log.py summary --target "$T"
 
 `state/findings.jsonl` is one JSON object per finding: id, class, host, endpoint, identity, severity, status, evidence, ts.
 
+## SUBMISSION ROWS
+
+Filed reports have a platform-side truth as well as a local one. `06_state/submissions.jsonl`
+holds one JSON object per platform check, appended by
+`~/.config/opencode/skills/report-lifecycle/scripts/bugcrowd_submissions.py snapshot <id>`:
+
+| Field | Meaning |
+|---|---|
+| id | platform submission id |
+| engagement_id | program engagement |
+| title, severity, vrt_id | what the platform actually recorded |
+| state | `new`, `triaged`, `accepted`, `duplicate`, `informational`, `closed` |
+| needs_your_action | platform flag |
+| submitted_at, updated_at | platform timestamps |
+| checked_at | when the harness read it |
+| source | the endpoint that was read |
+
+The local lifecycle record (`LIFECYCLE.json`) stays authoritative for the folder move. The
+snapshot row is an observation and never overwrites it. A platform state is not a verdict
+until the operator confirms it.
+
 ## CHAIN ROWS
 
 Chains live in `state/chains.jsonl` and are written by `scripts/chain_log.py`:

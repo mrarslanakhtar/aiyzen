@@ -71,7 +71,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 | 2 Claim | One-sentence claim, actor, precondition, worst case | One root cause |
 | 3 Backbone | Summary and Impact floor met (C-level, technical, remainder) | Floor gates pass |
 | 4 Mechanics | Root cause, reproduction, severity, fix, plus any added depth the finding needs | Floor sections present, extensions documented |
-| 5 Falsify | Defender, cold-reader, duplicate and OOS (internal) | Surviving objections recorded |
+| 5 Falsify | Defender, cold-reader, duplicate and OOS (internal), plus the live Bugcrowd submission list | Surviving objections recorded, no unfiled duplicate |
 | 6 Package | PoC, evidence, hashes, README | Clean-sandbox run |
 | 7 Lint | `scripts/report_pack.py lint` | No errors, warnings justified |
 | 8 Hostile | `hostile-gate-runner` with only the package | PASS or defects owned and fixed |
@@ -339,6 +339,7 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 |---|---|
 | the proof is incomplete | `verification-gate` |
 | duplicate or scope doubt | `triage-validation`, `triage-audit` |
+| the platform already holds a matching submission | `triage-audit` Stage 2b plus `report-lifecycle/references/bugcrowd-hacker-api.md` (`export --details`, `list --json`) |
 | before delivery | `hostile-gate-runner`, `hostile-gate-judge` |
 | platform field trimming | `bugcrowd-report` or `hackerone-report` |
 | the operator must file | stop at READY_FOR_OPERATOR_REVIEW |

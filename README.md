@@ -55,7 +55,7 @@ scope.md / policy.md
         |
         +--> advisor    advisor-consult -> state/advisor (checkpoint)
         +--> report     report-director -> hackerone-report | bugcrowd-report
-        +--> hostile    hostile-triager -> PASS | defects -> owner -> re-gate
+        +--> hostile    hostile-gate-runner -> PASS | defects -> owner -> re-gate
         |
         +--> memory     obsidian-memory (mirror, not source of truth)
 ```
@@ -156,9 +156,9 @@ Every audit writes `audit/round-N.md`, `audit/round-N.json` and `audit/followups
 | `chain-hunt` | verified compound paths and chain scoring |
 | `expansion-loop` | 21-cell matrix, priority scoring, forced pivots |
 | `advisor-consult` | independent checkpoint challenge and total-kill review |
-| `hostile-triager` | final hostile gate and orchestrator of the triage pair |
+| `hostile-gate-runner` | final hostile gate and orchestrator of the triage pair |
 | `sandbox-triager-mock-run` | isolated sandbox reproduction engine and evidence bundle |
-| `hostile-triager-mock` | hostile mock-triager judgment persona and hard-question battery |
+| `hostile-gate-judge` | hostile mock-triager judgment persona and hard-question battery |
 | `what-did-imiss` | per-round and final adversarial audit |
 | `evidence-pack` | capture, redact, hash, clean-sandbox package |
 | `report-director` | route, enforce backbone, lint, package |
@@ -193,7 +193,7 @@ Each part of the work has one owner. Load the owner, not a duplicate.
 | Depth matrix and pivots | `expansion-loop` |
 | Per-round and final audit | `what-did-imiss` |
 | Independent challenge | `advisor-consult` |
-| Final draft gate | `hostile-triager` |
+| Final draft gate | `hostile-gate-runner` |
 | Evidence and packaging | `evidence-pack` |
 | Report routing | `report-director` |
 | HackerOne report | `hackerone-report` |
@@ -284,7 +284,7 @@ SHA256SUMS.txt
 
 `report_pack.py pack` builds the bundle and hashes every file. `report_pack.py lint` runs the platform checker. A report is ready for operator review when the claim fits one sentence, every claim has a level and an artifact, the package reproduces in a clean sandbox, severity has a vector and a floor, the nearest duplicate is addressed, and the linter passes.
 
-**Hostile gate.** Before handoff, `hostile-triager` orchestrates the hostile triage pair: `sandbox-triager-mock-run` builds a clean isolated sandbox and produces the evidence bundle by running the reproduction twice with the negative control, then `hostile-triager-mock` answers the hard-question battery in a skeptical first-person voice and returns the two headline verdicts (accept as valid, reproduce exactly) plus PASS or a defect list with an owning skill. A failed gate loops back, then returns to the gate before delivery.
+**Hostile gate.** Before handoff, `hostile-gate-runner` orchestrates the hostile triage pair: `sandbox-triager-mock-run` builds a clean isolated sandbox and produces the evidence bundle by running the reproduction twice with the negative control, then `hostile-gate-judge` answers the hard-question battery in a skeptical first-person voice and returns the two headline verdicts (accept as valid, reproduce exactly) plus PASS or a defect list with an owning skill. A failed gate loops back, then returns to the gate before delivery.
 
 **Compound impact.** When two or more findings combine, `chain-hunt` records the ordered nodes and the verified transition. The report shows standalone impact first, then the confirmed compound path, and labels any inferred step separately.
 

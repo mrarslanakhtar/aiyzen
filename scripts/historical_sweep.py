@@ -143,9 +143,9 @@ def plan(d):
         out.append(f"subfinder -d {dom} -all -silent >> historical/subs.txt")
         out.append(f"waymore -i {dom} -mode B -oU historical/raw/{safe}.urls.txt -oR historical/responses/{safe}/")
         out.append(f"waybackurls {dom} >> historical/raw/{safe}.wayback.txt")
-        out.append(f"gau {dom} --threads 5 >> historical/raw/{safe}.gau.txt")
-        out.append(f"httpx -l historical/subs.txt -silent -o historical/live.txt")
-        out.append(f"katana -list historical/live.txt -jc -silent -o historical/live_urls.txt")
+        out.append(f"gau {dom} --threads 2 >> historical/raw/{safe}.gau.txt")
+        out.append(f"httpx -l historical/subs.txt -silent -rl 2 -c 2 -o historical/live.txt")
+        out.append(f"katana -list historical/live.txt -jc -silent -rl 2 -c 2 -d 2 -o historical/live_urls.txt")
         out.append("")
     out += [
         "cat historical/raw/*.urls.txt historical/raw/*.wayback.txt historical/raw/*.gau.txt historical/live_urls.txt 2>/dev/null | anew historical/urls.raw.txt",

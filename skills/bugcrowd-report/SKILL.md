@@ -404,6 +404,35 @@ The report is not a summary of effort. It is the strongest true claim the eviden
 ## HANDOFF
 The report is ready when the claim fits one sentence, the Summary and Impact pass the shape gates, the VRT and P-level are argued, every claim has a level and an artifact, the package reproduces in a clean sandbox, the duplicate and OOS checks are recorded in the engine (not argued in the report), and the linter passes. Then it goes to the operator.
 
+## VERIFY WHAT WAS FILED (Bugcrowd, read-only)
+
+The operator files. Once a submission exists, the harness can read it back instead of
+guessing: the Hacker API returns the real state, severity, VRT id and activity history.
+
+`report-lifecycle` owns the script; it resolves the token by itself (environment first,
+then `~/.bashrc`) and never prints it.
+
+```bash
+SCRIPT=~/.config/opencode/skills/report-lifecycle/scripts/bugcrowd_submissions.py
+python3 "$SCRIPT" engagements --pages 3
+python3 "$SCRIPT" list --json
+python3 "$SCRIPT" export --out 06_state/submissions.jsonl --details
+python3 "$SCRIPT" show "$SUBMISSION_ID"
+python3 "$SCRIPT" check "$BUNDLE"
+```
+
+`export --details` is the full submissions section: every submission, its state, severity,
+VRT and activity keys. Use it before writing and before filing.
+
+What to do with the answer:
+
+- `state: new` or `triaged` with `needs_action: false` means triage has not started. Nothing to do but wait; do not poke the platform.
+- `state: accepted | duplicate | informational | closed` is a decision. Hand it to `report-lifecycle decided`; never write a verdict the platform did not give.
+- A `severity` or `vrt_id` that differs from the package means the submission form was filled wrong. Record the delta; a correction is a new submission or an operator message, never an edit of the frozen package.
+- The list endpoint is flat and paginated (`limit` 20, `pagination.has_more`); only `show` carries `include=activities`.
+- The API detail also returns `needs_your_action`. A submission at `new` with `needs_action: false` is waiting on triage, not on the hunter.
+- Full endpoint reference: `report-lifecycle/references/bugcrowd-hacker-api.md`.
+
 ## REFERENCES
 - `references/spine.md`
 - `references/summary-impact.md`
@@ -424,6 +453,7 @@ The report is ready when the claim fits one sentence, the Summary and Impact pas
 - `examples/worked-p2.md`
 - `scripts/check_report.py`
 - `scripts/check_description.py`
+- `~/.config/opencode/skills/report-lifecycle/scripts/bugcrowd_submissions.py` (read-only platform status)
 
 ## FILING RULE (hard)
 

@@ -83,8 +83,58 @@ The judge writes its machine verdict in exactly that shape. A human-only verdict
 | "duplicate" / "N/A" / "closed" | `decided --verdict duplicate|na|closed` |
 | "park it" / "do not file" | `park --bundle <bundle> --reason "..."` |
 | "status" / "what is pending" | run report_lifecycle.py status |
+| "check Bugcrowd" / "what is filed" | `bugcrowd_submissions.py list` |
+| "what did the triager do" | `bugcrowd_submissions.py show <id>` |
+| "is it still open" | `bugcrowd_submissions.py check <bundle>` |
 
 The bundle can be the folder path or its name; the script resolves it under `10_reports/`. In a multi-target engagement add `--target <target>` so the session note lands on the right target.
+
+## PLATFORM STATUS (read-only, Hacker API)
+
+The lifecycle record says what the harness believes. The platform says what is true. Read the platform, record it, never act on it without the operator.
+
+`scripts/bugcrowd_submissions.py` reads the operator's Bugcrowd Hacker API and needs no arguments beyond the command, because the token is resolved for it:
+
+1. `HACKER_API_TOKEN`, then `BUGCROWD_API_TOKEN` from the environment.
+2. Otherwise the same variables from `~/.bashrc`, `~/.bash_profile` or `~/.profile`, where the value already starts with `Token `.
+
+The token is never printed and no request leaves the read-only endpoints. Base URL defaults to `https://hacker-api.bugcrowd.com`; set `BUGCROWD_API_URL` for the EU platform.
+
+```bash
+# confirm the token and map engagement ids to names
+python3 scripts/bugcrowd_submissions.py engagements --pages 3
+
+# every submission on the account, paginated, with state, severity and action flag
+python3 scripts/bugcrowd_submissions.py list
+python3 scripts/bugcrowd_submissions.py list --engagement "$ENGAGEMENT_ID"
+python3 scripts/bugcrowd_submissions.py list --state new --severity p1_critical
+python3 scripts/bugcrowd_submissions.py list --needs-action
+
+# one submission with its activity history
+python3 scripts/bugcrowd_submissions.py show "$SUBMISSION_ID"
+
+# full snapshot for duplicate checks and dashboards
+python3 scripts/bugcrowd_submissions.py export --out 06_state/submissions.jsonl --details
+
+# verify the bundle's LIFECYCLE ref against the platform
+python3 scripts/bugcrowd_submissions.py check "$BUNDLE"
+
+# append a status snapshot to 06_state/submissions.jsonl
+python3 scripts/bugcrowd_submissions.py snapshot "$SUBMISSION_ID"
+
+# map a platform state to a lifecycle verdict (prints, never applies)
+python3 scripts/bugcrowd_submissions.py verdict "$SUBMISSION_ID"
+```
+
+Deep reference: `references/bugcrowd-hacker-api.md` (endpoints, pagination, state map, failure handling).
+
+Rules:
+
+- `list` returns flat records (`id`, `engagement_id`, `title`, `state`, `severity`, `needs_action`, `last_activity_at`), 20 per page with `pagination.has_more`. The engagement filter in the script is applied client-side because the API ignores `filter[engagement_id]`.
+- `show` is the only call that carries `include=activities`; use it for status, not the list.
+- `export --details` is the one command that gives the full submissions section: every submission, its state, severity, VRT and activity keys. Use it for the duplicate check and the operator dashboard.
+- A platform state of `new`, `triaged` or `unresolved` is not a verdict. Run `decided` only when the operator says the decision.
+- `snapshot` rows go to `06_state/submissions.jsonl`; they are observations with a `checked_at`, not state transitions.
 
 ## DEPTH CONTRACT
 
@@ -93,6 +143,7 @@ The bundle can be the folder path or its name; the script resolves it under `10_
 | L1 status | read the queue: draft, ready, open, decided, parked | counts recorded |
 | L2 promote | check naming, validator, mechanical, judge and runner artifacts | bundle in `ready_for_operator_review` |
 | L3 filed | record platform, reference, URL and date after the operator files | bundle in `submitted/open` |
+| L3b platform | read the submission back from the platform and record its state | snapshot row, state confirmed |
 | L4 decided | record verdict, reward and note after the decision | bundle in `submitted/decided` |
 | L4b park | record the reason and move a bundle that will not be filed | bundle in `parked` |
 | L5 verify | index, lifecycle JSON and session note agree | all three updated |
@@ -119,6 +170,14 @@ python3 scripts/report_lifecycle.py --reports-root "$REPORTS" promote --bundle "
 ```bash
 python3 scripts/report_lifecycle.py --reports-root "$REPORTS" filed \
   --bundle "$BUNDLE" --platform bugcrowd --ref H1-123 --url https://platform.invalid/report/123
+```
+
+**L3b platform.** After filing, read the submission back. A record that says
+`open` while the platform says `not_found` is a bookkeeping bug, not a filing.
+
+```bash
+python3 scripts/bugcrowd_submissions.py check "$BUNDLE"
+python3 scripts/bugcrowd_submissions.py show "$SUBMISSION_ID"
 ```
 
 **L4 decided.** Requires a verdict. Reward is optional.
