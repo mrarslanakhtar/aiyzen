@@ -330,7 +330,7 @@ You cannot hunt money from a payload list. Business logic is a property of the m
 Run the collector, then complete it by hand:
 
 ```bash
-python3 ~/.aiyzen/scripts/business_model.py --dir ~/recon/<target> --vault <vault>
+python3 ~/.aiyzen/scripts/business_model.py --dir ~/recon/TARGET --vault VAULT
 ```
 
 It scans state, findings, the JS corpus and the vault, writes `state/business/model.json` and `model.md`, and marks each field **material** or **unknown**. An unknown field is a blocker: do not test money until it is filled.

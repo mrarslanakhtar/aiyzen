@@ -263,6 +263,50 @@ No CVE assigned specifically to AWS RUM as of 2026-05. The attack class is docum
 4. **Minimum proof.** One record plus a count, never a bulk extract, never another tenant's data beyond what proves the class.
 5. **No impact, no finding.** If it cannot chain to an asset and cannot demonstrate a consequence, it is a note, and notes do not go in the report.
 
+## FEEDERS — where bucket names come from
+
+A bucket name is not guessed, it is harvested. Before testing storage, collect the names from the corpus and record the source of each one.
+
+| Feeder | What to take | Why |
+|---|---|---|
+| JS bundles (`urls/js.txt`, `mine/`) | `s3.amazonaws.com`, `storage.googleapis.com`, `blob.core.windows.net`, `bucketName` strings, upload config | the frontend names the bucket it uploads to |
+| HTML, robots, sitemap, docs | direct object URLs and CDN paths | served assets point at the origin |
+| DNS and CNAME (`recon/`, `subs`) | `bucket.s3…`, `storage.googleapis.com`, `blob.core…`, `cloudfront.net` | a CNAME is a bucket with a hostname |
+| Certificate transparency | SAN names for storage hosts | new buckets appear in certs first |
+| Wayback and archives | deleted or renamed buckets | old pages keep old URLs |
+| APK / IPA bundles | hardcoded storage hosts and keys | mobile clients leak the origin |
+| Error pages and stack traces | bucket, region, account id | the error names the resource |
+| **Obsidian hub** (`Overview`, `Evidence`, `Chains`, `Sessions`) | what was already found, which object proved what | no re-testing, and the node gets its source |
+| Prior findings (`findings/`) | public-by-design buckets already closed | do not re-file a known-public asset |
+
+Collector:
+
+```bash
+python3 ~/.aiyzen/scripts/cloud_candidates.py --dir ~/recon/TARGET --vault VAULT
+```
+
+Writes `state/cloud/candidates.json` and `candidates.md`: provider, name, URLs, source file, count. It makes no request. Each candidate is a hypothesis until the ladder below runs.
+
+### Ladder per candidate
+
+1. anonymous `ListBucket` (`GET /?list-type=2`)
+2. anonymous `GetObject` on one key from the listing or corpus
+3. `PutObject` / `PutObjectAcl` with a unique tag, then remove it
+4. `GET /?policy` for a public statement
+5. classify the content: customer data, credentials, or public by design
+6. if write works, test content injection into the canonical host that serves that bucket
+
+### Linkage
+
+| Confirmed | Route to |
+|---|---|
+| readable customer data | `total-kill` (data asset), then `chain-hunt` |
+| write / ACL | `chain-hunt` for content injection, `hunt-xss` if it lands in a trusted origin |
+| keys or credentials in an object | `cloud-iam-deep`, then `cloud-pentest` |
+| bucket reached only through a server-side fetch | `hunt-ssrf` |
+| the asset must be a node with its capture | `obsidian-memory` |
+| coverage: which candidates were never requested | `what-did-imiss` |
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Hunt cloud / infrastructure misconfigurations.
@@ -279,6 +323,10 @@ No CVE assigned specifically to AWS RUM as of 2026-05. The attack class is docum
 | the campaign needs one path to an asset | `total-kill` |
 | too many weak leads to rank | `impact-first` |
 | something untested is suspected | `what-did-imiss` |
+| a bucket name must come from the corpus, not a guess | run `cloud_candidates.py`, then this skill |
+| the object holds credentials | `cloud-iam-deep`, then `cloud-pentest` |
+| a write lands in a served origin | `chain-hunt`, `hunt-xss` |
+| the asset must be a node in the vault | `obsidian-memory` |
 
 ## AGGRESSION HOOK
 
