@@ -35,7 +35,7 @@ Keep the engagement understandable after the chat is gone. Every round writes a 
 
 The vault lives in WSL, inside the engagement or project directory, not in a Windows Documents folder.
 
-- **Name:** `<directory_name>_obsidian_vault`, using the name of the project directory it belongs to. `/home/arslan/wrike` gets `/home/arslan/wrike/wrike_obsidian_vault`. `/home/arslan/rapyd` gets `/home/arslan/rapyd/rapyd_obsidian_vault`. Hyphenated or underscored directory names keep their form: `gartenhaus-2026-001` gets `gartenhaus-2026-001_obsidian_vault`. Never a bare `vault` folder, never a space. The suffix is `_obsidian_vault`, not `-vault`.
+- **Name:** `<directory_name>_obsidian_vault`, using the name of the project directory it belongs to. A numbered parent inside that project is allowed, for example `<project>/03_vaults/<directory_name>_obsidian_vault`; the vault itself always keeps the exact suffix. `/home/arslan/wrike` gets `/home/arslan/wrike/wrike_obsidian_vault`. `/home/arslan/rapyd` gets `/home/arslan/rapyd/rapyd_obsidian_vault`. Hyphenated or underscored directory names keep their form: `gartenhaus-2026-001` gets `gartenhaus-2026-001_obsidian_vault`. Never a bare `vault` folder, never a space. The suffix is `_obsidian_vault`, not `-vault`.
 - `obsidian_sync.py` defaults `--vault` to `<target_dir>/<basename(target_dir)>_obsidian_vault`, so the folder is named after the project directory and notes land inside it by default.
 - Open a WSL vault in Obsidian with `\\wsl.localhost\Ubuntu\home\arslan\...`, not a `/mnt/c` path.
 - `obsidian-mcp` must be started with `serve --vault <id>=<absolute-path>`, one pair per vault, maximum ten. A bare `obsidian-mcp` command is the common cause of a dead MCP.

@@ -1,0 +1,245 @@
+---
+name: directory-organizer
+part: notes
+description: "Normalize a project directory into a stable numbered layout: content in 00 to 89, archives last, root config files left in place, vaults isolated as <directory_name>_obsidian_vault, and venv shebangs repaired. Dry-run first, then apply with a manifest, git-aware staging and reference updates. Use when a workspace gets messy, before starting a new parallel project, or whenever the operator says arrange, reorganize, number the folders or make the directory professional."
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# directory-organizer
+
+## MISSION
+
+Turn a working directory into a layout the next session can read at a glance. Numbers give order, names keep meaning, and nothing that already works is renamed without a record.
+
+This skill exists so the operator does not have to write the same "arrange this directory, number the folders" prompt again.
+
+## WHEN TO USE
+
+- A project directory has grown flat and noisy.
+- A new parallel project starts and must not share another project's folders or vault.
+- A vault, venv or archive sits in the wrong place.
+- Before a handoff, when the receiver must find scope, work, evidence, reports and archive without asking.
+
+## IRON RULES
+
+1. **Numbers are stable.** A directory keeps its number for life. A new one takes the next free number. Never renumber to make room.
+2. **Content uses 00 to 89.** `90` and above are reserved. This is why the scheme is `00`, `01`, `02`, not `10`, `20`, `30`.
+3. **Root files stay at the root.** `AGENTS.md`, `SOUL.md`, `USER.md`, `IDENTITY.md`, `MEMORY.md`, `README.md` and `PATH-MAP.md` are startup files. Moving them breaks the harness.
+4. **Infrastructure is not content.** `.git/` never moves. A local environment moves only into `07_env/`, with its shebangs repaired.
+5. **One project, one vault.** A vault is `<directory_name>_obsidian_vault` under `03_vaults/`. It never holds another project's target. Run `check_vault_isolation.py` after the move.
+6. **Dry run first.** Every move is planned and printed before it happens.
+7. **Record the move.** `PATH-MAP.md` gets one old to new row per directory in the same change.
+8. **Never rewrite history.** Update live references (`AGENTS.md`, `MEMORY.md`, current docs, scripts). Do not edit archived evidence to match the new names.
+9. **Git handles renames, not bulk adds.** A moved tracked directory is staged with `git add -u` on the old prefix plus an explicit path list for the new one. Never `git add -A` over a directory with large untracked content.
+10. **Verify, then hand over.** The layout is done when the root listing, the git status and the vault graph all agree.
+
+## NUMBERING SCHEME
+
+| Prefix | Meaning | Examples |
+|---|---|---|
+| 00 | memory and admin | `00_memory/` |
+| 01 | active work | `01_working/` |
+| 02 | imported engagement data | `02_artex_task8/` |
+| 03 | vaults | `03_vaults/wrike_obsidian_vault/` |
+| 04 | separate corpora | `04_neo/` |
+| 05 | binaries and tool drops | `05_binary/` |
+| 06 | generated deliverables | `06_outputs/` |
+| 07 | environments | `07_env/venv/` |
+| 08 | free | next content directory |
+| 09 | archive | `09_archives/` |
+
+The order is by lifecycle, not by size: memory, active work, imported data, vaults, corpora, tools, outputs, environments, archive.
+
+## CLASSIFICATION
+
+| Kind | Test | Destination |
+|---|---|---|
+| content | project material read by a human or a skill | numbered `NN_<name>` |
+| imported | another tool's export | numbered, name kept |
+| vault | has `.obsidian` or ends `_obsidian_vault` | `03_vaults/<name>_obsidian_vault` |
+| environment | `pyvenv.cfg` or `bin/python` | `07_env/venv` |
+| archive | cold, never edited | `09_archives` |
+| infrastructure | `.git`, dotfiles | never moves |
+
+## DEPTH CONTRACT
+
+| Stage | Work | Exit |
+|---|---|---|
+| D1 inventory | list top level, sizes, git state, tracked prefixes | counts recorded |
+| D2 propose | dry-run plan with moves, collisions, unknown dirs | plan printed |
+| D3 resolve | stop on a collision, map or rename by hand | no ambiguous move |
+| D4 apply | move, repair venv, update PATH-MAP and live refs, stage renames | filesystem changed |
+| D5 verify | root listing, git status, vault isolation and graph | all three agree |
+| D6 commit | review staged renames and commit | history recorded |
+| D7 handoff | write the map where the next session reads it | reader can navigate |
+
+Never skip D2 or D5. The plan is the safety net; the verification is the proof.
+
+## PROTOCOL
+
+**D1 inventory.** List the top level, sizes and git state.
+
+```bash
+ls -la "$WS"
+du -sh "$WS"/* | sort -h
+git -C "$WS" status --short | head
+git -C "$WS" ls-files | cut -d/ -f1 | sort -u
+```
+
+**D2 propose.** Run the organizer without `--apply`. It prints every planned move, every collision and every directory it does not recognize.
+
+```bash
+python3 scripts/organize_workspace.py --dir "$WS"
+```
+
+**D3 confirm collisions.** A destination that already exists is a stop, not a merge. Resolve it by hand or drop that row from the map.
+
+**D4 apply.** Move, rewrite venv paths, update `PATH-MAP.md` and the live references, then stage tracked renames.
+
+```bash
+python3 scripts/organize_workspace.py --dir "$WS" --apply
+```
+
+**D5 verify.**
+
+```bash
+ls -la "$WS"
+du -sh "$WS"/* | sort -h
+git -C "$WS" status --short | head
+VAULT="$WS/03_vaults/<name>_obsidian_vault"
+TARGET="<target>"
+python3 scripts/check_vault_isolation.py --vault "$VAULT" --target "$TARGET"
+python3 scripts/vault_graph.py --vault "$VAULT" --check
+```
+
+**D6 commit.** Review the staged rename list, then commit. If the workspace is not a git repository, keep the manifest and skip this step.
+
+```bash
+git -C "$WS" commit -m "workspace: numbered top-level layout"
+```
+
+**D7 handoff.** Write the new map into the target's overview or the project README so the next session starts from the layout, not from a prompt.
+
+## SCRIPT
+
+`scripts/organize_workspace.py` is the executor.
+
+| Flag | Effect |
+|---|---|
+| `--dir <path>` | workspace to organize |
+| `--apply` | perform the moves (default is a dry run) |
+| `--commit` | commit the tracked renames after staging |
+| `--map old=new` | add or override one rule, repeatable |
+
+Default rules cover `memory`, `working`, `artex-task8`, `neo`, `binary`, `outputs`, `venv`, `archives`, and any `*_obsidian_vault`. An unknown directory is left in place and printed with the exact `--map` line needed to move it. That is deliberate: the tool does not guess what a folder means.
+
+## GIT HANDLING
+
+A plain `mv` is enough on disk; git detects renames from content. Staging is the part that must be explicit:
+
+```bash
+git -C "$WS" add -u -- memory working
+# new paths that were tracked before the move
+git -C "$WS" add --pathspec-from-file=/tmp/newpaths.txt
+```
+
+Never run `git add -A` after a move when the directory has large untracked content: it stages gigabytes. The script builds the new-path list from `HEAD` and stages only those.
+
+## VAULT HANDLING
+
+A vault moves to `03_vaults/<directory_name>_obsidian_vault`. The vault keeps its own name; the numbered parent provides the order. After the move:
+
+- run the isolation check, which refuses a nested, shared or multi-target vault;
+- run the vault graph, which must report `dangling=0 orphans=0 gaps=0`;
+- tell the operator to reopen the folder in Obsidian, because the vault path changed.
+
+Never put two projects in one vault to save a folder. Parallel projects get parallel vaults.
+
+## ENVIRONMENT HANDLING
+
+A moved venv is repaired by rewriting every `/old/path` inside `bin/` and `activate`, then forcing a bytecode recompile:
+
+```bash
+"$WS/07_env/venv/bin/python3" -m compileall -q -f "$WS/07_env/venv/lib"
+"$WS/07_env/venv/bin/pip" --version
+```
+
+A stale `.pyc` from the old path shows up as `bad marshal data`; the recompile fixes it. Verify both `python3` and `pip` before declaring the move done.
+
+## REFERENCE UPDATES
+
+| File | Update |
+|---|---|
+| `PATH-MAP.md` | one old to new row per moved directory |
+| `AGENTS.md` | memory, daily-note and layout paths |
+| `MEMORY.md` | current path prefixes only |
+| current docs and scripts | the paths they actually execute |
+| archive and evidence | do not edit; the archive is history |
+
+## INPUTS
+
+| Source | Take | Why |
+|---|---|---|
+| the directory itself | top-level listing, sizes, symlinks | the real inventory |
+| git | tracked files, status, repo root | what must be staged as a rename |
+| vault | `.obsidian`, target folders | which directories are vaults |
+| environments | `pyvenv.cfg`, `bin/python` | which directories are venvs |
+| references | `AGENTS.md`, `MEMORY.md`, `PATH-MAP.md`, scripts | what must be updated after the move |
+| operator | any number or name they want kept | numbers are stable |
+
+## GATES
+
+| Gate | Signal | Action |
+|---|---|---|
+| A | destination already exists | stop; resolve by hand, never merge blindly |
+| B | a root startup file would move | keep it at the root |
+| C | `.git` or `.gitignore` in the move list | remove it; infrastructure never moves |
+| D | a tracked directory has large untracked content | stage tracked renames only, never `git add -A` |
+| E | a vault would share a folder with another target | split into sibling vaults first |
+| F | venv still reports `bad marshal data` | force the bytecode recompile |
+| G | `PATH-MAP.md` missing a move | add the row before handoff |
+| H | vault graph reports gaps after the move | fix the links, do not ignore them |
+
+## OUTPUT
+
+```text
+<workspace>/
+  00_memory/
+  01_working/
+  02_<imported>/
+  03_vaults/<directory_name>_obsidian_vault/
+  04_<corpus>/
+  05_binary/
+  06_outputs/
+  07_env/venv/
+  09_archives/
+  AGENTS.md, SOUL.md, USER.md, IDENTITY.md, MEMORY.md, PATH-MAP.md
+```
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** the physical layout of a project directory, the move plan, the manifest and the reference updates.
+
+**It does not:** organize the contents of a finding, decide scope, or write the report.
+
+| If you need | Load |
+|---|---|
+| the vault must be verified after the move | `obsidian-memory` |
+| the workspace belongs to an active campaign | `campaign-autopilot` |
+| the layout change is part of a handoff | `state-log` |
+| a moved artifact must be proven before handoff | `verification-gate` |
+| the report bundle needs its own numbering | `report-director` |
+
+**Planner output:** `state/organize/<workspace>.json` with `planned[]`, `applied[]`, `skipped[]`, `manifest`, `verify`.
+
+## HANDOFF
+
+The next session reads the root listing, `PATH-MAP.md` and the target overview. If any one of them disagrees with the filesystem, the layout is wrong; fix the file, never the disk.
+
+## FILING RULE (hard)
+
+- The agent drafts and arranges. The operator files.
+- Never send, submit or publish anything from an organized workspace.
+- Stop at ready for operator review.
