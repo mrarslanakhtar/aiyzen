@@ -13,15 +13,16 @@ platforms: [linux]
 Keep the engagement understandable after the chat is gone. Every round writes a short, factual note into the vault. A new session or a different operator can read the target overview and the latest session note, then continue from `~/recon/<target>/` without re-reading the whole transcript.
 
 ## IRON RULES
-1. **Three tiers, one truth.** The engine database wins; `~/recon/<target>/` (state, captures) is next; the vault is the readable mirror. A note that contradicts the database is wrong and must be fixed, never argued.
-2. **A finding node is the unit.** Reports are leaves that link findings. A vault where reports exist but findings do not is a defect, not a summary.
-2. **Write after every round, not after every request.** One session note entry per round.
-3. **Notes are factual.** Counts, decisions, dead ends, next actions. No speculation.
-4. **Link, do not duplicate.** Link to `state/loop.jsonl`, `audit/round-N.md`, `findings/`.
-5. **No secrets in the vault.** Reference the evidence file; redact tokens, cookies and PII.
-6. **One target, one folder.** Never mix targets in a note.
-7. **A dead end is a result.** Record the killing request, not just "no".
-8. **Sync is idempotent.** Re-running updates the overview and appends one session entry.
+1. **One project, one vault, one directory.** A vault belongs to exactly one engagement and lives in its own directory. Never write a target into another project's vault, a parent notes vault, or a shared vault. Parallel projects get parallel vaults: one vault per project, no exceptions. See VAULT ISOLATION below.
+2. **Three tiers, one truth.** The engine database wins; `~/recon/<target>/` (state, captures) is next; the vault is the readable mirror. A note that contradicts the database is wrong and must be fixed, never argued.
+3. **A finding node is the unit.** Reports are leaves that link findings. A vault where reports exist but findings do not is a defect, not a summary.
+4. **Write after every round, not after every request.** One session note entry per round.
+5. **Notes are factual.** Counts, decisions, dead ends, next actions. No speculation.
+6. **Link, do not duplicate.** Link to `state/loop.jsonl`, `audit/round-N.md`, `findings/`.
+7. **No secrets in the vault.** Reference the evidence file; redact tokens, cookies and PII.
+8. **A dead end is a result.** Record the killing request, not just "no".
+9. **Sync is idempotent.** Re-running updates the overview and appends one session entry.
+
 
 ## DEPTH CONTRACT
 - **M1** ensure the vault and target folder exist.
@@ -32,14 +33,40 @@ Keep the engagement understandable after the chat is gone. Every round writes a 
 
 ## VAULT LOCATION
 
-The vault lives in WSL, inside the engagement, not in a Windows Documents folder.
+The vault lives in WSL, inside the engagement or project directory, not in a Windows Documents folder.
 
-- Per engagement: `<engagement>/<Target> vault`, named after the engagement. Rapyd is `/home/arslan/rapyd/rapyd-vault`. Gartenhaus is `/home/arslan/zenguard_identity/work/outputs/gartenhaus-2026-001/gartenhaus-vault`. Hyphenated, no spaces, for example `rapyd-vault`. Never a bare `vault` folder and never a space.
-- Shared engine vault: `~/.aiyzen/aiyzen-vault`.
-- `obsidian_sync.py` defaults `--vault` to `<target_dir>/<Target> vault`, so the folder is named after the engagement and notes land inside it by default.
+- **Name:** `<directory_name>_obsidian_vault`, using the name of the project directory it belongs to. `/home/arslan/wrike` gets `/home/arslan/wrike/wrike_obsidian_vault`. `/home/arslan/rapyd` gets `/home/arslan/rapyd/rapyd_obsidian_vault`. Hyphenated or underscored directory names keep their form: `gartenhaus-2026-001` gets `gartenhaus-2026-001_obsidian_vault`. Never a bare `vault` folder, never a space. The suffix is `_obsidian_vault`, not `-vault`.
+- `obsidian_sync.py` defaults `--vault` to `<target_dir>/<basename(target_dir)>_obsidian_vault`, so the folder is named after the project directory and notes land inside it by default.
 - Open a WSL vault in Obsidian with `\\wsl.localhost\Ubuntu\home\arslan\...`, not a `/mnt/c` path.
 - `obsidian-mcp` must be started with `serve --vault <id>=<absolute-path>`, one pair per vault, maximum ten. A bare `obsidian-mcp` command is the common cause of a dead MCP.
 - Every vault needs a `.obsidian` directory. The installer and sync create it, and Obsidian can also initialize it on first open.
+
+## VAULT ISOLATION (hard rule)
+
+A vault is a **project boundary**, not a notebook drawer. When two projects share one vault, four things break at once: the graph merges two targets, a broadcast or sync overwrites the other project's notes, the audit counts one project's gaps as the other's, and two writers race on the same files. One vault per project is therefore mandatory, not a style preference.
+
+**The rule:** one engagement or project directory = one vault directory, named `<directory_name>_obsidian_vault`, created inside that directory. A target note is written only into that project's own vault. It is never written into:
+
+- another project's vault (for example `rapyd_obsidian_vault` while working on wrike),
+- a parent personal vault (`~/Documents/Obsidian/Main`),
+- a shared engine vault (`~/.aiyzen/aiyzen-vault`) unless the task is engine meta, never a live target,
+- a vault that already contains a different `Targets/<other>` folder.
+
+**Parallel projects.** If `wrike`, `rapyd`, and `planet` run at the same time, they get three sibling vaults, one per project directory: `wrike/wrike_obsidian_vault`, `rapyd/rapyd_obsidian_vault`, `planet/planet_obsidian_vault`. Do not open one vault for all three, do not cross-link them, and do not run one sync over several targets. Concurrency inside a single vault is also forbidden: two agents writing one vault will interleave session notes and graph files.
+
+**Registration.** Record the absolute vault path in `<target>/state/vault.txt` so the next session reuses it instead of inventing one. Name the Work Hub with the target so the graph view never has to guess which project it is looking at.
+
+**Check before the first write and on every sync:**
+
+```bash
+# VAULT and TARGET are the paths from the two sections above
+python3 scripts/check_vault_isolation.py --vault "$VAULT" --target "$TARGET"
+```
+
+It fails when the vault is nested inside another vault, when it already holds a different target, or when the path is a known archive/shared vault. `obsidian_sync.py` refuses the same cases unless `--allow-shared` is passed explicitly. A refusal is correct behavior: create the project's own vault, do not widen an existing one.
+
+**Moving work out.** If a target note was written into the wrong vault, move the whole `Targets/<target>` subtree to the project's own vault, fix the links, and delete the stray copy. Do not leave a second copy behind; two copies drift and the audit cannot say which is true.
+
 
 ## VAULT STRUCTURE
 
@@ -197,7 +224,8 @@ If the Obsidian MCP exposes no tools, or the vault is in the wrong place, fix it
 | Symptom | Cause | Fix |
 | MCP loads, no obsidian tools | `obsidian-mcp` started without `serve --vault id=path` | write the full command, restart OpenCode |
 | `VAULT_NOT_INITIALIZED` | vault has no `.obsidian` directory | create `.obsidian`, or open the folder once in Obsidian |
-| Vault under Windows Documents | old default `~/Documents/Obsidian/Main` | use the WSL per-engagement path `<engagement>/vault` |
+| Two projects share one vault | vault opened as a general notebook | split each `Targets/<target>` into its own `<directory_name>_obsidian_vault`; never run two projects in one vault |
+| Vault under Windows Documents | old default `~/Documents/Obsidian/Main` | use `<project_dir>/<directory_name>_obsidian_vault` |
 | New engagement missing | vault not in the MCP command | rerun the installer, or add `--vault id=path` |
 | Edits not persisting | vault on `/mnt/c` or read only | move the vault into WSL |
 | More than ten vaults | MCP limit | keep ten or fewer, merge older ones into the shared vault |
@@ -215,7 +243,8 @@ If the transcript is gone, those three reads restore the campaign. If the vault 
 
 ## GATES (routing, never decorative)
 | Gate | Signal | Action |
-| A | No vault path | use the default, create `Targets/<target>` |
+| A | No vault path | create `<directory_name>_obsidian_vault` inside the project directory, then `Targets/<target>` |
+| A2 | Vault is shared, nested, or already holds another target | stop: create the project's own sibling vault, never widen this one |
 | B | Overview older than the latest round | re-run the sync |
 | C | Session note has a secret | redact and reference the evidence file |
 | D | Note contradicts `state/campaign.json` | machine state wins; fix the note |

@@ -8,7 +8,11 @@ and a graph configuration so the vault renders as a connected graph.
 
 Usage:
   python3 scripts/obsidian_sync.py --target acme
-  python3 scripts/obsidian_sync.py --target acme --vault ~/Documents/Obsidian/Main --base ~/recon
+  python3 scripts/obsidian_sync.py --target acme --vault ~/recon/acme/acme_obsidian_vault --base ~/recon
+
+The vault must belong to this project alone. It is never written into another
+project's vault, a parent personal vault, or a shared engine vault. See
+scripts/check_vault_isolation.py.
 """
 import argparse
 import glob
@@ -26,6 +30,37 @@ PART_TITLES = {
     "triager-audit": "06 - Triager Audit",
     "notes": "07 - Notes",
 }
+
+
+
+SHARED_VAULTS = ("Documents/Obsidian/Main", ".aiyzen/aiyzen-vault")
+
+
+def vault_isolation_problem(vault, target, allow_shared=False):
+    """One project, one vault. Returns a reason string, or None when isolated."""
+    if allow_shared:
+        return None
+    v = os.path.abspath(os.path.expanduser(vault))
+    parent = os.path.dirname(v)
+    while parent and parent != "/":
+        if os.path.isdir(os.path.join(parent, ".obsidian")):
+            return f"{v} is nested inside another vault ({parent}); create a sibling vault"
+        parent = os.path.dirname(parent)
+    home = os.path.expanduser("~")
+    for rel in SHARED_VAULTS:
+        shared = os.path.abspath(os.path.join(home, rel))
+        if v == shared or v.startswith(shared + os.sep):
+            return f"{v} is a shared archive/engine vault; a live target belongs in its own vault"
+    tdir = os.path.join(v, "Targets")
+    if os.path.isdir(tdir):
+        others = sorted(x for x in os.listdir(tdir)
+                        if os.path.isdir(os.path.join(tdir, x)) and x != target)
+        if others:
+            return f"{v} already holds another target ({', '.join(others)}); one project, one vault"
+    name = os.path.basename(v.rstrip(os.sep))
+    if name and not name.endswith("_obsidian_vault"):
+        return f"{v} does not follow <directory_name>_obsidian_vault; rename it before use"
+    return None
 
 
 def read_json(path):
@@ -456,7 +491,7 @@ This note is regenerated every sync so the vault and MCP setup is never lost.
 
 ## Location
 
-The shared engine vault is `~/.aiyzen/aiyzen-vault`. Per-engagement vaults live inside each engagement folder (for example `~/rapyd/rapyd-vault`). Keep the vault on a native, writable path.
+The shared engine vault is `~/.aiyzen/aiyzen-vault`. Per-project vaults live inside their own directory and are named `<directory_name>_obsidian_vault` (for example `~/rapyd/rapyd_obsidian_vault`). Keep the vault on a native, writable path.
 
 ## MCP
 
@@ -606,12 +641,20 @@ def main():
     ap.add_argument("--date")
     ap.add_argument("--skills-dir", default="")
     ap.add_argument("--vault-name", default="")
+    ap.add_argument("--allow-shared", action="store_true", help="engine-meta vault only; never for a live target")
     args = ap.parse_args()
 
     d = os.path.join(os.path.expanduser(args.base), args.target)
     if not os.path.isdir(d):
         raise SystemExit(f"target dir not found: {d}")
-    vault = os.path.expanduser(args.vault) if args.vault else os.path.join(d, (args.vault_name or vault_display_name(args.target)) + "-vault")
+    vault = os.path.expanduser(args.vault) if args.vault else os.path.join(
+        d, (args.vault_name or os.path.basename(os.path.normpath(d))) + "_obsidian_vault")
+
+    reason = vault_isolation_problem(vault, args.target, args.allow_shared)
+    if reason:
+        raise SystemExit(f"refusing vault: {reason}\n"
+                         f"Use {os.path.join(d, os.path.basename(os.path.normpath(d)) + '_obsidian_vault')} "
+                         f"or pass --allow-shared only for engine-meta work.")
 
     state = read_json(os.path.join(d, "state", "campaign.json"))
     hosts = read_lines(os.path.join(d, "hosts.txt"))

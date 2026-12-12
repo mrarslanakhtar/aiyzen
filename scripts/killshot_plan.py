@@ -8,7 +8,7 @@ this script only produces the queue so the same shots are not re-derived by hand
 
 Usage:
   python3 scripts/killshot_plan.py --target rapyd --base /home/arslan
-  python3 scripts/killshot_plan.py --target rapyd --base /home/arslan --vault ~/rapyd/rapyd-vault
+  python3 scripts/killshot_plan.py --target rapyd --base /home/arslan --vault ~/rapyd/rapyd_obsidian_vault
 """
 import argparse
 import json

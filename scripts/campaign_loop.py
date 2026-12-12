@@ -316,7 +316,9 @@ def find_vault(d, target, override=None):
     """Locate the engagement vault; return None when the campaign has none."""
     if override:
         return override if os.path.isdir(override) else None
-    for cand in (os.path.join(d, "vault"),
+    base = os.path.basename(os.path.normpath(d))
+    for cand in (os.path.join(d, base + "_obsidian_vault"),
+                 os.path.join(d, "vault"),
                  os.path.join(d, target + "-vault"),
                  os.path.join(d, target + " vault")):
         if os.path.isdir(cand):
