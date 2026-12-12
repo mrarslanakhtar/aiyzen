@@ -19,6 +19,7 @@ Override with --agent-cmd 'opencode run --agent build' or AIYZEN_AGENT_CMD.
 import argparse
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -310,6 +311,42 @@ def cmd_status(args):
     return 0
 
 
+
+def find_vault(d, target, override=None):
+    """Locate the engagement vault; return None when the campaign has none."""
+    if override:
+        return override if os.path.isdir(override) else None
+    for cand in (os.path.join(d, "vault"),
+                 os.path.join(d, target + "-vault"),
+                 os.path.join(d, target + " vault")):
+        if os.path.isdir(cand):
+            return cand
+    return None
+
+
+def run_vault_graph(vault):
+    """Validate the vault graph after a round. Never fatal: a graph gap is a
+    work item for obsidian-memory, not a reason to stop the campaign."""
+    script = os.path.join(os.path.dirname(__file__), "vault_graph.py")
+    if not (vault and os.path.isfile(script)):
+        return None
+    try:
+        r = subprocess.run([sys.executable, script, "--vault", vault, "--check"],
+                           capture_output=True, text=True, timeout=120)
+    except Exception as e:
+        return {"ok": False, "gaps": -1, "summary": f"vault graph failed: {e}"}
+    summary = ""
+    for line in r.stdout.splitlines():
+        if line.startswith("vault=") or line.startswith("nodes="):
+            summary += line + " "
+    gaps = 0
+    m = re.search(r"gaps=(\d+)", r.stdout)
+    if m:
+        gaps = int(m.group(1))
+    return {"ok": r.returncode == 0, "gaps": gaps, "summary": summary.strip(),
+            "path": os.path.join(vault, "vault-gaps.tsv")}
+
+
 def cmd_round(args):
     d = tdir(args.base, args.target)
     state = load_state(d)
@@ -317,9 +354,19 @@ def cmd_round(args):
     state["phase"] = "hunt"
     rc, out = run_audit(d, state["round"])
     state["history"].append({"ts": now(), "phase": "audit", "status": "incomplete" if rc else "covered", "note": out.strip().splitlines()[0] if out.strip() else ""})
+    # graph drift check: nodes are claims, edges are proofs. A graph gap after a
+    # round means the vault and the work have diverged; route it, do not ignore it.
+    vault = find_vault(d, args.target, getattr(args, "vault", None))
+    vg = run_vault_graph(vault)
+    state["vault_check"] = {"ts": now(), "vault": vault, **(vg or {})}
     state["updated"] = now()
     save_state(d, state)
     print(out.strip())
+    if vg:
+        if vg["gaps"] == 0:
+            print(f"vault graph: ok ({vg['summary']})")
+        else:
+            print(f"vault graph: {vg['gaps']} gaps -> obsidian-memory (see {vg.get('path')})")
     return 0
 
 
@@ -514,6 +561,7 @@ def main():
 
     p = sub.add_parser("round")
     p.add_argument("--target", required=True)
+    p.add_argument("--vault", default=None, help="engagement vault (default: auto-detect under the target dir)")
     p.set_defaults(func=cmd_round)
 
     p = sub.add_parser("run")

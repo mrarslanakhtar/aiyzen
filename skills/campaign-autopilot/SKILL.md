@@ -105,6 +105,7 @@ A round is one `hunt` pass over the current worklist, followed by `validate`, `c
 6. Every chain writes a row in `state/chains.jsonl` with `chain_log.py`.
 7. Close the round by running `what-did-imiss` in per-round mode (`scripts/round_audit.py`), not with a summary sentence.
 8. Run `total-kill`: the planner derives the top three open leads from the vault and state, the mapped skills execute them, results go to `state/kill_shots.jsonl`, then re-plan. Do not wait for a hand-written prompt.
+9. Run the graph drift check: `python3 scripts/vault_graph.py --vault <vault> --check` (the round command does it automatically and prints the gap count). `gaps=0` means the vault and the work agree. Any gap is a work item for `obsidian-memory` and its `owner` column says where it goes; hand the file to `what-did-imiss` at the next audit.
 
 ## CHECKPOINTS
 Stop and report to the operator when any of these is true:
@@ -132,6 +133,8 @@ Checkpoint output: phase, round, coverage counts, top five follow-ups, open P1 c
 | `tool_gap` | rerun with a parity check before accepting zero |
 | `no_open_lead` | run `total-kill` planner, then the mapped skill |
 | `port_lead_confirmed` | `escalation-attempts`, `chain-hunt`, `verification-gate` |
+| `graph_gap` | `obsidian-memory`: fix the node the owner column names, then re-run the graph |
+| `graph_orphan` | link the node to its target and root cause; an unlinked claim is invisible next session |
 
 The controller applies the table mechanically. The model only chooses within a row.
 
