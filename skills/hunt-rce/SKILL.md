@@ -1,7 +1,7 @@
 ---
 name: hunt-rce
 part: test
-description: "Hunt RCE, including the file-write-to-execution path: sweep the whole corpus (historical-sweep, recon, upload/export features and the Obsidian hub) for every file-write candidate, treat any write (even .txt) as a lead, and recursively control the path, extension and content until the consumer executes it, reads a secret, or a named gate is reached. Use for arbitrary file write, upload, export, log path, forced extension, template/cache write, newline truncation and every modern RCE chain. Built from 67 public reports plus authorized-engagement lessons."
+description: "Hunt RCE, including the file-write-to-execution path: sweep the whole corpus (historical-sweep, recon, upload/export features and the Obsidian hub) for every file-write candidate, treat any write (even .txt) as a lead, and recursively control the path, extension and content until the consumer executes it, reads a secret, or a named gate is reached. Use for arbitrary file write, upload, export, log path, forced extension, template/cache write, newline truncation and every modern RCE chain. Built from 67 public reports and general file-write to execution field techniques."
 sources: github, hackerone_public
 report_count: 87
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
@@ -92,6 +92,8 @@ value`id`       ← backtick
 **This section wins when the target exposes any write.** RCE rarely announces itself as RCE. It starts as a file write, a log path, an upload, an export, a template cache or a filename field. Treat every write as a lead, including an inert `.txt` file, because the consumer of that file is the real execution surface.
 
 ### Mission
+
+Deep reference: `references/file-write-to-rce.md` (full corpus ledger, extension and truncation matrix, consumer map, modern chains).
 
 Sweep the whole corpus, not one endpoint. Collect every file-write candidate from historical archives, the live crawl, upload and export features, source code and the Obsidian hub. For each lead, identify who consumes the written path, then take control of the path, the extension and the content until the file is executed, parsed as code, or read by a more privileged consumer. A forced extension is a clue, never a ceiling.
 
@@ -213,9 +215,6 @@ If a request field is printed into the file, the file body is attacker-controlle
 5. No destructive writes outside owned objects; one record plus a count, never bulk exfiltration.
 6. Stop at the read line; do not modify production data to prove a point.
 
-### Provenance
-
-This expansion abstracts lessons from authorized engagements. It contains no target identifiers, hostnames, report text or customer data.
 
 ## Crown Jewel Targets
 
@@ -713,19 +712,35 @@ This class is not testable from a payload list alone. Gather the material first;
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
 
+## FINDING HANDOFF PIPELINE (mandatory)
+
+A file-write lead that reaches code execution, a secret read or a privileged parse is an RCE finding. It must not stay in this skill.
+
+When a lead becomes a finding:
+
+1. Append the finding to `state/rce/findings.jsonl` with the write request, read-back or execution, the control, the consumer and the impact.
+2. Load `escalation-on-landing` first. The primitive is a landing, not a ceiling. Escalate until P1 is proven, two different-premise negatives are recorded, or a hard gate is named.
+3. Load `verification-gate`. No report moves without the request, the response, the control and the PoE level.
+4. Load `report-director`. It writes the base report and hands the bundle to the platform and gate pipeline.
+5. `report-lifecycle` moves the bundle through ready, submitted/open and submitted/decided; the operator files.
+
+A finding that stays in `hunt-rce` without one of these transitions is a process defect. Record the handoff in `state/rce/handoff/<finding-id>.json` with `next_skill`, `reason`, `evidence` and `ts`.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** the rce class, and the tests that prove it.
 
-**It does not:** escalate, chain, prove or report. Those belong to the skills below, and a confirmed result must leave this skill immediately.
+**It does not perform escalation, proof or report authoring itself.** It makes those steps mandatory: every confirmed write→execution finding leaves through the pipeline below in order, not as an optional suggestion.
 
 | If you need | Load |
 |---|---|
-| the finding is confirmed and needs to get stronger | `escalation-on-landing` |
+| a write became a finding | `escalation-on-landing` (mandatory first) |
 | the payload will not land | `exploit-completion` |
 | the same shape should be checked elsewhere | `hunt-variant` |
 | two findings should combine | `chain-hunt` |
-| it needs formal proof | `verification-gate` |
+| it needs formal proof | `verification-gate` (mandatory before report) |
+| the proven finding needs a report | `report-director` |
+| the report needs a bundle state | `report-lifecycle` |
 | the campaign needs one path to an asset | `total-kill` |
 | too many weak leads to rank | `impact-first` |
 | archived or historical write candidates | `historical-sweep` |

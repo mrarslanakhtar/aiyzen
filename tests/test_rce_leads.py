@@ -10,6 +10,10 @@ SCRIPT = ROOT / "scripts" / "rce_leads.py"
 
 def test_collects_write_candidates(tmp_path):
     (tmp_path / "urls").mkdir()
+    (tmp_path / "historical").mkdir()
+    (tmp_path / "historical/legacy.tsv").write_text(
+        "rank\tscore\tarchived_only\thost\tendpoint\tclass\tnext_skill\n"
+        "1\t9\t1\tx.example\thttps://x.example/export?filename=b.txt\tlegacy-api/upload\thunt-file-upload\n")
     (tmp_path / "urls/clean.txt").write_text(
         "https://x.example/upload/avatar\n"
         "https://x.example/export?filename=a.txt\n"

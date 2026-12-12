@@ -24,6 +24,7 @@ URL_FILES = (
     "urls/clean.txt", "urls/all.txt", "mine/urls.txt", "mine/params.txt",
     "historical/urls.clean.txt", "historical/artex/urls.clean.txt",
     "state/historical/leads.jsonl", "state/historical/artex-leads.jsonl",
+    "historical/legacy.tsv", "historical/sources.tsv",
 )
 WRITE_RE = re.compile(
     r"upload|attach|import|export|logfile|log_file|filename|file_name|filepath|file_path|"
