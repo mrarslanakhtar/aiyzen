@@ -131,6 +131,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | the backend is Supabase/PostgREST | `hunt-supabase` |
 | the base report | `report-director` |
 | the base report and the package | `report-director` |
+| the base report before derivation | `report-director` |
 | the body is merged into an object prototype | `hunt-prototype-pollution` |
 | the campaign is stalled or drifting | `campaign-autopilot`, `total-kill` |
 | the campaign needs a next path | `total-kill` |
@@ -145,11 +146,13 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | the client deliverable must survive the hostile gate | `hostile-gate-runner` |
 | the closure should be a node | `obsidian-memory` |
 | the cookie is accepted cross-site | `hunt-csrf` |
+| the description template and cap linter | `bugcrowd-report` |
 | the draft must survive the adversarial gate | `hostile-gate-runner` |
 | the endpoint is unthrottled and a credential is worth guessing | `hunt-brute-force` |
 | the evidence needs a self-contained package | `evidence-pack` |
 | the evidence package is thin | `evidence-hygiene`, `evidence-pack` |
 | the file needs an owner skill | `total-kill` |
+| the filing and decision record | `report-lifecycle` |
 | the finding is confirmed and needs to get stronger | `escalation-on-landing` |
 | the finding keeps failing and needs a different lens | `escalation-thinking` |
 | the finding keeps failing, needs a new lens | `escalation-thinking` |
@@ -222,6 +225,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | the surface is mapped and the class needs tests | `test-matrix` |
 | the vault must be verified after the move | `obsidian-memory` |
 | the vault needs a refresh | `obsidian-memory` |
+| the vault note | `obsidian-memory` |
 | the verdict must be judged | `hostile-gate-judge` |
 | the verdict should be a node | `obsidian-memory` |
 | the whole set needs ranking before reporting | `triage-audit` |
@@ -258,6 +262,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **asset-harvest** -> `escalation-on-landing`, `info-disclosure`, `obsidian-memory`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `test-matrix`, `total-kill`, `what-did-imiss`
 - **bb-local-toolkit** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **bugcrowd-report** -> `bugcrowd-report`, `hackerone-report`, `hostile-gate-judge`, `hostile-gate-runner`, `report-director`, `triage-audit`, `triage-validation`, `verification-gate`
+- **bugcrowd_report_template** -> `bugcrowd-report`, `obsidian-memory`, `report-director`, `report-lifecycle`
 - **burp-mcp** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **campaign-autopilot** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
 - **chain-hunt** -> `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `obsidian-memory`, `total-kill`, `verification-gate`, `what-did-imiss`
@@ -418,7 +423,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - `kill` -> entry `total-kill` (2 skills)
 - `chaining` -> entry `chain-hunt` (3 skills)
 - `verification` -> entry `verification-gate` (2 skills)
-- `reporting` -> entry `report-director` (8 skills)
+- `reporting` -> entry `report-director` (9 skills)
 - `hostile` -> entry `hostile-gate-runner` (5 skills)
 - `audit` -> entry `what-did-imiss` (9 skills)
 - `memory` -> entry `obsidian-memory` (2 skills)

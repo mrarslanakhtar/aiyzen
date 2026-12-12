@@ -487,9 +487,10 @@
       ],
       "entry": "report-director",
       "description": "Base report, platform fields, evidence package.",
-      "count": 8,
+      "count": 9,
       "skills": [
         "bugcrowd-report",
+        "bugcrowd_report_template",
         "evidence-hygiene",
         "evidence-pack",
         "hackerone-report",

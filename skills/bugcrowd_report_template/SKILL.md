@@ -1,0 +1,70 @@
+---
+name: bugcrowd_report_template
+part: report
+superseded_by: bugcrowd-report
+description: "Pointer only. Merged into `bugcrowd-report`, which now owns the Bugcrowd description template, the trimming guide and the 24,500 cap linter. Kept so old references resolve: load `bugcrowd-report` instead."
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# bugcrowd_report_template: superseded
+
+This skill became **`bugcrowd-report`**. It was a separate native copy of the same workflow, and two copies drifted. The operator-authored description template now lives in the skill that owns the whole Bugcrowd path.
+
+## MISSION
+
+Do not use this file as the playbook. Load `bugcrowd-report` and run its description derivation.
+
+## IRON RULES
+
+1. One source of truth for Bugcrowd: `bugcrowd-report`.
+2. The operator-authored template is `templates/bugcrowd-description.md` inside `bugcrowd-report`; the original reference is `references/bugcrowd-description-template-original.md`.
+3. If a prompt names `bugcrowd_report_template`, load `bugcrowd-report` and continue.
+4. Do not recreate a second template here.
+
+## DEPTH CONTRACT
+
+| Stage | Work | Exit |
+|---|---|---|
+| P1 | recognise this stub as superseded | acknowledged |
+| P2 | load `bugcrowd-report` | loaded |
+| P3 | derive the description from the base report | `bugcrowd_description_<slug>_p<sev>.md` |
+| P4 | lint at the 24,500 cap | zero errors |
+
+
+## GATES
+
+| Gate | Signal | Action |
+|---|---|---|
+| A | a prompt names `bugcrowd_report_template` | load `bugcrowd-report` and continue |
+| B | a second template would be created here | stop; the template lives in `bugcrowd-report` |
+| C | the description is over 24,500 | run the linter in `bugcrowd-report` |
+
+## SEVERITY
+
+Not defined here. `bugcrowd-report` owns the VRT category and the P1 to P5 rationale.
+
+## ROUTING AND BOUNDARY
+
+**This skill owns:** nothing; it is a pointer.
+
+**It does not:** write, trim or lint the report. Those belong to `bugcrowd-report`.
+
+| If you need | Load |
+|---|---|
+| the description template and cap linter | `bugcrowd-report` |
+| the base report before derivation | `report-director` |
+| the filing and decision record | `report-lifecycle` |
+| the vault note | `obsidian-memory` |
+| the claim needs proof before filing | `verification-gate` |
+
+**Planner output:** none; `bugcrowd-report` writes `state/reports/<slug>.json`.
+
+## OUTPUT
+
+```text
+none - this skill produces no artifacts
+```
+
+All outputs are defined by `bugcrowd-report`.
