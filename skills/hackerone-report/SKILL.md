@@ -215,8 +215,11 @@ Run three passes:
 | G | Lint fails | fix the error; justify every warning in the handoff |
 
 ## OUTPUT
+
+Every finding ships two reports, never a file called `REPORT.md`: `<finding-id>.md` (main, full template) and `SUBMISSION.md` (platform fields plus `bugcrowd_submission_file_<finding-id>.md` body, renamed HackerOne-style as `submission_file_<finding-id>.md`).
+
 ```
-REPORT.md
+<finding-id>.md
 README.md
 poc/
 logs/

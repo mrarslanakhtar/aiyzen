@@ -36,7 +36,8 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 7. **The package must reproduce from itself.** No author-machine paths, no missing files.
 8. **The operator files.** The director stops at ready for operator review.
 9. **No rejection excuse (self-killers).** The report carries no duplicate or scope pre-emption, no hedge, no "what is not claimed", no apology, no self-deprecation, no comparison to other findings, no dating metadata. The negative checks stay in the engine. A "not" that is not the proven impact is a self-killer.
-10. **Amplify Impact.** The Impact section states what the attacker can do, the missing control, who reaches it, the scale, what the first success unlocks, the worst case. The space where caveats used to sit is now strength. If a line does not make the finding bigger, cut it.
+10. **Two reports per finding.** `<finding-id>.md` is the main report and `SUBMISSION.md` carries the platform fields plus `bugcrowd_submission_file_<finding-id>.md`. Never `REPORT.md`.
+11. **Amplify Impact.** The Impact section states what the attacker can do, the missing control, who reaches it, the scale, what the first success unlocks, the worst case. The space where caveats used to sit is now strength. If a line does not make the finding bigger, cut it.
 
 ## DEPTH CONTRACT
 | Phase | Work | Exit condition |
@@ -133,36 +134,33 @@ Use those traits without copying the corpus voice. Keep the language plain, spec
 3. Build the package with:
 
 ```bash
-python3 scripts/report_pack.py pack --report REPORT.md --platform hackerone \
+python3 scripts/report_pack.py pack --report <finding-id>.md --platform hackerone \
   --out dist/finding-id --poc poc --evidence evidence --logs logs --screenshots screenshots
 ```
 
 4. Lint before handoff:
 
 ```bash
-python3 scripts/report_pack.py lint --report REPORT.md --platform hackerone --package dist/finding-id
+python3 scripts/report_pack.py lint --report <finding-id>.md --platform hackerone --package dist/finding-id
 ```
 
-## DUAL-SCRIPT POC GATE
+## SCRIPT GATE
 
-Every validated finding ships two Python scripts, because they have different readers. A package with only one fails the audit.
+No script is required. The report steps must reproduce from the report alone, and every step carries its own commands, ids and expected output. A script is an optional convenience, added only when one already exists.
 
-| | `poc_<ref>.py` | `demo_<ref>.py` |
-|---|---|---|
-| Purpose | The attachment. A triager runs it to verify. | The recording. The operator runs it once on screen. |
-| Style | Minimal and quiet. Exits non-zero when the target is not vulnerable. | Self-contained and readable on screen, short pauses between steps. |
-| Output | Just enough to prove the finding. | Three labeled phases: `BEFORE`, `EXPLOIT`, `AFTER`. |
+When a `poc_<ref>.py` is shipped:
 
-- `BEFORE` shows the legitimate path being refused. `EXPLOIT` shows the same thing succeeding through the flaw. `AFTER` shows the payoff and then the legitimate path still refusing. That is the baseline-first four-beat logic made obvious for a viewer with the sound off.
-- **Inert markers only.** A canary string, marker file or marker record. Never destructive content, never more real data than the proof needs.
-- **They clean up after themselves**, including when they fail halfway.
-- **Two passing runs in a row** from a clean state. One green run proves little; save `run1.log` and `run2.log`.
-- **No secrets and no lab addresses in the code.** Host, port and credentials are arguments or environment variables.
-- **Run instructions are part of the package.** The hand-off block names the exact host and the copy-paste commands. Missing instructions fail the audit like a missing script.
+- Minimal and quiet, exits non-zero when not vulnerable and zero when it is.
+- Just enough output to prove the finding, inert markers only, and it cleans up after itself.
+- Two passing runs in a row from a clean state, saved as `run1.log` and `run2.log`.
+- No secrets or lab addresses in the code; host and credentials are arguments.
+- Run instructions ride with it.
+
+A missing script never fails the audit. A missing reproduction path does.
 
 ## STATE AND CLOSURE WIRING
 
-- The finding's durable state is its `lead-file` (`notes/<REF>-<slug>.md`). Read it before drafting; the report must match its claim, evidence and verdicts.
+- The finding's durable state is its `lead-file` at `30_evidence/audit/lead-<REF>.md`. Read it before drafting; the report must match its claim, evidence and verdicts.
 - A surface or finding marked clean or killed must carry a `steering-gate` verdict (`CLOSURE CONFIRMED` plus a reopen condition, or `KEEP HUNTING`). A closure without that verdict is not packaged as done.
 
 ## TOTAL KILL AND FORMAL PROOF
@@ -179,7 +177,7 @@ A report whose headline depends on an inferred edge is not ready. A report whose
 Before handoff, run `hostile-triager` with the report and package only.
 
 ```bash
-python3 scripts/hostile_gate.py --report REPORT.md --package dist/finding-id \
+python3 scripts/hostile_gate.py --report <finding-id>.md --package dist/finding-id \
   --json-out audit/hostile.json
 ```
 
@@ -207,16 +205,19 @@ The report is not delivered before the hostile gate passes.
 | I | Hostile gate returns FAIL | route defects to owners and re-gate |
 | J | Total-kill answer missing | state YES with path, or NO with the cap |
 | K | A chain is not proven end to end | list the defect, send to tester, loop back |
-| L | Package has only one PoC script | add the missing `poc_` or `demo_` script and run it twice |
+| L | The report steps cannot run alone | embed the commands, ids and expected output; a script is optional |
 | M | A clean or killed surface has no steering verdict | run `steering-gate`, record `CLOSURE CONFIRMED` with a reopen condition |
 | N | Report does not match the lead file | reconcile claim, evidence and verdicts before continuing |
 
 ## OUTPUT
 ```
-REPORT.md
+<finding-id>.md
+SUBMISSION.md
+bugcrowd_submission_file_<finding-id>.md
 README.md
-poc_<ref>.py
-demo_<ref>.py
+poc_<ref>.py   # optional
+run1.log       # only with a script
+run2.log       # only with a script
 logs/
 evidence/
 screenshots/
