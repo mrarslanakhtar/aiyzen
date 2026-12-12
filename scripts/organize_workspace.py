@@ -34,20 +34,53 @@ DEFAULT = {
     ".venv": "07_env/venv",
     "archives": "09_archives",
     "archive": "09_archives",
+    "01_reports": "10_reports",
+    "reports": "10_reports",
+    "report": "10_reports",
 }
+
+REPORTS_RE = re.compile(r"^(\d{2}_reports|reports?)$", re.I)
 
 
 def is_numbered(name):
     return re.match(r"^\d{2}_", name) is not None
 
 
+
+def nested_reports(d):
+    """Reports folders that are not directly under the project root."""
+    found = []
+    for child in sorted(os.listdir(d)):
+        cp = os.path.join(d, child)
+        if not os.path.isdir(cp) or os.path.islink(cp) or child in SKIP:
+            continue
+        if REPORTS_RE.match(child):
+            continue  # top-level, handled by plan()
+        try:
+            names = os.listdir(cp)
+        except OSError:
+            continue
+        for name in names:
+            if REPORTS_RE.match(name) and os.path.isdir(os.path.join(cp, name)):
+                found.append(os.path.join(child, name))
+    return found
+
+
 def plan(d, mapping):
     moves, skipped, unknown = [], [], []
     for name in sorted(os.listdir(d)):
         p = os.path.join(d, name)
-        if not os.path.isdir(p) or os.path.islink(p) or name in SKIP or is_numbered(name):
+        if not os.path.isdir(p) or os.path.islink(p) or name in SKIP:
             continue
-        dest = mapping.get(name.lower())
+        # reports root is always 10_reports; any other name is normalized
+        if name == "10_reports":
+            continue
+        if REPORTS_RE.match(name):
+            dest = "10_reports"
+        elif is_numbered(name):
+            continue
+        else:
+            dest = mapping.get(name.lower())
         if not dest and name.endswith("_obsidian_vault"):
             dest = os.path.join("03_vaults", name)
         if not dest:
@@ -156,13 +189,16 @@ def main():
         mapping[k.strip().lower()] = v.strip()
 
     moves, skipped, unknown = plan(d, mapping)
-    print(f"dir={d} moves={len(moves)} skipped={len(skipped)} unknown={len(unknown)}")
+    nested = nested_reports(d)
+    print(f"dir={d} moves={len(moves)} skipped={len(skipped)} unknown={len(unknown)} nested_reports={len(nested)}")
     for old, new in moves:
         print(f"  move {old}/ -> {new}/")
     for name, dest, why in skipped:
         print(f"  skip {name}/ -> {dest}/ ({why})")
     for name in unknown:
         print(f"  leave {name}/ (no rule; pass --map {name}=<NN_name>)")
+    for rel in nested:
+        print(f"  nested reports {rel}/ must become 10_reports/ at the root")
 
     if not a.apply:
         print("dry run; pass --apply to perform the moves")
@@ -176,6 +212,15 @@ def main():
         done.append((old, new))
         if new.rstrip("/").endswith("venv"):
             rewrite_venv(d, new, os.path.join(d, old))
+    for rel in nested_reports(d):
+        src, dst = os.path.join(d, rel), os.path.join(d, "10_reports")
+        if os.path.exists(dst):
+            print(f"  skip nested {rel}/ -> 10_reports/ (destination exists; merge by hand)")
+            continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.move(src, dst)
+        done.append((rel, "10_reports"))
+        print(f"  moved nested {rel}/ -> 10_reports/")
     update_refs(d, done)
     print(f"applied {len(done)} moves; PATH-MAP.md updated")
     print(stage_git(d, done))

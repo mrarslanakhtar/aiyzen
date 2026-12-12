@@ -214,7 +214,7 @@ Run three passes:
 
 ## OUTPUT
 
-Every finding ships one numbered bundle, never a file called `REPORT.md` or `submission.md`: `10_reports/<NN>_<slug>_p<sev>/` with the base at `<slug>_p<sev>.md` and the HackerOne body at `hackerone_submission_<slug>_p<sev>.md`. The slug is the title with filler words removed, at most four words. Generate names with `scripts/report_naming.py`.
+Every finding ships one numbered bundle under the fixed root `<project>/10_reports`, directly under the project directory (never `01_reports`, never nested), and never a file called `REPORT.md` or `submission.md`: `10_reports/<NN>_<slug>_p<sev>/` with the base at `<slug>_p<sev>.md` and the HackerOne body at `hackerone_submission_<slug>_p<sev>.md`. The slug is the title with filler words removed, at most four words. Generate names with `scripts/report_naming.py`.
 
 ```
 <slug>_p<sev>.md

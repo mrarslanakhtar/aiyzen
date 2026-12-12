@@ -27,6 +27,7 @@ Where they disagree, the database wins, then the state files, then the vault.
 | Escalation | `ESCALATION_LEDGER.md`, `state/thinking.jsonl` | which premises were already mutated |
 | Vault graph | `vault-graph.json`, `vault-gaps.tsv` | which claims exist, and which are unproven |
 | Program rules | `https://www.hackerone.com/...`, `wrike.com/security/report` or the program page | severity model and exclusions |
+| Reports root | `<project>/10_reports` (fixed name, project root, never nested) | every report, index and lifecycle state |
 | Prior filings | `findings/filed-findings.md`, `10_reports/` | do not re-file a closed item |
 | Ranked set | `state/values.jsonl` | the ready set and the value bar |
 | Kill path | `state/total_kill/kill-queue.json`, `kills.jsonl` | the chosen path and its criteria |

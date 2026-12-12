@@ -32,7 +32,8 @@ The operator says one short sentence. The harness does the filing bookkeeping.
 5. **No silent reopen.** A decided bundle moves to `submitted/decided` and stays there. Reopening is an explicit new transition with a note.
 6. **One folder name for life.** `<NN>_<slug>_p<sev>` never changes between states. Only its parent changes.
 7. **No secrets in records.** A submission reference, URL and verdict are recorded. Cookies, tokens and PII are not.
-8. **Idempotent.** Re-running `promote` on a ready bundle, or `filed` on an open bundle, is a no-op with a message.
+8. **The reports root is fixed.** Every project uses `<project>/10_reports`, directly under the project directory. Never `01_reports`, never `reports`, never a reports folder nested inside another folder. The script refuses any other root; `directory-organizer` renames it.
+9. **Idempotent.** Re-running `promote` on a ready bundle, or `filed` on an open bundle, is a no-op with a message.
 
 ## STATE MACHINE
 
@@ -44,7 +45,7 @@ draft
   -> parked                        deliberately not filed (any time before filing)
 ```
 
-Folders under `10_reports/`:
+Folders under `<project>/10_reports/` (the root is always this exact path):
 
 ```text
 10_reports/

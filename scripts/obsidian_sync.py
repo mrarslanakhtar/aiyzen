@@ -429,6 +429,12 @@ def read_skill_frontmatter(path):
 def write_reports(vault, target, d):
     reports = os.path.join(d, "10_reports")
     if not os.path.isdir(reports):
+        import glob
+        alt = [p for p in glob.glob(os.path.join(d, "*_reports")) + glob.glob(os.path.join(d, "reports"))
+               if os.path.isdir(p) and os.path.basename(p) != "10_reports"]
+        for p in alt:
+            print(f"warning: reports root is {p}; it must be {os.path.join(d, '10_reports')} "
+                  "(run directory-organizer)", file=sys.stderr)
         return []
     items = []
     for name in sorted(os.listdir(reports)):

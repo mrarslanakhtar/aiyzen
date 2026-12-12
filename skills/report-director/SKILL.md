@@ -271,6 +271,7 @@ python3 scripts/report_naming.py --title "Cross-tenant IDOR on invoices" --sever
 
 Rules:
 
+- Reports root: always `<project>/10_reports`, directly under the project directory. Never `01_reports`, never a nested reports folder; the name is a contract other skills and the vault rely on.
 - Folder: `<NN>_<slug>_p<sev>`, `NN` is the report index (`01`, `02`, ...), `slug` is the title in at most four words, `sev` is `p1` to `p5`.
 - Main file: `<slug>_p<sev>.md`, the same slug and severity without `NN`.
 - After every gate passes, `report-lifecycle` moves the bundle to `10_reports/ready_for_operator_review/<bundle>/`; `submitted/open`, `submitted/decided` and `parked` keep the same numbered folder inside them.

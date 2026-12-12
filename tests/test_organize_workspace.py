@@ -50,3 +50,20 @@ def test_unknown_directory_is_left(tmp_path):
     assert r.returncode == 0, r.stderr
     assert (tmp_path / "mystery").is_dir()
     assert "leave mystery/" in r.stdout
+
+
+def test_odd_reports_name_becomes_10_reports(tmp_path):
+    (tmp_path / "01_reports").mkdir()
+    (tmp_path / "working").mkdir()
+    r = run(tmp_path, "--apply")
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "10_reports").is_dir()
+    assert not (tmp_path / "01_reports").exists()
+
+
+def test_nested_reports_is_lifted_to_root(tmp_path):
+    (tmp_path / "working" / "reports").mkdir(parents=True)
+    r = run(tmp_path, "--apply")
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "10_reports").is_dir()
+    assert not (tmp_path / "01_working" / "reports").exists()

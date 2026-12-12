@@ -242,7 +242,7 @@ python3 scripts/report_naming.py --title "Cross-tenant IDOR on invoices" --sever
 # body   = bugcrowd_description_cross-tenant-idor-invoices_p2.md
 ```
 
-The slug rule: lowercase, hyphenated, filler words removed, first four words of the title. Severity is `p1` to `p5`.
+The slug rule: lowercase, hyphenated, filler words removed, first four words of the title. Severity is `p1` to `p5`. The root is always `<project>/10_reports`, directly under the project directory; never `01_reports` and never a nested reports folder.
 
 ```
 10_reports/

@@ -26,6 +26,7 @@ import sys
 from datetime import date, datetime, timezone
 
 FOLDER = re.compile(r"^(\d{2})_([a-z0-9]+(?:-[a-z0-9]+){0,3})_p([1-5])$")
+REPORTS = re.compile(r"^(\d{2}_reports|reports?)$", re.I)
 FORBIDDEN = {"report.md", "submission.md", "description.md", "REPORT.md",
              "full-report.md", "quick-report.md"}
 STATES = {
@@ -44,8 +45,11 @@ def now():
 def reports_root(bundle):
     p = os.path.abspath(bundle)
     while p and p != "/":
-        if os.path.basename(p) == "10_reports":
+        b = os.path.basename(p)
+        if b == "10_reports":
             return p
+        if REPORTS.match(b):
+            return p  # wrong name; main() refuses it with a migration hint
         p = os.path.dirname(p)
     return os.path.join(os.getcwd(), "10_reports")
 
@@ -446,6 +450,10 @@ def main():
     a.root = root
     if not os.path.isdir(root):
         print(f"reports root not found: {root}", file=sys.stderr); return 2
+    if os.path.basename(root.rstrip(os.sep)) != "10_reports":
+        print(f"refusing: reports root is {root}; it must be <project>/10_reports "
+              "(root level, never nested). Rename it with directory-organizer.py.", file=sys.stderr)
+        return 2
     return a.fn(a)
 
 

@@ -33,7 +33,8 @@ This skill exists so the operator does not have to write the same "arrange this 
 7. **Record the move.** `PATH-MAP.md` gets one old to new row per directory in the same change.
 8. **Never rewrite history.** Update live references (`AGENTS.md`, `MEMORY.md`, current docs, scripts). Do not edit archived evidence to match the new names.
 9. **Git handles renames, not bulk adds.** A moved tracked directory is staged with `git add -u` on the old prefix plus an explicit path list for the new one. Never `git add -A` over a directory with large untracked content.
-10. **Verify, then hand over.** The layout is done when the root listing, the git status and the vault graph all agree.
+10. **Reports root is fixed.** Every project has exactly one reports root: `<project>/10_reports`, directly under the project directory. Never `01_reports`, never `reports`, never a reports folder nested inside another folder. If the operator used another name, rename it to `10_reports`; if it is nested, lift it to the root. This name is a contract other skills and the vault rely on.
+11. **Verify, then hand over.** The layout is done when the root listing, the git status and the vault graph all agree.
 
 ## NUMBERING SCHEME
 
@@ -49,6 +50,7 @@ This skill exists so the operator does not have to write the same "arrange this 
 | 07 | environments | `07_env/venv/` |
 | 08 | free | next content directory |
 | 09 | archive | `09_archives/` |
+| 10 | reports root (fixed name) | `10_reports/`, always at the project root |
 
 The order is by lifecycle, not by size: memory, active work, imported data, vaults, corpora, tools, outputs, environments, archive.
 
@@ -61,6 +63,7 @@ The order is by lifecycle, not by size: memory, active work, imported data, vaul
 | vault | has `.obsidian` or ends `_obsidian_vault` | `03_vaults/<name>_obsidian_vault` |
 | environment | `pyvenv.cfg` or `bin/python` | `07_env/venv` |
 | archive | cold, never edited | `09_archives` |
+| reports | `10_reports`, or any other `*_reports` / `reports` name | always `10_reports` at the project root |
 | infrastructure | `.git`, dotfiles | never moves |
 
 ## DEPTH CONTRACT
@@ -93,6 +96,8 @@ git -C "$WS" ls-files | cut -d/ -f1 | sort -u
 ```bash
 python3 scripts/organize_workspace.py --dir "$WS"
 ```
+
+**D2b reports root.** The organizer treats `01_reports`, `02_reports`, `reports` and `Reports` as the same thing and renames the folder to `10_reports`. A nested reports folder is lifted to the root when no root reports folder exists; if both exist it refuses and names the collision.
 
 **D3 confirm collisions.** A destination that already exists is a stop, not a merge. Resolve it by hand or drop that row from the map.
 
@@ -132,6 +137,8 @@ git -C "$WS" commit -m "workspace: numbered top-level layout"
 | `--apply` | perform the moves (default is a dry run) |
 | `--commit` | commit the tracked renames after staging |
 | `--map old=new` | add or override one rule, repeatable |
+
+`10_reports` is not configurable. Any other reports name is normalized, and the script refuses to leave a nested reports folder in place when it can lift it.
 
 Default rules cover `memory`, `working`, `artex-task8`, `neo`, `binary`, `outputs`, `venv`, `archives`, and any `*_obsidian_vault`. An unknown directory is left in place and printed with the exact `--map` line needed to move it. That is deliberate: the tool does not guess what a folder means.
 

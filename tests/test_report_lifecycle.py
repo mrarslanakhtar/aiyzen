@@ -122,3 +122,12 @@ def test_park_and_filed_idempotent(tmp_path):
     assert run(root, "park", "--bundle", str(opened), "--reason", "vendor silence").returncode == 0
     parked = root / "parked" / b.name
     assert parked.is_dir()
+
+
+def test_wrong_reports_root_is_refused(tmp_path):
+    bad = tmp_path / "01_reports"
+    bad.mkdir()
+    r = subprocess.run([sys.executable, str(SCRIPT), "--reports-root", str(bad), "status"],
+                       capture_output=True, text=True)
+    assert r.returncode == 2
+    assert "must be <project>/10_reports" in r.stderr

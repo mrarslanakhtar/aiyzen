@@ -16,7 +16,7 @@ hyphenated.
 Usage:
     python3 scripts/report_naming.py --title "Cross-tenant IDOR on invoices" --severity 2 --index 3
     python3 scripts/report_naming.py --title "..." --severity 2 --index 3 --json
-    python3 scripts/report_naming.py --check 10_reports/pending/03_tenant-idor-invoices_p2 --platform bugcrowd
+    python3 scripts/report_naming.py --check 10_reports/ready_for_operator_review/03_tenant-idor-invoices_p2 --platform bugcrowd
 """
 import argparse
 import json

@@ -84,6 +84,9 @@ Rule: a node without provenance is a claim, and a claim without a node is lost w
 
 ## Report and gate pipeline
 
+The reports root is always `<project>/10_reports`, at the project root, never `01_reports` or a nested folder.
+
+
 | Stage | Owner | Next |
 |---|---|---|
 | proof | `verification-gate` | `triage-validation` |
