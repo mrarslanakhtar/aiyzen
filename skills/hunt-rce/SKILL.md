@@ -1,7 +1,7 @@
 ---
 name: hunt-rce
 part: test
-description: Hunting skill for rce vulnerabilities. Built from 67 public bug bounty reports. Use when hunting rce on any target.
+description: "Hunt RCE, including the file-write-to-execution path: sweep the whole corpus (historical-sweep, recon, upload/export features and the Obsidian hub) for every file-write candidate, treat any write (even .txt) as a lead, and recursively control the path, extension and content until the consumer executes it, reads a secret, or a named gate is reached. Use for arbitrary file write, upload, export, log path, forced extension, template/cache write, newline truncation and every modern RCE chain. Built from 67 public reports plus authorized-engagement lessons."
 sources: github, hackerone_public
 report_count: 87
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
@@ -86,6 +86,136 @@ value`id`       ← backtick
 **Proof:** OS command output (`uid=N(username) gid=...`) in the response body confirms code execution. The output may be HTML-wrapped — that still counts. If the response is otherwise normal (200, expected content) with the command output appended or embedded, exploitation is confirmed.
 
 ---
+
+## AIYZEN FILE-WRITE → RCE EXPANSION
+
+**This section wins when the target exposes any write.** RCE rarely announces itself as RCE. It starts as a file write, a log path, an upload, an export, a template cache or a filename field. Treat every write as a lead, including an inert `.txt` file, because the consumer of that file is the real execution surface.
+
+### Mission
+
+Sweep the whole corpus, not one endpoint. Collect every file-write candidate from historical archives, the live crawl, upload and export features, source code and the Obsidian hub. For each lead, identify who consumes the written path, then take control of the path, the extension and the content until the file is executed, parsed as code, or read by a more privileged consumer. A forced extension is a clue, never a ceiling.
+
+### Feeders (all of them)
+
+| Feeder | Take | Why |
+|---|---|---|
+| `historical-sweep` | `state/historical/leads.jsonl`, `historical/artex/urls.clean.txt`, `historical/raw/` | old upload, export, log and converter routes that the live site no longer links |
+| `obsidian-memory` | `Targets/<target>/Findings`, `Leads`, `Chains`, `Evidence`, `Research` | the durable lead set, including prior writes, stored paths and dead ends |
+| recon corpus | `urls/clean.txt`, `mine/urls.txt`, `state/params.txt` | every filename, path, extension and export parameter |
+| `hunt-file-upload` | upload endpoint, stored filename, served URL | the write primitive and its consumer |
+| `hunt-business-logic` | export, invoice, report, backup, snapshot jobs | server-built files and archives |
+| `hunt-ssti` / template cache | compiled template paths, cache keys | a write into a compiled template is code |
+| `hunt-lfi` | log paths, session files, upload temp | the consumer that includes the file |
+| source and JS | route tables, file builders, path concatenation | where the path is assembled and by whom |
+| error bodies | stack traces, deploy paths, framework roots | the filesystem layout to aim at |
+| cloud / CI | writable buckets, artifacts, pipeline config | the write reaches a runner or a host |
+| `state/rce/leads.jsonl` | the merged file-write lead set | one queue, never scattered notes |
+
+### Corpus intake
+
+```bash
+TARGET=~/recon/TARGET
+VAULT=~/TARGET_obsidian_vault
+
+python3 scripts/historical_sweep.py gate --dir "$TARGET"
+python3 scripts/historical_sweep.py leads --dir "$TARGET" --write
+python3 scripts/rce_leads.py --dir "$TARGET" --vault "$VAULT" --write
+```
+
+`rce_leads.py` reads the URL corpus, the historical lead files and the Obsidian notes, extracts every file, path, extension, upload, export, log, template and archive candidate, and writes `state/rce/leads.jsonl`. A row is a lead, not a finding.
+
+### File-write lead model
+
+| Signal | Example | First question | Owner |
+|---|---|---|---|
+| inert file | `.txt`, `.log`, `.cache`, `.json` | who serves or reads it? | this skill |
+| forced extension | `.txt` appended to the name | what truncates or discards it? | this skill |
+| path field | `dir=`, `path=`, `folder=` | where does it resolve after normalization? | this skill |
+| filename field | `filename=`, `name=` | who consumes the name, and where? | this skill |
+| upload | multipart file, avatar, import | where is it stored and what serves it? | `hunt-file-upload` |
+| export / report / backup | PDF, XLSX, ZIP, snapshot | who builds it and can the path escape? | this skill |
+| template / cache | `.twig`, `.blade`, compiled cache | does the write become an include? | `hunt-ssti` |
+| archive | ZIP, TAR, symlink entry | does extraction write outside the target? | `hunt-file-upload` |
+| config | `.htaccess`, `.user.ini`, `.env`, YAML | does a service load it as code? | this skill |
+| content echo | a request field appears in the file body | can the body be code? | this skill |
+
+**Rule:** a write that cannot execute is still a lead. It may be read by a cron, a log parser, a template engine, a backup job, an admin export or a second user. The consumer decides the impact, not the extension.
+
+### Recursive loop (one test never closes a lead)
+
+| Stage | Work | Exit |
+|---|---|---|
+| W1 inventory | merge historical, Obsidian, recon and upload leads | `state/rce/leads.jsonl` written |
+| W2 primitive | prove the write: unauth/auth, path control, content control, target directory | write observed |
+| W3 consumer | name every process that reads, serves, includes, compiles or executes the path | consumer list, one primary |
+| W4 control | take the extension, the path and the content, one dimension at a time | controlled file lands |
+| W5 execute/read | request, include, compile, parse or run the file | code, file read, or privileged parse |
+| W6 escalate | secrets, DB, internal services, other tenants, persistence | next asset reached |
+| W7 repeat | new name, new path, new consumer, new encoding | second independent artifact |
+| W8 prove | request/response, control, marker, expected output | evidence package |
+
+**Do not stop after one attempt.** A negative closes one premise only. Record the premise that died and change one dimension: extension, separator, truncation character, encoding, case, trailing character, path depth, symlink, archive, content wrapper, consumer, or timing. Two different-premise negatives are required before the lead is parked.
+
+### Ceiling ladder
+
+Take the forced limit and test whether it is real:
+
+| Limit | Bypass family |
+|---|---|
+| forced `.txt`/`.jpg`/`.pdf` extension | newline, CR, NUL, `%00`, semicolon, `?`, `#`, path-info, `::$DATA`, trailing dot/space, double extension, case, Unicode separator |
+| path is concatenated | traversal, absolute path, UNC, symlink, hardlink, alternate separator, overlong UTF-8, encoded separator |
+| name is sanitized | double encode, mixed encode, Unicode normalization, null byte, length overflow, race |
+| file is written, not served | find the consumer: webroot, `.user.ini`, `.htaccess`, cron, systemd, SSH, Git hook, CI config, template cache, session, upload temp, queue worker |
+| content is filtered | echo another field into the body, filename, metadata, template variable, CSV formula, SVG/HTML, polyglot |
+| write is one-shot | repeat with a new name, parallel race, TOCTOU, symlink swap |
+| file is inside a container | archive extraction, zip slip, tar symlink, Docker layer, CI artifact |
+
+**Path truncation is a family, not one character.** Test newline, carriage return, NUL, `;`, `?`, `#`, `%00`, overlong UTF-8, and the platform's own separator. The file that lands on disk may be shorter than the string the application validated.
+
+### Modern and out-of-the-box techniques
+
+- **PHP:** filter chains, `phar://`, `.user.ini` with `auto_prepend_file`, `.htaccess`, Composer autoload, Laravel/Symfony log and cache paths, Twig/Blade compiled cache, session files, upload temp, `expect://`, `zip://`, `data://`.
+- **Java:** JSP write into a deployed webapp, Tomcat manager, Spring Boot actuator, log4j lookup, deserialization gadget, template injection, writable classpath, CI artifact.
+- **.NET:** ViewState machineKey, ASP.NET temp files, `web.config`, IIS virtual directories, compilation temp, deserialization.
+- **Node:** EJS/Pug/Handlebars template cache, Next.js cache, `node_modules` write, prototype pollution to `child_process`, writable `package.json` or CI config.
+- **Python:** pickle, Jinja2 cache, `.pth` file, `sitecustomize.py`, uploaded wheel, Celery task, writable virtualenv.
+- **Ruby:** ERB cache, Rails cache, `Marshal.load`, Git hook, writable Gem path.
+- **Document and media renderers:** ImageMagick, Ghostscript, ffmpeg, LibreOffice, Pandoc, wkhtmltopdf, headless Chrome, PDF and SVG parsers, Office macros, XLSX formula injection.
+- **CI/CD and cloud:** writable workflow, Jenkinsfile, Git hook, build artifact, container image, serverless handler, cloud function, writable bucket consumed by a runner.
+- **Dependency and supply chain:** dependency confusion, typosquat, writable package registry, lockfile, build cache.
+
+### Content echo is code
+
+If a request field is printed into the file, the file body is attacker-controlled. That is enough for PHP, JSP, ASPX, template syntax, shell, cron, SSH key or a config loader. Prove it with a unique marker first, then a harmless command or a file read, never a destructive payload.
+
+### Consumer map
+
+| Written path | Consumer | Proof |
+|---|---|---|
+| webroot | web server executes or serves | request the exact path and read the marker |
+| `.user.ini` / `.htaccess` | PHP/FPM config | request a PHP file and observe the prepend |
+| cron / systemd / scheduler | runs on a timer | wait for the scheduled run or trigger it |
+| `authorized_keys` | SSH | key login with the owned key |
+| template cache | template engine include | render the page, marker in output |
+| log file | LFI or log parser | include the log, execute the marker |
+| session/upload temp | include or unserialize | request the include path |
+| queue worker | deserialization or job run | enqueue and observe the worker |
+| CI config / hook | pipeline runner | next build executes the marker |
+| backup/export | second user or archive reader | download the artifact and read the marker |
+| database import | `COPY ... PROGRAM`, `xp_cmdshell` | command output in the table or response |
+
+### Evidence and gates
+
+1. One write request, one read-back or execution response, one benign control.
+2. A unique marker in the file body, and the same marker in the execution output.
+3. The negative control that writes a known-benign file or requests a missing path.
+4. The consumer named explicitly; "it might be executed" is not a result.
+5. No destructive writes outside owned objects; one record plus a count, never bulk exfiltration.
+6. Stop at the read line; do not modify production data to prove a point.
+
+### Provenance
+
+This expansion abstracts lessons from authorized engagements. It contains no target identifiers, hostnames, report text or customer data.
 
 ## Crown Jewel Targets
 
@@ -574,6 +704,11 @@ This class is not testable from a payload list alone. Gather the material first;
 | vault | `Overview.md`, prior injection findings, `Chains/` | what was tried and what fired |
 | JS and source | handlers, route tables, bundles with source maps | where the value is consumed |
 | error bodies | full stack traces, verbose errors, DB/ORM hints | the parser and the engine |
+| historical sweep | `state/historical/leads.jsonl`, `historical/artex/urls.clean.txt` | archived upload, export, log and converter routes |
+| Obsidian hub | `Targets/<t>/Findings`, `Leads`, `Chains`, `Evidence`, `Research` | durable leads, prior writes and dead ends |
+| file-write queue | `state/rce/leads.jsonl` from `scripts/rce_leads.py` | every path, filename, extension, upload and export candidate |
+| upload and export surface | multipart routes, stored filenames, served URLs, report and backup jobs | the write primitive and its consumer |
+| consumer map | webroot, `.user.ini`, cron, SSH, template cache, session, queue, CI | who executes or reads the written path |
 | WAF notes | blocked payload log | which filter shape is already known |
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
@@ -593,6 +728,13 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 | it needs formal proof | `verification-gate` |
 | the campaign needs one path to an asset | `total-kill` |
 | too many weak leads to rank | `impact-first` |
+| archived or historical write candidates | `historical-sweep` |
+| the lead set must come from the vault graph | `obsidian-memory` |
+| the write starts at an upload | `hunt-file-upload` |
+| a log or session file must be included | `hunt-lfi` |
+| a template or cache write must compile | `hunt-ssti` |
+| a queue or session payload must deserialize | `hunt-deserialization` |
+| the write path is one hop to an asset | `total-kill` |
 | something untested is suspected | `what-did-imiss` |
 
 ## AGGRESSION HOOK
@@ -601,5 +743,5 @@ A true statement is a waypoint, not a result. An SQL boolean is a waypoint to au
 
 **Escalation handoff:** on any confirmed result, load `escalation-on-landing` and open a ledger row before anything else. If the campaign needs a single path to an asset rather than another finding, load `total-kill`.
 
-**Planner output:** `state/tests/hunt-rce/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
+**Planner output:** `state/rce/leads.jsonl` (file-write candidates) and `state/rce/attempts.jsonl` (one row per premise tested: `lead`, `premise`, `test`, `result`, `next_skill`).
 

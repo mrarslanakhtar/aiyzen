@@ -37,6 +37,7 @@ Where they disagree, the database wins, then the state files, then the vault.
 | Variants | `state/variants.jsonl` | sibling tests and their result |
 | Hostile run | `audit/sandbox-run-<id>.json`, `dist/<id>/SHA256SUMS.txt` | the isolated reproduction |
 | Lead file | `notes/<REF>-<slug>.md` | the durable per-finding file |
+| RCE file-write leads | `state/rce/leads.jsonl` | every path, filename, extension, upload and export candidate; one row per lead |
 | Report state | `10_reports/INDEX.md`, `<bundle>/LIFECYCLE.json`, `<bundle>/SUBMISSION_RECORD.md` | what is ready, filed or decided |
 | Stale leads | `audit/stale_leads.tsv` | open leads tried only once, with the next angle |
 
