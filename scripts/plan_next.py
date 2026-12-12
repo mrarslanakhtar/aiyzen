@@ -32,8 +32,9 @@ def load_jsonl(path):
         pass
     return rows
 
-def emit(skill, test, success, reason, source):
+def emit(skill, test, success, reason, source, stage):
     print(json.dumps({
+        "stage": stage,
         "skill": skill,
         "test": test,
         "success": success,
@@ -55,11 +56,11 @@ def main():
                 continue
             if k.get("status") in ("confirmed",):
                 emit("verification-gate", k.get("next_test"), k.get("success"),
-                     "primary kill confirmed; prove it", "kill-queue")
+                     "primary kill confirmed; prove it", "kill-queue", "prove")
                 return
             if k.get("status") == "open":
                 emit(k.get("next_skill") or "total-kill", k.get("next_test"),
-                     k.get("success"), "primary kill open", "kill-queue")
+                     k.get("success"), "primary kill open", "kill-queue", "kill")
                 return
 
     edges = [e for e in load_jsonl(os.path.join(root, "state/chains.jsonl"))
@@ -67,7 +68,7 @@ def main():
     if edges:
         e = edges[0]
         emit(e["next_skill"], e.get("next_test"), e.get("success"),
-             "unconfirmed chain edge", "chains.jsonl")
+             "unconfirmed chain edge", "chains.jsonl", "chain")
         return
 
     tries = [r for r in load_jsonl(os.path.join(root, "state/escalation_attempts.jsonl"))
@@ -75,7 +76,7 @@ def main():
     if tries:
         r = tries[-1]
         emit(r["next_skill"], r.get("next_test"), r.get("success"),
-             "escalation attempt left open", "escalation_attempts.jsonl")
+             "escalation attempt left open", "escalation_attempts.jsonl", "escalate")
         return
 
     tests_dir = os.path.join(root, "state/tests")
@@ -86,16 +87,16 @@ def main():
             if rows:
                 r = rows[-1]
                 emit(r["next_skill"], r.get("next_test"), r.get("success"),
-                     "test result left open", f"tests/{name}")
+                     "test result left open", f"tests/{name}", "test")
                 return
 
     if os.path.exists(os.path.join(root, "state/recon/assets.jsonl")):
         emit("total-kill", "build the candidate kill table from the asset inventory",
-             "one primary kill with an asset class", "assets present, no kill chosen", "recon")
+             "one primary kill with an asset class", "assets present, no kill chosen", "recon", "recon")
         return
 
     emit("asset-harvest", "map the in-scope surface", "an asset inventory",
-         "no state found", "bootstrap")
+         "no state found", "bootstrap", "recon")
 
 if __name__ == "__main__":
     sys.exit(main())
