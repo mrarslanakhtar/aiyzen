@@ -1,7 +1,7 @@
 ---
 name: obsidian-memory
 part: notes
-description: "Turn the whole ongoing engagement into an interconnected Obsidian work hub and graph: Work Hub map of content, one note per target, finding, identity, evidence index, session, part and skill, with wikilinks and graph color groups. Machine state stays in ~/recon; the vault is the readable, low-context mirror."
+description: "Turn the engagement into a finding-centric Obsidian hub where every node carries its provenance: type, engine id, source artifact, evidence path, root cause, chain and report. Reports are leaves, never substitutes for findings. Emits vault-graph.json and vault-gaps.tsv so what-did-imiss can audit the graph, not just the prose. Machine state stays authoritative; the vault is the readable, low-context mirror."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -13,7 +13,8 @@ platforms: [linux]
 Keep the engagement understandable after the chat is gone. Every round writes a short, factual note into the vault. A new session or a different operator can read the target overview and the latest session note, then continue from `~/recon/<target>/` without re-reading the whole transcript.
 
 ## IRON RULES
-1. **Two stores, one truth.** `~/recon/<target>/` is authoritative. Obsidian is the readable mirror.
+1. **Three tiers, one truth.** The engine database wins; `~/recon/<target>/` (state, captures) is next; the vault is the readable mirror. A note that contradicts the database is wrong and must be fixed, never argued.
+2. **A finding node is the unit.** Reports are leaves that link findings. A vault where reports exist but findings do not is a defect, not a summary.
 2. **Write after every round, not after every request.** One session note entry per round.
 3. **Notes are factual.** Counts, decisions, dead ends, next actions. No speculation.
 4. **Link, do not duplicate.** Link to `state/loop.jsonl`, `audit/round-N.md`, `findings/`.
@@ -53,12 +54,89 @@ Main/
   Skills/<skill>.md           one note per skill, linked to its part
   Targets/<target>/
     Overview.md               scope, status, links to findings, identities, sessions
-    Findings/<id title>.md    one note per finding
+    Root Causes/<rc>.md       one note per root cause, links every finding it explains
+    Findings/<id title>.md    one note per finding, carries provenance
+    Chains/<chain>.md         one note per chain, links findings in order
     Identities/<email>.md     one note per claimed or observed identity
     Evidence/Evidence Index.md
+    Reports/<name>.md         LEAF: links the findings it covers, never replaces them
     Sessions/YYYY-MM-DD.md    one entry per round
   .obsidian/graph.json        graph color groups and force settings
+  vault-graph.json            machine graph, written by vault_graph.py
+  vault-gaps.tsv              structural defects, consumed by what-did-imiss
 ```
+
+
+## NODE SCHEMA (required frontmatter)
+
+A note without these fields is a page, not a node. `vault_graph.py` fails the graph when one is missing.
+
+| Type | Required fields | Links out |
+|---|---|---|
+| `finding` | `type`, `engine_id`, `source`, `evidence`, `root_cause`, `status`, `severity` | target, root cause, chain, evidence index, report |
+| `root-cause` | `type`, `status` | every finding it explains |
+| `chain` | `type`, `findings`, `status` | findings in order, the asset it reaches |
+| `report` | `type`, `findings` | the findings it covers |
+| `evidence` | `type`, `path` | the finding it proves |
+| `target`, `identity`, `session` | `type` | their findings and sessions |
+
+`source` is the machine artifact: the capture file, the request log, the state row. `evidence` is the human-readable proof. Both are paths. If you cannot fill `source`, the node is not ready and the graph will say so.
+
+### Finding template
+
+```markdown
+---
+type: finding
+engine_id: 64
+target: wrike
+status: confirmed
+severity: medium
+source: "findings/64-ssrf.json"
+evidence: "evidence/64-req.txt"
+root_cause: "[[Root Causes/Preview fetch]]"
+chain: "[[Chains/Preview to tenant]]"
+report: "[[Targets/wrike/Reports/ssrf-64]]"
+---
+# 64 previewLink SSRF
+
+Source artifact: `findings/64-ssrf.json`
+Evidence: `evidence/64-req.txt` and [[Targets/wrike/Evidence/Evidence Index]]
+Root cause: [[Root Causes/Preview fetch]]
+Chain: [[Chains/Preview to tenant]]
+Report: [[Targets/wrike/Reports/ssrf-64]]
+```
+
+## REPORT IS A LEAF
+
+A report node exists so a reader can jump to the filing. It is not a finding and it never replaces one. If a vault shows a report but no finding node, the graph is broken: the report has lost the thing it was written from. `vault_graph.py` flags that as `report-without-findings`.
+
+## GRAPH INVARIANTS
+
+1. Every `finding` has `source`, `evidence`, `root_cause` and `engine_id`.
+2. Every `report` lists at least one finding.
+3. Every `root-cause` has at least one finding linking to it.
+4. No orphan: every node has an inbound and an outbound link, except the hub and part notes.
+5. No dangling wikilink.
+6. Every finding reachable from `Work Hub` in four hops or fewer.
+7. A node whose `status` is confirmed, ready or reported links its report.
+
+Run the graph, do not trust the prose:
+
+```bash
+python3 ~/.aiyzen/scripts/vault_graph.py --vault <vault> --check
+```
+
+It writes `vault-graph.json` (nodes, edges, degrees) and `vault-gaps.tsv` (kind, node, detail, owner, fix). The owner column is the routing decision: structural gaps go back to this skill, testable gaps go to the `hunt-*` that owns the class, unproven claims go to `escalation-on-landing`.
+
+## HUB-CENTRIC LAYOUT
+
+`Work Hub` → `Target` → `Root Cause` → `Finding` → `Evidence | Chain | Report`.
+
+- The hub links targets and parts only. It stays short.
+- The target links its root causes, chains and sessions.
+- The root cause groups findings that share one defect. This is the layer that was missing: without it a reader sees fifty findings and no idea which are the same bug.
+- The finding is the leaf that carries provenance.
+- The evidence, chain and report are attached to the finding, never to the target directly.
 
 ## COMMANDS
 
@@ -153,11 +231,16 @@ Work Hub.md
 Parts/00 - Parts.md and the six part notes
 Skills/<skill>.md
 Targets/<target>/Overview.md
+Targets/<target>/Root Causes/<rc>.md
 Targets/<target>/Findings/<id>.md
+Targets/<target>/Chains/<chain>.md
 Targets/<target>/Identities/<email>.md
 Targets/<target>/Evidence/Evidence Index.md
+Targets/<target>/Reports/<name>.md
 Targets/<target>/Sessions/YYYY-MM-DD.md
 .obsidian/graph.json
+vault-graph.json
+vault-gaps.tsv
 ```
 
 ## EVIDENCE AND FALSE-POSITIVE DISCIPLINE
@@ -176,7 +259,8 @@ Targets/<target>/Sessions/YYYY-MM-DD.md
 
 | If you need | Load |
 |---|---|
-| the vault needs a refresh | `obsidian-memory` |
+| the graph reports a structural gap | this skill: fix the node, then re-run `vault_graph.py` |
+| the graph reports a missing test | `what-did-imiss`, then the owning `hunt-*` |
 | the campaign needs a next path | `total-kill` |
 | a finding landed | `escalation-on-landing` |
 

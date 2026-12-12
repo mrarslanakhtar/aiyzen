@@ -194,6 +194,11 @@ def write_findings(vault, target, d, findings):
             f"severity: {f.get('severity','unknown')}",
             f"class: {f.get('class','unknown')}",
             f"status: {f.get('status','unknown')}",
+            f"engine_id: {fid}",
+            f"source: \"{f.get('source') or f.get('artifact') or ''}\"",
+            f"evidence: \"{f.get('evidence') or ''}\"",
+            f"root_cause: \"{f.get('root_cause') or ''}\"",
+            f"chain: \"{f.get('chain') or ''}\"",
             f"value: {value if value is not None else 'unscored'}",
             f"reportable: {reportable if reportable is not None else 'unknown'}",
             f"tags: [{', '.join(tags)}]",
@@ -231,9 +236,15 @@ def write_findings(vault, target, d, findings):
             "",
             f.get("impact") or "No impact recorded.",
             "",
+            "## Source",
+            "",
+            f"- artifact: `{f.get('source') or f.get('artifact') or 'not recorded'}`",
+            f"- engine id: `{fid}`",
+            "",
             "## Evidence",
             "",
-            f"- `{ev}`" if ev else "- none recorded",
+            f"- capture: `{ev}`" if ev else "- none recorded",
+            f"- index: [[Targets/{target}/Evidence/Evidence Index|Evidence Index]]",
             "",
             "## Links",
             "",
@@ -380,15 +391,21 @@ def write_reports(vault, target, d):
         if not os.path.isdir(p):
             continue
         items.append(name)
+        # a report is a leaf: it must name the findings it covers, never replace them
+        covered = sorted(set(re.findall(r"\b(F-\d+)\b", name + " " + " ".join(
+            os.listdir(p) if os.path.isdir(p) else []))))
         body = [
             "---",
             f"target: {target}",
             "type: report",
             f"report: {name}",
+            f"findings: [{', '.join(covered)}]",
             "tags: [report, filing]",
             "---",
             "",
             f"# {name}",
+            "",
+            "Findings covered: " + (", ".join(f"- [[{x}]]" for x in covered) if covered else "NONE RECORDED (this is a graph gap)"),
             "",
             f"Target: {target_link(target)}",
             "",

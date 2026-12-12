@@ -1,7 +1,7 @@
 ---
 name: what-did-imiss
 part: triager-audit
-description: "Adversarial audit in two modes. Per-round mode computes deterministic coverage and an owned worklist after every hunt round. Final mode reconstructs what was actually tested, then finds the endpoints, parameters, cells, identities, tool failures, same-root-cause clusters and unfinished chains the hunt skipped. Includes a recursive miss loop, advisor consult, total-kill test and coverage reconciliation."
+description: "Adversarial audit in three modes. Per-round mode computes deterministic coverage and an owned worklist after every hunt round. Final mode reconstructs what was actually tested, then finds the endpoints, parameters, cells, identities, tool failures, same-root-cause clusters and unfinished chains the hunt skipped. Graph mode audits the Obsidian vault against the engine: findings with no source, reports with no findings, root causes with no findings, phantom nodes, orphaned claims and dangling links. Includes a recursive miss loop, advisor consult, total-kill test and coverage reconciliation."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -60,6 +60,7 @@ Hunt for huge meaningful impact, not bug counts. One reproducible Critical or Hi
 - **A4 failures:** every tool/source that returned zero unexpectedly, errored, or was never run is logged.
 - **A5 reasoning:** every prior conclusion is tested for a leap (single observation, wrong identity, stale state, version drift).
 - **A6 synthesis:** every gap classified, deduplicated, scored, and assigned to one owning skill with the next command.
+- **A7 graph:** the vault graph reconciled against the database; missing, phantom, unproven and orphaned nodes each assigned an owner.
 - **Exhaustion:** all six stages complete, `audit/gaps_audit.tsv` fully dispositioned, and the final verdict answers coverage, meaningful gaps and follow-up count.
 - **Re-entry:** the audit re-opens itself when a follow-up produces a new host, endpoint, identity or token stage.
 
@@ -77,6 +78,8 @@ Hunt for huge meaningful impact, not bug counts. One reproducible Critical or Hi
 | `identity/registrations.tsv` | identity stages | cross-host replay |
 | `findings/` | claimed results | evidence quality |
 | `state/sources.tsv` | per-source yield | that a zero is genuine |
+| `<vault>/vault-graph.json` | which claims exist and how they connect | that the graph matches the database |
+| `<vault>/vault-gaps.tsv` | structural defects the curator already knows | whether a node is a stale copy |
 
 ## PER-ROUND MODE
 After every hunt round, `campaign-autopilot` calls this skill in per-round mode. The deterministic script runs first, then the model audits its output.
@@ -90,8 +93,37 @@ Read `audit/round-2.md` and `audit/round-2.json`. Verify each count against the 
 Per-round mode differs from the final mode:
 - Per-round checks the current round, scores gaps and builds the next worklist.
 - Final mode runs the full six-stage audit, challenges prior conclusions and writes `MISSED.md`.
+- Graph mode reconciles the vault against the engine and returns structural gaps to `obsidian-memory` and test gaps to the `hunt-*` owners.
 
 Do not skip the final mode because the round audits passed. Do not run the full final mode every round.
+
+
+## MODE G — GRAPH AUDIT
+
+The vault is a second coverage surface: **nodes are claims, edges are proofs**. A claim with no edge to its source is unproven; a proof with no claim is lost work. This mode audits the graph, then reconciles it with the engine.
+
+```bash
+python3 ~/.aiyzen/scripts/vault_graph.py --vault <vault> --check
+```
+
+Read `vault-graph.json` and `vault-gaps.tsv`, then answer five reconciliations:
+
+| Check | Defect | Owner |
+|---|---|---|
+| a finding in the engine DB has no vault node | missing node: a result nobody can read | `obsidian-memory` |
+| a vault finding has no engine id, or its id is unknown to the DB | phantom node: stale, invented, or mis-typed | `obsidian-memory`, then this skill if the claim is real |
+| a finding node has no `source` or no `evidence` | provenance gap: the claim cannot be checked | `obsidian-memory` |
+| a report node lists no findings | lost source: the report cannot be traced to what it reports | `obsidian-memory` (and `report-director` if the finding is real) |
+| a root cause has no findings, or a finding has no root cause | orphaned class: the grouping is broken | this skill: find the missing finding, or merge the class |
+
+Graph-derived test gaps (route these to hunt skills, not to the curator):
+
+- a root cause with one finding and many sibling endpoints in the graph means the class was tested once. Send it to `hunt-variant`.
+- a chain whose edge points at a node with no evidence is a hypothesis, not a chain. Send the unproven edge to `escalation-on-landing`.
+- an identity node with no session or finding attached is an untested actor. Send it to the owning `hunt-*` with a concrete replay.
+- a finding reachable from the hub in more than four hops is effectively invisible to a new reader. Send it to `obsidian-memory`.
+
+The graph mode does not edit nodes. It produces rows and owners. The curator writes, the hunt skills test.
 
 ## DEEPER LOOPS
 
