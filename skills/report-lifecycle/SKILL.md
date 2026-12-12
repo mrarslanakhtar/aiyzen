@@ -63,10 +63,11 @@ A bundle keeps everything it had: the main `<slug>_p<sev>.md`, the platform desc
 | Gate | Artifact | Pass condition |
 |---|---|---|
 | naming | the bundle itself | folder `<NN>_<slug>_p<1-5>`, main `<slug>_p<sev>.md`, no forbidden name |
+| freshness | every gate artifact | newer than the main report; an old verdict is stale |
 | validator | `audit/report_gate.tsv` and/or `audit/hostile-gate.tsv` | at least one exists and no row reports a failure |
-| mechanical | `audit/hostile.json` | `status` is `pass` and `counts.P0` is `0` |
+| mechanical | `audit/hostile.json` | `status` is `pass` or `pass_with_notes`, `counts.P0` and `counts.P1` are `0` |
 | judge | `audit/hostile-<finding>.json` | `accept_valid` is `true` and `reproduce` is `yes` |
-| runner | `audit/sandbox-run-<finding>.json` | at least two reproduction cycles |
+| runner | `audit/sandbox-run-<finding>.json` | at least two `cycles` (alias `runs`), integrity ok, control succeeded, mechanical checks yes |
 
 The judge writes its machine verdict in exactly that shape. A human-only verdict does not move the bundle.
 
@@ -79,9 +80,10 @@ The judge writes its machine verdict in exactly that shape. A human-only verdict
 | "filed, url is ..." | same with `--url` |
 | "accepted, $500" | `decided --bundle <bundle> --verdict accepted --reward "$500"` |
 | "duplicate" / "N/A" / "closed" | `decided --verdict duplicate|na|closed` |
+| "park it" / "do not file" | `park --bundle <bundle> --reason "..."` |
 | "status" / "what is pending" | run report_lifecycle.py status |
 
-The bundle can be the folder path or its name; the script resolves it under `10_reports/`.
+The bundle can be the folder path or its name; the script resolves it under `10_reports/`. In a multi-target engagement add `--target <target>` so the session note lands on the right target.
 
 ## DEPTH CONTRACT
 
@@ -91,6 +93,7 @@ The bundle can be the folder path or its name; the script resolves it under `10_
 | L2 promote | check naming, validator, mechanical, judge and runner artifacts | bundle in `ready_for_operator_review` |
 | L3 filed | record platform, reference, URL and date after the operator files | bundle in `submitted/open` |
 | L4 decided | record verdict, reward and note after the decision | bundle in `submitted/decided` |
+| L4b park | record the reason and move a bundle that will not be filed | bundle in `parked` |
 | L5 verify | index, lifecycle JSON and session note agree | all three updated |
 
 Never skip L2. A bundle that skips the gate queue is a report with no proof.

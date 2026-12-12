@@ -122,7 +122,7 @@ The evidence bundle contains, at minimum:
 fingerprint:   os, tool versions, date
 integrity:     ok | defects
 steps:         per-step expected, actual, verdict, deviation
-runs:          run 1 and run 2 results, agreement yes | no
+cycles:        run 1 and run 2 results, agreement yes | no (alias: runs)
 control:       control result, succeeded-as-expected yes | no
 defects:       level, code, message
 mechanical:    self-contained yes | no, deterministic yes | no, control-proves yes | no
@@ -147,7 +147,8 @@ One path from proof to delivery. Every skill in it names the next, so a finished
 evidence -> verification-gate -> triage-validation -> triage-audit -> report-director
   -> platform skill (hackerone-report | bugcrowd-report | redteam-report-template | zendesk-report)
   -> evidence-pack -> hostile-gate-runner -> sandbox-triager-mock-run -> hostile-gate-judge
-  -> READY_FOR_OPERATOR_REVIEW
+  -> report-lifecycle -> ready_for_operator_review -> operator files
+  -> submitted/open -> operator decision -> submitted/decided
 ```
 
 | Stage | Owner | Produces |
@@ -160,6 +161,7 @@ evidence -> verification-gate -> triage-validation -> triage-audit -> report-dir
 | run | `hostile-gate-runner` | the gate sequenced end to end |
 | execute | `sandbox-triager-mock-run` | a clean-room run, twice, plus the control |
 | judge | `hostile-gate-judge` | the two verdicts |
+| the bundle passed and must enter the operator queue | `report-lifecycle` |
 | stop | operator | filing |
 
 Hub linkage: each stage writes a node, not a paragraph. The report is a **leaf** that links the findings it covers (`[[Work Hub]] -> Target -> Report`), the package is an evidence node, and the verdict is recorded against the report. `obsidian-memory` owns the nodes; a report with no finding link is a graph gap.

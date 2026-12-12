@@ -305,6 +305,7 @@ The vault is the **output**. These are the inputs it mirrors.
 | one path to an asset should be a node | `total-kill` |
 | a proven claim needs its evidence node | `verification-gate` |
 | which findings are worth keeping | `impact-first` |
+| a report is filed or decided | `report-lifecycle` |
 ## AGGRESSION HOOK
 
 Notes are the memory the next session reads. Record the decision and the reason, not the activity.

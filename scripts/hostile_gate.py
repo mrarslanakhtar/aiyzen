@@ -105,16 +105,27 @@ def main():
     ap.add_argument("--json-out")
     args = ap.parse_args()
 
+    def emit_fail(code, message):
+        result = {"status": "fail", "defects": [{"level": "P0", "code": code, "message": message}],
+                  "counts": {"P0": 1, "P1": 0, "P2": 0, "P3": 0}}
+        out = json.dumps(result, indent=2, sort_keys=True)
+        print(out)
+        if args.json_out:
+            if os.path.dirname(args.json_out):
+                os.makedirs(os.path.dirname(args.json_out), exist_ok=True)
+            open(args.json_out, "w", encoding="utf-8").write(out + "\n")
+        return 1
+
     defects = []
     if not os.path.exists(args.report):
-        print(json.dumps({"status": "fail", "defects": [{"level": "P0", "code": "no-report", "message": "report missing"}]}, indent=2))
-        return 1
+        return emit_fail("no-report", "report missing")
     if not os.path.isdir(args.package):
-        print(json.dumps({"status": "fail", "defects": [{"level": "P0", "code": "no-package", "message": "package missing"}]}, indent=2))
-        return 1
+        return emit_fail("no-package", "package missing")
     verify_sums(args.package, defects)
     check_report(args.report, args.package, defects)
-    status = "pass" if not defects else "fail"
+    p0 = sum(1 for d in defects if d["level"] == "P0")
+    p1 = sum(1 for d in defects if d["level"] == "P1")
+    status = "pass" if not defects else ("pass_with_notes" if p0 == 0 and p1 == 0 else "fail")
     result = {
         "status": status,
         "report": os.path.abspath(args.report),
@@ -130,7 +141,7 @@ def main():
     if args.json_out:
         os.makedirs(os.path.dirname(args.json_out), exist_ok=True) if os.path.dirname(args.json_out) else None
         open(args.json_out, "w", encoding="utf-8").write(out + "\n")
-    return 0 if status == "pass" else 1
+    return 0 if status in ("pass", "pass_with_notes") else 1
 
 
 if __name__ == "__main__":

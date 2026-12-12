@@ -17,6 +17,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPORT = re.compile(r"(?<![\w-])(report\.md|submission\.md|SUBMISSION\.md|description\.md|REPORT\.md)(?![\w-])")
 SHARED = ("merge older ones into the shared vault",)
+LEGACY_VAULT = re.compile(r"\b(?!aiyzen-)[a-z0-9][a-z0-9_-]*-vault\b")
 ALLOW = ("never", "forbidden", "forbid", "not a file", "legacy", "defect",
          "rename", "refuse", "old default", "template", "do not", "no report",
          "not `", "instead", "forbid")
@@ -39,6 +40,10 @@ def allowed(path, line):
 def files():
     for p in (ROOT / "skills").glob("*/SKILL.md"):
         yield p
+    for p in (ROOT / "skills").glob("*/references/*.md"):
+        yield p
+    for p in (ROOT / "skills").glob("*/templates/*.md"):
+        yield p
     for p in (ROOT / "scripts").glob("*.py"):
         if p.name != "check_naming_drift.py":
             yield p
@@ -55,6 +60,8 @@ def main():
                 hits.append(f"{p.relative_to(ROOT)}:{i}: shared vault: {line.strip()[:120]}")
             if ("<engagement>/vault" in line or "Documents/Obsidian/Main" in line) and not allowed(p, line):
                 hits.append(f"{p.relative_to(ROOT)}:{i}: old vault form: {line.strip()[:120]}")
+            if LEGACY_VAULT.search(line) and not allowed(p, line):
+                hits.append(f"{p.relative_to(ROOT)}:{i}: legacy vault name: {line.strip()[:120]}")
     if hits:
         print(f"naming drift: {len(hits)}")
         for h in hits:

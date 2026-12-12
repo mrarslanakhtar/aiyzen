@@ -64,3 +64,61 @@ def test_filed_refuses_before_ready(tmp_path):
     r = run(root, "filed", "--bundle", str(b), "--platform", "bugcrowd", "--ref", "x")
     assert r.returncode == 2
     assert "expected ready" in r.stderr
+
+
+def test_missing_counts_is_refused(tmp_path):
+    root, b = bundle(tmp_path)
+    (b / "audit/hostile.json").write_text(json.dumps({"status": "pass"}))
+    r = run(root, "promote", "--bundle", str(b))
+    assert r.returncode == 2
+    assert "no counts object" in r.stderr
+
+
+def test_pass_with_notes_is_accepted(tmp_path):
+    root, b = bundle(tmp_path)
+    (b / "audit/hostile.json").write_text(json.dumps(
+        {"status": "pass_with_notes", "counts": {"P0": 0, "P1": 0, "P2": 2}}))
+    r = run(root, "promote", "--bundle", str(b))
+    assert r.returncode == 0, r.stderr
+
+
+def test_stale_gate_is_refused(tmp_path):
+    import os
+    import time
+    root, b = bundle(tmp_path)
+    old = time.time() - 100
+    for f in ("audit/hostile.json", "audit/hostile-57.json", "audit/sandbox-run-57.json"):
+        os.utime(b / f, (old, old))
+    r = run(root, "promote", "--bundle", str(b))
+    assert r.returncode == 2
+    assert "older than the report" in r.stderr
+
+
+def test_transitions_and_status_recorded(tmp_path):
+    root, b = bundle(tmp_path)
+    assert run(root, "promote", "--bundle", str(b)).returncode == 0
+    ready = root / "ready_for_operator_review" / b.name
+    assert run(root, "filed", "--bundle", str(ready), "--platform", "bugcrowd",
+               "--ref", "H1-9").returncode == 0
+    opened = root / "submitted" / "open" / b.name
+    assert run(root, "decided", "--bundle", str(opened), "--verdict", "duplicate").returncode == 0
+    decided = root / "submitted" / "decided" / b.name
+    lc = json.loads((decided / "LIFECYCLE.json").read_text())
+    assert [t["state"] for t in lc["transitions"]] == ["ready", "open", "decided"]
+    record = (decided / "SUBMISSION_RECORD.md").read_text()
+    assert "Status: decided (duplicate)" in record
+    state = tmp_path / "state" / "reports" / "tenant-idor-invoices.json"
+    assert state.is_file()
+    assert json.loads(state.read_text())["state"] == "decided"
+
+
+def test_park_and_filed_idempotent(tmp_path):
+    root, b = bundle(tmp_path)
+    assert run(root, "promote", "--bundle", str(b)).returncode == 0
+    ready = root / "ready_for_operator_review" / b.name
+    assert run(root, "filed", "--bundle", str(ready), "--platform", "bugcrowd", "--ref", "x").returncode == 0
+    assert run(root, "filed", "--bundle", str(ready), "--platform", "bugcrowd", "--ref", "x").returncode == 0
+    opened = root / "submitted" / "open" / b.name
+    assert run(root, "park", "--bundle", str(opened), "--reason", "vendor silence").returncode == 0
+    parked = root / "parked" / b.name
+    assert parked.is_dir()

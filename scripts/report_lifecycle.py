@@ -62,7 +62,7 @@ def state_of(path, root):
     return "draft"
 
 
-def find_bundle(root, value):
+def find_bundle(root, value, prefer=None):
     if os.path.isdir(value):
         return os.path.abspath(value)
     name = os.path.basename(value.rstrip("/"))
@@ -73,7 +73,10 @@ def find_bundle(root, value):
                 hits.append(os.path.join(dirpath, d))
     if not hits:
         return None
-    order = ["ready_for_operator_review", "submitted/open", "submitted/decided", "parked"]
+    order = [STATES.get(prefer, ""), "ready_for_operator_review",
+             os.path.join("submitted", "open"), os.path.join("submitted", "decided"),
+             "parked"]
+    order = [x for x in order if x]
     def rank(p):
         rel = os.path.relpath(p, root)
         for i, k in enumerate(order):
@@ -116,10 +119,22 @@ def gate_problems(bundle):
              if os.path.isfile(os.path.join(audit, f))]
     if not gates:
         p.append("no report_gate.tsv or hostile-gate.tsv")
+    FAIL_WORDS = {"fail", "failed", "failure", "blocked", "error"}
     for f in gates:
+        rows = passes = 0
         for i, line in enumerate(open(os.path.join(audit, f), encoding="utf-8", errors="replace"), 1):
-            if re.search(r"\bfail(ed|ure)?\b", line, re.I):
-                p.append(f"{f}:{i} reports a failure")
+            if not line.strip():
+                continue
+            rows += 1
+            cells = [c.strip().lower() for c in line.split("\t")]
+            if any(c in FAIL_WORDS for c in cells):
+                p.append(f"{f}:{i} reports a non-pass status")
+            if "pass" in cells or "passed" in cells:
+                passes += 1
+        if rows == 0:
+            p.append(f"{f} is empty")
+        elif passes == 0:
+            p.append(f"{f} has no pass row")
 
     hj = os.path.join(audit, "hostile.json")
     if not os.path.isfile(hj):
@@ -127,10 +142,13 @@ def gate_problems(bundle):
     else:
         try:
             d = json.load(open(hj, encoding="utf-8"))
-            if d.get("status") != "pass":
+            counts = d.get("counts")
+            if not isinstance(counts, dict):
+                p.append("hostile.json has no counts object")
+            elif counts.get("P0", 0) != 0 or counts.get("P1", 0) != 0:
+                p.append("hostile.json has a P0/P1 defect")
+            if d.get("status") not in ("pass", "pass_with_notes"):
                 p.append(f"hostile.json status={d.get('status')!r}, expected pass")
-            if (d.get("counts") or {}).get("P0", 0) != 0:
-                p.append("hostile.json has a P0 defect")
         except Exception as e:
             p.append(f"hostile.json unreadable: {e}")
 
@@ -143,7 +161,7 @@ def gate_problems(bundle):
             d = json.load(open(os.path.join(audit, f), encoding="utf-8"))
             if d.get("accept_valid") is not True:
                 p.append(f"{f}: accept_valid is not true")
-            if str(d.get("reproduce", "")).lower() not in ("yes", "true", "full"):
+            if str(d.get("reproduce", "")).lower() != "yes":
                 p.append(f"{f}: reproduce is not yes")
         except Exception as e:
             p.append(f"{f} unreadable: {e}")
@@ -155,10 +173,36 @@ def gate_problems(bundle):
     for f in runs:
         try:
             d = json.load(open(os.path.join(audit, f), encoding="utf-8"))
-            if len(d.get("cycles") or []) < 2:
+            cycles = d.get("cycles")
+            runs_field = d.get("runs")
+            n = len(cycles) if isinstance(cycles, list) else (
+                len(runs_field) if isinstance(runs_field, list) else
+                len(runs_field) if isinstance(runs_field, dict) else 0)
+            if n < 2:
                 p.append(f"{f}: fewer than two reproduction cycles")
+            integrity = d.get("integrity")
+            if isinstance(integrity, str) and integrity.lower() not in ("ok", "pass"):
+                p.append(f"{f}: integrity={integrity!r}")
+            if isinstance(integrity, dict) and integrity.get("defects"):
+                p.append(f"{f}: integrity defects present")
+            control = d.get("control")
+            if isinstance(control, dict) and str(control.get("succeeded") or control.get("succeeded-as-expected", "")).lower() in ("no", "false"):
+                p.append(f"{f}: negative control succeeded (trivial claim)")
+            mech = d.get("mechanical") or {}
+            if isinstance(mech, dict) and any(str(mech.get(k, "yes")).lower() == "no"
+                    for k in ("self-contained", "deterministic", "control-proves")):
+                p.append(f"{f}: mechanical check reports no")
         except Exception as e:
             p.append(f"{f} unreadable: {e}")
+
+    # stale gate: the proof must be newer than the report it proves
+    main, _ = main_report(bundle)
+    if main:
+        rt = os.path.getmtime(main)
+        for f in gates + ["hostile.json"] + judges + runs:
+            fp = os.path.join(audit, f) if f != "hostile.json" else hj
+            if os.path.isfile(fp) and os.path.getmtime(fp) + 1 < rt:
+                p.append(f"{f} is older than the report; re-run the gate")
 
     return list(dict.fromkeys(p + naming_problems(bundle)))
 
@@ -194,15 +238,21 @@ def move(bundle, root, state):
 
 
 def write_record(bundle, platform, ref, url, when):
-    body = [f"# Submission record", "", f"- Platform: {platform}", f"- Reference: {ref}",
-            f"- URL: {url or 'n/a'}", f"- Filed: {when}", "- Filed by: operator",
-            "- Status: open", ""]
-    open(os.path.join(bundle, "SUBMISSION_RECORD.md"), "w", encoding="utf-8").write("\n".join(body))
+    p = os.path.join(bundle, "SUBMISSION_RECORD.md")
+    body = [f"- Platform: {platform}", f"- Reference: {ref}", f"- URL: {url or 'n/a'}",
+            f"- Filed: {when}", "- Filed by: operator", "- Status: open", ""]
+    if os.path.isfile(p):
+        text = open(p, encoding="utf-8").read().rstrip()
+        text += "\n\n## Filed again\n\n" + "\n".join(body) + "\n"
+        open(p, "w", encoding="utf-8").write(text)
+    else:
+        open(p, "w", encoding="utf-8").write("# Submission record\n\n" + "\n".join(body))
 
 
 def write_decision(bundle, verdict, reward, note):
     p = os.path.join(bundle, "SUBMISSION_RECORD.md")
     text = open(p, encoding="utf-8").read() if os.path.isfile(p) else "# Submission record\n"
+    text = text.replace("- Status: open", f"- Status: decided ({verdict})")
     text += (f"\n## Decision\n\n- Verdict: {verdict}\n- Reward: {reward or 'n/a'}\n"
              f"- Decided: {now()}\n- Note: {note or 'n/a'}\n")
     open(p, "w", encoding="utf-8").write(text)
@@ -231,14 +281,15 @@ def index(root):
     open(os.path.join(root, "INDEX.md"), "w", encoding="utf-8").write("\n".join(body) + "\n")
 
 
-def note(root, text):
+def note(root, text, target=""):
     project = os.path.dirname(root)
     vaults = list(open_vaults(project))
     for v in vaults[:1]:
         targets = os.path.join(v, "Targets")
         if not os.path.isdir(targets):
             continue
-        for t in sorted(os.listdir(targets)):
+        names = [target] if target else sorted(os.listdir(targets))
+        for t in names:
             sdir = os.path.join(targets, t, "Sessions")
             if not os.path.isdir(sdir):
                 continue
@@ -260,13 +311,21 @@ def open_vaults(project):
                 yield p
 
 
-def finish(root, bundle, state, event, text):
+def finish(root, bundle, state, event, text, target=""):
     lc = lifecycle(bundle)
     lc.update({"state": state, "updated": now(), **event})
+    lc.setdefault("transitions", []).append({"ts": now(), "state": state, **event})
     open(os.path.join(bundle, "LIFECYCLE.json"), "w", encoding="utf-8").write(
         json.dumps(lc, indent=2, sort_keys=True) + "\n")
+    slug = os.path.basename(bundle.rstrip("/")).split("_", 1)[-1].rsplit("_p", 1)[0]
+    sdir = os.path.join(os.path.dirname(root), "state", "reports")
+    os.makedirs(sdir, exist_ok=True)
+    open(os.path.join(sdir, slug + ".json"), "w", encoding="utf-8").write(json.dumps(
+        {"state": state, "slug": slug, "platform": lc.get("platform", ""),
+         "ref": lc.get("ref", ""), "verdict": lc.get("verdict", ""),
+         "updated": lc["updated"], "next_skill": "report-lifecycle"}, indent=2) + "\n")
     index(root)
-    np = note(root, text)
+    np = note(root, text, target)
     print(f"{state}: {os.path.relpath(bundle, root)}")
     if np:
         print(f"note: {np}")
@@ -295,38 +354,60 @@ def cmd_promote(a):
         print(f"would promote {os.path.basename(b)} to ready_for_operator_review")
         return 0
     dest = move(b, a.root, "ready")
-    return finish(a.root, dest, "ready", {}, f"Report {os.path.basename(dest)} is ready for operator review")
+    return finish(a.root, dest, "ready", {}, f"Report {os.path.basename(dest)} is ready for operator review", getattr(a, "target", ""))
 
 
 def cmd_filed(a):
-    b = find_bundle(a.root, a.bundle)
+    b = find_bundle(a.root, a.bundle, prefer="ready")
     if not b:
         print(f"bundle not found: {a.bundle}", file=sys.stderr); return 2
-    if state_of(b, a.root) != "ready":
-        print(f"refusing: {b} is {state_of(b, a.root)}, expected ready", file=sys.stderr); return 2
+    st = state_of(b, a.root)
+    if st in ("open", "decided"):
+        print(f"already {st}: {b}"); return 0
+    if st != "ready":
+        print(f"refusing: {b} is {st}, expected ready", file=sys.stderr); return 2
     if not a.ref:
         print("refusing: --ref is required (submission id or URL)", file=sys.stderr); return 2
     when = a.date or date.today().isoformat()
-    write_record(b, a.platform, a.ref, a.url, when)
     dest = move(b, a.root, "open")
+    write_record(dest, a.platform, a.ref, a.url, when)
     return finish(a.root, dest, "open",
                   {"platform": a.platform, "ref": a.ref, "url": a.url or "", "filed": when},
-                  f"Report {os.path.basename(dest)} filed on {a.platform} ({a.ref}), decision pending")
+                  f"Report {os.path.basename(dest)} filed on {a.platform} ({a.ref}), decision pending",
+                  getattr(a, "target", ""))
 
 
 def cmd_decided(a):
-    b = find_bundle(a.root, a.bundle)
+    b = find_bundle(a.root, a.bundle, prefer="open")
     if not b:
         print(f"bundle not found: {a.bundle}", file=sys.stderr); return 2
-    if state_of(b, a.root) != "open":
-        print(f"refusing: {b} is {state_of(b, a.root)}, expected open", file=sys.stderr); return 2
-    write_decision(b, a.verdict, a.reward, a.note)
+    st = state_of(b, a.root)
+    if st == "decided":
+        print(f"already decided: {b}"); return 0
+    if st != "open":
+        print(f"refusing: {b} is {st}, expected open", file=sys.stderr); return 2
     dest = move(b, a.root, "decided")
+    write_decision(dest, a.verdict, a.reward, a.note)
     return finish(a.root, dest, "decided",
                   {"verdict": a.verdict, "reward": a.reward or "", "note": a.note or ""},
                   f"Report {os.path.basename(dest)} decided: {a.verdict}" +
-                  (f" ({a.reward})" if a.reward else ""))
+                  (f" ({a.reward})" if a.reward else ""), getattr(a, "target", ""))
 
+
+
+def cmd_park(a):
+    b = find_bundle(a.root, a.bundle)
+    if not b:
+        print(f"bundle not found: {a.bundle}", file=sys.stderr); return 2
+    st = state_of(b, a.root)
+    if st == "decided":
+        print(f"refusing: {b} is decided; a decided report is not parked", file=sys.stderr); return 2
+    if st == "parked":
+        print(f"already parked: {b}"); return 0
+    dest = move(b, a.root, "parked")
+    return finish(a.root, dest, "parked", {"reason": a.reason or ""},
+                  f"Report {os.path.basename(dest)} parked: {a.reason or 'no reason given'}",
+                  getattr(a, "target", ""))
 
 def main():
     ap = argparse.ArgumentParser()
@@ -337,19 +418,27 @@ def main():
 
     p = sub.add_parser("promote")
     p.add_argument("--bundle", required=True); p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--target", default="")
     p.set_defaults(fn=cmd_promote)
 
     p = sub.add_parser("filed")
     p.add_argument("--bundle", required=True); p.add_argument("--platform", required=True)
     p.add_argument("--ref", required=True); p.add_argument("--url", default="")
-    p.add_argument("--date", default=""); p.set_defaults(fn=cmd_filed)
+    p.add_argument("--date", default=""); p.add_argument("--target", default="")
+    p.set_defaults(fn=cmd_filed)
 
     p = sub.add_parser("decided")
     p.add_argument("--bundle", required=True)
     p.add_argument("--verdict", required=True,
                    choices=["accepted", "duplicate", "na", "paid", "closed"])
     p.add_argument("--reward", default=""); p.add_argument("--note", default="")
+    p.add_argument("--target", default="")
     p.set_defaults(fn=cmd_decided)
+
+    p = sub.add_parser("park")
+    p.add_argument("--bundle", required=True); p.add_argument("--reason", default="")
+    p.add_argument("--target", default="")
+    p.set_defaults(fn=cmd_park)
 
     a = ap.parse_args()
     root = os.path.abspath(os.path.expanduser(a.reports_root)) if a.reports_root else \
