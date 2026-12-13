@@ -26,7 +26,7 @@ import shutil
 import sys
 from datetime import date, datetime, timezone
 
-FOLDER = re.compile(r"^(\d{2})_([a-z0-9]+(?:-[a-z0-9]+){0,3})_p([1-5])$")
+FOLDER = re.compile(r"^(\d{2})_([a-z0-9]+(?:[-_][a-z0-9]+){0,3})_p([1-5])$")
 REPORTS = re.compile(r"^(\d{2}_reports|reports?)$", re.I)
 FORBIDDEN = {"report.md", "submission.md", "description.md", "REPORT.md",
              "full-report.md", "quick-report.md"}
