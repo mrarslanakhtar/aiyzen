@@ -26,14 +26,15 @@ SECTIONS = [
 ]
 
 FLOORS = {
-    "tldr": 450, "technical summary": 1800, "timeline": 800, "affected scope": 800,
-    "attack path": 1800, "root cause": 1000, "impact": 1400,
-    "business impact by exposure": 900, "severity": 800, "requirements": 600,
-    "evidence": 2200, "controls": 1400, "detection and monitoring": 900,
-    "remediation plan": 1100, "regression test specification": 800,
-    "indicators of compromise": 600, "cleanup statement": 450,
+    "tldr": 600, "technical summary": 2200, "timeline": 800, "affected scope": 900,
+    "attack path": 1800, "root cause": 1100, "impact": 3200,
+    "business impact by exposure": 1400, "severity": 900, "requirements": 700,
+    "evidence": 2400, "controls": 1600, "detection and monitoring": 1000,
+    "remediation plan": 1300, "regression test specification": 900,
+    "indicators of compromise": 700, "cleanup statement": 500,
     "methodology and constraints": 700, "glossary": 450, "source": 250,
 }
+BACKBONE = ("tldr", "technical summary", "impact")
 TOTAL_FLOOR = 30000
 
 CVSS = re.compile(
@@ -123,7 +124,8 @@ def check(path):
     for name, floor in FLOORS.items():
         got = len(secs.get(name, ""))
         if name in secs and got < floor:
-            errors.append(f"section '{name}' is {got} characters, floor is {floor}")
+            tag = "BACKBONE " if name in BACKBONE else ""
+            errors.append(f"{tag}section '{name}' is {got} characters, floor is {floor}")
 
     heads = [m.start() for m in re.finditer(r"^##\s+", body, re.M)]
     joined = 0

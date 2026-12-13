@@ -42,7 +42,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## TLDR
 
-<!-- FLOOR 450 characters. TLDR for a decision maker. 3 to 4 lines.
+<!-- FLOOR 600 characters. TLDR for a decision maker. 3 to 4 lines.
      Answer: what does the client lose, who can reach it, which control is missing, what to fix.
      Do not include endpoint paths, request syntax, hashes, byte counts or mechanism.
      Do not reuse a sentence from Technical summary. Write this section last. -->
@@ -53,7 +53,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Technical summary
 
-<!-- FLOOR 1,800 characters. The technical record.
+<!-- FLOOR 2,200 characters. The technical record.
      Paragraph 1, 2 to 4 lines: the issue in plain language, the missing control, the consequence.
      Paragraph 2: the exact request, the exact response, the numbers that prove it.
      Then 4 or 5 bullets: root cause, reach, proof, controls, and one more only if it adds.
@@ -87,7 +87,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Affected scope
 
-<!-- FLOOR 800 characters. The boundary of the finding.
+<!-- FLOOR 900 characters. The boundary of the finding.
      Product, endpoint or channel, caller requirement, victim requirement, data class, repeatability.
      Extend the table with the affected object class, the identity class and the deployment scope.
      Do not paste a population paragraph that a sibling report also uses. -->
@@ -124,7 +124,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Root cause
 
-<!-- FLOOR 1,000 characters. Why the control fails, in present tense.
+<!-- FLOOR 1,100 characters. Why the control fails, in present tense.
      Name the check that should exist, where it belongs, and why the current code skips it.
      A short numbered list when the defect is compound. No consequence here; Impact owns that. -->
 
@@ -134,9 +134,21 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Impact
 
-<!-- FLOOR 1,400 characters. What the attacker gets, the missing control, reach, scale,
-     what the first success unlocks, the worst case. Add consequence, never restate Summary.
-     Every worst-case line traces to a test that was run; if none reached it, cut the line. -->
+<!-- FLOOR 3,200 characters. THE STRONGEST SECTION IN THE REPORT. Choose one Impact pattern and
+     name it in audit/report_gate.tsv:
+       Consequence stack (default): C-level impact in 3 to 5 lines, the mechanism and precondition,
+         then one subheading per consequence, each with actor, amount or scope, repeatability and
+         precondition.
+       Quantified table (data exposure, PII, records, money): C-level impact, mechanism, then a table
+         of data class, count, actor, precondition, closing on scale, repeatability and worst case.
+       Scenario walkthrough (business logic, money flow): C-level impact, the actor's starting
+         capability, then the steps with an observation each, then the loss and repeatability.
+       Chain delta (compound path): C-level compound impact, the transition that connects the parts,
+         then standalone versus compound and the score ceiling.
+     Always answer: what is broken, who is affected and who can reach it, what they lose, the worst
+     realistic case, what proves it, how much and how often and under which precondition.
+     Add consequence, never restate Technical summary. Every worst-case line traces to a test that
+     was run; if none reached it, cut the line. -->
 
 <Consequence paragraph in business terms.>
 
@@ -154,7 +166,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Business impact by exposure
 
-<!-- FLOOR 900 characters. Consequences per data class or audience that the Impact prose does not
+<!-- FLOOR 1,400 characters. Consequences per data class or audience that the Impact prose does not
      state. Each row adds a consequence, not a number from the paragraph above.
      If nothing adds, keep the heading and say in one line why Impact stands alone. -->
 
@@ -166,7 +178,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Severity
 
-<!-- FLOOR 800 characters. The scoring line, a per-metric or per-dimension table, and, when the
+<!-- FLOOR 900 characters. The scoring line, a per-metric or per-dimension table, and, when the
      business rating and the CVSS band differ, the one line that reconciles them.
      No justification paragraphs anywhere else in the report. -->
 
@@ -180,7 +192,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Requirements
 
-<!-- FLOOR 600 characters. What the attacker must hold, stated as fact, one bullet per prerequisite.
+<!-- FLOOR 700 characters. What the attacker must hold, stated as fact, one bullet per prerequisite.
      Then the acquisition limit as a limit, never dressed as a mitigation.
      If a prerequisite was tested and closed, say what was tested and what it returned. -->
 
@@ -190,7 +202,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Evidence
 
-<!-- FLOOR 2,200 characters. The proof table plus the raw excerpts that back it.
+<!-- FLOOR 2,400 characters. The proof table plus the raw excerpts that back it.
      Table: artifact, what it proves, hash or count.
      Then the shortest complete request and response pair for the decisive read, in code blocks.
      Then the artifact inventory: every file, its size and its hash prefix.
@@ -212,7 +224,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Controls
 
-<!-- FLOOR 1,400 characters. The counter-evidence matrix: what was sent, what was refused, what the
+<!-- FLOOR 1,600 characters. The counter-evidence matrix: what was sent, what was refused, what the
      negative control proved. One row per control, with the exact status and body shape.
      Include the control that should have reproduced the effect and did not.
      Do not replay Timeline rows. -->
@@ -225,7 +237,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Detection and monitoring
 
-<!-- FLOOR 900 characters. What a defender alerts on, derived from this mechanism only.
+<!-- FLOOR 1,000 characters. What a defender alerts on, derived from this mechanism only.
      Give the log source, the field pair, the condition and the expected false-positive shape.
      Name the query or measurement instead of inventing numbers. Not the remediation steps. -->
 
@@ -235,7 +247,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Remediation plan
 
-<!-- FLOOR 1,100 characters. The fix, phased, with owner and verification per phase.
+<!-- FLOOR 1,300 characters. The fix, phased, with owner and verification per phase.
      This is the only remediation list in the report. No separate prose Remediation section.
      Each phase names the file, endpoint or middleware where the change lands. -->
 
@@ -248,7 +260,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Regression test specification
 
-<!-- FLOOR 800 characters. A distinct test, not the plan's verification column reworded.
+<!-- FLOOR 900 characters. A distinct test, not the plan's verification column reworded.
      Setup, pre-fix action, post-fix expectation, legitimate-use control.
      If it adds no distinct test, keep the heading and state that the plan covers it in one line. -->
 
@@ -261,7 +273,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Indicators of compromise
 
-<!-- FLOOR 600 characters. Request or artifact patterns a defender can search.
+<!-- FLOOR 700 characters. Request or artifact patterns a defender can search.
      Give the field, the expected value and the reason it is anomalous. Not the Detection section. -->
 
 - <concrete request or artifact pattern>
@@ -271,7 +283,7 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Cleanup statement
 
-<!-- FLOOR 450 characters. What test artifacts were created, on which owned assets, what was not
+<!-- FLOOR 500 characters. What test artifacts were created, on which owned assets, what was not
      touched, and that no cookie, token or session value is stored in the bundle. -->
 
 <Cleanup statement.>

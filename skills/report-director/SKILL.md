@@ -95,14 +95,14 @@ Every base report is authored from `templates/private-engagement-base.md`. This 
 
 | # | Section | What it must contain |
 |---|---|---|
-| 1 | TLDR | 3 to 4 lines, decision-maker brief: what is lost, who can reach it, which control fails, what to fix |
+| 1 | TLDR, floor 600 | 3 to 4 lines, decision-maker brief: what is lost, who can reach it, which control fails, what to fix |
 | 2 | Summary | C-level paragraph, technical paragraph, then the root cause, reach, proof and control bullets |
 | 3 | Timeline | sequence, event, result; real dates only, never invented clock times |
 | 4 | Affected scope | product, endpoint or channel, caller requirement, victim requirement, data class, repeatability |
 | 5 | Attack path | numbered steps with the exact request, exact response and expected observation |
 | 6 | Root cause | the missing control, where it is enforced, why it fails, the properties that combine |
-| 7 | Impact | C-level consequence, technical consequence, and the attacker question table |
-| 8 | Business impact by exposure | the data classes or audiences this finding actually touches |
+| 7 | Impact, floor 3,200 | the strongest section: one named pattern (consequence stack, quantified table, scenario walkthrough or chain delta), C-level impact, mechanism, per-consequence detail with actor and scale, and the worst case |
+| 8 | Business impact by exposure, floor 1,400 | the data classes or audiences this finding actually touches, with actor, count and precondition |
 | 9 | Severity | the scoring line plus a per-metric or per-dimension table and the divergence reason when the business rating and the band differ |
 | 10 | Requirements | what the attacker must hold, stated as fact, never dressed as a mitigation |
 | 11 | Evidence | artifact table with hashes, byte counts and response codes |
@@ -115,6 +115,18 @@ Every base report is authored from `templates/private-engagement-base.md`. This 
 | 18 | Methodology and constraints | accounts, rate, live versus reconstructed, and the acquisition limit stated as a limit |
 | 19 | Glossary | only the terms this report uses |
 | 20 | Source | finding row, verification key, evidence index, report set, gate |
+
+### Backbone floors
+
+Three sections decide whether the report is worth reading, and their floors are raised:
+
+| Section | Floor | Why |
+|---|---|---|
+| TLDR | 600 | the first two sentences must carry the verdict, the loss and the worst case |
+| Technical summary | 2,200 | the decisive request, the response, the numbers and the bullets that make the chain navigable |
+| Impact | 3,200 | the section the payer reads. One named pattern, per-consequence detail with actor and scale, and an explicit worst case |
+
+Every other section keeps its floor. A full base report is at least 30,000 characters. Reach the floors with evidence and consequence detail, never with repetition: an Impact paragraph that repeats the Technical summary is the defect, not the depth.
 
 **The scoring switch.** The template carries two scoring lines. Use exactly one:
 
