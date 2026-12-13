@@ -77,7 +77,7 @@ Core logic lives in the engine at `scripts/hub_all.py`, `hub_leads.py`,
 ## Viewing the hub (UX) — one command
 `aiyzen-hub open <t>` starts every server, seeds HackMap automatically and opens the
 browser. Then:
-- **3D connecting-node graph** (hexbrain style): `lead_hub_3d.html` — glowing nodes, animated links, orbit/zoom, click-to-focus.
+- **Knowledge-graph canvas** (index): `index.html` — dark canvas, colored cluster halos, hub+satellite nodes, dashed relationship links, top command palette; click a node opens its Obsidian note. `dashboard.html` is the card view. — glowing nodes, animated links, orbit/zoom, click-to-focus.
 - **3D from Neo4j**: `lead_hub_neo4j.html` — same animation, data pulled live from Neo4j over a local proxy.
 - **2D filterable graph**: `lead_hub.html`.
 - **HackMap** `:5000` — auto-loaded workspace (no import), per-node shell logs, PDF.

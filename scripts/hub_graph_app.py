@@ -134,6 +134,85 @@ async function load(){
 load();
 </script></body></html>"""
 
+TMPLKG = """<!doctype html><html><head><meta charset="utf-8"><title>AIYZEN-HUB · Knowledge Graph</title>
+<style>
+ :root{--bg:#0a0a0c;--ink:#e8e6e3;--muted:#8a8a92}
+ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 system-ui;overflow:hidden}
+ canvas{display:block;cursor:grab}canvas.drag{cursor:grabbing}
+ #top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:center;padding:14px;z-index:5;pointer-events:none}
+ #search{pointer-events:auto;width:min(520px,80vw);background:#15151a;border:1px solid #26262e;border-radius:9px;display:flex;align-items:center;gap:9px;padding:9px 13px;box-shadow:0 10px 40px #0009}
+ #search input{all:unset;flex:1;color:var(--ink);font-size:14px}#search .ic{color:var(--muted)}
+ #pal{position:fixed;top:62px;left:50%;transform:translateX(-50%);width:min(520px,80vw);max-height:52vh;overflow:auto;background:#141419;border:1px solid #24242c;border-radius:10px;z-index:6;display:none;box-shadow:0 20px 60px #000a}
+ .prow{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;cursor:pointer;border-bottom:1px solid #1c1c22}
+ .prow:hover{background:#1b1b22}.prow .o{color:var(--muted);font-size:12px}
+ #nav{position:fixed;left:12px;bottom:12px;z-index:5;display:flex;gap:8px;font-size:12px}
+ #nav a{color:#9fb3d1;text-decoration:none;background:#121218;border:1px solid #22222a;padding:6px 10px;border-radius:8px}
+ #hint{position:fixed;right:12px;bottom:12px;z-index:5;color:#55555f;font-size:11px;text-align:right;line-height:1.6}
+ #tt{position:fixed;z-index:7;pointer-events:none;background:#101015;border:1px solid #24242c;border-radius:7px;padding:6px 9px;font-size:12px;display:none;max-width:320px}
+</style></head><body>
+<div id="top"><div id="search"><span class="ic">⌕</span><input id="q" placeholder="search leads, hosts, tags…" autocomplete="off"/></div></div>
+<div id="pal"></div>
+<div id="nav"><a href="lead_hub_3d.html">3D</a><a href="lead_hub_neo4j.html">3D·Neo4j</a><a href="lead_hub.html">2D</a><a href="dashboard.html">dashboard</a><a href="http://127.0.0.1:7474/browser/" target="_blank">Neo4j</a><a href="http://127.0.0.1:5000/" target="_blank">HackMap</a></div>
+<div id="hint">drag = pan · wheel = zoom · click node = open in Obsidian<br>__T__ · __TOTAL__ leads in __CLUSTERS__ clusters</div>
+<div id="tt"></div>
+<script>
+const G=__G__, V="__VAULT__", T="__T__";
+const PAL=['#f0b429','#9b7bf0','#39d0c4','#3d8bff','#ff5d9e','#ff9d3d','#7bd16a','#8b97a8','#e06c9f'];
+const cv=document.createElement('canvas'),ctx=cv.getContext('2d');document.body.appendChild(cv);
+let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;}rs();addEventListener('resize',rs);
+const nodes=G.nodes.map(n=>({...n}));const idx={};nodes.forEach(n=>idx[n.id]=n);
+const leads=nodes.filter(n=>n.kind==='lead');
+const clusters=[...new Set(leads.map(n=>n.cluster||0))];
+const cx={},cy={},R=Math.max(240,Math.min(W,H)*0.34);
+clusters.forEach((c,i)=>{const a=(i/Math.max(1,clusters.length))*Math.PI*2-Math.PI/2;cx[c]=W/2+Math.cos(a)*R;cy[c]=H/2+Math.sin(a)*R;});
+const byCl={};leads.forEach(n=>{(byCl[n.cluster||0]=byCl[n.cluster||0]||[]).push(n);});
+for(const c in byCl){const arr=byCl[c].sort((a,b)=>(b.priority||0)-(a.priority||0));arr.forEach((n,i)=>{const ring=i===0?0:26+((i-1)/Math.max(1,arr.length))*70;const a=i*2.3996;n.x=cx[c]+Math.cos(a)*ring;n.y=cy[c]+Math.sin(a)*ring;});}
+const links=G.edges.filter(e=>idx[e.from]&&idx[e.to]);
+leads.forEach(n=>{const o=links.find(l=>l.from===n.id&&l.rel==='owned_by');n.clabel=o?o.to.replace('owner:',''):('cluster '+(n.cluster||0));});
+let panX=0,panY=0,zoom=1,sel=null,hover=null;
+function toScreen(n){return {x:(n.x+panX)*zoom+W/2*(1-zoom),y:(n.y+panY)*zoom+H/2*(1-zoom)};}
+function draw(){
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0a0a0c';ctx.fillRect(0,0,W,H);
+ clusters.forEach((c,i)=>{const col=PAL[i%PAL.length];const r=Math.max(70,(byCl[c]||[]).length*9);
+  const g=ctx.createRadialGradient(cx[c]+panX,cy[c]+panY,10,cx[c]+panX,cy[c]+panY,r);
+  g.addColorStop(0,col+'55');g.addColorStop(.6,col+'1f');g.addColorStop(1,col+'00');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx[c]+panX,cy[c]+panY,r*1.15,r*.9,0,0,7);ctx.fill();
+  ctx.fillStyle='#c9c7c2';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText((byCl[c]&&byCl[c][0]&&byCl[c][0].clabel)||('cluster '+(c)),cx[c]+panX,cy[c]+panY+r*.9+14);});
+ links.forEach(l=>{const a=toScreen(idx[l.from]),b=toScreen(idx[l.to]);const intra=(idx[l.from].cluster===idx[l.to].cluster);
+  ctx.strokeStyle=intra?'rgba(150,160,180,.16)':'rgba(150,160,180,.10)';ctx.lineWidth=1;ctx.setLineDash(intra?[]:[3,5]);
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.bezierCurveTo(a.x,a.y-30,b.x,b.y+30,b.x,b.y);ctx.stroke();ctx.setLineDash([]);});
+ leads.forEach(n=>{const p=toScreen(n);const col=PAL[(n.cluster||0)%PAL.length];const rad=(n===hover||n===sel)?7:3+Math.min(5,(n.priority||10)/22);
+  if(n===sel){ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,rad+6,0,7);ctx.stroke();}
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x,p.y,rad,0,7);ctx.fill();if(n===hover){ctx.strokeStyle='#fff6';ctx.lineWidth=1;ctx.stroke();}});
+ requestAnimationFrame(draw);
+}
+draw();
+// interactions
+let drag=false,lx=0,ly=0;
+cv.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;cv.classList.add('drag');});
+addEventListener('mouseup',()=>{drag=false;cv.classList.remove('drag');});
+addEventListener('mousemove',e=>{
+ if(drag){panX+=(e.clientX-lx)/zoom;panY+=(e.clientY-ly)/zoom;lx=e.clientX;ly=e.clientY;return;}
+ const mx=e.clientX,my=e.clientY;hover=null;
+ for(const n of leads){const p=toScreen(n);if((p.x-mx)**2+(p.y-my)**2<64){hover=n;break;}}
+ const tt=document.getElementById('tt');
+ if(hover){tt.style.display='block';tt.style.left=(mx+12)+'px';tt.style.top=(my+12)+'px';tt.textContent=hover.kind+': '+(hover.label||hover.id);
+  const own=links.find(l=>l.from===hover.id&&l.rel==='owned_by');if(own)tt.textContent+=' → '+own.to.replace('owner:','');}else tt.style.display='none';
+});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom*=e.deltaY<0?1.1:.9;zoom=Math.max(.3,Math.min(3,zoom));},{passive:false});
+cv.addEventListener('click',e=>{if(!hover)return;if(drag)return;
+ const lid=hover.id.replace('lead:','');window.open(`obsidian://open?vault=${encodeURIComponent(V)}&file=${encodeURIComponent('Targets/'+T+'/Leads/'+lid)}`);});
+// search palette
+const q=document.getElementById('q'),pal=document.getElementById('pal');
+const pool=leads.slice().sort((a,b)=>(b.priority||0)-(a.priority||0)).map(n=>{const o=(links.find(l=>l.from===n.id&&l.rel==='owned_by')||{}).to;return{id:n.id,label:n.label||n.id,owner:(o||'').replace('owner:',''),kind:n.kind,n};});
+function render(qv){const s=qv.toLowerCase();const hits=pool.filter(p=>p.label.toLowerCase().includes(s)).slice(0,12);
+ pal.innerHTML=hits.map(p=>`<div class="prow" data-id="${p.id}"><span>${p.kind}: ${p.label}</span><span class="o">${p.owner}</span></div>`).join('');
+ pal.style.display=hits.length?'block':'none';
+ pal.querySelectorAll('.prow').forEach(r=>r.onclick=()=>{const n=idx[r.dataset.id];sel=n;panX=W/2/zoom-n.x;panY=H/2/zoom-n.y;pal.style.display='none';
+  window.open(`obsidian://open?vault=${encodeURIComponent(V)}&file=${encodeURIComponent('Targets/'+T+'/Leads/'+n.id.replace('lead:',''))}`);});}
+q.addEventListener('input',()=>render(q.value));q.addEventListener('focus',()=>render(q.value));
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}if(e.key==='Escape')pal.style.display='none';});
+</script></body></html>"""
 IDX = """<!doctype html><html><head><meta charset="utf-8"><title>AIYZEN-HUB</title>
 <style>
  body{margin:0;background:#0a0f19;color:#e6eefb;font:14px system-ui;-webkit-font-smoothing:antialiased}
@@ -233,7 +312,11 @@ def main():
            .replace("__C1__", str(sum(1 for n in leads if n.get("priority", 0) >= 60)))
            .replace("__OWNERS__", str(len({v for v in own.values() if v}))))
     idx = idx.replace("__LEADS__", "".join(rows))
-    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(idx)
+    open(os.path.join(d, "dashboard.html"), "w", encoding="utf-8").write(idx)
+    kg = (TMPLKG.replace("__T__", a.target).replace("__VAULT__", vault)
+          .replace("__TOTAL__", str(len(leads))).replace("__CLUSTERS__", str(len({n.get("cluster", 0) for n in leads})))
+          .replace("__G__", json.dumps(data)))
+    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(kg)
     print(f"hub app: 2D+3D+index ({len(data.get('nodes', []))} nodes) in {d}")
     if a.serve:
         import http.server
