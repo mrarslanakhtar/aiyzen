@@ -132,6 +132,7 @@ state/specs/diff.txt            version diff (removed ops, auth drift)
 | gRPC testing | `hunt-grpc` |
 | REST misconfig | `hunt-api-misconfig` |
 | endpoints crawled deeper | `url-js-harvest`, `url-normalization` |
+| a C1 path from these specs | `total-kill` |
 
 **Planner output:** `state/recon/api-spec-recon/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
 

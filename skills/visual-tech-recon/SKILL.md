@@ -122,6 +122,7 @@ screens/              gowitness/aquatone screenshots
 | endpoints on the stack host | `url-js-harvest`, `js-endpoint-mining` |
 | class test for the stack | matching `hunt-*` (router table) |
 | origin IP exploitation | `hunt-cloud-misconfig`, `cloud-pentest` |
+| a C1 path from these assets | `total-kill` |
 
 **Planner output:** `state/recon/visual-tech-recon/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
 

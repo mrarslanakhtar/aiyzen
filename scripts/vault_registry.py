@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""vault_registry.py - keep the multi-vault layout from drifting.
+"""vault_registry.py - keep the multivault layout from drifting.
 
 One project, one vault is a rule; this makes it mechanical. For every project
 vault it (1) ensures a real .obsidian dir + graph.json, (2) builds that vault's
@@ -195,7 +195,7 @@ def register(vaults, opencode_path=OPENCODE, obsidian_path=OBSIDIAN_APP):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="keep the multi-vault layout from drifting")
+    ap = argparse.ArgumentParser(description="keep the multivault layout from drifting")
     ap.add_argument("--vault", action="append", default=[], help="id=path (repeatable)")
     ap.add_argument("--scan", action="append", default=[], help="project root to scan (repeatable)")
     ap.add_argument("--from-config", action="store_true")

@@ -93,7 +93,7 @@ def emit_jsonl(path, rows):
     os.replace(tmp, path)
 
 
-def build(d):
+def build(d, with_edges=False):
     nodes, anchors, edges = {}, [], []
     live = read_lines(os.path.join(d, "state", "live.txt")) or read_lines(os.path.join(d, "hosts.txt"))
     ports = read_lines(os.path.join(d, "state", "ports.txt"))
@@ -219,7 +219,8 @@ def build(d):
                             "class": f.get("class"), "status": f.get("status")})
             edge(f"f:{f.get('id')}", eid)
 
-    return list(nodes.values()), anchors, edges
+    ret = (list(nodes.values()), anchors, edges)
+    return ret if with_edges else ret[:2]
 
 
 def emit_contract(d, nodes, anchors):
@@ -306,7 +307,7 @@ def main():
     if not os.path.isdir(d):
         print(f"target dir not found: {d}", file=sys.stderr)
         return 3
-    nodes, anchors, edges = build(d)
+    nodes, anchors, edges = build(d, with_edges=True)
     os.makedirs(os.path.join(d, "state"), exist_ok=True)
     # read previous graph BEFORE overwrite so triggers diff is correct
     contract = emit_contract(d, nodes, anchors)

@@ -43,8 +43,8 @@ FORBIDDEN_SECTION_RE = re.compile(
 )
 
 # The description is the only capped file; the base report is unlimited.
-DESCRIPTION_MAX = 25000
-DESCRIPTION_TARGET = (24900, 24970)
+DESCRIPTION_MAX = 24500
+DESCRIPTION_TARGET = (24300, 24500)
 DESCRIPTION_CANDIDATES = (
     "DESCRIPTION.md",
     "description.md",
