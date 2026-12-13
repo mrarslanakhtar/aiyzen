@@ -34,7 +34,7 @@ something twice, the second copy is the defect.
 SEPARATORS. Every section is separated from the next by a line containing exactly three hyphens.
 The checker fails a report whose sections run together.
 
-INSTRUCTION BLOCKS. The HTML comments in this template are guidance for the author. They are removed
+INSTRUCTION BLOCKS. The HTML comments in this template are guidance for the author. The checker lives at scripts/base_template_check.py inside this skill. They are removed
 or left unrendered in the delivered file; they are never part of the client-facing prose.
 -->
 

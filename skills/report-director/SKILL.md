@@ -220,10 +220,15 @@ Every item below was found by a semantic review of a real report set. Treat each
 
 The template checker enforces the two-summary split and number discipline:
 
+Both tools ship inside this skill, so they resolve wherever the skill is installed:
+
 ```bash
-python3 scripts/report_semantic_scan.py --report "$REPORT"
-python3 scripts/base_template_check.py --report "$REPORT"
+SKILL_DIR="${SKILL_DIR:-$HOME/.config/opencode/skills/report-director}"
+python3 "$SKILL_DIR/scripts/report_semantic_scan.py" --report "$REPORT"
+python3 "$SKILL_DIR/scripts/base_template_check.py" --report "$REPORT"
 ```
+
+From the AIYZEN repository root the same files are at `skills/report-director/scripts/`.
 
 The scan is the language gate: it returns non-zero on any em dash, en dash, arrow, ellipsis character, section sign, decorative symbol, emoji or hedge word, and reports AI-tell phrases, meta talk, duplicated sentences and sentences over 45 words. Run it first, then the template check.
 
