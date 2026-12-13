@@ -42,6 +42,24 @@ Not defined here. Severity follows the asset actually reached, per `total-kill`.
 4. **Minimum proof.** One record plus a count, never a bulk extract.
 5. **No impact, no finding.** If it cannot chain and cannot demonstrate a consequence, it is a note.
 
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | not reachable | record negative, next surface |
+| B | one works | vary axis |
+| C | impact | `escalation-on-landing` -> chain |
+| D | no signal | park with bound |
+
+## INPUTS
+| Source | Take | Why |
+|---|---|---|
+| campaign dir | state/urls/mine/findings | full context |
+| AIYZEN-HUB | leads/graph | prior leads |
+
+## FILING RULE (hard)
+- The agent drafts. The operator files. Never submit or share.
+- Prepare the package and exact fields, then stop at READY_FOR_OPERATOR_REVIEW.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Pointer only.

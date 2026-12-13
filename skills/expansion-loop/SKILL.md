@@ -182,6 +182,14 @@ This class is not testable from a payload list alone. Gather the material first;
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
 
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | not reachable | record negative, next surface |
+| B | one works | vary axis |
+| C | impact | `escalation-on-landing` -> chain |
+| D | no signal | park with bound |
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Aggressive campaign orchestrator that refuses surface-level testing: breadth x depth frontier state machine, 21-cell per-host matrix, mandatory vertical (anon-user-admin-tenant) and horizontal (A->B, tenant A->B) passes,.

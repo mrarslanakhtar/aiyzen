@@ -256,6 +256,9 @@ The session note is found from the sibling vault (`03_vaults/*_obsidian_vault` o
 <each bundle>/SUBMISSION_RECORD.md
 ```
 
+## AGGRESSION
+Do not stop at one result: sweep siblings, push confirms to `escalation-on-landing`, bound only after two full sweeps.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** the bundle's state, the folder moves, the submission and decision records, the index and the transition note.

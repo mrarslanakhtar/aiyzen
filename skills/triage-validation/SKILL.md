@@ -514,6 +514,32 @@ This class is not testable from a payload list alone. Gather the material first;
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
 
+## IRON RULES
+1. Confirm the class is in scope and reachable.
+2. Prove with request/response + control.
+3. One axis per mutation.
+4. Capture evidence and cite it.
+5. Record negatives; escalate or park.
+6. Feed the hub; never leave a lead in chat.
+
+## DEPTH CONTRACT
+- L1 surface -> L2 reachable -> L3 exploit -> L4 vary actor/state -> L5 impact -> L6 escalate/park.
+- Exhaustion: variants tried, signal classified, or bounded.
+
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | not reachable | record negative, next surface |
+| B | one works | vary axis |
+| C | impact | `escalation-on-landing` -> chain |
+| D | no signal | park with bound |
+
+## OUTPUT
+```
+state/tests/triage-validation/results.jsonl   rows (surface,test,result,confidence,next_skill)
+state/tests/triage-validation/raw/            captures
+```
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Finding validation before writing any report — 7-Question Gate (all 7 questions), 4 pre-submission gates, always-rejected list, conditionally valid with chain table, CVSS 3.1 quick reference, severity decision guide, rep.

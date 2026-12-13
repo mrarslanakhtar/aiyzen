@@ -306,6 +306,9 @@ This class is not testable from a payload list alone. Gather the material first;
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
 
+## AGGRESSION
+Do not stop at one result: sweep siblings, push confirms to `escalation-on-landing`, bound only after two full sweeps.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** composing two or more confirmed findings into one path, and proving each transition.

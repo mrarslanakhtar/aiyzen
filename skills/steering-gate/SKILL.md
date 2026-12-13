@@ -92,6 +92,9 @@ notes/steering/<surface>.md   verdict, angles, reopen condition
 audit/steering.jsonl          one row per verdict: surface, verdict, angles, condition, date
 ```
 
+## AGGRESSION
+Do not stop at one result: sweep siblings, push confirms to `escalation-on-landing`, bound only after two full sweeps.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** the anti-quit gate. It decides whether a surface may be called clean, and it fails a "hardened" verdict that rests on static reading or one payload.

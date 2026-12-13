@@ -285,6 +285,14 @@ Only the bundle is admissible. Reading the campaign history is a defect, not con
 | scope copy | `state/scope.json` as carried inside the bundle | in/out of scope at run time |
 | preview fixtures | `preview_tokens`, `is_demo` markers | what the triager would see |
 
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | not reachable | record negative, next surface |
+| B | one works | vary axis |
+| C | impact | `escalation-on-landing` -> chain |
+| D | no signal | park with bound |
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Judgment persona of the hostile gate.

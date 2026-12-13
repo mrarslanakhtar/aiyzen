@@ -234,6 +234,9 @@ A stale `.pyc` from the old path shows up as `bad marshal data`; the recompile f
   AGENTS.md, SOUL.md, USER.md, IDENTITY.md, MEMORY.md, PATH-MAP.md
 ```
 
+## AGGRESSION
+Do not stop at one result: sweep siblings, push confirms to `escalation-on-landing`, bound only after two full sweeps.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** the physical layout of a project directory, the move plan, the manifest and the reference updates.

@@ -66,7 +66,10 @@ def sync_campaign(target, camp, vault):
         ("silverbullet", "silverbullet_sync.py", ["--target", target]),
     ]:
         rc, last = run(script, extra)
-        print(f"  {name}: rc={rc} {last[0][:80]}")
+        if name in ("siyuan", "trilium") and rc != 0:
+            print(f"  {name}: skip (app not installed/running)")
+        else:
+            print(f"  {name}: rc={rc} {last[0][:80]}")
     if ensure_neo4j():
         for name, script in [("neo4j-ingest", "neo4j_ingest.py"), ("neo4j-paths", "neo4j_paths.py")]:
             rc, last = run(script, ["--target", target])
