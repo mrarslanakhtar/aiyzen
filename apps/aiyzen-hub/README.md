@@ -18,6 +18,7 @@ blind spot is caught.
 ## Backends (all fed from one `state/leads.jsonl`)
 | # | Backend | Output | Purpose |
 |---|---|---|---|
+| 0 | SiYuan / Affine / Trilium | notes apps (docker) |
 | 1 | Obsidian vault | `Targets/<t>/Leads Hub.md` + lead notes | readable, linked note mirror |
 | 2 | Custom graph app | `state/lead_hub.html` (Cytoscape) | filters, clusters, click-inspect |
 | 3 | HackMap | `state/hackmap_workspace.json` | offensive node map + per-node shell logs |

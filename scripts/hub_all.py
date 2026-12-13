@@ -47,11 +47,21 @@ def ensure_neo4j():
 
 def sync_campaign(target, camp, vault):
     print(f"[{target}]")
+    subprocess.run(["docker", "start", "siyuan"], capture_output=True)
+    subprocess.run(["docker", "start", "trilium"], capture_output=True)
     for name, script, extra in [
         ("obsidian", "skill_sync.py", ["--target", target, "--vault", vault, "--base", camp["base"]]),
         ("lead-graph", "hub_leads.py", ["--target", target, "--force", "--graph"]),
+        ("ai-map-a", "ai_mapper.py", ["--target", target, "--out", "state/lead_map_A.json", "--n", "40"]),
+        ("ai-map-b", "ai_mapper.py", ["--target", target, "--provider", "crowllm",
+                                      "--model", "nemotron-3-ultra-550b-a55b-uncensored:free",
+                                      "--out", "state/lead_map_B.json", "--n", "40"]),
+        ("ai-merge", "leads_mapper.py", ["--target", target, "--merge", "state/lead_map_A.json", "state/lead_map_B.json"]),
+        ("lead-graph2", "hub_leads.py", ["--target", target, "--force", "--graph"]),
         ("hub-app", "hub_graph_app.py", ["--target", target]),
         ("hackmap", "hackmap_export.py", ["--target", target]),
+        ("siyuan", "siyuan_sync.py", ["--target", target]),
+        ("trilium", "trilium_sync.py", ["--target", target]),
     ]:
         rc, last = run(script, extra)
         print(f"  {name}: rc={rc} {last[0][:80]}")

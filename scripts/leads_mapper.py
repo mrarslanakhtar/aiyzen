@@ -56,7 +56,8 @@ def heuristic(d):
     return 0
 
 
-def load(p):
+def load(p, d=None):
+    if d and not os.path.isabs(p): p = os.path.join(d, p)
     try:
         return {r["id"]: r for r in json.load(open(p)).get("map", []) if r.get("id")}
     except Exception:
@@ -64,7 +65,7 @@ def load(p):
 
 
 def merge(d, pa, pb):
-    A, B = load(pa), load(pb)
+    A, B = load(pa, d), load(pb, d)
     ids = sorted(set(A) | set(B))
     consensus, conflicts = [], []
     agree = 0

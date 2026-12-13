@@ -32,7 +32,11 @@ def provider(p):
     o = cfg.get("provider", {}).get(p, {}).get("options", {})
     base = o.get("baseURL") or cfg.get("provider", {}).get(p, {}).get("baseURL")
     key = o.get("apiKey") or cfg.get("provider", {}).get(p, {}).get("apiKey")
-    return base, key
+    def res(v):
+        if isinstance(v, str) and v.startswith("{env:") and v.endswith("}"):
+            return os.environ.get(v[5:-1], "")
+        return v
+    return res(base), res(key)
 
 
 def leads(d, n, base_pri):
@@ -99,7 +103,7 @@ def main():
     except json.JSONDecodeError:
         m = re.search(r"\{.*\}", content, re.S)
         data = json.loads(m.group(0)) if m else {"map": []}
-    out = os.path.join(d, a.out)
+    out = a.out if os.path.isabs(a.out) else os.path.join(d, a.out)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     json.dump(data, open(out, "w"), indent=2)
     print(f"{a.provider}/{a.model}: {len(data.get('map', []))} rows -> {out}")

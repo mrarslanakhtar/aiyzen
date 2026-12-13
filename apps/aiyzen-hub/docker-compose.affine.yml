@@ -1,0 +1,25 @@
+services:
+  affine-pg:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: affine
+      POSTGRES_PASSWORD: affine
+      POSTGRES_DB: affine
+    volumes: [affine_pg:/var/lib/postgresql/data]
+    restart: unless-stopped
+  affine-redis:
+    image: redis:7
+    restart: unless-stopped
+  affine:
+    image: ghcr.io/toeverything/affine:stable
+    depends_on: [affine-pg, affine-redis]
+    ports: ["127.0.0.1:3010:3010"]
+    environment:
+      DATABASE_URL: postgres://affine:affine@affine-pg:5432/affine
+      REDIS_SERVER_HOST: affine-redis
+      AFFINE_SERVER_HOST: 127.0.0.1
+    volumes: [affine_data:/app/data]
+    restart: unless-stopped
+volumes:
+  affine_pg:
+  affine_data:
