@@ -49,7 +49,13 @@ def main():
                           "label": e.get("rel", "->"), "color": "#FF9800"}})
     out = os.path.join(d, "hackmap_workspace.json")
     json.dump({"nodes": nodes, "edges": edges}, open(out, "w"), indent=2)
-    print(f"hackmap workspace: {out} ({len(nodes)} nodes / {len(edges)} edges) - Import in HackMap UI")
+    # auto-load: HackMap serves data/default.json by default, no import needed
+    hd = os.path.expanduser("~/tools/HackMap/data")
+    if os.path.isdir(hd):
+        json.dump({"nodes": nodes, "edges": edges}, open(os.path.join(hd, "default.json"), "w"), indent=2)
+        json.dump({"nodes": nodes, "edges": edges}, open(os.path.join(hd, os.path.basename(d.split(os.sep)[-2]) + ".json"), "w"), indent=2)
+    print(f"hackmap workspace: {out} ({len(nodes)} nodes / {len(edges)} edges)" +
+          (" [seeded data/default.json]" if os.path.isdir(hd) else " [import manually]"))
     return 0
 
 

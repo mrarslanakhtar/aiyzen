@@ -14,10 +14,20 @@ case "${1:-help}" in
   feed|all) need "feed" "${2:-}"; "$PY" "$S/hub_all.py" --target "$2" && "$PY" "$S/skill_sync.py" --target "$2" ;;
   sync) need "sync" "${2:-}"; "$PY" "$S/hub_all.py" --target "$2" ;;
   serve) need "serve" "${2:-}"; "$PY" "$S/hub_graph_app.py" --target "$2" --serve --port "${3:-8788}" ;;
+  open) need "open" "${2:-}"; T="$2"; PORT="${3:-8789}"
+    docker compose --env-file "$APP/apps/aiyzen-hub/.env" -f "$APP/apps/aiyzen-hub/docker-compose.yml" up -d >/dev/null 2>&1 || true
+    "$PY" "$S/hub_all.py" --target "$T" >/dev/null 2>&1 || true
+    ( cd "$HOME/tools/HackMap" && pgrep -f "HackMap/app.py|^python3 app.py" >/dev/null || setsid python3 app.py >/tmp/hackmap.log 2>&1 < /dev/null & )
+    ( cd "$HOME/recon/$T/state" && setsid python3 "$S/hub_graph_app.py" --target "$T" --serve --port "$PORT" >/tmp/hubserve.log 2>&1 < /dev/null & )
+    sleep 2
+    for u in "http://127.0.0.1:$PORT/index.html" "http://127.0.0.1:$PORT/lead_hub_3d.html" "http://127.0.0.1:$PORT/lead_hub_neo4j.html" "http://127.0.0.1:5000/"; do
+      ( wslview "$u" >/dev/null 2>&1 || xdg-open "$u" >/dev/null 2>&1 || cmd.exe /c start "$u" >/dev/null 2>&1 ) || true
+    done
+    echo "opened: http://127.0.0.1:$PORT/index.html  (HackMap :5000 auto-loaded)" ;;
   export) need "export" "${2:-}"; "$PY" "$S/hackmap_export.py" --target "$2" ;;
   ingest) need "ingest" "${2:-}"; "$PY" "$S/neo4j_ingest.py" --target "$2" ;;
   paths) need "paths" "${2:-}"; "$PY" "$S/neo4j_paths.py" --target "$2" ;;
   gate) need "gate" "${2:-}"; "$PY" "$S/vault_guard.py" --target "$2" ;;
   map) need "map" "${2:-}"; "$PY" "$S/leads_mapper.py" --target "$2" --heuristic ;;
-  *) echo "AIYZEN-HUB"; echo "commands: up down status feed sync serve export ingest paths gate map"; echo "feed <target> = aggregate leads + sync ALL backends (obsidian, app, hackmap, neo4j)";;
+  *) echo "AIYZEN-HUB"; echo "commands: open up down status feed sync serve export ingest paths gate map"; echo "feed <target> = aggregate leads + sync ALL backends (obsidian, app, hackmap, neo4j)";;
 esac

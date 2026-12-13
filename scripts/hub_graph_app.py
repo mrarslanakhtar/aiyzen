@@ -10,9 +10,11 @@ Obsidian vault remains the note mirror. Serve it locally with --serve.
     python3 hub_graph_app.py --target kraken --serve   # write + serve on :8788
 """
 import argparse
+import base64
 import json
 import os
 import sys
+import urllib.request
 
 TMPL = """<!doctype html><html><head><meta charset="utf-8"><title>Lead Hub - __T__</title>
 <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
@@ -45,7 +47,7 @@ const cy=cytoscape({container:document.getElementById('cy'),elements:[
  ...G.edges.map(e=>({data:{id:e.from+'__'+e.to+'__'+(e.rel||''),source:e.from,target:e.to,rel:e.rel}}))
 ],style:[{selector:'node',style:{label:'data(label)','font-size':8,color:'#dfe7f3','text-valign':'bottom','text-wrap':'ellipsis','text-max-width':90}},
  {selector:'edge',style:{width:1,'line-color':'#33405a','target-arrow-color':'#33405a','target-arrow-shape':'triangle','curve-style':'bezier','arrow-scale':0.6}}],
- layout:{name:'cose-bilkent',animate:false,nodeRepulsion:9000,idealEdgeLength:70}});
+ layout:{name:'cose',animate:false,nodeRepulsion:9000,idealEdgeLength:70,randomize:true}});
 function flt(){const q=document.getElementById('q').value.toLowerCase(),own=document.getElementById('own').value.toLowerCase(),cl=document.getElementById('cl').value;
  document.querySelectorAll('.chip').forEach(c=>c.style.opacity=off.has(c.dataset.k)?0.3:1);
  cy.nodes().forEach(n=>{const d=n.data();const okK=!off.has(d.kind);const okQ=!q||(d.label||'').toLowerCase().includes(q)||d.id.toLowerCase().includes(q);
@@ -104,12 +106,40 @@ tog();FG.controls().enableDamping=true;FG.controls().dampingFactor=.08;
 document.getElementById('stat').textContent=G.nodes.length+' nodes / '+G.edges.length+' edges';
 </script></body></html>"""
 
+TMPL3DN = """<!doctype html><html><head><meta charset="utf-8"><title>AIYZEN-HUB · Neo4j 3D</title>
+<style>html,body{margin:0;height:100%;background:#05070d;color:#dfe7f3;font:13px system-ui}#bar{position:absolute;z-index:9;top:0;left:0;right:0;padding:8px 12px;background:rgba(8,12,20,.8);border-bottom:1px solid #1b2740}#bar b{color:#7fd1ff}#stat{color:#8ea3c4;margin-left:10px}</style>
+<script src="https://unpkg.com/3d-force-graph@1.73.4/dist/3d-force-graph.min.js"></script></head><body>
+<div id="bar"><b>AIYZEN-HUB · Neo4j 3D</b> <a style="color:#7fd1ff" href="index.html">index</a><span id="stat">loading…</span></div>
+<script>
+const col={Lead:'#ff5d5d',Host:'#3d8bff',Endpoint:'#31c48d',AuthSurface:'#b06bff',DataClass:'#ff9d3d',Owner:'#8b97a8',Target:'#ffd23d',Finding:'#ff5d5d'};
+async function load(){
+ const q='MATCH (n)-[r]->(m) RETURN n,r,m LIMIT 2500';
+ const res=await fetch('/neo4j',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:q})});
+ const j=await res.json();
+ if(j.error){document.getElementById('stat').textContent='Neo4j error: '+j.error;return;}
+ const cols=j.results[0].columns, rows=j.results[0].data;
+ const nodes={},links=[]; let i=0;
+ for(const row of rows){const v=row.row; const n=v[cols.indexOf('n')],m=v[cols.indexOf('m')];
+   for(const x of [n,m]){if(x&&!nodes[x.elementId]){nodes[x.elementId]={id:x.elementId,name:(x.properties&&(x.properties.label||x.properties.name||x.properties.id))||x.labels[0],kind:(x.labels[0]||'Host')};}}
+   links.push({source:n.elementId,target:m.elementId,rel:(v[cols.indexOf('r')]&&v[cols.indexOf('r')].type)||''});}
+ const G=ForceGraph3D()(document.body).graphData({nodes:Object.values(nodes),links})
+   .backgroundColor('#05070d').nodeOpacity(.95).nodeResolution(12)
+   .nodeColor(n=>col[n.kind]||'#5a6b82').nodeLabel(n=>n.kind+': '+n.name)
+   .nodeVal(3).linkColor(()=> 'rgba(120,160,220,.3)').linkWidth(.4)
+   .linkDirectionalParticles(1).linkDirectionalParticleWidth(.7).linkDirectionalParticleSpeed(.004)
+   .onNodeClick(n=>{const d=Math.hypot(n.x,n.y,n.z)||1,k=90/d;G.cameraPosition({x:n.x*k,y:n.y*k,z:n.z*k},{x:n.x,y:n.y,z:n.z});});
+ G.controls().autoRotate=true;G.controls().autoRotateSpeed=.6;
+ document.getElementById('stat').textContent=Object.keys(nodes).length+' nodes / '+links.length+' edges (Neo4j)';
+}
+load();
+</script></body></html>"""
+
 IDX = """<!doctype html><html><head><meta charset="utf-8"><title>AIYZEN-HUB</title>
 <style>body{margin:0;background:#05070d;color:#dfe7f3;font:15px system-ui;display:grid;place-items:center;height:100vh}
  a{color:#7fd1ff} .c{width:520px;background:#0b1220;border:1px solid #1b2740;border-radius:14px;padding:22px;line-height:1.9}
  h1{color:#7fd1ff;font-size:22px;margin:.2em 0}</style></head><body><div class="c">
 <h1>AIYZEN-HUB</h1>__T__ · multi-backend lead hub
-<p><a href="lead_hub_3d.html">3D connecting-node graph</a><br>
+<p><a href="lead_hub_3d.html">3D connecting-node graph</a> · <a href="lead_hub_neo4j.html">3D from Neo4j</a><br>
 <a href="lead_hub.html">2D filterable graph</a><br>
 Neo4j Browser: <a href="http://127.0.0.1:7474">127.0.0.1:7474</a> · HackMap: <a href="http://127.0.0.1:5000">127.0.0.1:5000</a></p>
 <p style="color:#8ea3c4">Obsidian: open the vault → Work Hub → Leads Hub. All backends share one data set via <code>aiyzen-hub feed</code>.</p>
@@ -132,14 +162,36 @@ def main():
     gjson = json.dumps(data)
     open(os.path.join(d, "lead_hub.html"), "w", encoding="utf-8").write(TMPL.replace("__T__", a.target).replace("__G__", gjson))
     open(os.path.join(d, "lead_hub_3d.html"), "w", encoding="utf-8").write(TMPL3D.replace("__T__", a.target).replace("__G__", gjson))
+    open(os.path.join(d, "lead_hub_neo4j.html"), "w", encoding="utf-8").write(TMPL3DN)
     open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(IDX.replace("__T__", a.target))
     print(f"hub app: 2D+3D+index ({len(data.get('nodes', []))} nodes) in {d}")
     if a.serve:
         import http.server
-        import socketserver
+        from http.server import ThreadingHTTPServer
         os.chdir(d)
+        auth = "Basic " + base64.b64encode(os.environ.get("NEO4J_AUTH_UP", "neo4j:krakenlab").encode()).decode()
+
+        class H(http.server.SimpleHTTPRequestHandler):
+            def do_POST(self):
+                if not self.path.startswith("/neo4j"):
+                    self.send_error(404); return
+                n = int(self.headers.get("content-length", 0) or 0)
+                q = json.loads(self.rfile.read(n) or b"{}").get("query", "")
+                body = json.dumps({"statements": [{"statement": q}]}).encode()
+                req = urllib.request.Request("http://127.0.0.1:7474/db/neo4j/tx", data=body,
+                                             headers={"Authorization": auth, "Content-Type": "application/json"})
+                try:
+                    out = urllib.request.urlopen(req, timeout=25).read()
+                except Exception as e:
+                    out = json.dumps({"error": str(e)}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.end_headers(); self.wfile.write(out)
+            def log_message(self, *a): pass
+
         print(f"serving http://127.0.0.1:{a.port}/index.html")
-        with socketserver.TCPServer(("127.0.0.1", a.port), http.server.SimpleHTTPRequestHandler) as httpd:
+        with ThreadingHTTPServer(("127.0.0.1", a.port), H) as httpd:
             httpd.serve_forever()
     return 0
 

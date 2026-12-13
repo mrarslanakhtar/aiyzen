@@ -74,15 +74,15 @@ Core logic lives in the engine at `scripts/hub_all.py`, `hub_leads.py`,
 `hub_graph_app.py`, `hackmap_export.py`, `neo4j_ingest.py`, `neo4j_paths.py`,
 `leads_mapper.py`, `ai_mapper.py`.
 
-## Viewing the hub (UX)
-Three synchronized views of the same lead set, from a live 3D node field to plain notes:
-- **3D connecting-node graph** (closest to hexbrain): `aiyzen-hub serve <t>` → `http://127.0.0.1:8788/lead_hub_3d.html`.
-  Glowing nodes colored by kind, animated links, drag/zoom/orbit, hover name, click-to-focus, kind filters, search.
-- **2D filterable graph**: `lead_hub.html` (same data, denser, owner/cluster filters).
-- **Landing**: `index.html` links 3D, 2D, Neo4j and HackMap.
-- **Obsidian** (note mirror): open the vault → `Work Hub` → `Leads Hub` → a lead note; graph view as in Obsidian.
-- **Neo4j Browser** (`:7474`, Cypher attack paths) and **HackMap** (`:5000`, import `hackmap_workspace.json`).
-Every view is fed by the same `state/leads.jsonl`; none is hand-edited.
+## Viewing the hub (UX) — one command
+`aiyzen-hub open <t>` starts every server, seeds HackMap automatically and opens the
+browser. Then:
+- **3D connecting-node graph** (hexbrain style): `lead_hub_3d.html` — glowing nodes, animated links, orbit/zoom, click-to-focus.
+- **3D from Neo4j**: `lead_hub_neo4j.html` — same animation, data pulled live from Neo4j over a local proxy.
+- **2D filterable graph**: `lead_hub.html`.
+- **HackMap** `:5000` — auto-loaded workspace (no import), per-node shell logs, PDF.
+- **Obsidian** note mirror: `Work Hub` → `Leads Hub`; **Neo4j Browser** `:7474` (neo4j/krakenlab).
+Every view shares one `state/leads.jsonl`; none hand-edited.
 
 ## Dual-model mapping
 `ai_mapper.py` runs one model, twice (two providers) → `leads_mapper.py --merge A B`
