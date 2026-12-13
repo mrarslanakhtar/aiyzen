@@ -138,7 +138,7 @@ def block(next_skill):
         "It aggregates this skill's output into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and "
         "feeds the FULL lead directory as PER-NOTE nodes to EVERY note-taker and graph (Obsidian per-file, "
         "SiYuan per-doc, Trilium per-note+relations, Neo4j ingest+paths, hub app, HackMap) - so each one can "
-        "build its own nodes and interconnect. Every 5 test rounds the loop re-runs it. No lead stays only in chat.\n"
+        "build its own nodes and interconnect. The feed is IDEMPOTENT: it reuses the existing notebook/parent/note set and rebuilds children, never appends duplicates. Every 5 test rounds the loop re-runs it. No lead stays only in chat.\n"
         f"3. **Next owner** - `{next_skill}` has FULL read access to the whole campaign directory "
         "(`state/`, `urls/`, `mine/`, `recon/`, `findings/`, `audit/`, evidence) AND the AIYZEN-HUB state "
         "(`state/leads.jsonl`, `state/lead_graph.json`, `state/neo4j_paths.json`, [[Targets/<target>/Leads Hub]]) "
