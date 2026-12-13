@@ -258,6 +258,20 @@ $TARGET/state/historical/sweep.json     counts, sources, gaps
 - Never submit, send or publish anything from the sweep.
 - Stop at ready for operator review when a lead is confirmed by the owning hunt skill.
 
+## WORLD-CLASS EXTENSION (marker)
+For the deep pass (large estate, multiple roots, previous product generations) load
+**`references/DEEP-SWEEP.md`** — the world-class extension (all archives: Wayback CDX,
+CommonCrawl, urlscan, OTX, archive.today; parameter archaeology; tech-era diff; host
+resurrection). Marker: the extension points back to THIS file.
+
+Base pass is not done until every related root (parent, subsidiaries, acquisitions, brand TLDs)
+is swept, not just the main domain. Add these before closing:
+- **Archive breadth:** Wayback CDX + CommonCrawl + urlscan + OTX + archive.today (never Wayback alone).
+- **Removed-param archaeology:** diff historical params vs live; old flags (`debug/test/admin/internal/v`) that still answer.
+- **Tech-era diff:** group CDX by year; old API generation (`/v1`, `/legacy`, `/beta`) that still serves -> hunt-shadow-api.
+- **Host resurrection:** archived subdomains now dangling -> subdomain-takeover; every recovered host -> asset-harvest.
+- **Feed:** `aiyzen-hub feed` so historical leads land in the hub + vault.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
