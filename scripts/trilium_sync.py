@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""trilium_sync.py - mirror the WHOLE lead directory into Trilium (one note per lead).
+"""trilium_sync.py - mirror the WHOLE target vault into Trilium as a note tree.
 
-Obsidian gets per-note files; Trilium must get the same so its Note Map can form
-nodes and relations. Creates a parent book, one note per lead, owner notes, and
-~owner/~target relations, plus an index. Uses the Trilium MCP.
+Obsidian reads the vault directory; Trilium must get the same tree so its Note Map
+builds nodes. Walks the vault (dirs -> book notes, *.md -> text notes with content),
+reusing one root book idempotently (children rebuilt, no duplicates).
 
-    python3 trilium_sync.py --target kraken [--maxleads 200]
-Env: TRILIUM_MCP_URL (default http://127.0.0.1:37840/mcp), TRILIUM_TOKEN.
+    python3 trilium_sync.py --target kraken [--max 500] [--with-assets]
+Env: TRILIUM_MCP_URL, TRILIUM_TOKEN.
 """
 import argparse
 import json
@@ -16,6 +16,7 @@ import urllib.request
 
 URL = os.environ.get("TRILIUM_MCP_URL", "http://127.0.0.1:37840/mcp")
 TOKEN = os.environ.get("TRILIUM_TOKEN", "VjIvp16CiDKJ_vgpH6BsvzKtYPw301aH3jlYpFjG+3m5t2lcI2btLf2M=")
+S = os.path.dirname(os.path.abspath(__file__))
 
 
 def rpc(method, params=None, sid=None, notify=False):
@@ -48,7 +49,7 @@ def call(sid, name, args):
     return {}
 
 
-def note_id(res):
+def nid(res):
     for c in res.get("content", []) if isinstance(res, dict) else []:
         try:
             v = json.loads(c.get("text", ""))
@@ -58,83 +59,103 @@ def note_id(res):
     return None
 
 
+def kids(sid, note):
+    res = call(sid, "get_child_notes", {"noteId": note}) or {}
+    out = []
+    for c in res.get("content", []):
+        try:
+            v = json.loads(c.get("text", ""))
+            out.extend(v if isinstance(v, list) else [v])
+        except Exception:
+            pass
+    return out
+
+
+def vault_of(target, base):
+    try:
+        import skill_sync as ss
+        v = ss.discover().get(target, {}).get("vault")
+        if v:
+            return v
+    except Exception:
+        pass
+    return os.path.join(os.path.expanduser(base), target, "03_vaults", f"{target}_obsidian_vault")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
     ap.add_argument("--base", default=os.path.expanduser("~/recon"))
-    ap.add_argument("--maxleads", type=int, default=200)
+    ap.add_argument("--max", type=int, default=500)
+    ap.add_argument("--with-assets", action="store_true")
     a = ap.parse_args()
-    d = os.path.join(os.path.expanduser(a.base), a.target, "state")
-    p = os.path.join(d, "leads.jsonl")
-    if not os.path.isfile(p):
-        print("no leads.jsonl", file=sys.stderr)
+    V = vault_of(a.target, a.base)
+    if not os.path.isdir(V):
+        print(f"vault not found: {V}", file=sys.stderr)
         return 2
-    leads = []
-    for line in open(p, encoding="utf-8", errors="replace"):
-        try:
-            leads.append(json.loads(line))
-        except json.JSONDecodeError:
-            pass
-    leads.sort(key=lambda l: -l.get("priority", 0))
-    leads = leads[:a.maxleads]
     try:
         sid, _ = rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
                                     "clientInfo": {"name": "aiyzen-hub", "version": "1"}})
         rpc("notifications/initialized", {}, sid, True)
-        # target node + parent book
-        tnode = note_id(call(sid, "create_note", {"parentNoteId": "root",
-                        "title": f"AIYZEN-HUB {a.target}", "type": "text",
-                        "content": f"Target hub for {a.target}"}))
-        # idempotent: reuse an existing "Leads <t>" book, delete duplicates + children
-        parent = None
-        kids = (call(sid, "get_child_notes", {"noteId": "root"}) or {})
-        cand = []
-        for c in (kids.get("content") or []):
-            try:
-                v = json.loads(c.get("text", ""))
-                for n in (v if isinstance(v, list) else [v]):
-                    if (n.get("title") or "") == f"Leads {a.target}":
-                        cand.append(n.get("noteId"))
-            except Exception:
-                pass
-        if cand:
-            parent = cand[0]
-            for extra in cand[1:]:
-                call(sid, "delete_note", {"noteId": extra})
-            ch = call(sid, "get_child_notes", {"noteId": parent}) or {}
-            for c in (ch.get("content") or []):
-                try:
-                    v = json.loads(c.get("text", ""))
-                    for n in (v if isinstance(v, list) else [v]):
-                        if n.get("noteId"):
-                            call(sid, "delete_note", {"noteId": n["noteId"]})
-                except Exception:
-                    pass
-        else:
-            parent = note_id(call(sid, "create_note", {"parentNoteId": "root",
-                             "title": f"Leads {a.target}", "type": "book", "content": ""}))
-        owners = {}
-        for o in sorted({l["owner"] for l in leads}):
-            owners[o] = note_id(call(sid, "create_note", {"parentNoteId": parent, "title": f"owner: {o}",
-                                  "type": "text", "content": "owner skill"}))
+        # reuse root book, delete duplicates, clear children
+        root = None
+        for n in kids(sid, "root"):
+            if (n.get("title") or "") == f"AIYZEN-HUB {a.target}":
+                if root:
+                    call(sid, "delete_note", {"noteId": n["noteId"]})
+                else:
+                    root = n["noteId"]
+        if not root:
+            root = nid(call(sid, "create_note", {"parentNoteId": "root", "title": f"AIYZEN-HUB {a.target}",
+                         "type": "book", "content": ""}))
+        if not root:
+            print("root create failed", file=sys.stderr)
+            return 3
+        for c in kids(sid, root):
+            call(sid, "delete_note", {"noteId": c["noteId"]})
+
         made = 0
-        index = [f"# AIYZEN-HUB {a.target}", ""]
-        for l in leads:
-            nid = note_id(call(sid, "create_note", {"parentNoteId": parent,
-                 "title": f"{l['kind']}: {l['value'][:70]}", "type": "text",
-                 "content": f"kind {l['kind']}\nowner {l['owner']}\npriority {l['priority']}\nsource {l['source']}"}))
-            if not nid:
-                continue
-            made += 1
-            index.append(f"- {l['kind']}: {l['value']} -> {l['owner']}")
-            if owners.get(l["owner"]):
-                call(sid, "set_attribute", {"noteId": nid, "type": "relation", "name": "owner", "value": owners[l["owner"]]})
-            if tnode:
-                call(sid, "set_attribute", {"noteId": nid, "type": "relation", "name": "target", "value": tnode})
-        call(sid, "create_note", {"parentNoteId": parent, "title": "INDEX", "type": "text",
-             "content": "\n".join(index)})
-        json.dump({"note": parent, "target": tnode, "leads": made}, open(os.path.join(d, "trilium_note.json"), "w"))
-        print(f"trilium: parent={parent} notes={made} owners={len(owners)} (full directory feed)")
+
+        def make(parent, title, typ, content=""):
+            nonlocal made
+            if made >= a.max:
+                return None
+            i = nid(call(sid, "create_note", {"parentNoteId": parent, "title": title[:90],
+                                            "type": typ, "content": content}))
+            if i:
+                made += 1
+            return i
+
+        skip = {".obsidian", "__pycache__", ".git", ".trash", "Skills", "Parts", ".obsidian-mcp"}
+        if not a.with_assets:
+            skip.add("Assets")
+        dcache = {".": root}
+
+        def dir_note(rel):
+            if rel in dcache:
+                return dcache[rel]
+            top = os.path.dirname(rel)
+            parent = dir_note(top if top else ".")
+            n = make(parent, os.path.basename(rel), "book") or parent
+            dcache[rel] = n
+            return n
+
+        for dirpath, dirnames, files in os.walk(V):
+            dirnames[:] = sorted(d for d in dirnames if d not in skip)
+            rel = os.path.relpath(dirpath, V)
+            parent = dir_note(rel)
+            for f in sorted(files):
+                if f in skip or not f.endswith(".md"):
+                    continue
+                try:
+                    body = open(os.path.join(dirpath, f), encoding="utf-8", errors="replace").read()
+                except OSError:
+                    continue
+                make(parent, f[:-3], "text", body[:20000])
+            if made >= a.max:
+                break
+        json.dump({"root": root, "notes": made}, open(os.path.join(V, "..", "..", "01_recon", "state", "trilium_note.json"), "w")) if os.path.isdir(os.path.join(V, "..", "..", "01_recon", "state")) else None
+        print(f"trilium: vault mirrored root={root} notes={made} from {V}")
         return 0
     except Exception as e:
         print(f"trilium MCP failed: {e}")

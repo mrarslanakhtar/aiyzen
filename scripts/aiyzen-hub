@@ -16,7 +16,7 @@ case "${1:-help}" in
   app) T="${3:-kraken}"; S2="$HOME/recon/$T/state"; WIN=/mnt/c/Users/mrars/AppData/Local
     case "${2:-}" in
       siyuan) ID=$(jq -r .doc "$S2/siyuan_doc.json" 2>/dev/null || true); if [ -n "$ID" ] && [ "$ID" != null ]; then explorer.exe "siyuan://blocks/$ID" || true; else ( cd /mnt/c && cmd.exe /c start "" "$(wslpath -w "$WIN/Microsoft/WindowsApps/siyuan.exe")" ) || true; fi;;
-      trilium) ID=$(jq -r .note "$S2/trilium_note.json" 2>/dev/null || true); if [ -n "$ID" ] && [ "$ID" != null ]; then explorer.exe "trilium://open/$ID" || true; else ( cd /mnt/c && cmd.exe /c start "" "$(wslpath -w "$WIN/trilium/trilium.exe")" ) || true; fi;;
+      trilium) ID=$(jq -r .root "$S2/trilium_note.json" 2>/dev/null || true); if [ -n "$ID" ] && [ "$ID" != null ]; then explorer.exe "trilium://open/$ID" || true; else ( cd /mnt/c && cmd.exe /c start "" "$(wslpath -w "$WIN/trilium/trilium.exe")" ) || true; fi;;
       obsidian) explorer.exe "obsidian://open?vault=kraken_obsidian_vault&file=Targets/$T/Leads%20Hub" || true;;
       affine) cmd.exe /c start "" http://127.0.0.1:3010/;;
       *) echo "usage: aiyzen-hub app {siyuan|trilium|obsidian|affine} [target]";;
