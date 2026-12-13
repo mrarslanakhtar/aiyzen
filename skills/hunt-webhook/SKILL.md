@@ -115,6 +115,20 @@ SSRF -> `hunt-ssrf`; signature crypto -> `hunt-jwt-crypto` only if JWT; race -> 
 - Never submit, send or share the report, an email, a message or a link.
 - Prepare the package and stop at READY_FOR_OPERATOR_REVIEW.
 
+## AGGRESSION ENRICHMENT (inbound + outbound)
+- **Inbound:** missing signature, weak HMAC (crack the secret from a signed sample), replay (timestamp/window/nonce), event injection (extra fields, type confusion), method/verb tamper.
+- **Outbound (callback URL):** SSRF to loopback/metadata, blind via OAST, redirect to attacker, auth-header leak.
+- **Cross-tenant:** can tenant A's event reach tenant B's endpoint / can A forge B's event.
+- **Bound:** prove a state change or an OAST hit, not just 200.
+| Gate | Signal | Action |
+|---|---|---|
+| no signature verify | forge event | record replay |
+| timestamp unchecked | replay old event | escalate |
+| callback hits 169.254.169.254 | SSRF | hunt-ssrf/cloud |
+
+## RECURSIVE HUB LOOP
+Each bypass -> row -> `aiyzen-hub feed`; re-read leads before the next event. Escalate on replay/SSRF; chain cross-tenant to `chain-hunt`.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.

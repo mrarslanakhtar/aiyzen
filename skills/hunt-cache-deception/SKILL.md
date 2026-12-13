@@ -116,6 +116,19 @@ Cache key confusion -> `hunt-cache-poison`; PII -> `info-disclosure`; report -> 
 - Never submit, send or share the report, an email, a message or a link.
 - Prepare the package and stop at READY_FOR_OPERATOR_REVIEW.
 
+## AGGRESSION ENRICHMENT (path confusion)
+- **Tricks:** static suffix (`.css`,`.js`,`.jpg`), encoded slash `%2f`,`%2e%2e`, path params `;.css`, double extension, trailing dot/space, case, `%00`.
+- **Rule discovery:** which paths are cached (headers `x-cache`,`cf-cache-status`,`age`), size threshold.
+- **Confirm:** fetch authed as attacker, then unauth and read victim-specific data; compare a control non-deceptive path.
+| Gate | Signal | Action |
+|---|---|---|
+| authed body cached under static path | deception | prove unauth read |
+| some suffixes only | map cache rules | record matrix |
+| CDN normalizes trick | try encoded/semicolon variants | keep |
+
+## RECURSIVE HUB LOOP
+Each trick -> row -> `aiyzen-hub feed`; re-read leads before the next suffix. Escalate to data class reached (PII/money) and chain to `hunt-idor`.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.

@@ -113,6 +113,20 @@ Cache -> `hunt-cache-deception`; frame policy -> `hunt-clickjacking`; report -> 
 - Test only with accounts we own, and record which account produced each result.
 - Stop and record on repeated 5xx or service degradation.
 
+## AGGRESSION ENRICHMENT (oracles beyond frame count)
+- **Oracles:** frame count, `onload` timing, `window.length`, `:target`/scroll, cache probing (resource size), redirect/error events, CORP/COEP absence, `postMessage` handshake, `performance` timing.
+- **Controlled setup:** attacker origin with the probe, victim in the same browser, negative control with an authed/unauth pair.
+- **Matrix:** cross-origin opener vs iframe vs popup; each oracle per state transition (logged in/out, has object/no object).
+- **Bound:** a signal must differ between the two victim states by a stable delta; noise is not a leak.
+| Gate | Signal | Action |
+|---|---|---|
+| oracle fires only for authed victim | state leak | record + size the leak |
+| two oracles agree | strengthen, keep | corroborate |
+| signal within noise | repeat with control, else park | bound |
+
+## RECURSIVE HUB LOOP
+Each oracle -> row -> `aiyzen-hub feed`; re-read leads before the next state. Escalate when the leak reveals an object id or privilege; chain to `hunt-idor` for the actual read.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.

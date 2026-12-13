@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""trilium_sync.py - feed AIYZEN-HUB leads into Trilium (ETAPI).
+"""trilium_sync.py - feed AIYZEN-HUB leads into Trilium over its MCP server.
 
-Needs an ETAPI token (Trilium → Options → ETAPI), env TRILIUM_TOKEN, and
-TRILIUM_URL (default http://127.0.0.1:8080). Creates a text note under Today with the
-leads digest. Skips gracefully if no token (Trilium still usable manually).
+Creates one text note under root from state/leads.jsonl + saves its id so
+`aiyzen-hub app trilium` deep-links to it. Uses the Trilium MCP (HTTP/SSE) with the
+configured token.
 
     python3 trilium_sync.py --target kraken
+Env: TRILIUM_MCP_URL (default http://127.0.0.1:37840/mcp), TRILIUM_TOKEN.
 """
 import argparse
 import json
@@ -13,15 +14,37 @@ import os
 import sys
 import urllib.request
 
-URL = os.environ.get("TRILIUM_URL", "http://127.0.0.1:8080")
-TOKEN = os.environ.get("TRILIUM_TOKEN", "")
+URL = os.environ.get("TRILIUM_MCP_URL", "http://127.0.0.1:37840/mcp")
+TOKEN = os.environ.get("TRILIUM_TOKEN", "VjIvp16CiDKJ_vgpH6BsvzKtYPw301aH3jlYpFjG+3m5t2lcI2btLf2M=")
 
 
-def call(path, payload):
-    req = urllib.request.Request(URL.rstrip("/") + path, data=json.dumps(payload).encode(),
-                                 headers={"Authorization": TOKEN, "Content-Type": "application/json"})
+def rpc(method, params=None, sid=None, notify=False):
+    body = {"jsonrpc": "2.0", "method": method}
+    if params is not None:
+        body["params"] = params
+    if not notify:
+        body["id"] = 1
+    h = {"Authorization": TOKEN, "Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+    if sid:
+        h["Mcp-Session-Id"] = sid
+    req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers=h)
     with urllib.request.urlopen(req, timeout=45) as r:
-        return json.loads(r.read().decode() or "{}")
+        return r.headers.get("Mcp-Session-Id") or sid, r.read().decode(errors="replace")
+
+
+def result_obj(raw):
+    for line in raw.splitlines():
+        line = line.strip()
+        if line.startswith("data:"):
+            line = line[5:].strip()
+        if line.startswith("{"):
+            try:
+                o = json.loads(line)
+                if "result" in o:
+                    return o["result"]
+            except json.JSONDecodeError:
+                pass
+    return {}
 
 
 def main():
@@ -29,34 +52,42 @@ def main():
     ap.add_argument("--target", required=True)
     ap.add_argument("--base", default=os.path.expanduser("~/recon"))
     a = ap.parse_args()
-    if not TOKEN:
-        print("trilium: no TRILIUM_TOKEN (skip)")
-        return 0
     d = os.path.join(os.path.expanduser(a.base), a.target, "state")
     p = os.path.join(d, "leads.jsonl")
+    if not os.path.isfile(p):
+        print("no leads.jsonl", file=sys.stderr)
+        return 2
     leads = []
-    if os.path.isfile(p):
-        for line in open(p, encoding="utf-8", errors="replace"):
-            try:
-                leads.append(json.loads(line))
-            except json.JSONDecodeError:
-                pass
+    for line in open(p, encoding="utf-8", errors="replace"):
+        try:
+            leads.append(json.loads(line))
+        except json.JSONDecodeError:
+            pass
     leads.sort(key=lambda l: -l.get("priority", 0))
-    body = "\n".join(["<h1>AIYZEN-HUB " + a.target + "</h1>",
-                      f"<p>Leads: {len(leads)}</p>"] +
-                     [f"<p>[{l['priority']}] {l['kind']}: {l['value']} -&gt; {l['owner']}</p>" for l in leads[:200]])
+    md = [f"# AIYZEN-HUB {a.target}", "", f"Leads: {len(leads)}", "", "## Top leads", ""]
+    md += [f"- [{l['priority']}] {l['kind']}: `{l['value']}` -> {l['owner']}" for l in leads[:200]]
     try:
-        root = call("/etapi/notes/root", {}) if False else None
-        day = call("/etapi/notes", {"parentNoteId": "root", "title": f"AIYZEN-HUB {a.target}",
-                                    "type": "text", "content": body})
-        nid = day.get("note", {}).get("noteId")
-        if nid:
-            json.dump({"note": nid}, open(os.path.join(d, "trilium_note.json"), "w"))
-        print(f"trilium: note {nid} ({len(leads)} leads)")
+        sid, _ = rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
+                                    "clientInfo": {"name": "aiyzen-hub", "version": "1"}})
+        rpc("notifications/initialized", {}, session := sid if False else sid, notify=True) if False else rpc("notifications/initialized", {}, sid, True)
+        _, raw = rpc("tools/call", {"name": "create_note", "arguments": {
+            "parentNoteId": "root", "title": f"AIYZEN-HUB {a.target} {os.getpid()}",
+            "type": "text", "content": "\n".join(md)}}, sid)
+        res = result_obj(raw)
+        note_id = None
+        for c in res.get("content", []) if isinstance(res, dict) else []:
+            try:
+                v = json.loads(c.get("text", ""))
+                note_id = v.get("noteId") or v.get("note", {}).get("noteId") or v.get("id")
+            except Exception:
+                pass
+        if note_id:
+            json.dump({"note": note_id}, open(os.path.join(d, "trilium_note.json"), "w"))
+        print(f"trilium: note {note_id} ({len(leads)} leads)")
+        return 0 if note_id else 3
     except Exception as e:
-        print(f"trilium failed: {e}")
+        print(f"trilium MCP failed: {e}")
         return 3
-    return 0
 
 
 if __name__ == "__main__":

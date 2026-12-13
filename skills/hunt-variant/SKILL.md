@@ -111,6 +111,20 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 - The agent drafts. The operator files.
 - Never submit, send or publish. Stop at READY_FOR_OPERATOR_REVIEW.
 
+## AGGRESSION ENRICHMENT (variant sweep)
+A confirmed instance is a seed, not a finish. Sweep every sibling of the same shape until the class is exhausted or bounded.
+- **Sibling axes:** same param on other endpoints; same endpoint other methods; same object other owners; same code path other tenants; same sink other sources.
+- **Source mode:** run `variant_scan.py`, trace each candidate source->sink, confirm reachability before claiming.
+- **Diff mode:** diff bundle versions and API versions; a fixed sibling that is unfixed elsewhere is a finding.
+- **Bound:** stop when two full sweeps add no new variant; record the sweep axes in the row.
+| Gate | Signal | Action |
+|---|---|---|
+| two variants confirm the same root cause | group under one root cause, chain | root-cause node |
+| a sibling is protected | record control, keep hunting other axes | negative row |
+
+## RECURSIVE HUB LOOP
+Each variant -> typed row (`surface`,`test`,`result`,`confidence`,`next_skill`) -> `aiyzen-hub feed`. Re-read `state/leads.jsonl` before the next sweep so crossed variants are not repeated. Escalate to `escalation-on-landing` on any confirm; highest-value variant goes to `total-kill`.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.

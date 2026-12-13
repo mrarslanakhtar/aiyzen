@@ -119,6 +119,20 @@ Cache impact -> `hunt-cache-poison`; cookie/session -> `hunt-session`; mail -> `
 - Never submit, send or share the report, an email, a message or a link.
 - Prepare the package and stop at READY_FOR_OPERATOR_REVIEW.
 
+## AGGRESSION ENRICHMENT (newline arsenal)
+- **Encodings:** raw `%0d%0a`, `%0a`, double-encode `%250d%250a`, unicode `%e5%98%8a%e5%98%8d`, `
+` in JSON.
+- **Sinks:** redirect `Location`, `Set-Cookie`, header echo, filename in `Content-Disposition`, email subject/body, log.
+- **Proof:** a NEW header/cookie line with a controlled value, with a negative control without the payload.
+| Gate | Signal | Action |
+|---|---|---|
+| injected header appears | split confirmed | attempt cookie/redirect |
+| only single newline | header still works | escalate sink |
+| encoded filtering | try double/unicode | keep |
+
+## RECURSIVE HUB LOOP
+Each sink -> row -> `aiyzen-hub feed`; re-read leads before the next sink. A cookie-set or redirect split chains to session `hunt-ato`.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.

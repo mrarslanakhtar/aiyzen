@@ -114,6 +114,20 @@ SQL or NoSQL context -> `hunt-sqli` / `hunt-nosqli`; auth -> `hunt-auth-bypass`;
 - Never submit, send or share the report, an email, a message or a link.
 - Prepare the package and stop at READY_FOR_OPERATOR_REVIEW.
 
+## AGGRESSION ENRICHMENT (parameter pollution matrix)
+- **Vectors:** query, body (urlencoded+json), headers, cookies, path segments.
+- **Parser differential:** duplicate keys, array brackets `a[]=`, separators (`a=1;b=2`), encoded `&`, whitespace, null.
+- **Impact hunt:** auth (first vs last wins), price/quantity, role, redirect target, WAF/ACL bypass, cache-key confusion.
+- **Bound:** confirm the server-consumed value (response diff / reflected state), not just parser acceptance.
+| Gate | Signal | Action |
+|---|---|---|
+| dup key changes price/role | pollute for impact | business-logic/auth handoff |
+| WAF blocks single key, dup passes | bypass | record payload |
+| cache stores under one key, victim sees other | cache key confusion | hunt-cache-poison |
+
+## RECURSIVE HUB LOOP
+Each polluted param -> row -> `aiyzen-hub feed`; re-read leads before the next vector. Escalate to `hunt-business-logic`/`hunt-auth-bypass` on impact.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
