@@ -48,6 +48,17 @@ write its row, then `advance` with the verdict and the next owner (or a status).
 5. **retest_closed** — 2 subagents re-test closed leads; update status; route findings; `3-tried` marker then close in vault.
 6. **operator_gate** (MANDATORY) → **report_director** → done.
 
+## LOOP MONITOR (heart enforcement)
+The main model is the heart (launch/verdict/feed); AIYZEN-HUB is the brain (knowledge). After
+EVERY `advance` and on each loop tick run:
+```bash
+T="${TARGET:-kraken}"
+python3 "$AIYZEN_ROOT"/scripts/loop_monitor.py --target "$T"    # exit 1 + HINT on any anomaly
+```
+It fails the loop (exit 1 + hint) on: missing/stale vault sync (missed feed/handoff), missing hub
+artifacts (brain gaps), heartbeat gap (stalled subagent), lost handoff (next_skill not a skill),
+bad phase, or empty results. Fix the hint, then continue `next`.
+
 ## DEPTH CONTRACT
 - **L1** init -> **L2** chain skills -> **L3** bucket leads -> **L4** parallel test -> **L5** findings pass -> **L6** retest/close -> **L7** operator gate.
 - Exhaustion: every category skill ran every round, every lead has a status, findings reached report-director.

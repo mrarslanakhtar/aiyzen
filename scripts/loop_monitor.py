@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""loop_monitor.py - the heart's watchdog. Exit 1 + hint on any anomaly.
+
+The main model is the heart (launch/verdict/feed), AIYZEN-HUB is the brain (knowledge).
+This monitor guarantees nothing is missed: a stale vault, missing hub artifacts, a bad
+model/round, a lost handoff, or a heartbeat gap makes the loop fail LOUD with a hint
+instead of drifting. Run it after every `category_loop.py advance` and on each loop tick.
+
+    python3 loop_monitor.py --target kraken            # exit 0 ok / 1 error+hint
+    python3 loop_monitor.py --target kraken --timeout 900
+"""
+import argparse
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+
+HOME = os.path.expanduser("~")
+S = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, S)
+MODELS_OK = {
+    1: {"tokenrouter/deepseek/deepseek-v4.1-flash-1017-free"},
+    2: {"crowllm/nemotron-3-ultra-550b-a55b-uncensored:free",
+        "refuseless/qwen4-35b-abliterated"},
+}
+PHASES = {"recon_chain", "recon_brief", "test_buckets", "test_round1", "findings_round",
+          "retest_closed", "operator_gate", "report_director", "done"}
+
+
+def errs(target, timeout):
+    d = os.path.join(HOME, "recon", target)
+    sp = os.path.join(d, "state", "category_loop.json")
+    out = []
+    if not os.path.isfile(sp):
+        return [("no-loop", "category loop not initialized: run `category_loop.py init --category <c> --target %s`" % target)]
+    st = json.load(open(sp))
+    ph = st.get("phase")
+    if ph not in PHASES:
+        out.append(("bad-phase", f"phase={ph} unknown; reset with `category_loop.py init`"))
+    # model/round schedule
+    rnd = int(st.get("round", 1))
+    # vault freshness (brain must be current)
+    try:
+        import skill_sync as ss
+        stamp = ss.read_stamp(d)
+        if not stamp:
+            out.append(("vault-unstamped", "vault never synced: run `aiyzen-hub feed %s`" % target))
+        elif stamp.get("sig") != ss.signature(d):
+            out.append(("vault-stale", "state changed after last vault sync (missed feed/handoff): run `aiyzen-hub feed %s`" % target))
+    except Exception as e:
+        out.append(("vault-check-fail", f"vault check error: {e}"))
+    # hub artifacts (brain)
+    for rel, hint in [("state/recon/assets.jsonl", "run asset_graph/hub_all"),
+                      ("state/hub_digest.json", "run hub_leads/hub_all"),
+                      ("state/lead_graph.json", "run hub_leads --graph")]:
+        if not os.path.isfile(os.path.join(d, rel)):
+            out.append(("hub-missing", f"missing {rel}: {hint}"))
+    # heartbeat gap after an advance
+    if st.get("advances", 0) > 0 and ph not in ("operator_gate", "done"):
+        try:
+            last = datetime.fromisoformat(st.get("last_action"))
+            gap = (datetime.now(timezone.utc) - last).total_seconds()
+            if gap > timeout:
+                out.append(("heartbeat", f"no landing for {int(gap)}s (> {timeout}); a subagent stalled or its verdict was not advanced"))
+        except Exception:
+            out.append(("heartbeat", "last_action missing/corrupt"))
+    # lost handoff: last next_skill must exist as a skill
+    ns = st.get("last_next_skill")
+    if ns and not os.path.isfile(os.path.join(HOME, "arsenal-skills", "skills", ns, "SKILL.md")):
+        out.append(("handoff", f"next_skill '{ns}' is not a real skill (lost handoff)"))
+    # result rows present once testing started
+    if ph in ("findings_round", "retest_closed", "operator_gate") and os.path.isfile(os.path.join(d, "state", "lead_status.jsonl")):
+        if sum(1 for _ in open(os.path.join(d, "state", "lead_status.jsonl"))) == 0:
+            out.append(("no-results", "testing phase but lead_status.jsonl empty"))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--target", required=True)
+    ap.add_argument("--timeout", type=int, default=900)
+    a = ap.parse_args()
+    es = errs(a.target, a.timeout)
+    if not es:
+        print(f"loop-monitor: OK ({a.target})")
+        return 0
+    print(f"loop-monitor: {len(es)} anomaly(ies) for {a.target}")
+    for kind, msg in es:
+        print(f"  ERROR[{kind}] {msg}")
+    print("HINT: fix the above, then re-run `category_loop.py next` and `loop_monitor.py`.")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -109,9 +109,13 @@ def advance(a):
     d, sp, ls = paths(a.target)
     st = load(sp)
     if not st: print("not initialized", file=sys.stderr); return 2
+    now = datetime.now(timezone.utc).isoformat()
     if a.result:
-        open(ls, "a").write(json.dumps({"ts": datetime.now(timezone.utc).isoformat(), "lead": a.lead or "",
-                                        "skill": a.skill or "", "result": a.result, "attempt": a.attempt or 0}) + "\n")
+        open(ls, "a").write(json.dumps({"ts": now, "lead": a.lead or "",
+                                        "skill": a.skill or "", "result": a.result, "attempt": a.attempt or 0,
+                                        "next_skill": a.next_skill or ""}) + "\n")
+    st["last_action"] = now; st["last_result"] = a.result or ""; st["last_next_skill"] = a.next_skill or ""
+    st["advances"] = int(st.get("advances", 0)) + 1
     ph = st["phase"]
     if ph == "recon_chain":
         st["skill_idx"] += 1
