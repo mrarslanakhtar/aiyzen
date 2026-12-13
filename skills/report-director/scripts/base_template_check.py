@@ -16,6 +16,14 @@ import pathlib
 import re
 import sys
 
+try:
+    from cvss31 import score as _cvss_score
+except ImportError:  # script run from another directory
+    import pathlib as _pathlib
+    import sys as _sys
+    _sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
+    from cvss31 import score as _cvss_score
+
 SECTIONS = [
     "tldr", "technical summary", "timeline", "affected scope", "attack path",
     "root cause", "impact", "business impact by exposure", "severity",
@@ -52,23 +60,7 @@ W = {"AV": {"N": 0.85, "A": 0.62, "L": 0.55, "P": 0.2},
 
 
 def cvss(vector):
-    p = dict(x.split(":") for x in vector.split("/"))
-    iss = 1 - ((1 - W["CIA"][p["C"]]) * (1 - W["CIA"][p["I"]]) * (1 - W["CIA"][p["A"]]))
-    if p["S"] == "U":
-        impact, prw = 6.42 * iss, W["PRU"][p["PR"]]
-        mult = 1.0
-    else:
-        impact = 7.52 * (iss - 0.029) - 3.25 * (iss - 0.02) ** 15
-        prw = W["PRC"][p["PR"]]
-        mult = 1.08
-    exploitability = 8.22 * W["AV"][p["AV"]] * W["AC"][p["AC"]] * prw * W["UI"][p["UI"]]
-    if impact <= 0:
-        return 0.0
-    # CVSS 3.1: the 1.08 multiplier applies only when Scope is Changed (S:C).
-    # For Scope Unchanged (S:U) the base is roundup(min(Impact + Exploitability, 10)).
-    mult = 1.08 if p["S"] == "C" else 1.0
-    return math.ceil(min(mult * (impact + exploitability), 10) * 10) / 10
-
+    return _cvss_score(vector)
 
 def sections(body):
     parts = re.split(r"^##\s+", body, flags=re.M)
