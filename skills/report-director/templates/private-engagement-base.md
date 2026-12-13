@@ -22,29 +22,46 @@ Never publish both, and never publish a vector with a score that does not recomp
 VERIFICATION LINE. Write what was done, not an internal metric. "reproduced twice across accounts
 with three controls" is right. "PoE 4" is internal bookkeeping and does not belong in a client header.
 
-TWO SUMMARIES, TWO JOBS. The Executive summary is the TLDR for a decision maker. The Summary is the
-technical record. They must not share sentences, figures or mechanism detail. If you can delete the
+TWO SUMMARIES, TWO JOBS. The TLDR is the decision-maker brief. The Technical summary is the record. They must not share sentences, figures or mechanism detail. If you can delete the
 Executive summary and lose nothing the decision maker needs, it was a restatement: rewrite it.
+
+SIZE FLOOR. A full base report is at least 30,000 characters. Every section has a floor and the
+checker fails a report that misses either. Reach the floor with evidence, never with repetition:
+raw request and response excerpts, the full control matrix, the paths that were tested and rejected,
+per-phase remediation detail, and the artifact inventory. If a section reaches its floor by saying
+something twice, the second copy is the defect.
+
+SEPARATORS. Every section is separated from the next by a line containing exactly three hyphens.
+The checker fails a report whose sections run together.
+
+INSTRUCTION BLOCKS. The HTML comments in this template are guidance for the author. They are removed
+or left unrendered in the delivered file; they are never part of the client-facing prose.
 -->
 
-## Executive summary
+---
 
-<!-- TLDR. 3 to 4 lines. What the client loses, who can reach it, which control is missing, what to fix.
-     No endpoint paths. No request syntax. No mechanism. No hashes or byte counts. No sentence that
-     also appears in Summary. Write this section last, after Summary and Impact exist. -->
+## TLDR
+
+<!-- FLOOR 450 characters. TLDR for a decision maker. 3 to 4 lines.
+     Answer: what does the client lose, who can reach it, which control is missing, what to fix.
+     Do not include endpoint paths, request syntax, hashes, byte counts or mechanism.
+     Do not reuse a sentence from Technical summary. Write this section last. -->
 
 <3 to 4 lines. What is lost, who can do it, which control fails, what to fix.>
 
-## Summary
+---
 
-<!-- The technical record. Paragraph 1: the issue in plain language, 2 to 4 lines, naming the missing
-     control and the consequence. Paragraph 2: the exact request, the exact response and the numbers.
-     Then four or five bullets: root cause, reach, proof, controls, and one more only if it adds.
-     Do not label the paragraphs "C-level." or "Technical." and do not restate the Executive summary. -->
+## Technical summary
 
-<Plain-language paragraph, 2 to 4 lines. The issue and the missing control.>
+<!-- FLOOR 1,800 characters. The technical record.
+     Paragraph 1, 2 to 4 lines: the issue in plain language, the missing control, the consequence.
+     Paragraph 2: the exact request, the exact response, the numbers that prove it.
+     Then 4 or 5 bullets: root cause, reach, proof, controls, and one more only if it adds.
+     No "C-level." or "Technical." labels. No restatement of the TLDR. -->
 
-<Technical paragraph: the exact request, the exact response, the numbers.>
+<Plain-language paragraph, 2 to 4 lines.>
+
+<Technical paragraph: exact request, exact response, the numbers.>
 
 - Root cause: <one line>
 - Reach: <who can do it, with what prerequisite>
@@ -52,19 +69,28 @@ Executive summary and lose nothing the decision maker needs, it was a restatemen
 - Controls: <the control results that make the claim undeniable>
 - <One more bullet only if it strengthens the claim>
 
+---
+
 ## Timeline
 
-<!-- When it happened, as sequence and date. Do not replay the attack mechanics that Attack path owns.
-     Put a date range in the intro and leave the per-row date cell out when it repeats. -->
+<!-- FLOOR 800 characters. When it happened, as sequence and date.
+     Include the setup, the reproduction, the control run and the confirmation.
+     Do not replay the attack mechanics that Attack path owns.
+     Put a date range in the intro; leave the per-row date cell out when it repeats. -->
 
 | Sequence | Event | Result |
 |---|---|---|
 | 1 | <first action> | <observed result> |
 | 2 | <second action> | <observed result> |
 
+---
+
 ## Affected scope
 
-<!-- The boundary of the finding. Do not paste a population paragraph that a sibling report also uses. -->
+<!-- FLOOR 800 characters. The boundary of the finding.
+     Product, endpoint or channel, caller requirement, victim requirement, data class, repeatability.
+     Extend the table with the affected object class, the identity class and the deployment scope.
+     Do not paste a population paragraph that a sibling report also uses. -->
 
 | Dimension | Value |
 |---|---|
@@ -73,12 +99,17 @@ Executive summary and lose nothing the decision maker needs, it was a restatemen
 | Caller requirement | <account, role, token, prerequisite> |
 | Victim requirement | <what must exist on the victim side> |
 | Data exposed or changed | <object class, not a generic CIA phrase> |
+| Identity class | <who is affected: employees, customers, tenants> |
 | Repeatability | <one shot or repeatable, and the cost per attempt> |
+
+---
 
 ## Attack path
 
-<!-- The how, step by step, with exact requests and the expected observation per step.
-     Do not restate Timeline rows. Keep any step under about four lines; split the rest. -->
+<!-- FLOOR 1,800 characters. The how, step by step.
+     Each step carries the exact request and the expected observation.
+     Split any step over about four lines. Do not restate Timeline rows.
+     Include the setup state the attacker must reach and the control that fails at each hop. -->
 
 1. <Step with the exact request or action.>
 2. <Step.>
@@ -89,18 +120,23 @@ Executive summary and lose nothing the decision maker needs, it was a restatemen
 
 3. <Step with the exact response or observation.>
 
+---
+
 ## Root cause
 
-<!-- Why the control fails, in present tense. Present tense for the flaw, past tense for observations.
-     Two to four paragraphs or a short numbered list when the defect is compound. No consequence here. -->
+<!-- FLOOR 1,000 characters. Why the control fails, in present tense.
+     Name the check that should exist, where it belongs, and why the current code skips it.
+     A short numbered list when the defect is compound. No consequence here; Impact owns that. -->
 
-<The missing control, where it is enforced, why it fails, and the two or three properties that combine.>
+<The missing control, where it is enforced, why it fails, the properties that combine.>
+
+---
 
 ## Impact
 
-<!-- What the attacker gets, the missing control, reach, scale, what the first success unlocks, worst
-     case. Must add consequence, not restate Summary. Every worst-case line must trace to a test that
-     was run; if no test reached it, cut the line. -->
+<!-- FLOOR 1,400 characters. What the attacker gets, the missing control, reach, scale,
+     what the first success unlocks, the worst case. Add consequence, never restate Summary.
+     Every worst-case line traces to a test that was run; if none reached it, cut the line. -->
 
 <Consequence paragraph in business terms.>
 
@@ -114,109 +150,157 @@ Executive summary and lose nothing the decision maker needs, it was a restatemen
 | What the first success unlocks | <...> |
 | Worst case | <...> |
 
+---
+
 ## Business impact by exposure
 
-<!-- Only rows that add a consequence the Impact prose does not state. If every row restates the
-     paragraph above, drop the table and say in one line why the Impact section stands alone. -->
+<!-- FLOOR 900 characters. Consequences per data class or audience that the Impact prose does not
+     state. Each row adds a consequence, not a number from the paragraph above.
+     If nothing adds, keep the heading and say in one line why Impact stands alone. -->
 
 | Exposure | Typical content | Consequence |
 |---|---|---|
 | <data class or audience> | <...> | <...> |
 
+---
+
 ## Severity
 
-<!-- The scoring line, a per-metric or per-dimension table, and, when the business rating and the CVSS
-     band differ, one line that says why. No justification paragraphs elsewhere in the report. -->
+<!-- FLOOR 800 characters. The scoring line, a per-metric or per-dimension table, and, when the
+     business rating and the CVSS band differ, the one line that reconciles them.
+     No justification paragraphs anywhere else in the report. -->
 
-**<score>.** <One line naming the mode: CVSS base or engagement score.>
+**<score>.** <One line naming the mode.>
 
 | Dimension or metric | Value | Basis |
 |---|---|---|
 | <metric or dimension> | <value> | <one line> |
 
+---
+
 ## Requirements
 
-<!-- What the attacker must hold, stated as fact. Bullets per prerequisite. The acquisition limit is a
-     limit, never dressed as a mitigation. -->
+<!-- FLOOR 600 characters. What the attacker must hold, stated as fact, one bullet per prerequisite.
+     Then the acquisition limit as a limit, never dressed as a mitigation.
+     If a prerequisite was tested and closed, say what was tested and what it returned. -->
 
 <What the attacker must hold.>
 
+---
+
 ## Evidence
 
-<!-- Artifact to claim, with hashes, byte counts and response codes. This is the proof table, not a
-     control matrix. Each number appears here and in Summary, and then is referenced, not reprinted. -->
+<!-- FLOOR 2,200 characters. The proof table plus the raw excerpts that back it.
+     Table: artifact, what it proves, hash or count.
+     Then the shortest complete request and response pair for the decisive read, in code blocks.
+     Then the artifact inventory: every file, its size and its hash prefix.
+     One number is printed where it proves something; elsewhere refer to it. -->
 
 | Artifact | What it proves |
 |---|---|
 | <path or hash> | <the number or bytes it establishes> |
 
+```http
+<decisive request>
+```
+
+```http
+<decisive response, headers and body excerpt>
+```
+
+---
+
 ## Controls
 
-<!-- The counter-evidence matrix: what was sent, what was refused, what the negative control proved.
-     Do not replay Timeline rows here. -->
+<!-- FLOOR 1,400 characters. The counter-evidence matrix: what was sent, what was refused, what the
+     negative control proved. One row per control, with the exact status and body shape.
+     Include the control that should have reproduced the effect and did not.
+     Do not replay Timeline rows. -->
 
 | Control | Result |
 |---|---|
 | <control action> | <status and body shape> |
 
+---
+
 ## Detection and monitoring
 
-<!-- What a defender alerts on, derived from this mechanism only. Identity, artifact or volume
-     dimension. Name the query or measurement instead of inventing numbers. Not the remediation steps. -->
+<!-- FLOOR 900 characters. What a defender alerts on, derived from this mechanism only.
+     Give the log source, the field pair, the condition and the expected false-positive shape.
+     Name the query or measurement instead of inventing numbers. Not the remediation steps. -->
 
-<Detection guidance.>
+<Detection guidance with the field-level condition.>
+
+---
 
 ## Remediation plan
 
-<!-- The fix, phased, with owner and verification per phase. This is the only remediation list in the
-     report: no separate prose "Remediation" section repeating it. -->
+<!-- FLOOR 1,100 characters. The fix, phased, with owner and verification per phase.
+     This is the only remediation list in the report. No separate prose Remediation section.
+     Each phase names the file, endpoint or middleware where the change lands. -->
 
 | Phase | Action | Owner | Verification |
 |---|---|---|---|
 | 1, hours | <...> | <team> | <test that proves the fix> |
 | 2, days | <...> | <team> | <...> |
 
+---
+
 ## Regression test specification
 
-<!-- A distinct test, not the plan's verification column reworded. If it adds no test, keep the heading
-     and write one line saying the plan's verification covers it. -->
+<!-- FLOOR 800 characters. A distinct test, not the plan's verification column reworded.
+     Setup, pre-fix action, post-fix expectation, legitimate-use control.
+     If it adds no distinct test, keep the heading and state that the plan covers it in one line. -->
 
 1. <Setup.>
 2. <Pre-fix action that reproduces.>
 3. <Post-fix expected result.>
 4. <Legitimate-use control that must still pass.>
 
+---
+
 ## Indicators of compromise
 
-<!-- Request or artifact patterns a defender can search. Not the Detection section, reworded. -->
+<!-- FLOOR 600 characters. Request or artifact patterns a defender can search.
+     Give the field, the expected value and the reason it is anomalous. Not the Detection section. -->
 
 - <concrete request or artifact pattern>
 - <concrete pattern>
 
+---
+
 ## Cleanup statement
 
-<!-- What test artifacts were created, on which owned assets, that no customer data was touched, and
-     that tokens are not stored in the bundle. -->
+<!-- FLOOR 450 characters. What test artifacts were created, on which owned assets, what was not
+     touched, and that no cookie, token or session value is stored in the bundle. -->
 
 <Cleanup statement.>
 
+---
+
 ## Methodology and constraints
 
-<!-- Accounts, rate, live versus reconstructed, and the acquisition limit as a limit. Do not reprint
-     the findings numbers that Summary and Evidence already carry. -->
+<!-- FLOOR 700 characters. Accounts, rate, live versus reconstructed, and the acquisition limit as
+     a limit. Do not reprint the findings numbers that Summary and Evidence already carry. -->
 
 <Method and constraints.>
 
+---
+
 ## Glossary
 
-<!-- Only terms this report actually uses. Never define PoE, the engagement score or other internal
-     bookkeeping. -->
+<!-- FLOOR 450 characters. Only terms this report actually uses. Never define PoE, the engagement
+     score or other internal bookkeeping. -->
 
 | Term | Meaning |
 |---|---|
 | <term> | <meaning> |
 
+---
+
 ## Source
+
+<!-- FLOOR 250 characters. Provenance pointers only. -->
 
 - Finding: <machine row path>
 - Verification: <status key>
@@ -226,16 +310,17 @@ Executive summary and lose nothing the decision maker needs, it was a restatemen
 
 <!--
 MANDATORY SECTION SET, in this order:
-Executive summary, Summary, Timeline, Affected scope, Attack path, Root cause, Impact,
+TLDR, Technical summary, Timeline, Affected scope, Attack path, Root cause, Impact,
 Business impact by exposure, Severity, Requirements, Evidence, Controls,
 Detection and monitoring, Remediation plan, Regression test specification,
 Indicators of compromise, Cleanup statement, Methodology and constraints, Glossary, Source.
 
-Every section is required. Add sections freely; never drop one. If a section genuinely does
-not apply, keep the heading and state why in one line instead of deleting it.
+Every section is required and every section carries its floor. A full base report is at least
+30,000 characters. Add sections freely; never drop one. If a section genuinely does not apply,
+keep the heading, state why in one line, and keep the floor honest by saying what was not testable.
 
 THE REPETITION TEST. Read only the first line of every section in order. If two lines say the same
-thing, one of the two sections is redundant. The most common failures: Executive summary against
-Summary, Impact against both, the business-impact table against the Impact paragraph above it, the
-Controls table against Timeline, and Remediation against its own plan.
+thing, one section is redundant. The common failures: TLDR against Technical summary, Impact
+against both, the business-impact table against the paragraph above it, Controls against Timeline,
+and Remediation against its own plan.
 -->

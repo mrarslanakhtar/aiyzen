@@ -17,13 +17,24 @@ import re
 import sys
 
 SECTIONS = [
-    "executive summary", "summary", "timeline", "affected scope", "attack path",
+    "tldr", "technical summary", "timeline", "affected scope", "attack path",
     "root cause", "impact", "business impact by exposure", "severity",
     "requirements", "evidence", "controls", "detection and monitoring",
     "remediation plan", "regression test specification",
     "indicators of compromise", "cleanup statement",
     "methodology and constraints", "glossary", "source",
 ]
+
+FLOORS = {
+    "tldr": 450, "technical summary": 1800, "timeline": 800, "affected scope": 800,
+    "attack path": 1800, "root cause": 1000, "impact": 1400,
+    "business impact by exposure": 900, "severity": 800, "requirements": 600,
+    "evidence": 2200, "controls": 1400, "detection and monitoring": 900,
+    "remediation plan": 1100, "regression test specification": 800,
+    "indicators of compromise": 600, "cleanup statement": 450,
+    "methodology and constraints": 700, "glossary": 450, "source": 250,
+}
+TOTAL_FLOOR = 30000
 
 CVSS = re.compile(
     r"\*\*CVSS 3\.1:\*\*\s*(\d+\.\d)\s*base,\s*`"
@@ -88,6 +99,7 @@ def repeated_numbers(secs):
 
 def check(path):
     body = pathlib.Path(path).read_text()
+    secs = sections(body)
     low = body.lower()
     found = re.findall(r"^##\s+(.+?)\s*$", body, re.M)
     found_low = [f.lower() for f in found]
@@ -103,6 +115,24 @@ def check(path):
 
     if missing:
         errors.append(f"missing sections: {', '.join(missing)}")
+
+    total = len(body)
+    if total < TOTAL_FLOOR:
+        errors.append(f"report is {total} characters, floor is {TOTAL_FLOOR}")
+
+    for name, floor in FLOORS.items():
+        got = len(secs.get(name, ""))
+        if name in secs and got < floor:
+            errors.append(f"section '{name}' is {got} characters, floor is {floor}")
+
+    heads = [m.start() for m in re.finditer(r"^##\s+", body, re.M)]
+    joined = 0
+    for pos in heads[1:]:
+        before = body[:pos].rstrip()
+        if not before.endswith("---"):
+            joined += 1
+    if joined:
+        errors.append(f"{joined} section(s) run together without a --- separator")
     if out_of_order:
         errors.append("sections out of template order")
     if duplicates:
@@ -121,9 +151,8 @@ def check(path):
         if not 0.0 <= value <= 10.0 and "/10" in body:
             errors.append(f"engagement score out of range: {value}")
 
-    secs = sections(body)
-    exec_body = secs.get("executive summary", "")
-    sum_body = secs.get("summary", "")
+    exec_body = secs.get("tldr", "")
+    sum_body = secs.get("technical summary", "")
     if exec_body and sum_body:
         ov = overlap(exec_body, sum_body)
         if ov > 0.30:
@@ -141,7 +170,7 @@ def check(path):
         "sections_found": len(found),
         "sections_required": len(SECTIONS),
         "mode": "cvss" if cv else ("score" if sc else "none"),
-        "summary_overlap": round(overlap(secs.get("executive summary", ""), secs.get("summary", "")), 2),
+        "summary_overlap": round(overlap(secs.get("tldr", ""), secs.get("technical summary", "")), 2),
         "repeated_figures": len(repeated_numbers(secs)),
         "errors": errors,
         "warnings": warnings,

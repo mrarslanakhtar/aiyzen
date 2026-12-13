@@ -95,7 +95,7 @@ Every base report is authored from `templates/private-engagement-base.md`. This 
 
 | # | Section | What it must contain |
 |---|---|---|
-| 1 | Executive summary | 4 to 6 lines, C-level, who loses what and the worst case |
+| 1 | TLDR | 3 to 4 lines, decision-maker brief: what is lost, who can reach it, which control fails, what to fix |
 | 2 | Summary | C-level paragraph, technical paragraph, then the root cause, reach, proof and control bullets |
 | 3 | Timeline | sequence, event, result; real dates only, never invented clock times |
 | 4 | Affected scope | product, endpoint or channel, caller requirement, victim requirement, data class, repeatability |
@@ -143,16 +143,16 @@ A derivation never re-authors, contradicts, softens or inflates the base. If a d
 
 ## SECTION CONTRACT: ONE JOB PER SECTION, NO REPETITION
 
-A section earns its place by doing a job no other section does. Repetition is the most common defect in a templated report: the Executive summary restates the Summary, the Impact restates both, the Controls table replays the Timeline, and Remediation, Remediation plan and the regression specification render the same fix three times. The report then doubles in length while adding no fact. This section is binding.
+A section earns its place by doing a job no other section does. Repetition is the most common defect in a templated report: the TLDR restates the Technical summary, the Impact restates both, the Controls table replays the Timeline, and Remediation, Remediation plan and the regression specification render the same fix three times. The report then doubles in length while adding no fact. This section is binding.
 
 ### The two summaries are not the same document
 
 | Section | Reader | Job | Must not contain |
 |---|---|---|---|
-| Executive summary | decision maker, 40 seconds | the TLDR: what the client loses, who can reach it, which control is missing, what to fix | endpoint paths, request syntax, mechanism detail, hashes, byte counts, or any sentence that also appears in Summary |
-| Summary | engineer and triager | C-level paragraph of 2 to 4 lines that names the issue and the missing control, then a technical paragraph with the exact request, the exact response and the numbers, then the bullets | a repeat of the Executive summary, or a mechanism paragraph that never states the consequence |
+| TLDR | decision maker, 40 seconds | the short brief: what the client loses, who can reach it, which control is missing, what to fix | endpoint paths, request syntax, mechanism detail, hashes, byte counts, or any sentence that also appears in Technical summary |
+| Technical summary | engineer and triager | C-level paragraph of 2 to 4 lines that names the issue and the missing control, then a technical paragraph with the exact request, the exact response and the numbers, then the bullets | a repeat of the Executive summary, or a mechanism paragraph that never states the consequence |
 
-Write the Executive summary last, after the Summary and Impact exist, and test it by deletion: if removing the Executive summary loses nothing a decision maker needs, it was a restatement and must be rewritten. The Executive summary answers "what do we lose and what do we fix". The Summary answers "how does it work". One is a brief, the other is the record.
+Write the TLDR last, after the Technical summary and Impact exist, and test it by deletion: if removing the TLDR loses nothing a decision maker needs, it was a restatement and must be rewritten. The TLDR answers "what do we lose and what do we fix". The Technical summary answers "how does it work". One is a brief, the other is the record.
 
 Do not label the paragraphs `**C-level.**` or `**Technical.**` in the client deliverable. The labels are template plumbing and read as machine output. Write the paragraphs so their job is obvious from the content.
 
@@ -187,8 +187,8 @@ A number is printed where it proves something, once. After that the prose refers
 
 Every item below was found by a semantic review of a real report set. Treat each as a named failure:
 
-1. Executive summary restates the Summary almost sentence for sentence.
-2. Impact restates the Summary a third time.
+1. TLDR restates the Technical summary almost sentence for sentence.
+2. Impact restates the Technical summary a third time.
 3. Business impact table rows restate numbers printed in the paragraph directly above.
 4. Controls rows replay Timeline rows.
 5. Timeline rows replay Attack path steps with the same IPs and timestamps.
@@ -212,7 +212,7 @@ The template checker enforces the two-summary split and number discipline:
 python3 scripts/base_template_check.py --report "$REPORT"
 ```
 
-It fails when the Executive summary and Summary share too many word sequences, when a heading repeats, when both scoring modes appear, or when a CVSS score does not recompute. It warns when one figure appears in more than three sections, when literal `C-level.` or `Technical.` labels are present, and when a section body is only a restatement.
+It fails when the TLDR and Technical summary share too many word sequences, when a heading repeats, when both scoring modes appear, or when a CVSS score does not recompute. It warns when one figure appears in more than three sections, when literal `C-level.` or `Technical.` labels are present, and when a section body is only a restatement.
 
 ## BACKBONE ENFORCEMENT (a floor, never a ceiling)
 
