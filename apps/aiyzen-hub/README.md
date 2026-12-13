@@ -1,6 +1,6 @@
-# AIYZEN-HUB — multi-backend lead hub (hub-graph)
+# AIYZEN-HUB — multi-backend lead hub
 
-**One lead set, five synchronized backends.** `hub-graph` turns the campaign's leads
+**One lead set, five synchronized backends.** `AIYZEN-HUB` turns the campaign's leads
 into a live, queryable attack-surface graph and keeps every hub view in lock-step:
 the Obsidian note mirror, a custom browser graph app, a HackMap offensive workspace,
 and a Neo4j graph database with shortest-path / hub queries. It is the application
@@ -61,7 +61,7 @@ hubctl gate <target>             # vault guard (stale check)
 
 ## Layout
 ```
-apps/hub-graph/
+apps/aiyzen-hub/
   hubctl              CLI entry (wraps ../scripts/*)
   docker-compose.yml  Neo4j 5 + APOC
   install.sh          deps + stack up + health

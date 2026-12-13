@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh - deps + stack up + health check for the hub-graph pack.
+# install.sh - deps + stack up + health check for the AIYZEN-HUB pack.
 set -euo pipefail
 APP="$(cd "$(dirname "$0")" && pwd)"
 echo "[1/4] python deps"

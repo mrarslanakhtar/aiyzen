@@ -21,7 +21,7 @@ bash bootstrap.sh --no-docker
    add `--no-docker` if docker is unavailable).
 3. If pip fails under a PEP-668 error, rerun with `--break-system-packages`.
 4. Tell the user to **restart the harness** so MCP servers and the `Stop` plugin load.
-5. Verify: `aiyzen-hub status` and `bash apps/hub-graph/tests/smoke.sh`.
+5. Verify: `aiyzen-hub status` and `bash apps/aiyzen-hub/tests/smoke.sh`.
 
 ## Manager the user gets: `aiyzen-hub`
 ```
@@ -42,5 +42,5 @@ without it.
 ## Notes
 - Engine vault: `~/.aiyzen/aiyzen-vault`. One vault per project under
   `<project>/03_vaults/<project>_obsidian_vault` (created by `vault_registry.py`).
-- Neo4j: `http://127.0.0.1:7474` (credentials in `apps/hub-graph/.env`).
+- Neo4j: `http://127.0.0.1:7474` (credentials in `apps/aiyzen-hub/.env`).
 - The operator files findings; the engine drafts.

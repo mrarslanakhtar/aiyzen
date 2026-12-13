@@ -7,7 +7,7 @@ license: MIT
 platforms: [linux]
 ---
 
-**AIYZEN-HUB** is the product name for this whole stack (notes + mapper + grapher + Obsidian + hub app + HackMap + Neo4j). The `aiyzen-hub` CLI and `apps/hub-graph` are its parts.
+**AIYZEN-HUB** is the product name for this whole stack (notes + mapper + grapher + Obsidian + hub app + HackMap + Neo4j). The `aiyzen-hub` CLI and `apps/aiyzen-hub` are its parts.
 
 
 # hub-lead-nodes: one leads hub, then chase it with workers

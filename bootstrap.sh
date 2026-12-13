@@ -43,13 +43,13 @@ ln -sf "$REPO/scripts/hub_leads.py" "$HOME/.local/bin/hub_leads.py" 2>/dev/null 
 
 # 5 graph DB stack
 if [ "$NODOCKER" = 0 ] && command -v docker >/dev/null 2>&1; then
-  cp -n "$REPO/apps/hub-graph/.env.example" "$REPO/apps/hub-graph/.env" 2>/dev/null || true
-  docker compose --env-file "$REPO/apps/hub-graph/.env" -f "$REPO/apps/hub-graph/docker-compose.yml" up -d >/dev/null 2>&1 \
+  cp -n "$REPO/apps/aiyzen-hub/.env.example" "$REPO/apps/aiyzen-hub/.env" 2>/dev/null || true
+  docker compose --env-file "$REPO/apps/aiyzen-hub/.env" -f "$REPO/apps/aiyzen-hub/docker-compose.yml" up -d >/dev/null 2>&1 \
     && for i in $(seq 1 30); do (echo >/dev/tcp/127.0.0.1/7687) 2>/dev/null && { ok "neo4j up"; break; }; sleep 1; done
 else say "docker skipped (--no-docker or no docker)"; fi
 
 # 6 smoke
-bash "$REPO/apps/hub-graph/tests/smoke.sh" >/dev/null 2>&1 && ok "smoke pass" || say "smoke warnings (non-fatal)"
+bash "$REPO/apps/aiyzen-hub/tests/smoke.sh" >/dev/null 2>&1 && ok "smoke pass" || say "smoke warnings (non-fatal)"
 
 cat <<EOF
 
