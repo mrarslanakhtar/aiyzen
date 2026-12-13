@@ -25,7 +25,7 @@ SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 SYNC = os.path.join(SCRIPTS, "obsidian_sync.py")
 REG = os.path.join(HOME, ".local/share/opencode/vault-sync.json")
 STAMP = "vault_sync.json"
-SKIP = {STAMP, ".DS_Store"}
+SKIP = {STAMP, ".DS_Store", "category_loop.json", "lead_status.jsonl", "rounds.json", "hub_digest.json"}
 STATE_SUBS = ("state", "recon", "urls", "mine", "audit", "findings", "evidence", "10_reports", "00_memory")
 
 
