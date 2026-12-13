@@ -2,7 +2,7 @@
 # aiyzen-hub - ONE name for the whole hub stack (notes + mapper + grapher + Obsidian
 # + hub app + HackMap + Neo4j). Wraps the engine hub scripts.
 set -euo pipefail
-APP="$(cd "$(dirname "$0")/.." && pwd)"   # repo root
+APP="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # real repo root (resolve symlink)
 S="$APP/scripts"
 PY="${PYTHON:-python3}"
 
