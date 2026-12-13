@@ -76,6 +76,10 @@ def main():
         if r.get("code") == 0:
             break
         time.sleep(2)
+    try:
+        json.dump({"doc": r.get("data"), "notebook": notebook}, open(os.path.join(d, "siyuan_doc.json"), "w"))
+    except Exception:
+        pass
     print(f"siyuan sync: notebook={notebook} doc_code={r.get('code')} leads={len(leads)} msg={r.get('msg')}")
     return 0 if r.get("code") == 0 else 3
 

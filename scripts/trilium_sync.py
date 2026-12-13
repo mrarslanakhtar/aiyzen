@@ -49,7 +49,10 @@ def main():
         root = call("/etapi/notes/root", {}) if False else None
         day = call("/etapi/notes", {"parentNoteId": "root", "title": f"AIYZEN-HUB {a.target}",
                                     "type": "text", "content": body})
-        print(f"trilium: note {day.get('note', {}).get('noteId', '?')} ({len(leads)} leads)")
+        nid = day.get("note", {}).get("noteId")
+        if nid:
+            json.dump({"note": nid}, open(os.path.join(d, "trilium_note.json"), "w"))
+        print(f"trilium: note {nid} ({len(leads)} leads)")
     except Exception as e:
         print(f"trilium failed: {e}")
         return 3

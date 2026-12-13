@@ -85,6 +85,18 @@ browser. Then:
 - **Obsidian** note mirror: `Work Hub` → `Leads Hub`; **Neo4j Browser** `:7474` (neo4j/krakenlab).
 Every view shares one `state/leads.jsonl`; none hand-edited.
 
+## Open the Windows apps from WSL
+Launch/install-free (mirrored networking + firewall off on this host):
+```bash
+aiyzen-hub app obsidian kraken     # obsidian:// -> Leads Hub
+aiyzen-hub app siyuan kraken       # Windows SiYuan app / siyuan://blocks/<doc>
+aiyzen-hub app trilium kraken      # Windows Trilium app / trilium://open/<note>
+aiyzen-hub app affine              # http://127.0.0.1:3010
+aiyzen-hub apps                    # list
+```
+With `networkingMode=mirrored` (this host) the WSL hub reaches Windows apps on 127.0.0.1
+directly; without it, point at the Windows host IP and enable LAN access in the app.
+
 ## Dual-model mapping
 `ai_mapper.py` runs one model, twice (two providers) → `leads_mapper.py --merge A B`
 → consensus + conflict leads. See `docs/MAPPING.md`.
