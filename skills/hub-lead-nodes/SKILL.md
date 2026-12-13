@@ -7,6 +7,9 @@ license: MIT
 platforms: [linux]
 ---
 
+**AIYZEN-HUB** is the product name for this whole stack (notes + mapper + grapher + Obsidian + hub app + HackMap + Neo4j). The `aiyzen-hub` CLI and `apps/hub-graph` are its parts.
+
+
 # hub-lead-nodes: one leads hub, then chase it with workers
 
 ## MISSION
@@ -71,7 +74,7 @@ turns disagreement into conflict leads.
 ```bash
 S="$AIYZEN_ROOT/scripts"; T=kraken
 # A (tokenrouter) and B (crowllm) - two independent opinions
-python3 "$S"/ai_mapper.py --provider tokenrouter --model deepseek/deepseek-v4.1-flash-1017-free --target "$T" --out state/lead_map_A.json
+python3 "$S"/ai_mapper.py --target "$T" --out state/lead_map_A.json   # default tokenrouter deepseek-free
 python3 "$S"/ai_mapper.py --provider crowllm --model nemotron-3-ultra-550b-a55b-uncensored:free --target "$T" --out state/lead_map_B.json
 # merge: agreement -> consensus, disagreement -> conflict leads for a third opinion
 python3 "$S"/leads_mapper.py --target "$T" --merge state/lead_map_A.json state/lead_map_B.json
@@ -83,8 +86,7 @@ node_type in asset|host|endpoint|api|app|cloud|auth-surface|data-class|finding|r
 rel in on_asset|owned_by|in_target|same_root_cause|chain_with; owner a real skill.
 
 **No agent available:** the two providers above can instead be two `mapper` subagents
-(one per free model) writing the same two files. **Fully local:** `ollama serve` then
-`ollama pull llama3.2:1b` gives an offline mapper at `http://127.0.0.1:11434/v1`.
+(one per free model) writing the same two files. **Fully local:** `ollama` is optional; the default mapper is the free TokenRouter DeepSeek model (key read from config).
 `leads_mapper.py --heuristic` is the zero-model baseline.
 
 **Graph tooling:** `networkx` (paths/analysis), `community`/louvain (clusters),
@@ -156,5 +158,5 @@ state/rounds.json        round counter (loop trigger)
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
-2. **hub-lead-nodes (auto: ALL hub backends)** - before yielding, run `python3 "$AIYZEN_ROOT"/scripts/hub_all.py --target <t>`. It aggregates leads into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and then synchronizes EVERY hub backend from that one data set: the Obsidian vault mirror, the custom `lead_hub.html` graph app, the HackMap workspace, and the Neo4j ingest+attack-path queries. Every hub stays in sync, none drifts. Every 5 test rounds the loop re-runs it and launches chase subagents; no lead stays only in chat.
-3. **Next owner** - `what-did-imiss` receives this skill's output as its input. Fallback owner is `campaign-autopilot` if the primary cannot run; route on the typed row (`next_skill`) in `state/`, not on prose.
+2. **AIYZEN-HUB (auto: feed ALL hub backends)** - before yielding run `aiyzen-hub feed <t>` (fallback `python3 "$AIYZEN_ROOT"/scripts/hub_all.py --target <t>`). It aggregates this skill's output into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and synchronizes EVERY back end (Obsidian vault, `lead_hub.html`, HackMap, Neo4j ingest+paths). Every 5 test rounds the loop re-runs it and launches chase subagents. No lead stays only in chat.
+3. **Next owner** - `what-did-imiss` consumes this skill's output AND the AIYZEN-HUB state as inputs (`state/leads.jsonl`, `state/lead_graph.json`, `state/neo4j_paths.json`, [[Targets/<target>/Leads Hub]]) before it starts. Fallback owner is `campaign-autopilot` if the primary cannot run; route on the typed row (`next_skill`).

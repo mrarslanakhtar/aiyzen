@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# aiyzen-hub - ONE name for the whole hub stack (notes + mapper + grapher + Obsidian
+# + hub app + HackMap + Neo4j). Wraps the engine hub scripts.
+set -euo pipefail
+APP="$(cd "$(dirname "$0")/.." && pwd)"   # repo root
+S="$APP/scripts"
+PY="${PYTHON:-python3}"
+
+need(){ [ -n "${2:-}" ] || { echo "usage: aiyzen-hub $1 <target>"; exit 2; }; }
+case "${1:-help}" in
+  up)   docker compose --env-file "$APP/apps/hub-graph/.env" -f "$APP/apps/hub-graph/docker-compose.yml" up -d ;;
+  down) docker compose --env-file "$APP/apps/hub-graph/.env" -f "$APP/apps/hub-graph/docker-compose.yml" down ;;
+  status) "$PY" "$S/vault_guard.py" --auto || true ;;
+  feed|all) need "feed" "${2:-}"; "$PY" "$S/hub_all.py" --target "$2" && "$PY" "$S/skill_sync.py" --target "$2" ;;
+  sync) need "sync" "${2:-}"; "$PY" "$S/hub_all.py" --target "$2" ;;
+  serve) need "serve" "${2:-}"; "$PY" "$S/hub_graph_app.py" --target "$2" --serve --port "${3:-8788}" ;;
+  export) need "export" "${2:-}"; "$PY" "$S/hackmap_export.py" --target "$2" ;;
+  ingest) need "ingest" "${2:-}"; "$PY" "$S/neo4j_ingest.py" --target "$2" ;;
+  paths) need "paths" "${2:-}"; "$PY" "$S/neo4j_paths.py" --target "$2" ;;
+  gate) need "gate" "${2:-}"; "$PY" "$S/vault_guard.py" --target "$2" ;;
+  map) need "map" "${2:-}"; "$PY" "$S/leads_mapper.py" --target "$2" --heuristic ;;
+  *) echo "AIYZEN-HUB"; echo "commands: up down status feed sync serve export ingest paths gate map"; echo "feed <target> = aggregate leads + sync ALL backends (obsidian, app, hackmap, neo4j)";;
+esac

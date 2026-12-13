@@ -7,7 +7,7 @@ the blind-spot control.
 ## Run
 ```bash
 S=<repo>/scripts
-python3 "$S/ai_mapper.py" --provider tokenrouter --model deepseek/deepseek-v4.1-flash-1017-free --target T --out state/lead_map_A.json
+python3 "$S/ai_mapper.py" --target T --out state/lead_map_A.json   # default: tokenrouter deepseek-free
 python3 "$S/ai_mapper.py" --provider crowllm --model nemotron-3-ultra-550b-a55b-uncensored:free --target T --out state/lead_map_B.json
 python3 "$S/leads_mapper.py" --target T --merge state/lead_map_A.json state/lead_map_B.json
 ```
@@ -22,5 +22,4 @@ model or `what-did-imiss`.
 - owner: a real skill id
 
 ## No model / offline
-`leads_mapper.py --heuristic` is the zero-model baseline. `ollama serve` +
-`ollama pull llama3.2:1b` gives a fully local mapper at `http://127.0.0.1:11434/v1`.
+`leads_mapper.py --heuristic` is the zero-model baseline. ollama is optional; the default mapper is the free TokenRouter DeepSeek model (key read from config).

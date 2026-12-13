@@ -1,4 +1,4 @@
-# hub-graph — the AIYZEN multi-backend lead hub
+# AIYZEN-HUB — multi-backend lead hub (hub-graph)
 
 **One lead set, five synchronized backends.** `hub-graph` turns the campaign's leads
 into a live, queryable attack-surface graph and keeps every hub view in lock-step:
