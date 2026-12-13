@@ -221,10 +221,13 @@ Every item below was found by a semantic review of a real report set. Treat each
 The template checker enforces the two-summary split and number discipline:
 
 ```bash
+python3 scripts/report_semantic_scan.py --report "$REPORT"
 python3 scripts/base_template_check.py --report "$REPORT"
 ```
 
-It fails when the TLDR and Technical summary share too many word sequences, when a heading repeats, when both scoring modes appear, or when a CVSS score does not recompute. It warns when one figure appears in more than three sections, when literal `C-level.` or `Technical.` labels are present, and when a section body is only a restatement.
+The scan is the language gate: it returns non-zero on any em dash, en dash, arrow, ellipsis character, section sign, decorative symbol, emoji or hedge word, and reports AI-tell phrases, meta talk, duplicated sentences and sentences over 45 words. Run it first, then the template check.
+
+The template check fails when the TLDR and Technical summary share too many word sequences, when a heading repeats, when both scoring modes appear, or when a CVSS score does not recompute. It warns when one figure appears in more than three sections, when literal `C-level.` or `Technical.` labels are present, and when a section body is only a restatement.
 
 ## BACKBONE ENFORCEMENT (a floor, never a ceiling)
 
