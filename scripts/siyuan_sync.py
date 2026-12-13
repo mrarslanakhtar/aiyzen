@@ -11,6 +11,7 @@ Env: SIYUAN_URL, SIYUAN_TOKEN.
 import argparse
 import json
 import os
+import ssl
 import sys
 import time
 import urllib.request
@@ -20,7 +21,7 @@ def call(url, token, path, payload):
     req = urllib.request.Request(url.rstrip("/") + path, data=json.dumps(payload).encode(),
                                  headers={"Authorization": "Token " + token, "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with urllib.request.urlopen(req, timeout=45, context=ssl._create_unverified_context()) as r:
             return json.loads(r.read().decode() or "{}")
     except Exception as e:
         return {"code": -1, "msg": str(e)}
@@ -47,7 +48,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
     ap.add_argument("--base", default=os.path.expanduser("~/recon"))
-    ap.add_argument("--url", default=os.environ.get("SIYUAN_URL", "http://127.0.0.1:6806"))
+    ap.add_argument("--url", default=os.environ.get("SIYUAN_URL", "https://127.0.0.1:6807"))
     ap.add_argument("--token", default=os.environ.get("SIYUAN_TOKEN", ""))
     ap.add_argument("--maxleads", type=int, default=200)
     a = ap.parse_args()
@@ -68,7 +69,13 @@ def main():
             pass
     leads.sort(key=lambda l: -l.get("priority", 0))
     leads = leads[:a.maxleads]
-    nb = call(a.url, token, "/api/notebook/createNotebook", {"name": f"AIYZEN-HUB {a.target}"}).get("data", {}).get("notebook", {}).get("id")
+    name = f"AIYZEN-HUB {a.target}"
+    existing = call(a.url, token, "/api/notebook/lsNotebooks", {}).get("data", {}).get("notebooks", [])
+    for b in existing:
+        if b.get("name") == name:
+            call(a.url, token, "/api/notebook/removeNotebook", {"notebook": b["id"]})
+            time.sleep(0.5)
+    nb = call(a.url, token, "/api/notebook/createNotebook", {"name": name}).get("data", {}).get("notebook", {}).get("id")
     if not nb:
         print("notebook create failed", file=sys.stderr)
         return 3

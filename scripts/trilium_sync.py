@@ -85,8 +85,34 @@ def main():
         tnode = note_id(call(sid, "create_note", {"parentNoteId": "root",
                         "title": f"AIYZEN-HUB {a.target}", "type": "text",
                         "content": f"Target hub for {a.target}"}))
-        parent = note_id(call(sid, "create_note", {"parentNoteId": "root",
-                         "title": f"Leads {a.target}", "type": "book", "content": ""}))
+        # idempotent: reuse an existing "Leads <t>" book, delete duplicates + children
+        parent = None
+        kids = (call(sid, "get_child_notes", {"noteId": "root"}) or {})
+        cand = []
+        for c in (kids.get("content") or []):
+            try:
+                v = json.loads(c.get("text", ""))
+                for n in (v if isinstance(v, list) else [v]):
+                    if (n.get("title") or "") == f"Leads {a.target}":
+                        cand.append(n.get("noteId"))
+            except Exception:
+                pass
+        if cand:
+            parent = cand[0]
+            for extra in cand[1:]:
+                call(sid, "delete_note", {"noteId": extra})
+            ch = call(sid, "get_child_notes", {"noteId": parent}) or {}
+            for c in (ch.get("content") or []):
+                try:
+                    v = json.loads(c.get("text", ""))
+                    for n in (v if isinstance(v, list) else [v]):
+                        if n.get("noteId"):
+                            call(sid, "delete_note", {"noteId": n["noteId"]})
+                except Exception:
+                    pass
+        else:
+            parent = note_id(call(sid, "create_note", {"parentNoteId": "root",
+                             "title": f"Leads {a.target}", "type": "book", "content": ""}))
         owners = {}
         for o in sorted({l["owner"] for l in leads}):
             owners[o] = note_id(call(sid, "create_note", {"parentNoteId": parent, "title": f"owner: {o}",
