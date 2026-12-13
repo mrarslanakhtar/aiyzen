@@ -9,6 +9,8 @@ platforms: [linux]
 
 # Route skills
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 | Need | Load |
 |---|---|
 | a finding is confirmed and needs to get stronger | `escalation-on-landing` |

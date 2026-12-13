@@ -9,6 +9,8 @@ platforms: [linux]
 
 # report-director
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 Turn validated findings into the strongest complete report the evidence supports, so a triager can verify it in one pass and a decision maker can fund it without a second meeting. The director does not invent findings. It authors the full base report, refuses to package one that fails the gates, and stops before filing.
 

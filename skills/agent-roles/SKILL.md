@@ -9,6 +9,8 @@ platforms: [linux]
 
 # agent-roles: planner, worker, critic, operator
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 
 Run the campaign as a small hierarchy instead of one overloaded agent. Each role has one job, runs as an OpenCode subagent with a scoped brief, and reads and writes the shared dual graph. The operator keeps the two things a machine should not decide alone: filing, and irreversible or intrusive actions.

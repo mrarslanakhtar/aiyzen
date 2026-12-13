@@ -9,6 +9,8 @@ platforms: [linux]
 
 # escalation-thinking: turn weak into strong by thinking, repeatedly
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 
 A finding below the value bar is not a dead end, it is a prompt to think. Most Mediums and Lows can be pushed up by ITERATING variants, ESCALATING the capability or impact class, or CHAINING with another finding. The catch is that this needs deliberate thinking, and the thinking must repeat until the finding is strong or provably exhausted, not happen once and stop.

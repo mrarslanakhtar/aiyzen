@@ -9,6 +9,8 @@ platforms: [linux]
 
 # state-log
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 Give every skill one place to record what it tested and what it found, in a shape that `what-did-imiss`, `what-did-imiss`, `campaign-autopilot` and a future session can read without asking the model to remember. No test is counted unless it has a row.
 

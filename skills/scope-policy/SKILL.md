@@ -9,6 +9,8 @@ platforms: [linux]
 
 # scope-policy
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 Convert a human scope or policy document into machine-enforced rules before the first request. Every later skill checks the rule set. An asset that does not match an in-scope pattern is out of scope by default, and any matching out-of-scope rule wins.
 

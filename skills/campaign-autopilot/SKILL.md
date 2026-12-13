@@ -9,6 +9,8 @@ platforms: [linux]
 
 # campaign-autopilot
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 Run the whole engagement as one controlled loop instead of a sequence of unconnected prompts. The controller owns phase order, round count, budget, checkpoints, audit cadence and resume. Skills own their tests. The operator owns filing and external communication.
 

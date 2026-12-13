@@ -19,7 +19,7 @@ Do not use this file as the playbook. Load `bugcrowd-report` and run its descrip
 ## IRON RULES
 
 1. One source of truth for Bugcrowd: `bugcrowd-report`.
-2. The operator-authored template is `templates/bugcrowd-description.md` inside `bugcrowd-report`; the original reference is `references/bugcrowd-description-template-original.md`.
+2. The operator-authored template is `bugcrowd-report/templates/bugcrowd-description.md`; the original reference is `bugcrowd-report/references/bugcrowd-description-template-original.md`.
 3. If a prompt names `bugcrowd_report_template`, load `bugcrowd-report` and continue.
 4. Do not recreate a second template here.
 

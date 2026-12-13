@@ -314,6 +314,8 @@ window.location = userControlled  // URL scheme bypass → JS execution
 ### Template Injection Probes
 ```
 # Generic polyglot — works across Jinja2, Twig, Freemarker, Pebble, Velocity
+
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
 {{7*7}}${7*7}#{7*7}<%= 7*7 %>*{7*7}
 {{'7'*7}}
 {{config}}

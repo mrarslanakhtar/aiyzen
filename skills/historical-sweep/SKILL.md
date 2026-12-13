@@ -9,6 +9,8 @@ platforms: [linux]
 
 # historical-sweep
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 
 Find what the live site no longer links to. Archived URLs, retired APIs and old subdomains are where legacy authentication and object checks are weakest, but only if the sweep covers **every related root**: the main domain, its aliases, the parent company, subsidiaries, acquisitions and brand domains.

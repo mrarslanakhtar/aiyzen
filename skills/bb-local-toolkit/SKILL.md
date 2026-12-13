@@ -1597,7 +1597,7 @@ fetch this file on its own:
 
 # or clone + run the installer
 git clone https://github.com/elementalsouls/Claude-BugHunter.git
-cd Claude-BugHunter && bash scripts/install.sh
+cd Claude-BugHunter && bash Claude-BugHunter/scripts/install.sh
 ```
 
 Then this skill loads automatically when you ask about bug bounty, recon, or vulnerability hunting.

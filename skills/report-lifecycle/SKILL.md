@@ -9,6 +9,8 @@ platforms: [linux]
 
 # report-lifecycle
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 
 A report is not finished when the prose is done. It is finished when it has passed every gate, sat in a queue the operator can read, been filed, and received a verdict. This skill owns that path and the paper trail on it.

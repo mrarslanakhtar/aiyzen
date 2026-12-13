@@ -9,6 +9,8 @@ part: triager-audit
 
 # impact-first: hunt for huge meaningful impact, not bug counts
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 
 Keep the engine pointed at impact. A campaign is judged by the strongest proven finding, not by the number of rows. Ten questionable Mediums are worth less than one reproducible Critical with a clear risk story.

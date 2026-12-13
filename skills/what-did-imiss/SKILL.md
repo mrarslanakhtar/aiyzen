@@ -9,6 +9,8 @@ platforms: [linux]
 
 # what-did-imiss (post-hunt audit)
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 After a hunt is declared finished, independently answer one question with evidence: **what did we miss, and what is the cheapest test that would prove or kill it?** The audit reconstructs the hunt from its artifacts instead of trusting its summary. It is read-only by default: it produces a gap ledger and prioritized follow-ups, then hands them back to the owning skills.
 

@@ -9,6 +9,8 @@ platforms: [linux]
 
 # directory-organizer
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 
 Turn a working directory into a layout the next session can read at a glance. Numbers give order, names keep meaning, and nothing that already works is renamed without a record.

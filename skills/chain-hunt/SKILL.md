@@ -9,6 +9,8 @@ platforms: [linux]
 
 # chain-hunt: verified compound paths
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 
 Turn confirmed findings into verified compound paths. A chain is not a list of findings on the same host. A chain is a sequence in which the output of one finding becomes the input of the next, and every arrow has a request, a response and a negative control.

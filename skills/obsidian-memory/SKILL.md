@@ -9,6 +9,8 @@ platforms: [linux]
 
 # obsidian-memory
 
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+
 ## MISSION
 Keep the engagement understandable after the chat is gone. Every round writes a short, factual note into the vault. A new session or a different operator can read the target overview and the latest session note, then continue from `~/recon/<target>/` without re-reading the whole transcript.
 
@@ -35,7 +37,7 @@ Keep the engagement understandable after the chat is gone. Every round writes a 
 
 The vault lives in WSL, inside the engagement or project directory, not in a Windows Documents folder.
 
-- **Name:** `<directory_name>_obsidian_vault`, using the name of the project directory it belongs to. A numbered parent inside that project is allowed, for example `<project>/03_vaults/<directory_name>_obsidian_vault`; the vault itself always keeps the exact suffix. `/home/arslan/wrike` gets `/home/arslan/wrike/wrike_obsidian_vault`. `/home/arslan/rapyd` gets `/home/arslan/rapyd/rapyd_obsidian_vault`. Hyphenated or underscored directory names keep their form: `gartenhaus-2026-001` gets `gartenhaus-2026-001_obsidian_vault`. Never a bare `vault` folder, never a space. The suffix is `_obsidian_vault`, not `-vault`.
+- **Name:** `<directory_name>_obsidian_vault`, using the name of the project directory it belongs to. A numbered parent inside that project is allowed, for example `<project>/03_vaults/<directory_name>_obsidian_vault`; the vault itself always keeps the exact suffix. `$HOME/wrike` gets `$HOME/wrike/wrike_obsidian_vault`. `$HOME/rapyd` gets `$HOME/rapyd/rapyd_obsidian_vault`. Hyphenated or underscored directory names keep their form: `gartenhaus-2026-001` gets `gartenhaus-2026-001_obsidian_vault`. Never a bare `vault` folder, never a space. The suffix is `_obsidian_vault`, not `-vault`.
 - `obsidian_sync.py` defaults `--vault` to `<target_dir>/<basename(target_dir)>_obsidian_vault`, so the folder is named after the project directory and notes land inside it by default.
 - Open a WSL vault in Obsidian with `\\wsl.localhost\Ubuntu\home\arslan\...`, not a `/mnt/c` path.
 - `obsidian-mcp` must be started with `serve --vault <id>=<absolute-path>`, one pair per vault, maximum ten. A bare `obsidian-mcp` command is the common cause of a dead MCP.
@@ -169,10 +171,10 @@ It writes `vault-graph.json` (nodes, edges, degrees) and `vault-gaps.tsv` (kind,
 
 ```bash
 # build the per-engagement hub and graph (default vault is the engagement)
-aiyzen obsidian --target rapyd --base /home/arslan
+aiyzen obsidian --target rapyd --base "$HOME"
 
 # same through the script
-python3 ~/.aiyzen/scripts/obsidian_sync.py --target rapyd --base /home/arslan
+python3 ~/.aiyzen/scripts/obsidian_sync.py --target rapyd --base "$HOME"
 
 # explicit vault and base
 python3 ~/.aiyzen/scripts/obsidian_sync.py \

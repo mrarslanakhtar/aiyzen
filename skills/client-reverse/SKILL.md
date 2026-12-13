@@ -342,7 +342,7 @@ Same spine, harder shell. These ship an SDK that emits an opaque sensor blob (`X
 
 > Cross-reference: once you're through the signature, run **IDOR**, **Broken Auth / Access Control**, **Mass Assignment**, and **Business Logic** from `web2-vuln-classes`; use `web2-recon` for hidden-endpoint and sibling-host discovery; validate with the 7-Question Gate before reporting.
 
-See `references/browser-js-signing.md` for the full browser-JS staging detail, the boundary model, and handoff-card discipline.
+The staging detail, the boundary model and the handoff-card discipline are in the sections of this skill above.
 
 ## INPUTS — collect before you test
 
