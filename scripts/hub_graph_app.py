@@ -135,15 +135,59 @@ load();
 </script></body></html>"""
 
 IDX = """<!doctype html><html><head><meta charset="utf-8"><title>AIYZEN-HUB</title>
-<style>body{margin:0;background:#05070d;color:#dfe7f3;font:15px system-ui;display:grid;place-items:center;height:100vh}
- a{color:#7fd1ff} .c{width:520px;background:#0b1220;border:1px solid #1b2740;border-radius:14px;padding:22px;line-height:1.9}
- h1{color:#7fd1ff;font-size:22px;margin:.2em 0}</style></head><body><div class="c">
-<h1>AIYZEN-HUB</h1>__T__ · multi-backend lead hub
-<p><a href="lead_hub_3d.html">3D connecting-node graph</a> · <a href="lead_hub_neo4j.html">3D from Neo4j</a><br>
-<a href="lead_hub.html">2D filterable graph</a><br>
-Neo4j Browser: <a href="http://127.0.0.1:7474">127.0.0.1:7474</a> · HackMap: <a href="http://127.0.0.1:5000">127.0.0.1:5000</a></p>
-<p style="color:#8ea3c4">Obsidian: open the vault → Work Hub → Leads Hub. All backends share one data set via <code>aiyzen-hub feed</code>.</p>
-</div></body></html>"""
+<style>
+ body{margin:0;background:#0a0f19;color:#e6eefb;font:14px system-ui;-webkit-font-smoothing:antialiased}
+ a{color:#7fd1ff;text-decoration:none} a:hover{text-decoration:underline}
+ .wrap{max-width:1100px;margin:0 auto;padding:22px}
+ h1{font-size:22px;margin:0 0 2px;color:#9be0ff;letter-spacing:.4px}
+ .sub{color:#8ea3c4;margin-bottom:18px}
+ .grid{display:grid;gap:12px}
+ .cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+ .card{background:#111a2b;border:1px solid #1e2c46;border-radius:12px;padding:14px}
+ .card .n{font-size:26px;font-weight:700}
+ .card .l{color:#8ea3c4;font-size:12px;margin-top:2px}
+ .row{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:16px}
+ .box{background:#0e1626;border:1px solid #1b2740;border-radius:12px;padding:14px}
+ .legend span{display:inline-flex;align-items:center;gap:6px;margin-right:12px;font-size:12px;color:#a9bbd6}
+ .dot{width:10px;height:10px;border-radius:50%}
+ .lead{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #14203a;font-size:13px}
+ .lead .k{color:#8ea3c4;font-size:11px;min-width:74px}
+ .lead .v{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .lead .o{color:#7fd1ff;font-size:11px}
+ input{width:100%;box-sizing:border-box;background:#0e1626;color:#e6eefb;border:1px solid #24365a;border-radius:9px;padding:9px 11px;margin:6px 0 10px}
+ .btn{display:inline-block;background:#13233c;border:1px solid #26385c;border-radius:9px;padding:9px 13px;margin:0 8px 8px 0}
+ .btn.primary{background:#123a2a;border-color:#1c6b47}
+</style></head><body><div class="wrap">
+<h1>AIYZEN-HUB</h1><div class="sub">__T__ · one lead set, every view · fed by <code>aiyzen-hub feed</code></div>
+<div>
+<a class="btn primary" href="lead_hub_3d.html">3D graph</a>
+<a class="btn" href="lead_hub_neo4j.html">3D from Neo4j</a>
+<a class="btn" href="lead_hub.html">2D graph</a>
+<a class="btn" href="http://127.0.0.1:7474/browser/" target="_blank">Neo4j</a>
+<a class="btn" href="http://127.0.0.1:5000/" target="_blank">HackMap</a>
+</div>
+<div class="grid cards" style="margin-top:16px">
+ <div class="card"><div class="n">__TOTAL__</div><div class="l">leads</div></div>
+ <div class="card"><div class="n">__CLUSTERS__</div><div class="l">clusters</div></div>
+ <div class="card"><div class="n">__C1__</div><div class="l">C1 priority</div></div>
+ <div class="card"><div class="n">__OWNERS__</div><div class="l">owner skills</div></div>
+</div>
+<div class="row">
+ <div class="box"><b>Top leads</b><input id="q" placeholder="filter leads…" oninput="f()"/>
+  <div id="list">__LEADS__</div></div>
+ <div class="box"><b>Legend</b><div class="legend">
+  <span><i class="dot" style="background:#ff5d5d"></i>lead</span><span><i class="dot" style="background:#b06bff"></i>auth</span>
+  <span><i class="dot" style="background:#3d8bff"></i>asset</span><span><i class="dot" style="background:#8b97a8"></i>owner</span>
+  <span><i class="dot" style="background:#ffd23d"></i>target</span></div>
+  <p style="color:#8ea3c4;font-size:12px;margin-top:12px">Click a lead → open its note in Obsidian. The graph apps are the same data, animated. Neo4j answers attack-path queries.</p>
+  <p style="color:#8ea3c4;font-size:12px">Obsidian vault: <code>kraken_obsidian_vault</code> → Work Hub → Leads Hub.</p></div>
+</div></div>
+<script>
+ const vault="__VAULT__", tgt="__T__";
+ function f(){const q=document.getElementById('q').value.toLowerCase();
+  document.querySelectorAll('#list .lead').forEach(e=>e.style.display=e.dataset.s.includes(q)?'':'none');}
+</script></body></html>"""
+
 
 
 def main():
@@ -163,7 +207,33 @@ def main():
     open(os.path.join(d, "lead_hub.html"), "w", encoding="utf-8").write(TMPL.replace("__T__", a.target).replace("__G__", gjson))
     open(os.path.join(d, "lead_hub_3d.html"), "w", encoding="utf-8").write(TMPL3D.replace("__T__", a.target).replace("__G__", gjson))
     open(os.path.join(d, "lead_hub_neo4j.html"), "w", encoding="utf-8").write(TMPL3DN)
-    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(IDX.replace("__T__", a.target))
+    try:
+        import skill_sync as ss
+        vault = os.path.basename(ss.discover().get(a.target, {}).get("vault", "") or f"{a.target}_obsidian_vault")
+    except Exception:
+        vault = f"{a.target}_obsidian_vault"
+    leads = [n for n in data.get("nodes", []) if n.get("kind") == "lead"]
+    own = {}
+    for e in data.get("edges", []):
+        if e.get("rel") == "owned_by":
+            own[e["from"]] = e["to"].replace("owner:", "")
+    leads.sort(key=lambda n: -n.get("priority", 0))
+    rows = []
+    for n in leads[:150]:
+        lid = n["id"].replace("lead:", "")
+        rows.append('<div class="lead" data-s="%s"><span class="k">%s</span>'
+                    '<a class="v" target="_blank" href="obsidian://open?vault=%s&file=Targets/%s/Leads/%s">%s</a>'
+                    '<span class="o">%s</span></div>' % (
+                        (n.get("label", "") + str(n.get("kind"))).lower().replace('"', ''),
+                        n.get("kind", ""), vault, a.target, lid,
+                        (n.get("label", "") or lid)[:90], own.get(n["id"], "")))
+    idx = (IDX.replace("__T__", a.target).replace("__VAULT__", vault)
+           .replace("__TOTAL__", str(len(leads)))
+           .replace("__CLUSTERS__", str(len({n.get("cluster", 0) for n in leads})))
+           .replace("__C1__", str(sum(1 for n in leads if n.get("priority", 0) >= 60)))
+           .replace("__OWNERS__", str(len({v for v in own.values() if v}))))
+    idx = idx.replace("__LEADS__", "".join(rows))
+    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(idx)
     print(f"hub app: 2D+3D+index ({len(data.get('nodes', []))} nodes) in {d}")
     if a.serve:
         import http.server
