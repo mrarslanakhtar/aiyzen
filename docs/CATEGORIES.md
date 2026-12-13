@@ -5,7 +5,7 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 
 | Category | Entry | Count | Triggers |
 |---|---|---|---|
-| `recon` | `asset-harvest` | 18 | recon, surface, discovery, assets |
+| `recon` | `asset-harvest` | 22 | recon, surface, discovery, assets |
 | `testing` | `test-matrix` | 90 | testing, test, hunt |
 | `injection` | `hunt-rce` | 16 | injection, rce, execution, sqli, ssti, xxe |
 | `auth` | `hunt-auth-bypass` | 15 | auth, authz, login, session, ato, sso, jwt, mfa |
@@ -33,7 +33,7 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 
 ### Recon and surface (`recon`)
 
-`asset-harvest`, `bb-local-toolkit`, `historical-sweep`, `host-coverage`, `hunt-metrics-exposure`, `hunt-shadow-api`, `info-disclosure`, `js-deobfuscation`, `js-endpoint-mining`, `osint-footprint`, `recon-ledger`, `recon-scope-triage`, `redteam-mindset`, `regression-hunting`, `scope-policy`, `supply-chain-attack-recon`, `url-js-harvest`, `url-normalization`
+`api-spec-recon`, `asset-harvest`, `bb-local-toolkit`, `historical-sweep`, `host-coverage`, `hub-lead-nodes`, `hunt-metrics-exposure`, `hunt-shadow-api`, `info-disclosure`, `js-deobfuscation`, `js-endpoint-mining`, `mobile-recon`, `osint-footprint`, `recon-ledger`, `recon-scope-triage`, `redteam-mindset`, `regression-hunting`, `scope-policy`, `supply-chain-attack-recon`, `url-js-harvest`, `url-normalization`, `visual-tech-recon`
 
 ### All testing (`testing`)
 

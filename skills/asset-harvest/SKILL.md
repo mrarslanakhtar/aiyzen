@@ -49,6 +49,9 @@ Map every name, address and port that belongs to the target before any other ski
 | findomain | `findomain -t D -q` | aggregator |
 | dnsgen | `cat subs.txt \| dnsgen -` | permutations |
 | alterx | `alterx -l subs.txt -silent` | permutations |
+| gotator | `gotator -sub subs.txt -perm /usr/share/gotator/permutations.txt -depth 2 -silent` | permutations |
+| cloudlist | `cloudlist -silent` | cloud assets (AWS/GCP/Azure) |
+| bbot | `bbot -t D -p subdomain-enum -f D -y` | alternate whole-pipeline recursion |
 | puredns | `puredns resolve perm.txt --resolvers resolvers.txt --write resolved.txt` | resolve |
 | shuffledns | `shuffledns -d D -w words.txt -r resolvers.txt` | brute |
 | massdns | `massdns -r resolvers.txt -t A -o S subs.txt` | mass resolve |
@@ -87,6 +90,7 @@ amass enum -passive -d "$D" -o "$O/state/amass.txt" 2>/dev/null
 cat "$O/state/ct.txt" "$O/state/agg.txt" "$O/state/amass.txt" 2>/dev/null | sort -u > "$O/state/known.txt"
 alterx -l "$O/state/known.txt" -silent > "$O/state/perm.txt" 2>/dev/null
 dnsgen "$O/state/known.txt" >> "$O/state/perm.txt" 2>/dev/null
+gotator -sub "$O/state/known.txt" -perm /usr/share/gotator/permutations.txt -depth 2 -silent >> "$O/state/perm.txt" 2>/dev/null
 puredns resolve "$O/state/perm.txt" --resolvers resolvers.txt --write "$O/state/resolved.txt" 2>/dev/null
 
 # pass 4: liveness, SAN feedback, PTR feedback
@@ -97,6 +101,7 @@ dnsx -l "$O/state/ips.txt" -ptr -resp -silent 2>/dev/null | grep -oE '[a-z0-9*._
 
 # pass 5: ASN, origin and port surface
 asnmap -d "$D" -silent > "$O/state/asn.txt" 2>/dev/null
+cloudlist -silent 2>/dev/null | grep -E "$D" >> "$O/state/known.txt" || true
 cdncheck -i "$O/state/live.txt" -silent > "$O/state/edge.txt" 2>/dev/null
 naabu -l "$O/state/live.txt" -top-ports 100 -silent > "$O/state/ports.txt" 2>/dev/null
 
@@ -112,9 +117,31 @@ for ns in $(dig +short NS "$D"); do dig +short AXFR "$D" @"$ns" >> "$O/state/axf
 cat "$O/urls/all.txt" "$O/urls/js.txt" 2>/dev/null | unfurl domains 2>/dev/null | grep -E "\.$D$" >> "$O/state/known.txt"
 cat "$O/osint/emails.txt" 2>/dev/null | cut -d@ -f2 | sort -u >> "$O/state/known.txt"
 grep -rhoE '[a-z0-9.-]+\.s3[.-][a-z0-9-]*\.amazonaws\.com' "$O/mine" 2>/dev/null >> "$O/state/known.txt"
+# code-host + certificate-org + engine sweeps (names CT never sees)
+github-subdomains -d "$D" -t "$GITHUB_TOKEN" 2>/dev/null >> "$O/state/known.txt"
+curl -s "https://crt.sh/?q=%25.$D&output=json" >/dev/null 2>&1  # (already in pass 1)
+censys search "names: $D" -j 2>/dev/null | jq -r '.results[].names[]?' 2>/dev/null >> "$O/state/known.txt"
+
+# pass 7b: tech-stack + screenshots + API-spec surface (engine iris)
+httpx -l "$O/state/live.txt" -tech-detect -json -o "$O/state/httpx.jsonl" 2>/dev/null
+httpx -l "$O/state/live.txt" -silent -td -o "$O/state/tech.txt" 2>/dev/null || true
+mkdir -p "$O/screens"; gowitness scan file -f "$O/state/live.txt" --screenshot-path "$O/screens" >/dev/null 2>&1 || true
+for p in openapi.json swagger.json swagger-ui.html api-docs v3/api-docs .well-known/openapi.json; do
+  while read -r h; do
+    [ -z "$h" ] && continue
+    code=$(curl -sk -o /dev/null -m 5 -w '%{http_code}' "https://$h/$p")
+    case "$code" in 200) printf '%s/%s\n' "https://$h" "$p" >> "$O/urls/specs.txt" ;; esac
+  done < "$O/hosts.txt"
+done
 
 # publish
 sed 's/^\*\.//' "$O/state/known.txt" | grep -E "\.$D$" | sort -u > "$O/hosts.txt"
+
+# ENGINE ARTIFACTS (required - do not skip). These turn the host list into the
+# engine/hub contract: dispatch rows, C1 rank, re-entry triggers, ledger, vault nodes.
+python3 "$AIYZEN_ROOT"/scripts/asset_graph.py  --target "$D"   # state/recon/assets.jsonl + rank.tsv + triggers.jsonl
+python3 "$AIYZEN_ROOT"/scripts/recon_ledger.py --target "$D"   # recon/ledger.tsv + gaps.tsv + frontier.jsonl
+python3 "$AIYZEN_ROOT"/scripts/obsidian_sync.py --target "$D" >/dev/null 2>&1 || true  # vault asset/host/endpoint nodes
 ```
 
 ## WILDCARD AND VHOST HANDLING
@@ -173,6 +200,8 @@ sort -u "$O/state/known.txt" -o "$O/state/known.txt"
 6. **Mail infrastructure:** SPF includes and redirects, DMARC rua domains, DKIM selectors.
 7. **Port-first discovery:** every IP on 80/443/8080/8443/9443 with Host brute from `known.txt`.
 8. **Reverse whois / reverse NS:** hosts sharing the target's nameservers or registrant.
+9. **Mobile + desktop surface:** if the program lists apps, acquire APK/IPA (apk/ios-redteam-pipeline) and mine them for endpoints, base URLs, secrets, deep-link schemes; add each recovered host to `known.txt` and each app as an `app` node.
+10. **Engine/cryptographic SWIFT:** ASN->favicon-hash (Shodan/Censys) for origin IPs behind CDN; cert-org search by company name, not only domain; code-host subdomains (github-subdomains) for internal names.
 
 ## PITFALLS (measured)
 - `dnsgen`/`alterx` explode on >50k hosts; always resolve before inventory.
@@ -189,7 +218,16 @@ $O/hosts.txt              final in-scope hosts (union, filtered)
 $O/state/known.txt        all discovered names (append-only, provenance in sources)
 $O/state/live.txt         host + A/CNAME
 $O/state/ips.txt          unique A records
-$O/state/ports.txt        host:port
+$O/state/ports.txt       host:port
+$O/state/tech.txt        host + tech stack (host->tech edges)
+$O/state/httpx.jsonl     httpx tech-detect json
+$O/state/screens/        gowitness screenshots (visual clusters)
+$O/urls/specs.txt        discovered OpenAPI/Swagger endpoints
+$O/state/recon/assets.jsonl  engine contract rows (plan_next dispatch)
+$O/state/recon/rank.tsv      C1-priority surface ranking
+$O/state/recon/triggers.jsonl re-entry events (new hosts)
+$O/recon/ledger.tsv      coverage ledger (asset/source/state/owner/closure)
+$O/recon/gaps.tsv        open gaps with closure condition
 $O/state/asn.txt          ASN + CIDR
 $O/state/edge.txt         CDN/WAF classification
 $O/state/dns.txt          MX/NS/TXT/SRV/CAA/DMARC/DKIM
@@ -245,7 +283,6 @@ Mapping is not progress until a primitive exists. A host list, a path list and a
 
 ## HANDOFF
 Hand `hosts.txt`, `ports.txt`, `edge.txt` and `ips.txt` to `host-coverage` for the completeness audit, then `url-js-harvest`. Any new host discovered by any later skill re-enters this pipeline at pass 3.
-
 ## FILING RULE (hard)
 
 - The agent drafts. The operator files.
@@ -253,3 +290,9 @@ Hand `hosts.txt`, `ports.txt`, `edge.txt` and `ips.txt` to `host-coverage` for t
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If another section says submit, send or share, read it as prepare for the operator.
 - Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
+
+## HANDOFF (mandatory)
+
+1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
+2. **hub-lead-nodes (auto: ALL hub backends)** - before yielding, run `python3 "$AIYZEN_ROOT"/scripts/hub_all.py --target <t>`. It aggregates leads into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and then synchronizes EVERY hub backend from that one data set: the Obsidian vault mirror, the custom `lead_hub.html` graph app, the HackMap workspace, and the Neo4j ingest+attack-path queries. Every hub stays in sync, none drifts. Every 5 test rounds the loop re-runs it and launches chase subagents; no lead stays only in chat.
+3. **Next owner** - `host-coverage` receives this skill's output as its input. Fallback owner is `campaign-autopilot` if the primary cannot run; route on the typed row (`next_skill`) in `state/`, not on prose.

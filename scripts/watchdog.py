@@ -27,9 +27,9 @@ OPEN = {"", "open", "lead", "candidate", "pending", "untested", "in_progress", "
 # which is exactly what this tool must catch when it stopped after one attempt.
 DONE = {"confirmed", "closed", "dead", "filed", "paid", "reported", "submitted",
         "false-positive", "rejected", "duplicate", "gated", "hard-gate"}
-ID_KEYS = ("id", "intent_id", "node_id", "fact_id", "lead_id", "key")
+ID_KEYS = ("id", "intent_id", "node_id", "fact_id", "lead_id", "key", "value")
 STATUS_KEYS = ("status", "state", "phase", "verdict")
-TEXT_KEYS = ("text", "summary", "title", "description", "content", "payload")
+TEXT_KEYS = ("text", "summary", "title", "description", "content", "payload", "value")
 PARENT_KEYS = ("parent_id", "parent", "intent_id", "node_id", "source_id")
 
 
@@ -77,6 +77,7 @@ def from_dir(d):
     records = []
     for rel, kind in (("state/loop.jsonl", "intent"), ("state/intents.jsonl", "intent"),
                       ("state/facts.jsonl", "fact"), ("audit/followups.jsonl", "lead"),
+                      ("state/recon/triggers.jsonl", "lead"),
                       ("state/findings.jsonl", "finding")):
         for r in rows(os.path.join(d, rel)):
             r["_kind"] = kind
@@ -100,6 +101,7 @@ def norm(r):
         "attempts": r.get("attempts") if isinstance(r.get("attempts"), int) else None,
         "premise": str(first(("premise", "angle", "mutation"), "")).strip(),
         "source": r.get("_source", "api"),
+        "owner": str(r.get("owner") or r.get("_owner") or "").strip(),
     }
 
 
@@ -142,9 +144,11 @@ def analyse(records):
 
     launch = []
     for l in orphans:
-        launch.append({"type": "orphan-lead", "lead": l["id"], "angle": angle(l["id"]),
-                       "owner": "escalation-on-landing",
-                       "reason": "a lead exists with no intent pursuing it",
+        owner = l["owner"] or "escalation-on-landing"
+        kind = "recon-reentry" if "triggers" in l.get("source", "") else "orphan-lead"
+        launch.append({"type": kind, "lead": l["id"], "angle": angle(l["id"]),
+                       "owner": owner,
+                       "reason": "new surface with no intent pursuing it",
                        "text": l["text"]})
     for i in shallow:
         launch.append({"type": "single-attempt", "lead": i["id"], "angle": angle(i["id"] + "x"),

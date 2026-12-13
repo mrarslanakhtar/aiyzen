@@ -1,0 +1,309 @@
+#!/usr/bin/env python3
+"""hub_leads.py - aggregate every lead into one Leads Hub, and drive the 5-round loop.
+
+Reads everything a campaign produces (recon assets + rank + triggers, specs + gaps,
+tech + favicon clusters, app urls + deeplinks, tests, findings, audit followups,
+vault graph gaps, frontier) and folds it into:
+  - state/leads.jsonl        one row per deduped lead {id,kind,value,owner,priority,source,ts}
+  - <vault>/Targets/<t>/Leads Hub.md   the readable hub that links Work Hub + target
+  - state/hub_digest.json    counts by kind/owner, top C1
+
+It also owns the round counter (state/rounds.json) and the every-5-rounds trigger:
+`--round-bump` increments, `--auto` rebuilds the hub when rounds % 5 == 0 (or --force).
+
+    python3 hub_leads.py --target kraken --force
+    python3 hub_leads.py --target kraken --round-bump
+    python3 hub_leads.py --auto
+"""
+import argparse
+import json
+import os
+import re
+import sys
+from datetime import datetime, timezone
+
+SCRIPTS = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, SCRIPTS)
+import skill_sync as ss  # discover(), signature()
+
+PRI = {"c1-surface": 100, "finding": 95, "panel": 80, "deeplink": 75, "app-url": 70,
+       "spec": 65, "spec-gap": 55, "favicon-cluster": 50, "surface": 45,
+       "re-entry": 45, "frontier": 40, "followup": 60, "intent": 50,
+       "graph-gap": 55, "auth-wall": 70, "map-conflict": 58}
+
+
+def read_lines(p):
+    if not os.path.isfile(p):
+        return []
+    return [l.rstrip("\n") for l in open(p, encoding="utf-8", errors="replace") if l.strip()]
+
+
+def read_jsonl(p):
+    rows = []
+    if os.path.isfile(p):
+        for line in open(p, encoding="utf-8", errors="replace"):
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+    return rows
+
+
+def slug(s):
+    return re.sub(r"[^a-zA-Z0-9._-]+", "-", str(s))[:80] or "lead"
+
+
+def build_leads(d):
+    leads = {}
+
+    def add(kind, value, owner, source, priority=None):
+        value = str(value).strip()
+        if not value:
+            return
+        key = f"{kind}|{value}"
+        if key in leads:
+            return
+        leads[key] = {"id": slug(f"{kind}-{value}"), "kind": kind, "value": value,
+                      "owner": owner or "campaign-autopilot",
+                      "priority": priority if priority is not None else PRI.get(kind, 40),
+                      "source": source, "status": "open",
+                      "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+
+    # C1 ranked surfaces
+    rk = os.path.join(d, "state", "recon", "rank.tsv")
+    for line in read_lines(rk)[1:]:
+        parts = line.split("\t")
+        if len(parts) >= 3:
+            score = int(parts[0]) if parts[0].isdigit() else 0
+            add("c1-surface", parts[2], "total-kill", "rank.tsv", max(score, 30))
+    # recon assets (next_skill)
+    for r in read_jsonl(os.path.join(d, "state", "recon", "assets.jsonl")):
+        add("surface", r.get("surface"), r.get("next_skill"), "assets.jsonl")
+    # re-entry triggers
+    for r in read_jsonl(os.path.join(d, "state", "recon", "triggers.jsonl")):
+        add("re-entry", r.get("value"), r.get("owner"), "triggers.jsonl")
+    # frontier
+    for r in read_jsonl(os.path.join(d, "state", "frontier.jsonl")):
+        add("frontier", r.get("host"), "host-coverage", "frontier.jsonl")
+    # specs
+    for u in read_lines(os.path.join(d, "urls", "specs.txt")):
+        add("spec", u, "api-spec-recon", "urls/specs.txt")
+    gaps = os.path.join(d, "state", "specs", "gaps.md")
+    if os.path.isfile(gaps):
+        for line in read_lines(gaps):
+            if line.startswith("- ") and "zero HTTP 200" not in line:
+                add("spec-gap", line[2:], "api-spec-recon", "specs/gaps.md")
+    # visual / tech
+    for fav in read_lines(os.path.join(d, "state", "favicon_dupes.txt")):
+        add("favicon-cluster", fav, "visual-tech-recon", "favicon_dupes.txt")
+    for r in read_jsonl(os.path.join(d, "state", "panels.jsonl")):
+        add("panel", r.get("host") or r.get("url"), "hunt-auth-bypass", "panels.jsonl")
+    # mobile
+    apps_dir = os.path.join(d, "state", "apps")
+    if os.path.isdir(apps_dir):
+        for app in os.listdir(apps_dir):
+            ap = os.path.join(apps_dir, app)
+            for u in read_lines(os.path.join(ap, "urls.txt"))[:300]:
+                add("app-url", u, "url-js-harvest", f"apps/{app}/urls.txt")
+            for dl in read_lines(os.path.join(ap, "deeplinks_schemes.txt")):
+                add("deeplink", dl, "hunt-oauth", f"apps/{app}/deeplinks")
+    # tests / findings / audit
+    tdir = os.path.join(d, "state", "tests")
+    if os.path.isdir(tdir):
+        for fn in os.listdir(tdir):
+            for r in read_jsonl(os.path.join(tdir, fn)):
+                add("intent", r.get("surface"), r.get("next_skill"), f"tests/{fn}")
+    for r in read_jsonl(os.path.join(d, "state", "findings.jsonl")):
+        add("finding", f"{r.get('id')} {r.get('title') or r.get('class')}", "escalation-on-landing", "findings.jsonl")
+    for r in read_jsonl(os.path.join(d, "audit", "followups.jsonl")):
+        add("followup", r.get("text") or r.get("id"), r.get("owner") or "what-did-imiss", "audit/followups")
+    for c in read_jsonl(os.path.join(d, "state", "lead_conflicts.jsonl")):
+        add("map-conflict", c.get("id"), "hub-lead-nodes", "lead_conflicts.jsonl")
+    for r in read_jsonl(os.path.join(d, "state", "loop.jsonl")):
+        if str(r.get("status", "")).lower() in ("open", "", "lead", "pending"):
+            add("intent", r.get("surface") or r.get("host"), r.get("next_skill"), "loop.jsonl")
+
+    return sorted(leads.values(), key=lambda x: (-x["priority"], x["kind"], x["value"]))
+
+
+def _host(value):
+    v = str(value)
+    m = re.search(r"([a-z0-9-]+\.)+[a-z]{2,}", v.lower())
+    return m.group(0) if m else ""
+
+
+def map_graph(d, target, vault, leads, want_html=False):
+    """Map leads onto the graph: lead->owner, lead->asset(host), lead->target,
+    cluster with louvain, write json/graphml(/html) + vault lead notes."""
+    top = leads[:800]
+    nodes, edges = {}, []
+    nodes[f"t:{target}"] = {"id": f"t:{target}", "kind": "target", "label": target}
+
+    def add_node(nid, kind, label, pri=0):
+        if nid not in nodes:
+            nodes[nid] = {"id": nid, "kind": kind, "label": label, "priority": pri}
+
+    for l in top:
+        nid = f"lead:{l['id']}"
+        add_node(nid, "lead", l["value"], l["priority"])
+        own = f"owner:{l['owner']}"
+        add_node(own, "owner", l["owner"])
+        edges.append({"from": nid, "to": own, "rel": "owned_by"})
+        h = _host(l["value"])
+        if h:
+            hid = f"asset:{h}"
+            add_node(hid, "asset", h)
+            edges.append({"from": nid, "to": hid, "rel": "on_asset"})
+        edges.append({"from": nid, "to": f"t:{target}", "rel": "in_target"})
+
+    # cluster (louvain) on an undirected copy
+    clusters = {}
+    try:
+        import networkx as nx
+        import community as community_louvain
+        g = nx.Graph()
+        for nid in nodes:
+            g.add_node(nid)
+        for e in edges:
+            g.add_edge(e["from"], e["to"])
+        part = community_louvain.best_partition(g)
+        clusters = {nid: c for nid, c in part.items() if nid.startswith("lead:")}
+        for l in top:
+            nodes[f"lead:{l['id']}"]["cluster"] = clusters.get(f"lead:{l['id']}", 0)
+        try:
+            gml = nx.DiGraph()
+            for e in edges:
+                gml.add_edge(e["from"], e["to"], rel=e["rel"])
+            nx.write_graphml(gml, os.path.join(d, "state", "lead_graph.graphml"))
+        except Exception:
+            pass
+    except Exception:
+        pass
+    json.dump({"nodes": list(nodes.values()), "edges": edges},
+              open(os.path.join(d, "state", "lead_graph.json"), "w"), indent=2)
+    json.dump({"target": target, "clusters": clusters},
+              open(os.path.join(d, "state", "lead_clusters.json"), "w"), indent=2)
+    if want_html:
+        try:
+            from pyvis.network import Network
+            net = Network(height="900px", width="100%", directed=True, notebook=False)
+            for n in nodes.values():
+                col = {"lead": "#e74c3c", "owner": "#7f8c8d", "asset": "#2e6da4", "target": "#d4ac0d"}.get(n["kind"], "#95a5a6")
+                net.add_node(n["id"], label=(n["label"] or "")[:40], color=col, title=n["kind"])
+            for e in edges:
+                net.add_edge(e["from"], e["to"], title=e["rel"])
+            net.write_html(os.path.join(d, "state", "lead_graph.html"), notebook=False)
+        except Exception:
+            pass
+    # vault lead notes for the top 300 so the Obsidian graph shows them as nodes
+    ldir = os.path.join(vault, "Targets", target, "Leads")
+    os.makedirs(ldir, exist_ok=True)
+    for l in top[:300]:
+        body = ["---", f"target: {target}", "type: lead", f"kind: {l['kind']}",
+                f"owner: {l['owner']}", f"priority: {l['priority']}",
+                f"cluster: {clusters.get('lead:'+l['id'], 0)}", "tags: [lead, type/lead]", "---", "",
+                f"# {l['kind']}: {l['value']}", "",
+                f"Target: [[Targets/{target}/Overview|Overview]] | [[Work Hub]]",
+                f"Owner: `{l['owner']}` | priority {l['priority']} | source `{l['source']}`", "",
+                "Status: open"]
+        open(os.path.join(ldir, l["id"] + ".md"), "w", encoding="utf-8").write("\n".join(body) + "\n")
+    idx = ["---", f"target: {target}", "type: index", "tags: [lead, index]", "---", "",
+           f"# {target} leads", "", f"Target: [[Targets/{target}/Overview|Overview]] | [[Work Hub]]", "",
+           f"Clusters: {len(set(clusters.values()))} | top leads:"]
+    for l in top[:300]:
+        idx.append(f"- [[Targets/{target}/Leads/{l['id']}|{l['kind']}: {l['value']}]] -> {l['owner']}")
+    open(os.path.join(ldir, "Leads Index.md"), "w", encoding="utf-8").write("\n".join(idx) + "\n")
+    return len(clusters), len(nodes), len(edges)
+
+
+def write_hub(campaign, target, vault, leads, want_html=False):
+    os.makedirs(os.path.join(campaign, "state"), exist_ok=True)
+    with open(os.path.join(campaign, "state", "leads.jsonl"), "w", encoding="utf-8") as fh:
+        for l in leads:
+            fh.write(json.dumps(l, sort_keys=True) + "\n")
+    by_kind, by_owner = {}, {}
+    for l in leads:
+        by_kind[l["kind"]] = by_kind.get(l["kind"], 0) + 1
+        by_owner[l["owner"]] = by_owner.get(l["owner"], 0) + 1
+    ncl, nnodes, nedges = map_graph(campaign, target, vault, leads, want_html)
+    digest = {"target": target, "total": len(leads), "by_kind": by_kind,
+              "by_owner": by_owner, "clusters": ncl, "graph_nodes": nnodes,
+              "graph_edges": nedges, "top": leads[:40],
+              "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    json.dump(digest, open(os.path.join(campaign, "state", "hub_digest.json"), "w"), indent=2)
+    tdir = os.path.join(vault, "Targets", target)
+    os.makedirs(tdir, exist_ok=True)
+    lines = ["---", f"target: {target}", "type: index", "tags: [leads, hub, moc]", "---", "",
+             f"# {target} Leads Hub", "",
+             f"Target: [[Targets/{target}/Overview|Overview]] | [[Work Hub]] | [[Targets/{target}/Leads/Leads Index|Leads Index]]", "",
+             f"Total leads: **{len(leads)}** in **{ncl}** clusters (graph: {nnodes} nodes / {nedges} edges).", "",
+             "## By kind", ""]
+    for k, c in sorted(by_kind.items(), key=lambda x: -x[1]):
+        lines.append(f"- {k}: {c}")
+    lines += ["", "## Top leads (map: [[Targets/%s/Leads/Leads Index|full index]])" % target, ""]
+    for l in leads[:300]:
+        lines.append(f"- [{l['priority']}] [[Targets/{target}/Leads/{l['id']}|{l['kind']}: {l['value']}]] -> {l['owner']}")
+    for l in leads[300:600]:
+        lines.append(f"- [{l['priority']}] {l['kind']}: `{l['value']}` -> {l['owner']}")
+    open(os.path.join(tdir, "Leads Hub.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    return digest
+
+
+def rounds_path(d):
+    return os.path.join(d, "state", "rounds.json")
+
+
+def get_rounds(d):
+    try:
+        return int(json.load(open(rounds_path(d))).get("rounds", 0))
+    except Exception:
+        return 0
+
+
+def bump_rounds(d):
+    n = get_rounds(d) + 1
+    os.makedirs(os.path.join(d, "state"), exist_ok=True)
+    json.dump({"rounds": n}, open(rounds_path(d), "w"))
+    return n
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--target")
+    ap.add_argument("--base", default=os.path.expanduser("~/recon"))
+    ap.add_argument("--vault")
+    ap.add_argument("--auto", action="store_true")
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--round-bump", action="store_true")
+    ap.add_argument("--graph", action="store_true", help="also write the interactive pyvis HTML graph")
+    ap.add_argument("--every", type=int, default=5)
+    a = ap.parse_args()
+
+    camps = ss.discover()
+    if a.target and a.target in camps:
+        camps = {a.target: camps[a.target]}
+    elif a.target:
+        # build a campaign entry from base/target + vault guess
+        d = os.path.join(os.path.expanduser(a.base), a.target)
+        vault = os.path.expanduser(a.vault) if a.vault else d + f"/{a.target}_obsidian_vault"
+        camps = {a.target: {"campaign": d, "base": os.path.expanduser(a.base), "target": a.target, "vault": vault}}
+
+    total = 0
+    for t, c in camps.items():
+        d = c["campaign"]
+        if a.round_bump:
+            n = bump_rounds(d)
+            print(f"{t}: round {n}")
+            continue
+        due = a.force or (get_rounds(d) % a.every == 0)
+        if a.auto and not due:
+            continue
+        leads = build_leads(d)
+        dig = write_hub(d, t, c["vault"], leads, a.graph)
+        total += len(leads)
+        print(f"{t}: {len(leads)} leads ({', '.join(f'{k}:{v}' for k,v in sorted(dig['by_kind'].items()))})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

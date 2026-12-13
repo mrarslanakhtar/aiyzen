@@ -31,7 +31,7 @@ REPORTS = re.compile(r"^(\d{2}_reports|reports?)$", re.I)
 FORBIDDEN = {"report.md", "submission.md", "description.md", "REPORT.md",
              "full-report.md", "quick-report.md"}
 STATES = {
-    "draft": "",
+    "draft": "pending",
     "ready": "ready_for_operator_review",
     "open": os.path.join("submitted", "open"),
     "decided": os.path.join("submitted", "decided"),
@@ -58,12 +58,12 @@ def reports_root(bundle):
 def state_of(path, root):
     rel = os.path.relpath(os.path.abspath(path), root)
     for key in ("ready_for_operator_review", os.path.join("submitted", "open"),
-                os.path.join("submitted", "decided"), "parked"):
+                os.path.join("submitted", "decided"), "parked", "pending"):
         if rel.startswith(key + os.sep):
             return {"ready_for_operator_review": "ready",
                     os.path.join("submitted", "open"): "open",
                     os.path.join("submitted", "decided"): "decided",
-                    "parked": "parked"}[key]
+                    "parked": "parked", "pending": "draft"}[key]
     return "draft"
 
 

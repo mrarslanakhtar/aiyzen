@@ -152,6 +152,10 @@ def write_overview(vault, target, state, d, hosts, findings, identities, reports
             lines.append(f"- [[Targets/{target}/Identities/{slug(e)}|{e}]]")
     else:
         lines.append("No identities recorded yet.")
+    assets_idx = os.path.join(vault, "Targets", target, "Assets", "Assets Index.md")
+    lines += ["", "## Assets", ""]
+    lines.append("[[Targets/%s/Assets/Assets Index|Assets Index]]" % target
+                 if os.path.exists(assets_idx) else "Run asset_graph.py then obsidian_sync to populate.")
     if reports:
         lines += ["", "## Reports", ""]
         for r in reports:
@@ -320,6 +324,8 @@ def write_thinking(vault, target, d, findings):
         weak.append((f, value, got, pending))
     lines = ["---", f"target: {target}", "type: thinking", f"tags: [thinking, moc, {'think/gap' if any(p for _, _, _, p in weak) else 'think/clear'}]", "---", "",
              f"# Thinking: {target}", "",
+             f"Target: {target_link(target)}",
+             "",
              f"One place to understand the weak nodes. Value bar: **{bar}**. A weak finding below the bar is made strong by thinking: "
              "**iterate** variants, **escalate** the capability or impact class, **chain** it with another finding. "
              "A finding is thought out only when every lens has a test.", ""]
@@ -376,6 +382,65 @@ def write_identities(vault, target, d):
         ]
         write(path, "\n".join(body) + "\n")
     return seen
+
+
+def write_assets(vault, target, d, findings):
+    """Mirror the asset graph into vault nodes so the hub can guide over the
+    surface: host/service/endpoint/tech/auth-surface/data-class/app/api/cloud.
+    Each asset note links its target and any findings anchored on it, so
+    asset -> finding -> chain -> kill is a real walk, not prose."""
+    g = read_json(os.path.join(d, "state", "asset_graph.json"))
+    nodes = g.get("nodes") or []
+    anchors = g.get("anchors") or []
+    if not nodes:
+        return []
+    vtype = {"root_domain": "asset", "subdomain": "host", "service": "service",
+             "endpoint": "endpoint", "tech": "tech", "auth_surface": "auth-surface",
+             "data_class": "data-class", "app": "app", "api": "api", "cloud": "cloud"}
+    # finding id -> wikilink
+    flink = {f.get("id"): finding_link(target, f) for f in findings}
+    anchor_by_node = {}
+    for a in anchors:
+        anchor_by_node.setdefault(a.get("node"), []).append(a.get("finding"))
+    out = []
+    for n in nodes:
+        vt = vtype.get(n.get("type"))
+        if not vt:
+            continue
+        nid = n.get("id", "")
+        value = n.get("value", "")
+        fname = f"{vt}-{slug(value)}"
+        olinks = [f"- {finding_link(target, {'id': fid})}" for fid in anchor_by_node.get(nid, []) if fid]
+        body = [
+            "---",
+            f"target: {target}",
+            f"type: {vt}",
+            f"asset_id: {nid}",
+            f"value: \"{value}\"",
+            f"tags: [asset, type/{vt}]",
+            "---",
+            "",
+            f"# {vt}: {value}",
+            "",
+            f"Target: {target_link(target)}",
+            f"Asset index: [[Targets/{target}/Assets/Assets Index|Assets Index]]",
+            "",
+            "## Findings anchored here",
+            "",
+            "\n".join(olinks) if olinks else "No finding anchored yet.",
+        ]
+        write(os.path.join(vault, "Targets", target, "Assets", fname + ".md"), "\n".join(body) + "\n")
+        out.append((vt, value, fname))
+    # assets index
+    idx = ["---", f"target: {target}", "type: index", "tags: [asset, index, moc]", "---", "",
+           f"# {target} assets", "",
+           f"Target: {target_link(target)}", "",
+           "One line per asset node (host, service, endpoint, tech, auth-surface, data-class).",
+           ""]
+    for vt, value, fname in sorted(out):
+        idx.append(f"- [[Targets/{target}/Assets/{fname}|{vt}: {value}]]")
+    write(os.path.join(vault, "Targets", target, "Assets", "Assets Index.md"), "\n".join(idx) + "\n")
+    return out
 
 
 def write_evidence_index(vault, target, d):
@@ -678,6 +743,7 @@ def main():
 
     identities = write_identities(vault, args.target, d)
     write_findings(vault, args.target, d, findings)
+    assets = write_assets(vault, args.target, d, findings)
     write_thinking(vault, args.target, d, findings)
     write_evidence_index(vault, args.target, d)
     reports = write_reports(vault, args.target, d)

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# hubctl - control the AIYZEN hub-graph pack. Wraps the engine scripts.
+set -euo pipefail
+APP="$(cd "$(dirname "$0")" && pwd)"
+REPO="$(cd "$APP/../.." && pwd)"
+S="$REPO/scripts"
+PY="${PYTHON:-python3}"
+
+need() { [ -n "${1:-}" ] || { echo "usage: hubctl $2"; exit 2; }; }
+up() {
+  docker compose --env-file "$APP/.env" -f "$APP/docker-compose.yml" up -d
+  for i in $(seq 1 30); do (echo > /dev/tcp/127.0.0.1/7687) 2>/dev/null && { echo "bolt up"; return; }; sleep 1; done
+  echo "bolt did not come up"; exit 1
+}
+down(){ docker compose --env-file "$APP/.env" -f "$APP/docker-compose.yml" down; }
+
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+  up) up ;;
+  down) down ;;
+  all) need "${1:-}" "all <target>"; "$PY" "$S/hub_all.py" --target "$1" ;;
+  sync) need "${1:-}" "sync <target>"; T="$1"
+    "$PY" "$S/skill_sync.py" --target "$T"
+    "$PY" "$S/asset_graph.py" --target "$T"
+    "$PY" "$S/hub_leads.py" --target "$T" --force --graph
+    "$PY" "$S/hub_graph_app.py" --target "$T"
+    "$PY" "$S/hackmap_export.py" --target "$T"
+    "$PY" "$S/skill_sync.py" --target "$T" ;;
+  serve) need "${1:-}" "serve <target> [port]"; "$PY" "$S/hub_graph_app.py" --target "$1" --serve --port "${2:-8788}" ;;
+  export) need "${1:-}" "export <target>"; "$PY" "$S/hackmap_export.py" --target "$1" ;;
+  ingest) need "${1:-}" "ingest <target>"; "$PY" "$S/neo4j_ingest.py" --target "$1" ;;
+  paths) need "${1:-}" "paths <target>"; "$PY" "$S/neo4j_paths.py" --target "$1" ;;
+  gate) need "${1:-}" "gate <target>"; "$PY" "$S/vault_guard.py" --target "$1" ;;
+  map) need "${1:-}" "map <target>"; "$PY" "$S/leads_mapper.py" --target "$1" --heuristic ;;
+  *) sed -n '2,20p' "$0"; echo; echo "commands: up down all sync serve export ingest paths gate map" ;;
+esac

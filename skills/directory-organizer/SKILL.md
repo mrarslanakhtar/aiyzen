@@ -166,6 +166,13 @@ A vault moves to `03_vaults/<directory_name>_obsidian_vault`. The vault keeps it
 
 Never put two projects in one vault to save a folder. Parallel projects get parallel vaults.
 
+After ANY vault move/rename/create, the multi-vault registry must be re-run so the
+MCP and Obsidian app stay in sync (owner: `obsidian-memory`):
+
+```bash
+python3 "$AIYZEN_ROOT"/scripts/vault_registry.py --from-config --ensure --register
+```
+
 ## ENVIRONMENT HANDLING
 
 A moved venv is repaired by rewriting every `/old/path` inside `bin/` and `activate`, then forcing a bytecode recompile:
@@ -246,9 +253,14 @@ A stale `.pyc` from the old path shows up as `bad marshal data`; the recompile f
 ## HANDOFF
 
 The next session reads the root listing, `PATH-MAP.md` and the target overview. If any one of them disagrees with the filesystem, the layout is wrong; fix the file, never the disk.
-
 ## FILING RULE (hard)
 
 - The agent drafts and arranges. The operator files.
 - Never send, submit or publish anything from an organized workspace.
 - Stop at ready for operator review.
+
+## HANDOFF (mandatory)
+
+1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
+2. **hub-lead-nodes (auto: ALL hub backends)** - before yielding, run `python3 "$AIYZEN_ROOT"/scripts/hub_all.py --target <t>`. It aggregates leads into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and then synchronizes EVERY hub backend from that one data set: the Obsidian vault mirror, the custom `lead_hub.html` graph app, the HackMap workspace, and the Neo4j ingest+attack-path queries. Every hub stays in sync, none drifts. Every 5 test rounds the loop re-runs it and launches chase subagents; no lead stays only in chat.
+3. **Next owner** - `obsidian-memory` receives this skill's output as its input. Fallback owner is `campaign-autopilot` if the primary cannot run; route on the typed row (`next_skill`) in `state/`, not on prose.

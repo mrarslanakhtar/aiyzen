@@ -25,8 +25,8 @@ Full map: `ROUTING.md`.
 | the assertion grants a session and can be replayed | `hunt-session` |
 | the relation graph is ready for archived endpoints | `historical-sweep` |
 | suspect an untested surface is hiding the answer | `what-did-imiss` |
+| the platform already holds a matching submission | `triage-audit` |
 | the surface is mapped and the class needs tests | `test-matrix` |
-| the finding set needs disposition, not coverage | `triage-audit` |
 | a moved artifact must be proven before handoff | `verification-gate` |
 | GET is protected but PATCH/POST/DELETE are not | `hunt-write-gap` |
 | the reset or invite flow leaks a token by mail | `hunt-forgot-password` |

@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""normalize_handoff.py - every skill ends with two mandatory handoffs.
+
+Requirement: at the END of every skill, a result must hand off to
+  (1) the Hub / Obsidian (obsidian-memory), and
+  (2) the next skill owner.
+This normalizer inserts a standard, machine-checkable block when a skill lacks it.
+The next owner is derived from the skill's own HANDOFF / ROUTING table (first known
+skill it routes to), else from a lifecycle fallback map. Idempotent: a skill that
+already has the marker is skipped.
+
+    python3 normalize_handoff.py            # dry run: report what would change
+    python3 normalize_handoff.py --apply    # write the block
+"""
+import argparse
+import os
+import re
+import sys
+
+SKILLS = os.path.expanduser("~/arsenal-skills/skills")
+MARKER = "## HANDOFF (mandatory)"
+
+FALLBACK = [
+    ("hunt-", "escalation-on-landing"),
+    ("escalation-", "chain-hunt"),
+    ("chain-hunt", "total-kill"),
+    ("total-kill", "verification-gate"),
+    ("verification-gate", "report-director"),
+    ("report-", "report-lifecycle"),
+    ("hostile-", "report-lifecycle"),
+    ("what-did-imiss", "report-director"),
+    ("triage-audit", "report-director"),
+    ("host-coverage", "total-kill"),
+    ("asset-harvest", "total-kill"),
+    ("url-js-harvest", "total-kill"),
+    ("url-normalization", "total-kill"),
+    ("js-endpoint-mining", "total-kill"),
+    ("js-deobfuscation", "total-kill"),
+    ("info-disclosure", "total-kill"),
+    ("osint-footprint", "total-kill"),
+    ("recon-ledger", "total-kill"),
+    ("recon-scope-triage", "total-kill"),
+    ("scope-policy", "asset-harvest"),
+]
+
+# lifecycle-correct next owner for specific skills (exact name wins over prefix)
+NAME_MAP = {
+    "advisor-consult": "campaign-autopilot",
+    "agent-roles": "campaign-autopilot",
+    "bb-local-toolkit": "campaign-autopilot",
+    "asset-harvest": "host-coverage",
+    "host-coverage": "url-js-harvest",
+    "url-js-harvest": "js-endpoint-mining",
+    "js-endpoint-mining": "total-kill",
+    "js-deobfuscation": "js-endpoint-mining",
+    "url-normalization": "total-kill",
+    "info-disclosure": "total-kill",
+    "osint-footprint": "asset-harvest",
+    "recon-ledger": "total-kill",
+    "recon-scope-triage": "asset-harvest",
+    "scope-policy": "asset-harvest",
+    "campaign-autopilot": "report-director",
+    "expansion-loop": "campaign-autopilot",
+    "directory-organizer": "obsidian-memory",
+    "historical-sweep": "asset-harvest",
+    "regression-hunting": "asset-harvest",
+    "supply-chain-attack-recon": "asset-harvest",
+    "apk-redteam-pipeline": "asset-harvest",
+    "ios-redteam-pipeline": "asset-harvest",
+    "burp-mcp": "escalation-on-landing",
+    "client-reverse": "hunt-api-misconfig",
+    "cloud-iam-deep": "escalation-on-landing",
+    "cloud-pentest": "escalation-on-landing",
+    "enterprise-vpn-attack": "escalation-on-landing",
+    "identity-impersonation": "hunt-ato",
+    "impact-first": "campaign-autopilot",
+    "meme-coin-audit": "escalation-on-landing",
+    "web3-audit": "escalation-on-landing",
+    "mobile-pentest": "escalation-on-landing",
+    "evidence-hygiene": "report-director",
+    "evidence-pack": "report-director",
+    "exploit-completion": "escalation-on-landing",
+    "bugcrowd-report": "report-lifecycle",
+    "hackerone-report": "report-lifecycle",
+    "report-director": "report-lifecycle",
+    "what-did-imiss": "report-director",
+    "triage-audit": "report-director",
+    "zendesk-hunt": "zendesk-report",
+    "zendesk-report": "report-lifecycle",
+    "hostile-gate-runner": "report-lifecycle",
+    "hostile-gate-judge": "report-lifecycle",
+    "sandbox-triager-mock-run": "hostile-gate-judge",
+    "hostile-triager": "hostile-gate-runner",
+    "hostile-triager-mock": "hostile-gate-runner",
+    "route-skills": "campaign-autopilot",
+    "mcp-server-audit": "hunt-mcp-security",
+    "bugcrowd_report_template": "bugcrowd-report",
+    "escalation-ladders": "escalation-on-landing",
+    "llm-redteam": "hunt-llm-ai",
+    "llm-redteam": "hunt-llm-ai",
+    "jsmax": "js-endpoint-mining",
+    "escalation-ladders": "escalation-on-landing",
+    "kill-shot": "total-kill",
+}
+
+
+def section(text, title):
+    m = re.search(rf"^#+\s+{re.escape(title)}\s*$(.*?)(?=^##\s|\Z)", text, re.M | re.S | re.I)
+    return m.group(1) if m else ""
+
+
+def derive_next(name, text, ids):
+    if name in NAME_MAP:
+        return NAME_MAP[name]
+    for pref, nxt in FALLBACK:
+        if name.startswith(pref) and nxt != name and nxt in ids:
+            return nxt
+    for title in ("HANDOFF", "ROUTING AND BOUNDARY", "ROUTING"):
+        blk = section(text, title)
+        if blk:
+            for tok in re.findall(r"[a-z0-9][a-z0-9-]{2,}", blk):
+                if tok in ids and tok != name:
+                    return tok
+    return "campaign-autopilot"
+
+
+def block(next_skill):
+    return (
+        f"{MARKER}\n\n"
+        "1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result "
+        "before you yield. Run `python3 \"$AIYZEN_ROOT\"/scripts/skill_sync.py --target <t>` "
+        "(the `vault-autosync` plugin also runs it on stop/session-idle, so it updates "
+        "without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] "
+        "with provenance (source + evidence). If a run ends without this, the NEXT skill's "
+        "start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.\n"
+        "2. **hub-lead-nodes (auto: ALL hub backends)** - before yielding, run "
+        "`python3 \"$AIYZEN_ROOT\"/scripts/hub_all.py --target <t>`. It aggregates leads "
+        "into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and then synchronizes "
+        "EVERY hub backend from that one data set: the Obsidian vault mirror, the custom "
+        "`lead_hub.html` graph app, the HackMap workspace, and the Neo4j ingest+attack-path "
+        "queries. Every hub stays in sync, none drifts. Every 5 test rounds the loop re-runs "
+        "it and launches chase subagents; no lead stays only in chat.\n"
+        f"3. **Next owner** - `{next_skill}` receives this skill's output as its input. "
+        "Fallback owner is `campaign-autopilot` if the primary cannot run; route on the "
+        "typed row (`next_skill`) in `state/`, not on prose.\n"
+    )
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--apply", action="store_true")
+    a = ap.parse_args()
+    ids = {d for d in os.listdir(SKILLS)
+           if os.path.isfile(os.path.join(SKILLS, d, "SKILL.md"))}
+    changed, skipped, no_filing = [], [], []
+    for name in sorted(ids):
+        p = os.path.join(SKILLS, name, "SKILL.md")
+        text = open(p, encoding="utf-8").read()
+        nxt = derive_next(name, text, ids)
+        blk = block(nxt)
+        # strip any existing mandatory block (so it is always the final section)
+        body = re.sub(rf"\n*{re.escape(MARKER)}.*?(?=\n## |\Z)", "", text, flags=re.S).rstrip()
+        new = body + "\n\n" + blk
+        if MARKER in text and new.strip() == text.strip():
+            skipped.append(name)
+            continue
+        changed.append((name, nxt))
+        if a.apply:
+            open(p, "w", encoding="utf-8").write(new)
+    print(f"skills={len(ids)} to_change={len(changed)} already_ok={len(skipped)} no_filing={len(no_filing)}")
+    for name, nxt in changed:
+        print(f"  {name} -> {nxt}")
+    if no_filing:
+        print("no FILING RULE (skipped, tool skills):", ", ".join(no_filing))
+    if not a.apply:
+        print("dry run; pass --apply")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

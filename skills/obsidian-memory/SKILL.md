@@ -70,6 +70,72 @@ It fails when the vault is nested inside another vault, when it already holds a 
 **Moving work out.** If a target note was written into the wrong vault, move the whole `Targets/<target>` subtree to the project's own vault, fix the links, and delete the stray copy. Do not leave a second copy behind; two copies drift and the audit cannot say which is true.
 
 
+## MULTI-VAULT REGISTRY (mandatory - prevents drift)
+
+One project one vault is the rule; this section keeps the whole SET valid, visible
+and graph-complete with no manual steps, so nothing silently drifts. Run it whenever
+a vault is created, moved or renamed, when a new project starts, and before setup is
+declared done.
+
+**Executor:** `python3 "$AIYZEN_ROOT"/scripts/vault_registry.py`
+
+```bash
+# ensure each project vault has .obsidian + its own graph, register it, validate paths
+python3 "$AIYZEN_ROOT"/scripts/vault_registry.py \
+  --scan ~/kraken --scan ~/rapyd --scan ~/planethoster --scan ~/carrefouruae --scan ~/wrike \
+  --ensure --register
+
+# or validate/rebuild everything already configured in the MCP
+python3 "$AIYZEN_ROOT"/scripts/vault_registry.py --from-config --ensure
+```
+
+Per vault it enforces:
+1. **Isolation** - its own directory, one project, never nested in another vault.
+2. **Own graph** - a real `.obsidian/` + `.obsidian/graph.json` AND its own
+   `vault-graph.json` + `vault-gaps.tsv` (built by `vault_graph.py --vault`). Every
+   project has a SEPARATE graph; no shared graph file.
+3. **Registered in MCP** - `--vault id=<abs path>` in the obsidian-mcp command.
+4. **Registered in the Obsidian app** - `~/.config/obsidian/obsidian.json` `vaults`
+   so ALL vaults appear in the app's vault switcher, deduped by path.
+5. **No dead path** - one missing vault path kills the WHOLE MCP server
+   (`VAULT_PATH_NOT_FOUND`, zero tools), so every registered path must exist.
+
+**Drift-prevention rules:**
+- Never leave a dead path in the MCP config. If a project moves, update the path
+  (the script does). A temporary symlink may bridge a running process but must be
+  removed once the real path is set.
+- Do not delete another project's vault to fix a path; correct the path, keep its
+  notes. Anything beyond a path fix needs the operator.
+- **Duplicates:** if one project has two vault dirs, keep the richest (most notes),
+  move the subset to `09_archives/` (recoverable), never merge two targets into one
+  vault. The script flags duplicates.
+- **Naming:** prefer `<directory_name>_obsidian_vault`. A registered vault may keep
+  its name; if you rename it, update MCP + obsidian.json in the same change.
+- **Restart discipline:** MCP and the Obsidian app read config at startup. After a
+  registry change, restart OpenCode (and Obsidian), then verify
+  `obsidian-mcp doctor --vault ...` (all `true`) and `obsidian_list_vaults`.
+
+**Gate (hard):** setup is done only when `vault_registry.py --ensure --register`
+exits 0 with `problems=0`, every vault has a `vault-graph.json`, and
+`obsidian-mcp doctor` reports every vault readable+writable. A dead path, a
+duplicate, or a missing `.obsidian` is a FAIL, not a warning.
+
+## AUTOMATIC VAULT SYNC + START GATE (mandatory)
+
+The hub must update itself when a skill ends, and the next run must say so if it
+did not. This is mechanical, not remembered.
+
+- **End of a skill -> auto-sync.** `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --auto`
+  writes every dirty campaign's vault and a stamp `state/vault_sync.json`. The
+  `vault-autosync` plugin runs it on the `stop` hook and on `session.idle`, so the
+  hub updates without being asked.
+- **Start of a skill -> gate.** `python3 "$AIYZEN_ROOT"/scripts/vault_guard.py --cwd <workspace>`
+  recomputes the state signature; if it differs from the stamp it prints
+  `ERROR[vault-stale] ... HINT: run skill_sync.py` and exits 1. The plugin runs it
+  once per run before the first tool call, so a skipped sync becomes an error with a
+  hint in the NEXT skill run. Scope is the current workspace (`--cwd`); "no stamp
+  yet" does not block, only real drift does.
+- **Every skill ends with `
 ## VAULT STRUCTURE
 
 The vault is one interconnected work hub, not a log. Everything links from `Work Hub.md`.
@@ -252,6 +318,10 @@ If the transcript is gone, those three reads restore the campaign. If the vault 
 | D | Note contradicts `state/campaign.json` | machine state wins; fix the note |
 | E | A round has no entry | append before the next round |
 | F | A new reader cannot answer the five questions | rewrite the entry |
+| G | a project has no isolated vault | create `<dir>_obsidian_vault` and run `vault_registry.py --ensure --register` |
+| H | a registered MCP vault path is missing | whole server dies (`VAULT_PATH_NOT_FOUND`); fix the path (script), restart, re-doctor |
+| I | two vault dirs under one project | keep richest, move subset to `09_archives/`, restart; never merge targets |
+| J | a vault has no `vault-graph.json` / `.obsidian/graph.json` | run `vault_graph.py --vault <v>` or `vault_registry.py --ensure` |
 
 ## OUTPUT
 
@@ -316,7 +386,6 @@ Notes are the memory the next session reads. Record the decision and the reason,
 
 ## HANDOFF
 `campaign-autopilot` calls the sync after every audit. `report-director` reads the overview for the case narrative. A human operator reads the overview first. NotebookLM or another research tool may summarize external sources, but it is not the operational memory.
-
 ## FILING RULE (hard)
 
 - The agent drafts. The operator files.
@@ -324,3 +393,9 @@ Notes are the memory the next session reads. Record the decision and the reason,
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If another section says submit, send or share, read it as prepare for the operator.
 - Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
+
+## HANDOFF (mandatory)
+
+1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
+2. **hub-lead-nodes (auto: ALL hub backends)** - before yielding, run `python3 "$AIYZEN_ROOT"/scripts/hub_all.py --target <t>`. It aggregates leads into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and then synchronizes EVERY hub backend from that one data set: the Obsidian vault mirror, the custom `lead_hub.html` graph app, the HackMap workspace, and the Neo4j ingest+attack-path queries. Every hub stays in sync, none drifts. Every 5 test rounds the loop re-runs it and launches chase subagents; no lead stays only in chat.
+3. **Next owner** - `campaign-autopilot` receives this skill's output as its input. Fallback owner is `campaign-autopilot` if the primary cannot run; route on the typed row (`next_skill`) in `state/`, not on prose.

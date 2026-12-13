@@ -13,17 +13,20 @@
       ],
       "entry": "asset-harvest",
       "description": "Map the estate before testing: hosts, URLs, JS, endpoints, ownership.",
-      "count": 18,
+      "count": 22,
       "skills": [
+        "api-spec-recon",
         "asset-harvest",
         "bb-local-toolkit",
         "historical-sweep",
         "host-coverage",
+        "hub-lead-nodes",
         "hunt-metrics-exposure",
         "hunt-shadow-api",
         "info-disclosure",
         "js-deobfuscation",
         "js-endpoint-mining",
+        "mobile-recon",
         "osint-footprint",
         "recon-ledger",
         "recon-scope-triage",
@@ -32,7 +35,8 @@
         "scope-policy",
         "supply-chain-attack-recon",
         "url-js-harvest",
-        "url-normalization"
+        "url-normalization",
+        "visual-tech-recon"
       ]
     },
     {
