@@ -97,22 +97,16 @@ def main():
         sid, _ = rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
                                     "clientInfo": {"name": "aiyzen-hub", "version": "1"}})
         rpc("notifications/initialized", {}, sid, True)
-        # reuse root book, delete duplicates, clear children
-        root = None
+        # delete ALL legacy/duplicate roots (old "Leads <t>" books + old digest notes), create fresh book
         for n in kids(sid, "root"):
-            if (n.get("title") or "") == f"AIYZEN-HUB {a.target}":
-                if root:
-                    call(sid, "delete_note", {"noteId": n["noteId"]})
-                else:
-                    root = n["noteId"]
-        if not root:
-            root = nid(call(sid, "create_note", {"parentNoteId": "root", "title": f"AIYZEN-HUB {a.target}",
-                         "type": "book", "content": ""}))
+            ti = n.get("title") or ""
+            if ti.startswith(f"AIYZEN-HUB {a.target}") or ti == f"Leads {a.target}":
+                call(sid, "delete_note", {"noteId": n["noteId"]})
+        root = nid(call(sid, "create_note", {"parentNoteId": "root", "title": f"AIYZEN-HUB {a.target}",
+                     "type": "book", "content": ""}))
         if not root:
             print("root create failed", file=sys.stderr)
             return 3
-        for c in kids(sid, root):
-            call(sid, "delete_note", {"noteId": c["noteId"]})
 
         made = 0
 
