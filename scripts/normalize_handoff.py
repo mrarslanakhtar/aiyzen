@@ -133,7 +133,7 @@ def block(next_skill):
         "without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] "
         "with provenance (source + evidence). If a run ends without this, the NEXT skill's "
         "start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.\n"
-        "2. **AIYZEN-HUB (auto: full-directory feed, ALL backends)** - before yielding run "
+        "2. **AIYZEN-HUB (auto: full VAULT-TREE feed, ALL backends)** - before yielding run "
         "`aiyzen-hub feed <t>` (fallback `python3 \"$AIYZEN_ROOT\"/scripts/hub_all.py --target <t>`). "
         "It aggregates this skill's output into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and "
         "feeds the FULL lead directory as PER-NOTE nodes to EVERY note-taker and graph (Obsidian per-file, "
