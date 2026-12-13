@@ -99,6 +99,7 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 | prove a variant | `verification-gate` |
 
 **Planner output:** `state/variants/<finding>.jsonl`, one row per sibling with `surface`, `test`, `result`, `next_skill`.
+**Hub rows:** `state/tests/hunt-variant/results.jsonl` — one row per test with `surface`, `test`, `result`, `confidence`, `next_skill` (feeds AIYZEN-HUB).
 
 ## HANDOFF
 

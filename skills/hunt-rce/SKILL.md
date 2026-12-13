@@ -769,6 +769,7 @@ A true statement is a waypoint, not a result. An SQL boolean is a waypoint to au
 **Escalation handoff:** on any confirmed result, load `escalation-on-landing` and open a ledger row before anything else. If the campaign needs a single path to an asset rather than another finding, load `total-kill`.
 
 **Planner output:** `state/rce/leads.jsonl` (file-write candidates) and `state/rce/attempts.jsonl` (one row per premise tested: `lead`, `premise`, `test`, `result`, `next_skill`).
+**Hub rows:** `state/tests/hunt-rce/results.jsonl` — one row per test with `surface`, `test`, `result`, `confidence`, `next_skill` (feeds AIYZEN-HUB).
 
 ## HANDOFF (mandatory)
 
