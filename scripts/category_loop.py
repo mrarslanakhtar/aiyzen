@@ -72,15 +72,16 @@ def next_action(a):
     ph = st["phase"]
     if ph == "recon_chain":
         if st["skill_idx"] < len(RECON):
-            sk = RECON[st["skill_idx"]]
             model = MODELS["recon_r1"] if st["round"] == 1 else MODELS["recon_r2"]
-            print(json.dumps({"action": "launch", "phase": "recon", "round": st["round"], "skill": sk, "model": model,
-                              "target": a.target, "note": "on landing: aiyzen-hub feed + skill_sync"}))
+            batch = RECON[st["skill_idx"]:st["skill_idx"] + 5]
+            print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "recon", "round": st["round"],
+                              "skills": batch, "model": model, "target": a.target,
+                              "note": "launch up to 5 in parallel; each landing: aiyzen-hub feed + skill_sync"}))
             return 0
         if st["round"] == 1:
             st.update({"round": 2, "skill_idx": 0}); save(sp, st)
-            print(json.dumps({"action": "launch", "phase": "recon", "round": 2, "skill": RECON[0],
-                              "model": MODELS["recon_r2"], "target": a.target}))
+            print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "recon", "round": 2,
+                              "skills": RECON[0:5], "model": MODELS["recon_r2"], "target": a.target}))
             return 0
         st["phase"] = "recon_brief"; save(sp, st)
     if ph in ("recon_brief",):
