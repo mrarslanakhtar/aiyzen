@@ -26,6 +26,23 @@ from pathlib import Path
 EXTERNAL_PREFIXES = ("evidence/", "logs/", "poc/", "screenshots/", "repro/", "reference/")
 KNOWN_FILES = ("README.md", "SHA256SUMS.txt")
 
+BASE_SECTIONS = [
+    "tldr", "technical summary", "timeline", "affected scope", "attack path",
+    "root cause", "impact", "business impact by exposure", "severity",
+    "requirements", "evidence", "controls", "detection and monitoring",
+    "remediation plan", "regression test specification",
+    "indicators of compromise", "cleanup statement",
+    "methodology and constraints", "glossary", "source",
+]
+
+
+def detect_kind(text: str) -> str:
+    low = text.lower()
+    if "## tldr" in low and "## technical summary" in low:
+        return "base"
+    return "submission"
+
+
 REQUIRED_FULL = [
     "summary",
     "affected",
@@ -164,8 +181,10 @@ class Report:
 
 
 class Linter:
-    def __init__(self, report: Report, package: Path, tier: str, strict: bool, no_paths: bool = False):
+    def __init__(self, report: Report, package: Path, tier: str, strict: bool,
+                 no_paths: bool = False, kind: str = "submission"):
         self.r = report
+        self.kind = kind
         self.package = package
         self.tier = tier
         self.strict = strict
@@ -231,6 +250,12 @@ class Linter:
                 self.warn("headings", f"line {line}: no '---' before section {title!r}")
 
     def check_required(self) -> None:
+        if self.kind == "base":
+            names = " ".join(t.lower() for _l, _lv, t in self.r.top_sections())
+            for item in BASE_SECTIONS:
+                if item not in names:
+                    self.error("sections", f"missing base section {item!r}")
+            return
         required = REQUIRED_FULL if self.tier == "full" else REQUIRED_QUICK
         names = " ".join(t.lower() for _l, _lv, t in self.r.top_sections())
         for item in required:
@@ -357,6 +382,8 @@ class Linter:
             clean = self.strip_inline(line).lower()
             for pattern, label in SELFKILLERS:
                 if re.search(pattern, clean):
+                    if self.kind == "base" and label == "comparison to another finding":
+                        continue
                     self.warn("self-killer", f"line {i+1}: {label}")
 
     def check_placeholders(self) -> None:
@@ -443,7 +470,8 @@ class Linter:
                 flush()
                 continue
             s = line.strip()
-            if not s or HEADING_RE.match(s) or s.startswith("|") or s.startswith("*") or s.startswith("---"):
+            if (not s or HEADING_RE.match(s) or s.startswith("|") or s.startswith("*")
+                    or s.startswith("- ") or s.startswith("---") or re.match(r"^\d+\.\s", s)):
                 flush()
                 continue
             paragraph.append(s)
@@ -487,6 +515,9 @@ class Linter:
     def check_cvss(self) -> None:
         vectors = CVSS_RE.findall(self.r.text)
         if not vectors:
+            if self.kind == "base" and (re.search(r"\*\*Engagement score:\*\*", self.r.text)
+                                        or re.search(r"score\s+\d+(\.\d+)?\s*/\s*10", self.r.text)):
+                return
             self.warn("cvss", "no CVSS 3.1 vector found")
             return
         for vec in vectors:
@@ -548,6 +579,8 @@ def main() -> int:
     parser.add_argument("--tier", choices=("auto", "full", "quick"), default="auto")
     parser.add_argument("--strict", action="store_true", help="treat warnings as errors")
     parser.add_argument("--no-paths", action="store_true", help="skip path resolution (templates, examples)")
+    parser.add_argument("--kind", choices=("auto", "base", "submission"), default="auto",
+                        help="base = report-director source report; submission = derived HackerOne report")
     args = parser.parse_args()
 
     if not args.report.is_file():
@@ -557,12 +590,17 @@ def main() -> int:
     report = Report(text, args.report)
     package = args.package or args.report.parent
 
+    kind = detect_kind(text) if args.kind == "auto" else args.kind
+    if kind == "base":
+        print(f"Linting {args.report} (base report, 20 sections)\n")
+        return Linter(report, package, "full", args.strict, args.no_paths, kind=kind).run()
+
     tier = args.tier
     if tier == "auto":
         tier = "full" if report.section("proof of concept") else "quick"
 
     print(f"Linting {args.report} ({tier} tier)\n")
-    return Linter(report, package, tier, args.strict, args.no_paths).run()
+    return Linter(report, package, tier, args.strict, args.no_paths, kind=kind).run()
 
 
 if __name__ == "__main__":

@@ -9,6 +9,8 @@ platforms: [linux]
 
 # Bugcrowd Report Standard
 
+> **Base reports are detected automatically.** `scripts/check_report.py` reads the shape first. A report that starts with `## TLDR` and `## Technical summary` is a report-director base and is checked against the 20-section contract, with no VRT, target/expected/actual or steps requirement. Anything else is treated as a derived submission and checked against this platform's format. Use `--kind base` or `--kind submission` to force it.
+
 > **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
 
 **Input is the report-director base**, authored from `report-director/templates/private-engagement-base.md`. This skill derives its submission from that base and never re-authors it: no new claim, no softened control, no inflated impact. If a fact is missing, fix the base and re-derive.
