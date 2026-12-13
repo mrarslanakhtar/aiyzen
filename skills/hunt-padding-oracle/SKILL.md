@@ -66,6 +66,54 @@ state/tests/hunt-padding-oracle/raw/            baseline + flipped requests
 - The agent drafts. The operator files. Never submit or share.
 - Prepare the package and exact fields, then stop at READY_FOR_OPERATOR_REVIEW.
 
+## TECHNIQUE MATRIX (deep)
+| Vector | Test | Payload |
+|---|---|---|
+| CBC padding oracle | flip last byte of block N-1, watch error vs valid | padbuster URL COOKIE 16 -cookies "s=..." |
+| CBC bit-flip (known plaintext) | flip bit in block N-1 to change block N | xor target byte |
+| ECB block replay | duplicate a block, reorder blocks | swap equal 16-byte blocks |
+| Static IV | same first block leaks equality | two IDs share prefix -> same ciphertext block |
+| MAC-then-encrypt | tamper ciphertext, MAC still validates (broken order) | forge without key |
+| Token confusion | swap token type/audience, alg none | jwt_tool -M at -T |
+| Weak MAC (CRC32/hash) | forge tag offline | hashcat -m 11500 |
+
+```bash
+# padding oracle automate
+padbuster "https://t/check" "ENC" 16 -cookies "auth=ENC" -encoding 0
+# python byte-flip loop skeleton
+python3 - <<'EOF'
+# flip last byte of prev block, classify response, recover byte-by-byte
+EOF
+```
+
+## RECURSIVE HUB LOOP
+One oracle -> typed row -> `aiyzen-hub feed`; re-read leads before the next block. A confirmed forge -> `hunt-auth-bypass`/`hunt-ato`; chain the forged state to an asset -> `chain-hunt`/`total-kill`. Stop only when decrypt/forge proven or the signal is weak and bounded.
+
+## TOOL MAP
+| Tool | Use |
+|---|---|
+| padbuster | automated CBC oracle |
+| openssl | aes-128-cbc decrypt/encrypt blocks |
+| python3 | byte-flip loop + response classifier |
+| hashcat / john | weak MAC / hash forge |
+| jwt_tool / jwt-cracker | token confusion / weak secret |
+| curl / Burp | capture baseline + flipped control |
+
+## FAILURE MODES
+| Symptom | Cause | Fix |
+|---|---|---|
+| every flip same response | no oracle / generic error page | find a distinguishing field/size |
+| signal only on last byte | padding only at end | fix preceding blocks first |
+| response identical for valid+invalid | app swallows decrypt error | try length/timing/redirect |
+| rate-limited | per-IP throttle | slow, rotate, or batch |
+| forged value rejected elsewhere | signature/MAC checked downstream | find where MAC is verified |
+
+## REAL-CASE PATTERNS
+- **ASP.NET ViewState** with MAC disabled: decode `__VIEWSTATE`, padbuster it, forge a payload with ysoserial gadget -> RCE.
+- **Rails `_session` cookie (pre-4.0)** encrypt-only: padding oracle -> forge admin flag.
+- **Custom `auth=` blob** (base64, len%16=0): flip to change role, prove admin route.
+- **ECB app config**: identical blocks reveal structure; reorder blocks to swap fields.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
