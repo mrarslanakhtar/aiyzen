@@ -56,13 +56,15 @@ def cvss(vector):
     iss = 1 - ((1 - W["CIA"][p["C"]]) * (1 - W["CIA"][p["I"]]) * (1 - W["CIA"][p["A"]]))
     if p["S"] == "U":
         impact, prw = 6.42 * iss, W["PRU"][p["PR"]]
+        mult = 1.0
     else:
         impact = 7.52 * (iss - 0.029) - 3.25 * (iss - 0.02) ** 15
         prw = W["PRC"][p["PR"]]
+        mult = 1.08
     exploitability = 8.22 * W["AV"][p["AV"]] * W["AC"][p["AC"]] * prw * W["UI"][p["UI"]]
     if impact <= 0:
         return 0.0
-    return math.ceil(min(1.08 * (impact + exploitability), 10) * 10) / 10
+    return math.ceil(min(mult * (impact + exploitability), 10) * 10) / 10
 
 
 def sections(body):
