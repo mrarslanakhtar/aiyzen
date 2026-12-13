@@ -58,9 +58,14 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--n", type=int, default=120)
     ap.add_argument("--min-priority", type=int, default=50)
+    ap.add_argument("--base-url", default="")
+    ap.add_argument("--api-key", default="")
     a = ap.parse_args()
     d = os.path.join(os.path.expanduser(a.base), a.target)
-    base, key = provider(a.provider)
+    if a.base_url:
+        base, key = a.base_url, (a.api_key or "ollama")
+    else:
+        base, key = provider(a.provider)
     if not base or not key:
         print(f"provider {a.provider} missing base/key", file=sys.stderr)
         return 2
