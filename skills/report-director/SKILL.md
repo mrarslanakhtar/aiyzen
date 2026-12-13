@@ -20,7 +20,8 @@ report-director is the master author. It produces ONE full base report per root 
 
 - Comprehensive and detailed. Include everything the finding needs to be verified and understood: root cause, exact reproduction, full request and response evidence, impact, escalation, chains, remediation, preconditions, worst case, and anything else that strengthens the case.
 - No length limit. There is no word cap, no page cap and no sentence cap on the report as a whole. Length is set by the finding, not by a template.
-- Complete freedom of structure and content. The director may add, remove, merge, reorder or invent any section, subsection, table, diagram, appendix or argument it judges necessary. It is not confined to a fixed section list. If the finding calls for an unusual section, add it. If a standard section adds nothing, say why and drop it.
+- Built from the mandatory template. Every base report starts from `templates/private-engagement-base.md`. The twenty sections in that file are required and stay in order; the director adds, splits and invents around them. It never omits a required section, and if a section genuinely does not apply it keeps the heading and states why in one line.
+- Complete freedom above the template. Within and around the template the director may add any subsection, table, diagram, appendix or argument it judges necessary. The template is the floor. It never caps depth.
 - Platform-agnostic. The base is not written for HackerOne or Bugcrowd. It carries the full truth of the finding. Platform field names, VRT categories, severity bands and length caps are applied downstream, not here.
 
 **The minimum, never the maximum**
@@ -87,6 +88,58 @@ The director writes the platform-agnostic base first. Platform-specific shape is
 | Internal or client deliverable | `redteam-report-template` or the base itself | Same base, adapted header and confidentiality block |
 
 Load the platform template only when deriving that platform's submission. Do not let its cap or field list shorten the base. Do not summarize a standard back to the user; execute it.
+
+## MANDATORY BASE TEMPLATE
+
+Every base report is authored from `templates/private-engagement-base.md`. This is the one template. It is used for a private engagement, for a red-team deliverable, and as the source for every platform submission. It is enforced, not suggested.
+
+| # | Section | What it must contain |
+|---|---|---|
+| 1 | Executive summary | 4 to 6 lines, C-level, who loses what and the worst case |
+| 2 | Summary | C-level paragraph, technical paragraph, then the root cause, reach, proof and control bullets |
+| 3 | Timeline | sequence, event, result; real dates only, never invented clock times |
+| 4 | Affected scope | product, endpoint or channel, caller requirement, victim requirement, data class, repeatability |
+| 5 | Attack path | numbered steps with the exact request, exact response and expected observation |
+| 6 | Root cause | the missing control, where it is enforced, why it fails, the properties that combine |
+| 7 | Impact | C-level consequence, technical consequence, and the attacker question table |
+| 8 | Business impact by exposure | the data classes or audiences this finding actually touches |
+| 9 | Severity | the scoring line plus a per-metric or per-dimension table and the divergence reason when the business rating and the band differ |
+| 10 | Requirements | what the attacker must hold, stated as fact, never dressed as a mitigation |
+| 11 | Evidence | artifact table with hashes, byte counts and response codes |
+| 12 | Controls | the control matrix, including the negative control |
+| 13 | Detection and monitoring | what a defender alerts on, derived from this mechanism only |
+| 14 | Remediation plan | phased table with owner and verification per phase |
+| 15 | Regression test specification | a test that fails pre-fix and passes post-fix, plus the legitimate-use control |
+| 16 | Indicators of compromise | concrete request or artifact patterns |
+| 17 | Cleanup statement | artifacts created, assets used, no customer data, no tokens in the bundle |
+| 18 | Methodology and constraints | accounts, rate, live versus reconstructed, and the acquisition limit stated as a limit |
+| 19 | Glossary | only the terms this report uses |
+| 20 | Source | finding row, verification key, evidence index, report set, gate |
+
+**The scoring switch.** The template carries two scoring lines. Use exactly one:
+
+- **CVSS mode.** Keep `**CVSS 3.1:**`, delete `**Engagement score:**`. The stated score must recompute from the vector with the CVSS 3.1 formula. A vector the evidence does not carry is never published, whatever the headline wants.
+- **Score mode.** Keep `**Engagement score:**`, delete `**CVSS 3.1:**`. Justify the score from the four dimensions in the Severity section. This is the mode for an engagement whose severity is set by the operator on a business scale.
+
+Never publish both lines, and never publish a vector next to a score that does not recompute.
+
+**Enforcement.** Before the package step, run:
+
+```bash
+python3 scripts/base_template_check.py --report "$REPORT"
+```
+
+The checker returns non-zero when a required section is missing, when both scoring lines appear, when neither appears, or when a CVSS score does not match its vector. A base report that fails the checker is not packaged.
+
+**Derivation.** The platform skills consume this base:
+
+| Target | Skill | What it does |
+|---|---|---|
+| HackerOne | `hackerone-report` | derives title, structured sections, CWE and CVSS from the base |
+| Bugcrowd | `bugcrowd-report` | derives the DESCRIPTION body within the 24,100 to 24,500 cap, plus VRT and P1 to P5 |
+| Client deliverable | the base itself | same file, header and confidentiality block adjusted |
+
+A derivation never re-authors, contradicts, softens or inflates the base. If a derivation needs a fact the base lacks, fix the base first and re-derive. Never maintain two independent reports of the same finding.
 
 ## BACKBONE ENFORCEMENT (a floor, never a ceiling)
 

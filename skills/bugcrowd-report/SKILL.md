@@ -9,6 +9,8 @@ platforms: [linux]
 
 # Bugcrowd Report Standard
 
+**Input is the report-director base**, authored from `report-director/templates/private-engagement-base.md`. This skill derives its submission from that base and never re-authors it: no new claim, no softened control, no inflated impact. If a fact is missing, fix the base and re-derive.
+
 ## MISSION
 Produce one Bugcrowd submission that classifies correctly, reads like an engineer wrote it, and persuades both the triager and the business owner. One root cause per report. A neutral voice. A Summary and Impact section that carry the submission on their own.
 

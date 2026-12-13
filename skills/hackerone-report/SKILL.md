@@ -9,6 +9,8 @@ platforms: [linux]
 
 # HackerOne Report Standard
 
+**Input is the report-director base**, authored from `report-director/templates/private-engagement-base.md`. This skill derives its submission from that base and never re-authors it: no new claim, no softened control, no inflated impact. If a fact is missing, fix the base and re-derive.
+
 ## MISSION
 Produce one report that a busy triager can validate in one pass and a business decision maker can fund without asking a second question. One root cause per report. A neutral voice. A Summary and Impact section strong enough to carry the submission on their own.
 
