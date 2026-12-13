@@ -30,23 +30,24 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
     ap.add_argument("--base", default=os.path.expanduser("~/recon"))
-    ap.add_argument("--space", default=os.environ.get("SILVERBULLET_SPACE", os.path.expanduser("~/tools/sb-space")))
+    ap.add_argument("--space", default=os.environ.get("SILVERBULLET_SPACE", os.path.expanduser("~/tools/sb2/spaces/notes")))
     a = ap.parse_args()
     V = vault_of(a.target, a.base)
     if not os.path.isdir(V):
         print(f"vault not found: {V}", file=sys.stderr)
         return 2
-    os.makedirs(a.space, exist_ok=True)
+    dest = a.space
+    os.makedirs(dest, exist_ok=True)
     r = subprocess.run(["rsync", "-a", "--delete",
                         "--exclude", ".obsidian/", "--exclude", ".obsidian-mcp/", "--exclude", ".trash/",
                         "--exclude", "__pycache__/", "--exclude", ".git/",
-                        V.rstrip("/") + "/", a.space.rstrip("/") + "/"],
+                        V.rstrip("/") + "/", dest.rstrip("/") + "/"],
                        capture_output=True, text=True)
     if r.returncode != 0:
         print(f"rsync failed: {r.stderr[:200]}", file=sys.stderr)
         return 3
-    n = sum(len(fs) for _, _, fs in os.walk(a.space))
-    print(f"silverbullet: mirrored {n} files into {a.space}")
+    n = sum(len(fs) for _, _, fs in os.walk(dest))
+    print(f"silverbullet: mirrored {n} files into {dest} (view /notes/vault)")
     return 0
 
 

@@ -19,7 +19,7 @@ case "${1:-help}" in
       trilium) ID=$(jq -r .root "$S2/trilium_note.json" 2>/dev/null || true); if [ -n "$ID" ] && [ "$ID" != null ]; then explorer.exe "trilium://open/$ID" || true; else ( cd /mnt/c && cmd.exe /c start "" "$(wslpath -w "$WIN/trilium/trilium.exe")" ) || true; fi;;
       obsidian) explorer.exe "obsidian://open?vault=kraken_obsidian_vault&file=Targets/$T/Leads%20Hub" || true;;
       affine) cmd.exe /c start "" http://127.0.0.1:3010/;;
-      silverbullet|sb) cmd.exe /c start "" http://127.0.0.1:3000/;;
+      silverbullet|sb) cmd.exe /c start "" http://127.0.0.1:3000/notes/vault;;
       foam) ( cd /mnt/c && cmd.exe /c start "" "code" ) 2>/dev/null || code "$HOME/$T/03_vaults/${T}_obsidian_vault" ; cd "$HOME/$T/03_vaults/${T}_obsidian_vault" 2>/dev/null && code . || true;;
       *) echo "usage: aiyzen-hub app {siyuan|trilium|obsidian|affine} [target]";;
     esac ;;
