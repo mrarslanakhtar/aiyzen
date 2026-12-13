@@ -306,6 +306,21 @@ Writes `state/cloud/candidates.json` and `candidates.md`: provider, name, URLs, 
 | the asset must be a node with its capture | `obsidian-memory` |
 | coverage: which candidates were never requested | `what-did-imiss` |
 
+## IRON RULES
+1. Confirm the class is genuinely in scope and reachable before deep testing.
+2. Prove with a request/response and a negative control, never a lone 200.
+3. Mutate one axis at a time so the delta is attributable.
+4. Capture the exact request/response (Burp/raw) and cite it as evidence.
+5. Record a negative result with what was ruled out, not just "no".
+6. Escalate or park the lead; never leave it only in chat.
+
+## INPUTS
+| Source | Take | Why |
+|---|---|---|
+| asset-harvest hosts | S3/GCS/Blob, origins | cloud targets |
+| visual-tech-recon | AWS/ELB/direct-origin hosts | bypass CDN |
+| infosec creds/env | leaked keys | escalate |
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Hunt cloud / infrastructure misconfigurations.

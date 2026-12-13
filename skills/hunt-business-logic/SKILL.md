@@ -347,6 +347,21 @@ It scans state, findings, the JS corpus and the vault, writes `state/business/mo
 
 Read the hub before the bundle: the vault already knows which identities exist and which money path was seen. If the vault has no business node, write one through `obsidian-memory` so the next session starts from the model, not from zero.
 
+## IRON RULES
+1. Confirm the class is genuinely in scope and reachable before deep testing.
+2. Prove with a request/response and a negative control, never a lone 200.
+3. Mutate one axis at a time so the delta is attributable.
+4. Capture the exact request/response (Burp/raw) and cite it as evidence.
+5. Record a negative result with what was ruled out, not just "no".
+6. Escalate or park the lead; never leave it only in chat.
+
+## INPUTS
+| Source | Take | Why |
+|---|---|---|
+| business_model.py | money/limits/plan model | invariants to break |
+| JS/API bundle | price, coupon, quantity fields | tamper points |
+| state/leads.jsonl | existing leads | dedupe |
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** the business logic class, and the tests that prove it.

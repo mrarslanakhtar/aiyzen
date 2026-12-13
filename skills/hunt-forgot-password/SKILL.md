@@ -151,6 +151,14 @@ An uncapped reset endpoint enables:
 Shared map: `docs/FEEDERS.md`. A class-specific row beats a generic one: if it is empty, that is the finding.
 
 
+## IRON RULES
+1. Confirm the class is genuinely in scope and reachable before deep testing.
+2. Prove with a request/response and a negative control, never a lone 200.
+3. Mutate one axis at a time so the delta is attributable.
+4. Capture the exact request/response (Burp/raw) and cite it as evidence.
+5. Record a negative result with what was ruled out, not just "no".
+6. Escalate or park the lead; never leave it only in chat.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Hunt Forgot Password / Account Recovery Authentication Flaws — 5 distinct patterns: (1) username enumeration via different responses for valid vs invalid email, (2) reset token exposed directly in the API response body, .

@@ -441,6 +441,14 @@ This class is not testable from a payload list alone. Gather the material first;
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
 
+## IRON RULES
+1. Confirm the class is genuinely in scope and reachable before deep testing.
+2. Prove with a request/response and a negative control, never a lone 200.
+3. Mutate one axis at a time so the delta is attributable.
+4. Capture the exact request/response (Burp/raw) and cite it as evidence.
+5. Record a negative result with what was ruled out, not just "no".
+6. Escalate or park the lead; never leave it only in chat.
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Meme coin and token security audit — rug pull detection (honeypot, hidden mint, fee manipulation, LP lock bypass), Solana SPL token analysis (freeze authority, mint authority, metadata mutability), Token-2022 extension r.

@@ -1,0 +1,72 @@
+---
+name: hunt-dependency-confusion
+part: test
+description: "Hunt dependency confusion and supply-chain takeover against a target's public package namespaces: npm/PyPI/Gem/Docker namespace squatting, internal-package-name discovery, typosquat, and unpinned resolver confusion. Use when the target ships packages, leaks internal package names in JS/APK/CI, or runs public registries with private deps."
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# hunt-dependency-confusion: own the name the build trusts
+
+## MISSION
+If a build resolves a private package name from a public registry, publishing a
+higher-version package of that name makes the build run your code. Find the internal
+package names, check the namespace, and prove resolution reaches your package.
+
+## IRON RULES
+1. Discover real internal names (package.json, lockfiles, JS/APK, CI, SBOM) before guessing.
+2. Check the public namespace for the exact name AND scope; unclaimed = candidate.
+3. Prefer the smallest proof (a benign postinstall beacon / OAST callback).
+4. Confirm the resolver prefers public/highest version (private registry not pinned).
+5. Record the name, registry, version and the build that would pull it.
+6. Never publish without operator go (external action); record the exact publish plan.
+
+## DEPTH CONTRACT
+- **L1** collect internal names -> **L2** namespace check -> **L3** resolver behavior -> **L4** controlled publish (if allowed) -> **L5** callback proof -> **L6** impact.
+- Exhaustion: every candidate classified (claimed/unclaimed/pinned), proof or bounded blocker recorded.
+
+## TOOLS
+`npm view`, `pip index versions`, `gem info`, `docker manifest inspect`, `curl` (registry API), `trufflehog`/`gitleaks` (name leakage), OAST (interactsh) for the callback.
+
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | name exists public same version | not confusion; check pinning |
+| B | name unclaimed public | candidate; check private-elsewhere |
+| C | lockfile pins private URL | low; still note |
+| D | build resolves public first | strong confusion |
+| E | publish not allowed | deliver name+plan to operator |
+
+## OUTPUT
+```
+state/tests/hunt-dependency-confusion/results.jsonl  typed rows
+state/deps/candidates.tsv                            names + registry + status
+```
+
+## ROUTING AND BOUNDARY
+| If you need | Load |
+|---|---|
+| CI/config exposure | `hunt-cicd`, `supply-chain-attack-recon` |
+| secrets in packages | `info-disclosure` |
+| confirmed RCE/impact | `escalation-on-landing`, `chain-hunt` |
+| proof gate | `verification-gate` |
+
+**Planner output:** `state/tests/hunt-dependency-confusion/results.jsonl`, one row per candidate with `surface`, `test`, `result`, `confidence`, `next_skill`.
+
+## INPUTS
+| Source | Take | Why |
+|---|---|---|
+| package.json / lockfiles / SBOM | internal names + pins | candidates |
+| JS/APK strings | leaked private names | discovery |
+| CI configs | registry/resolver setup | confusion check |
+
+## FILING RULE (hard)
+- The agent drafts. The operator files. Never submit or share.
+- Prepare the package and exact fields, then stop at READY_FOR_OPERATOR_REVIEW.
+
+## HANDOFF (mandatory)
+
+1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
+2. **AIYZEN-HUB (auto: feed ALL hub backends)** - before yielding run `aiyzen-hub feed <t>` (fallback `python3 "$AIYZEN_ROOT"/scripts/hub_all.py --target <t>`). It aggregates this skill's output into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and synchronizes EVERY back end (Obsidian vault, `lead_hub.html`, HackMap, Neo4j ingest+paths). Every 5 test rounds the loop re-runs it and launches chase subagents. No lead stays only in chat.
+3. **Next owner** - `escalation-on-landing` consumes this skill's output AND the AIYZEN-HUB state as inputs (`state/leads.jsonl`, `state/lead_graph.json`, `state/neo4j_paths.json`, [[Targets/<target>/Leads Hub]]) before it starts. Fallback owner is `campaign-autopilot` if the primary cannot run; route on the typed row (`next_skill`).
