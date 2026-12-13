@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""trilium_sync.py - feed AIYZEN-HUB leads into Trilium over its MCP server.
+"""trilium_sync.py - mirror the WHOLE lead directory into Trilium (one note per lead).
 
-Creates one text note under root from state/leads.jsonl + saves its id so
-`aiyzen-hub app trilium` deep-links to it. Uses the Trilium MCP (HTTP/SSE) with the
-configured token.
+Obsidian gets per-note files; Trilium must get the same so its Note Map can form
+nodes and relations. Creates a parent book, one note per lead, owner notes, and
+~owner/~target relations, plus an index. Uses the Trilium MCP.
 
-    python3 trilium_sync.py --target kraken
+    python3 trilium_sync.py --target kraken [--maxleads 200]
 Env: TRILIUM_MCP_URL (default http://127.0.0.1:37840/mcp), TRILIUM_TOKEN.
 """
 import argparse
@@ -28,11 +28,12 @@ def rpc(method, params=None, sid=None, notify=False):
     if sid:
         h["Mcp-Session-Id"] = sid
     req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers=h)
-    with urllib.request.urlopen(req, timeout=45) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         return r.headers.get("Mcp-Session-Id") or sid, r.read().decode(errors="replace")
 
 
-def result_obj(raw):
+def call(sid, name, args):
+    _, raw = rpc("tools/call", {"name": name, "arguments": args}, sid)
     for line in raw.splitlines():
         line = line.strip()
         if line.startswith("data:"):
@@ -47,10 +48,21 @@ def result_obj(raw):
     return {}
 
 
+def note_id(res):
+    for c in res.get("content", []) if isinstance(res, dict) else []:
+        try:
+            v = json.loads(c.get("text", ""))
+            return v.get("noteId") or v.get("note", {}).get("noteId") or v.get("id")
+        except Exception:
+            pass
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
     ap.add_argument("--base", default=os.path.expanduser("~/recon"))
+    ap.add_argument("--maxleads", type=int, default=200)
     a = ap.parse_args()
     d = os.path.join(os.path.expanduser(a.base), a.target, "state")
     p = os.path.join(d, "leads.jsonl")
@@ -64,27 +76,40 @@ def main():
         except json.JSONDecodeError:
             pass
     leads.sort(key=lambda l: -l.get("priority", 0))
-    md = [f"# AIYZEN-HUB {a.target}", "", f"Leads: {len(leads)}", "", "## Top leads", ""]
-    md += [f"- [{l['priority']}] {l['kind']}: `{l['value']}` -> {l['owner']}" for l in leads[:200]]
+    leads = leads[:a.maxleads]
     try:
         sid, _ = rpc("initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
                                     "clientInfo": {"name": "aiyzen-hub", "version": "1"}})
-        rpc("notifications/initialized", {}, session := sid if False else sid, notify=True) if False else rpc("notifications/initialized", {}, sid, True)
-        _, raw = rpc("tools/call", {"name": "create_note", "arguments": {
-            "parentNoteId": "root", "title": f"AIYZEN-HUB {a.target} {os.getpid()}",
-            "type": "text", "content": "\n".join(md)}}, sid)
-        res = result_obj(raw)
-        note_id = None
-        for c in res.get("content", []) if isinstance(res, dict) else []:
-            try:
-                v = json.loads(c.get("text", ""))
-                note_id = v.get("noteId") or v.get("note", {}).get("noteId") or v.get("id")
-            except Exception:
-                pass
-        if note_id:
-            json.dump({"note": note_id}, open(os.path.join(d, "trilium_note.json"), "w"))
-        print(f"trilium: note {note_id} ({len(leads)} leads)")
-        return 0 if note_id else 3
+        rpc("notifications/initialized", {}, sid, True)
+        # target node + parent book
+        tnode = note_id(call(sid, "create_note", {"parentNoteId": "root",
+                        "title": f"AIYZEN-HUB {a.target}", "type": "text",
+                        "content": f"Target hub for {a.target}"}))
+        parent = note_id(call(sid, "create_note", {"parentNoteId": "root",
+                         "title": f"Leads {a.target}", "type": "book", "content": ""}))
+        owners = {}
+        for o in sorted({l["owner"] for l in leads}):
+            owners[o] = note_id(call(sid, "create_note", {"parentNoteId": parent, "title": f"owner: {o}",
+                                  "type": "text", "content": "owner skill"}))
+        made = 0
+        index = [f"# AIYZEN-HUB {a.target}", ""]
+        for l in leads:
+            nid = note_id(call(sid, "create_note", {"parentNoteId": parent,
+                 "title": f"{l['kind']}: {l['value'][:70]}", "type": "text",
+                 "content": f"kind {l['kind']}\nowner {l['owner']}\npriority {l['priority']}\nsource {l['source']}"}))
+            if not nid:
+                continue
+            made += 1
+            index.append(f"- {l['kind']}: {l['value']} -> {l['owner']}")
+            if owners.get(l["owner"]):
+                call(sid, "set_attribute", {"noteId": nid, "type": "relation", "name": "owner", "value": owners[l["owner"]]})
+            if tnode:
+                call(sid, "set_attribute", {"noteId": nid, "type": "relation", "name": "target", "value": tnode})
+        call(sid, "create_note", {"parentNoteId": parent, "title": "INDEX", "type": "text",
+             "content": "\n".join(index)})
+        json.dump({"note": parent, "target": tnode, "leads": made}, open(os.path.join(d, "trilium_note.json"), "w"))
+        print(f"trilium: parent={parent} notes={made} owners={len(owners)} (full directory feed)")
+        return 0
     except Exception as e:
         print(f"trilium MCP failed: {e}")
         return 3
