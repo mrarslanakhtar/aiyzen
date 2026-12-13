@@ -53,6 +53,39 @@ def cvss(vector):
     return math.ceil(min(1.08 * (impact + exploitability), 10) * 10) / 10
 
 
+def sections(body):
+    parts = re.split(r"^##\s+", body, flags=re.M)
+    out = {}
+    for part in parts[1:]:
+        lines = part.split("\n", 1)
+        title = lines[0].strip().lower()
+        out[title] = lines[1] if len(lines) > 1 else ""
+    return out
+
+
+def shingles(text, n=5):
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return {" ".join(words[i:i + n]) for i in range(len(words) - n + 1)}
+
+
+def overlap(a, b):
+    sa, sb = shingles(a), shingles(b)
+    if not sa or not sb:
+        return 0.0
+    return len(sa & sb) / min(len(sa), len(sb))
+
+
+def repeated_numbers(secs):
+    counts = {}
+    for name, body in secs.items():
+        for tok in set(re.findall(r"\b\d[\d,]{2,}\b", body)):
+            plain = tok.replace(",", "")
+            if plain.isdigit() and 100 <= int(plain) <= 599:
+                continue  # HTTP status codes legitimately recur
+            counts.setdefault(tok, set()).add(name)
+    return {tok: sorted(v) for tok, v in counts.items() if len(v) > 3}
+
+
 def check(path):
     body = pathlib.Path(path).read_text()
     low = body.lower()
@@ -88,11 +121,28 @@ def check(path):
         if not 0.0 <= value <= 10.0 and "/10" in body:
             errors.append(f"engagement score out of range: {value}")
 
+    secs = sections(body)
+    exec_body = secs.get("executive summary", "")
+    sum_body = secs.get("summary", "")
+    if exec_body and sum_body:
+        ov = overlap(exec_body, sum_body)
+        if ov > 0.30:
+            errors.append(f"Executive summary restates Summary, {ov:.0%} shared word sequences")
+    labels = re.findall(r"\*\*(C-level|Technical)\.\*\*|^\s*(C-level|Technical)\.", body, re.M)
+    if labels:
+        warnings.append(f"template labels present: {len(labels)} (drop C-level./Technical. in a client deliverable)")
+    reps = repeated_numbers(secs)
+    if reps:
+        sample = ", ".join(list(reps)[:5])
+        warnings.append(f"figures repeated in more than three sections: {sample}")
+
     return {
         "report": str(path),
         "sections_found": len(found),
         "sections_required": len(SECTIONS),
         "mode": "cvss" if cv else ("score" if sc else "none"),
+        "summary_overlap": round(overlap(secs.get("executive summary", ""), secs.get("summary", "")), 2),
+        "repeated_figures": len(repeated_numbers(secs)),
         "errors": errors,
         "warnings": warnings,
         "pass": not errors,
@@ -112,6 +162,8 @@ def main():
         print(f"  sections {result['sections_found']}/{result['sections_required']}, mode {result['mode']}")
         for e in result["errors"]:
             print(f"  error: {e}")
+        for w in result.get("warnings", []):
+            print(f"  warn: {w}")
     return 0 if result["pass"] else 1
 
 

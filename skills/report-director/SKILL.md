@@ -141,6 +141,79 @@ The checker returns non-zero when a required section is missing, when both scori
 
 A derivation never re-authors, contradicts, softens or inflates the base. If a derivation needs a fact the base lacks, fix the base first and re-derive. Never maintain two independent reports of the same finding.
 
+## SECTION CONTRACT: ONE JOB PER SECTION, NO REPETITION
+
+A section earns its place by doing a job no other section does. Repetition is the most common defect in a templated report: the Executive summary restates the Summary, the Impact restates both, the Controls table replays the Timeline, and Remediation, Remediation plan and the regression specification render the same fix three times. The report then doubles in length while adding no fact. This section is binding.
+
+### The two summaries are not the same document
+
+| Section | Reader | Job | Must not contain |
+|---|---|---|---|
+| Executive summary | decision maker, 40 seconds | the TLDR: what the client loses, who can reach it, which control is missing, what to fix | endpoint paths, request syntax, mechanism detail, hashes, byte counts, or any sentence that also appears in Summary |
+| Summary | engineer and triager | C-level paragraph of 2 to 4 lines that names the issue and the missing control, then a technical paragraph with the exact request, the exact response and the numbers, then the bullets | a repeat of the Executive summary, or a mechanism paragraph that never states the consequence |
+
+Write the Executive summary last, after the Summary and Impact exist, and test it by deletion: if removing the Executive summary loses nothing a decision maker needs, it was a restatement and must be rewritten. The Executive summary answers "what do we lose and what do we fix". The Summary answers "how does it work". One is a brief, the other is the record.
+
+Do not label the paragraphs `**C-level.**` or `**Technical.**` in the client deliverable. The labels are template plumbing and read as machine output. Write the paragraphs so their job is obvious from the content.
+
+### Section jobs
+
+| Section | Owns | Never repeats |
+|---|---|---|
+| Timeline | when things happened, as sequence and date | the attack mechanics already in Attack path |
+| Affected scope | the boundary: product, endpoint class, caller prerequisite, victim prerequisite, data class, repeatability | the population paragraph copied into a sibling report |
+| Attack path | the step-by-step how, with exact requests and expected observations | timeline rows, reworded |
+| Root cause | why the control fails, in present tense | the Impact consequence |
+| Impact | what the attacker gets, the missing control, reach, scale, what the first success unlocks, worst case | the Summary paragraphs, verbatim or near-verbatim |
+| Business impact by exposure | consequences per data class or audience that the Impact prose does not state | rows that only restate the paragraph above the table |
+| Severity | the scoring line, the per-metric justification, and the one line that reconciles a business rating with a different CVSS band | justification paragraphs parked in Attack path or Requirements |
+| Requirements | what the attacker must hold, stated as fact | the acquisition limit dressed as a mitigation |
+| Evidence | artifact to claim, with hashes and counts | the Controls results |
+| Controls | the counter-evidence matrix: what was sent, what was refused, what the negative control proved | Timeline rows, replayed |
+| Detection and monitoring | what a defender alerts on, derived from this mechanism | the remediation steps |
+| Remediation plan | the fix, phased, with owner and verification | a second prose list of the same fixes |
+| Regression test specification | a distinct test that fails pre-fix and passes post-fix | the Remediation plan's verification column, reworded |
+| Methodology and constraints | accounts, rate, live versus reconstructed, the acquisition limit | the findings numbers again |
+| Indicators of compromise | request or artifact patterns a defender can search | the Detection section, reworded |
+| Cleanup statement | what was created, on which owned assets, what was not touched | the methodology |
+| Glossary | only the terms this report uses | definitions of internal scoring or of PoE |
+| Source | provenance pointers | evidence content |
+
+### Number discipline
+
+A number is printed where it proves something, once. After that the prose refers to it ("the 412-byte read above"), it does not reprint it. One figure appearing in five sections is not five times more convincing, it is five chances for a triager to spot an inconsistency.
+
+### The defect list this rule exists to prevent
+
+Every item below was found by a semantic review of a real report set. Treat each as a named failure:
+
+1. Executive summary restates the Summary almost sentence for sentence.
+2. Impact restates the Summary a third time.
+3. Business impact table rows restate numbers printed in the paragraph directly above.
+4. Controls rows replay Timeline rows.
+5. Timeline rows replay Attack path steps with the same IPs and timestamps.
+6. Remediation prose, Remediation plan table and the regression specification render one fix three ways.
+7. One figure is reprinted in four to six sections.
+8. Reader-facing commentary inside a technical section ("The measured numbers in this report come from those artifacts", "The mechanism has three parts", "The vector keeps C:H on the full-read basis").
+9. Internal metrics such as `PoE 4` in a client-facing header.
+10. An unmeasured assertion inside an otherwise measured report ("which is a common default").
+11. Severity justification parked outside the Severity section.
+12. A seven or eight-line unbroken paragraph where a decision reader needs three lines and a list.
+13. Asterisk bullets in one report and hyphen bullets in the rest of the set.
+14. A population or boilerplate paragraph copied verbatim between two sibling reports.
+15. A worst-case bullet naming an impact that no test reached.
+16. Literal `C-level.` and `Technical.` labels in a client deliverable.
+
+### Enforcement
+
+The template checker enforces the two-summary split and number discipline:
+
+```bash
+python3 scripts/base_template_check.py --report "$REPORT"
+```
+
+It fails when the Executive summary and Summary share too many word sequences, when a heading repeats, when both scoring modes appear, or when a CVSS score does not recompute. It warns when one figure appears in more than three sections, when literal `C-level.` or `Technical.` labels are present, and when a section body is only a restatement.
+
 ## BACKBONE ENFORCEMENT (a floor, never a ceiling)
 
 Summary and Impact are the backbone of the base report. They are not one fixed paragraph count. Every base report keeps the order **C-level paragraph, technical paragraph, remainder** and states its verdict and numbers up front. Choose one Summary pattern and one Impact pattern, name the choice in `audit/report_gate.tsv`, and keep the invariants below. This is the minimum shape a report must clear. It does not limit how much more the director adds around it: depth, evidence, appendix tables, diagrams, chain analysis, remediation detail and new sections are all encouraged.
