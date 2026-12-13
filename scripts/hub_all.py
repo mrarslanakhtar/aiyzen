@@ -49,6 +49,7 @@ def sync_campaign(target, camp, vault):
     print(f"[{target}]")
     subprocess.run(["docker", "start", "siyuan"], capture_output=True)
     subprocess.run(["docker", "start", "trilium"], capture_output=True)
+    subprocess.run(["docker", "start", "silverbullet"], capture_output=True)
     for name, script, extra in [
         ("obsidian", "skill_sync.py", ["--target", target, "--vault", vault, "--base", camp["base"]]),
         ("lead-graph", "hub_leads.py", ["--target", target, "--force", "--graph"]),
@@ -62,6 +63,7 @@ def sync_campaign(target, camp, vault):
         ("hackmap", "hackmap_export.py", ["--target", target]),
         ("siyuan", "siyuan_sync.py", ["--target", target]),
         ("trilium", "trilium_sync.py", ["--target", target]),
+        ("silverbullet", "silverbullet_sync.py", ["--target", target]),
     ]:
         rc, last = run(script, extra)
         print(f"  {name}: rc={rc} {last[0][:80]}")
