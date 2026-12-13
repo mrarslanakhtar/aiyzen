@@ -999,6 +999,23 @@ Shared map: `docs/FEEDERS.md`. An empty row is itself the finding: record it and
 5. Record a negative result with what was ruled out, not just "no".
 6. Escalate or park the lead; never leave it only in chat.
 
+## DEPTH CONTRACT
+- **L1** identify the surface -> **L2** confirm the class is reachable -> **L3** exploit one axis -> **L4** vary actor/state/param -> **L5** confirm impact -> **L6** escalate or park.
+- Exhaustion: every variant tried, signal classified, or bounded with the blocker recorded.
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | class not reachable on this surface | record negative, move to next surface |
+| B | one payload works | vary the axis, don't stop |
+| C | confirmed impact | route `escalation-on-landing`, then chain |
+| D | no signal after variants | park with bound |
+| E | chained result | `chain-hunt`, `total-kill` |
+## OUTPUT
+```
+state/tests/security-arsenal/results.jsonl   typed rows (surface,test,result,confidence,next_skill)
+state/tests/security-arsenal/raw/            request/response captures
+```
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Security payloads, bypass tables, wordlists, gf pattern names, always-rejected bug list, and conditionally-valid-with-chain table.

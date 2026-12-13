@@ -362,6 +362,23 @@ Read the hub before the bundle: the vault already knows which identities exist a
 | JS/API bundle | price, coupon, quantity fields | tamper points |
 | state/leads.jsonl | existing leads | dedupe |
 
+## DEPTH CONTRACT
+- **L1** identify the surface -> **L2** confirm the class is reachable -> **L3** exploit one axis -> **L4** vary actor/state/param -> **L5** confirm impact -> **L6** escalate or park.
+- Exhaustion: every variant tried, signal classified, or bounded with the blocker recorded.
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | class not reachable on this surface | record negative, move to next surface |
+| B | one payload works | vary the axis, don't stop |
+| C | confirmed impact | route `escalation-on-landing`, then chain |
+| D | no signal after variants | park with bound |
+| E | chained result | `chain-hunt`, `total-kill` |
+## OUTPUT
+```
+state/tests/hunt-business-logic/results.jsonl   typed rows (surface,test,result,confidence,next_skill)
+state/tests/hunt-business-logic/raw/            request/response captures
+```
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** the business logic class, and the tests that prove it.

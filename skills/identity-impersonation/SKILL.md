@@ -363,6 +363,15 @@ This class is not testable from a payload list alone. Gather the material first;
 
 If a row is empty, that is the finding: write the gap in the ledger and route it. The vault already knows part of this; read `Targets/<t>/Overview.md` before the bundle, and write the result back through `obsidian-memory` so the next session starts from context, not from zero.
 
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | class not reachable on this surface | record negative, move to next surface |
+| B | one payload works | vary the axis, don't stop |
+| C | confirmed impact | route `escalation-on-landing`, then chain |
+| D | no signal after variants | park with bound |
+| E | chained result | `chain-hunt`, `total-kill` |
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** Aggressive identity-trust abuse across helpdesk, SSO, email, invite, OAuth, session, MFA and brand surfaces: Ticket Trick, unverified signup, identity attachment, domain trust, alias confusion, reset rerouting, dangling .

@@ -462,6 +462,23 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 5. Record a negative result with what was ruled out, not just "no".
 6. Escalate or park the lead; never leave it only in chat.
 
+## DEPTH CONTRACT
+- **L1** identify the surface -> **L2** confirm the class is reachable -> **L3** exploit one axis -> **L4** vary actor/state/param -> **L5** confirm impact -> **L6** escalate or park.
+- Exhaustion: every variant tried, signal classified, or bounded with the blocker recorded.
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | class not reachable on this surface | record negative, move to next surface |
+| B | one payload works | vary the axis, don't stop |
+| C | confirmed impact | route `escalation-on-landing`, then chain |
+| D | no signal after variants | park with bound |
+| E | chained result | `chain-hunt`, `total-kill` |
+## OUTPUT
+```
+state/tests/vmware-vcenter-attack/results.jsonl   typed rows (surface,test,result,confidence,next_skill)
+state/tests/vmware-vcenter-attack/raw/            request/response captures
+```
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** VMware vSphere / vCenter Server external attack matrix — version fingerprinting, the high-impact CVE chain (CVE-2021-21972 vRealize unauth file upload, CVE-2021-21985 vSAN plugin RCE, CVE-2022-22954 Workspace ONE SSTI, C.
