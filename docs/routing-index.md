@@ -52,6 +52,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | a write became a finding | `escalation-on-landing` |
 | a write lands in a served origin | `chain-hunt`, `hunt-xss` |
 | after a confirmed forge | `escalation-on-landing` |
+| aggregate + feed hub | `hub-lead-nodes` |
 | an angle needs depth, not breadth | `escalation-on-landing` |
 | an archived route needs an auth test | `hunt-auth-bypass` |
 | an endpoint needs an object test | `hunt-idor` |
@@ -87,6 +88,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | endpoints crawled/mined deeper | `js-endpoint-mining`, `url-js-harvest` |
 | endpoints on the stack host | `js-endpoint-mining`, `url-js-harvest` |
 | execute the reproduction in isolation | `sandbox-triager-mock-run` |
+| findings proof | `chain-hunt`, `escalation-on-landing`, `verification-gate` |
 | forge admin then hit admin-only | `hunt-ato`, `hunt-auth-bypass` |
 | found a variant, escalate it | `escalation-on-landing` |
 | front-end and back-end disagree | `hunt-client-desync`, `hunt-http-smuggling` |
@@ -103,6 +105,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | likely duplicate of a filed item | `triage-audit`, `triage-validation` |
 | make a weak lead strong | `escalation-on-landing` |
 | mapping is done and the class needs testing | `total-kill` |
+| missed surface | `what-did-imiss` |
 | mobile app or deep link | `apk-redteam-pipeline`, `hunt-subdomain`, `ios-redteam-pipeline` |
 | money, price, seats, credits | `hunt-business-logic`, `hunt-fintech-graphql` |
 | need a session or identity | `hunt-ato`, `hunt-session`, `identity-impersonation` |
@@ -245,6 +248,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | the redirect_uri allowlist is bypassable | `hunt-open-redirect` |
 | the relation graph is missing | `osint-footprint` |
 | the relation graph is ready for archived endpoints | `historical-sweep` |
+| the report | `report-director` |
 | the report bundle needs its own numbering | `report-director` |
 | the report is not ready and needs work | `report-director` |
 | the report is not worth filing | `triage-audit` |
@@ -305,6 +309,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **bugcrowd_report_template** -> `bugcrowd-report`, `obsidian-memory`, `report-director`, `report-lifecycle`, `verification-gate`
 - **burp-mcp** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **campaign-autopilot** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
+- **category-loop** -> `chain-hunt`, `escalation-on-landing`, `hub-lead-nodes`, `report-director`, `verification-gate`, `what-did-imiss`
 - **chain-hunt** -> `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `obsidian-memory`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **client-reverse** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-api-misconfig`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **cloud-iam-deep** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
@@ -472,5 +477,5 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - `hostile` -> entry `hostile-gate-runner` (5 skills)
 - `audit` -> entry `what-did-imiss` (9 skills)
 - `memory` -> entry `obsidian-memory` (2 skills)
-- `orchestration` -> entry `campaign-autopilot` (4 skills)
+- `orchestration` -> entry `campaign-autopilot` (5 skills)
 - `tooling` -> entry `security-arsenal` (5 skills)

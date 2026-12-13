@@ -580,10 +580,11 @@
       ],
       "entry": "campaign-autopilot",
       "description": "The campaign loop, role split and the dispatch map.",
-      "count": 4,
+      "count": 5,
       "skills": [
         "agent-roles",
         "campaign-autopilot",
+        "category-loop",
         "directory-organizer",
         "route-skills"
       ]

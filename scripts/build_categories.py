@@ -32,7 +32,7 @@ REPORTING = ["report-director", "report-lifecycle", "bugcrowd-report", "bugcrowd
 AUDIT = ["what-did-imiss", "triage-audit", "triage-validation", "advisor-consult",
          "mid-engagement-ir-detection", "state-log", "expansion-loop", "steering-gate", "lead-watchdog"]
 MEMORY = ["obsidian-memory", "lead-file"]
-ORCHESTRATION = ["campaign-autopilot", "agent-roles", "route-skills", "directory-organizer"]
+ORCHESTRATION = ["category-loop", "campaign-autopilot", "agent-roles", "route-skills", "directory-organizer"]
 TOOLING = ["security-arsenal", "test-matrix", "burp-mcp", "jsmax", "web2-vuln-classes"]
 
 INJECTION = ["hunt-sqli", "hunt-nosqli", "hunt-ssti", "hunt-crlf", "hunt-lfi", "hunt-xxe",

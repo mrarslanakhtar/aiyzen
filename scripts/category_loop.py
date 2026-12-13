@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""category_loop.py - recursive category runner (recon 2 rounds, test 3 rounds).
+
+A deterministic state machine the agent drives:
+  next    -> print the next action (launch a subagent with a skill + model, or brief)
+  advance -> record the result and move the pointer (routes by next_skill)
+  brief   -> operator brief (leads/vault/graphs/status)
+
+Phases:
+  recon_chain (round1 tokenrouter-deepseek, round2 refuseless-qwen4-abliterated)
+  recon_brief -> test_buckets (leads grouped by class owner, parallel cap 5)
+  test_round1 -> findings_round (validator/chain/escalation/what-did-imiss = 3)
+  retest_closed (2 subagents) -> operator_gate -> report_director -> done
+
+Every landing: agent runs `aiyzen-hub feed` + `skill_sync` (vault/hub auto-update).
+
+    python3 category_loop.py init   --category recon --target kraken
+    python3 category_loop.py next   --target kraken
+    python3 category_loop.py advance --target kraken --result finding --next-skill hunt-ssrf
+    python3 category_loop.py brief  --target kraken
+"""
+import argparse
+import json
+import os
+import sys
+from datetime import datetime, timezone
+
+HOME = os.path.expanduser("~")
+S = os.path.dirname(os.path.abspath(__file__))
+MODELS = {
+    "recon_r1": "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free",
+    "recon_r2": "refuseless/qwen4-35b-abliterated",
+    "test_r1": "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free",
+    "test_r2": "crowllm/nemotron-3-ultra-550b-a55b-uncensored:free",
+    "test_r3": "refuseless/qwen4-35b-abliterated",
+}
+RECON = ["asset-harvest", "osint-footprint", "host-coverage", "url-js-harvest", "js-endpoint-mining",
+         "js-deobfuscation", "info-disclosure", "api-spec-recon", "visual-tech-recon", "mobile-recon",
+         "recon-ledger", "hub-lead-nodes"]
+
+
+def paths(target):
+    d = os.path.join(HOME, "recon", target)
+    return d, os.path.join(d, "state", "category_loop.json"), os.path.join(d, "state", "lead_status.jsonl")
+
+
+def load(p):
+    try:
+        return json.load(open(p))
+    except Exception:
+        return {}
+
+
+def save(p, o):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(o, open(p, "w"), indent=2)
+
+
+def init(a):
+    d, sp, _ = paths(a.target)
+    st = {"target": a.target, "category": a.category, "phase": "recon_chain", "round": 1,
+          "skill_idx": 0, "bucket_idx": 0, "models": MODELS, "ts": datetime.now(timezone.utc).isoformat()}
+    save(sp, st)
+    print(f"init {a.category}/{a.target}: phase=recon_chain round1 model={MODELS['recon_r1']}")
+
+
+def next_action(a):
+    d, sp, _ = paths(a.target)
+    st = load(sp)
+    if not st:
+        print("not initialized", file=sys.stderr); return 2
+    ph = st["phase"]
+    if ph == "recon_chain":
+        if st["skill_idx"] < len(RECON):
+            sk = RECON[st["skill_idx"]]
+            model = MODELS["recon_r1"] if st["round"] == 1 else MODELS["recon_r2"]
+            print(json.dumps({"action": "launch", "phase": "recon", "round": st["round"], "skill": sk, "model": model,
+                              "target": a.target, "note": "on landing: aiyzen-hub feed + skill_sync"}))
+            return 0
+        if st["round"] == 1:
+            st.update({"round": 2, "skill_idx": 0}); save(sp, st)
+            print(json.dumps({"action": "launch", "phase": "recon", "round": 2, "skill": RECON[0],
+                              "model": MODELS["recon_r2"], "target": a.target}))
+            return 0
+        st["phase"] = "recon_brief"; save(sp, st)
+    if ph in ("recon_brief",):
+        print(json.dumps({"action": "brief", "phase": "recon_brief", "target": a.target,
+                          "note": "operator brief, then bucket leads by class"})); return 0
+    if ph == "test_buckets":
+        print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "test_round1",
+                          "model": MODELS["test_r1"], "target": a.target,
+                          "note": "one subagent per lead class bucket (owner skill), max 5 in parallel"})); return 0
+    if ph == "test_round1":
+        print(json.dumps({"action": "launch", "phase": "findings_round", "concurrency": 3, "target": a.target,
+                          "skills": ["verification-gate", "chain-hunt", "escalation-on-landing", "what-did-imiss"],
+                          "model": MODELS["test_r2"], "note": "findings + closed-retest(2) with 3rd model"})); return 0
+    if ph == "retest_closed":
+        print(json.dumps({"action": "launch", "phase": "retest_closed", "concurrency": 2,
+                          "model": MODELS["test_r3"], "target": a.target,
+                          "note": "re-test closed leads; 3-try marker then close"})); return 0
+    if ph == "operator_gate":
+        print(json.dumps({"action": "operator_gate", "target": a.target,
+                          "note": "MANDATORY: brief operator; findings -> report-director; then manual"})); return 0
+    print(json.dumps({"action": "done", "phase": ph, "target": a.target}))
+    return 0
+
+
+def advance(a):
+    d, sp, ls = paths(a.target)
+    st = load(sp)
+    if not st: print("not initialized", file=sys.stderr); return 2
+    if a.result:
+        open(ls, "a").write(json.dumps({"ts": datetime.now(timezone.utc).isoformat(), "lead": a.lead or "",
+                                        "skill": a.skill or "", "result": a.result, "attempt": a.attempt or 0}) + "\n")
+    ph = st["phase"]
+    if ph == "recon_chain":
+        st["skill_idx"] += 1
+        if st["skill_idx"] >= len(RECON):
+            st["phase"] = "recon_brief"
+    elif ph == "recon_brief":
+        st["phase"] = "test_buckets"
+    elif ph == "test_buckets":
+        st["phase"] = "test_round1"
+    elif ph == "test_round1":
+        st["phase"] = "retest_closed"
+    elif ph == "retest_closed":
+        st["phase"] = "operator_gate"
+    elif ph == "operator_gate":
+        st["phase"] = "report_director"
+    elif ph == "report_director":
+        st["phase"] = "done"
+    save(sp, st)
+    print(f"advanced -> {st['phase']} (round {st.get('round')})")
+    return 0
+
+
+def brief(a):
+    d, sp, ls = paths(a.target)
+    st = load(sp)
+    statuses = {}
+    if os.path.isfile(ls):
+        for line in open(ls):
+            try:
+                r = json.loads(line); statuses[r["result"]] = statuses.get(r["result"], 0) + 1
+            except Exception:
+                pass
+    led = os.path.join(d, "state", "leads.jsonl")
+    n = sum(1 for _ in open(led)) if os.path.isfile(led) else 0
+    print(json.dumps({"target": a.target, "phase": st.get("phase"), "round": st.get("round"),
+                      "leads": n, "statuses": statuses,
+                      "vault": f"{HOME}/{a.target}/03_vaults/{a.target}_obsidian_vault"}, indent=2))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["init", "next", "advance", "brief"])
+    ap.add_argument("--category", default="recon")
+    ap.add_argument("--target", required=True)
+    ap.add_argument("--result"); ap.add_argument("--next-skill"); ap.add_argument("--lead"); ap.add_argument("--skill")
+    ap.add_argument("--attempt", type=int, default=0)
+    a = ap.parse_args()
+    return {"init": init, "next": next_action, "advance": advance, "brief": brief}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

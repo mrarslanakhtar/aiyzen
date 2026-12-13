@@ -26,7 +26,7 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 | `hostile` | `hostile-gate-runner` | 5 | hostile, gate, triager, judge |
 | `audit` | `what-did-imiss` | 9 | audit, fact, auditor, miss, coverage |
 | `memory` | `obsidian-memory` | 2 | memory, obsidian, vault, hub, notes |
-| `orchestration` | `campaign-autopilot` | 4 | orchestration, campaign, loop, roles |
+| `orchestration` | `campaign-autopilot` | 5 | orchestration, campaign, loop, roles |
 | `tooling` | `security-arsenal` | 5 | tooling, arsenal, matrix, burp |
 
 ## Skill membership
@@ -117,7 +117,7 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 
 ### Orchestration (`orchestration`)
 
-`agent-roles`, `campaign-autopilot`, `directory-organizer`, `route-skills`
+`agent-roles`, `campaign-autopilot`, `category-loop`, `directory-organizer`, `route-skills`
 
 ### Tooling and reference (`tooling`)
 
