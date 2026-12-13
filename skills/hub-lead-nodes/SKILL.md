@@ -137,6 +137,7 @@ state/rounds.json        round counter (loop trigger)
 | `state/apps/*/urls.txt` + deeplinks | mobile surface | owner url-js-harvest / hunt-oauth |
 | `state/findings.jsonl` + `audit/followups.jsonl` | findings + followups | escalation / owners |
 | `vault-gaps.tsv` | graph missing links | what-did-imiss |
+| Burp proxy history | in-scope captured URLs | `scripts/burp_sync.py` (evidence layer) |
 
 ## GATES
 | Gate | Signal | Action |

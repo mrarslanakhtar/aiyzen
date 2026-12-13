@@ -60,6 +60,62 @@ flt();
 </script></body></html>"""
 
 
+TMPL3D = """<!doctype html><html><head><meta charset="utf-8"><title>Lead Hub 3D - __T__</title>
+<style>
+ html,body{margin:0;height:100%;background:#05070d;color:#dfe7f3;font:13px system-ui;overflow:hidden}
+ #bar{position:absolute;z-index:9;top:0;left:0;right:0;padding:9px 12px;background:rgba(8,12,20,.75);backdrop-filter:blur(6px);display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #1b2740}
+ #bar b{color:#7fd1ff;letter-spacing:.5px}
+ .chip{cursor:pointer;border:1px solid #2a3a58;border-radius:12px;padding:2px 9px;background:#0b1220}
+ .chip.off{opacity:.35}
+ input{background:#0b1220;color:#dfe7f3;border:1px solid #2a3a58;border-radius:8px;padding:4px 8px}
+ #panel{position:absolute;z-index:9;right:10px;bottom:10px;width:300px;max-height:46%;overflow:auto;background:rgba(8,12,20,.85);border:1px solid #1b2740;border-radius:10px;padding:10px;font-size:12px;display:none}
+ #legend{position:absolute;z-index:9;left:10px;bottom:10px;font-size:11px;color:#8ea3c4;background:rgba(8,12,20,.7);padding:8px 10px;border-radius:8px;line-height:1.6}
+ .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+</style>
+<script src="https://unpkg.com/3d-force-graph@1.73.4/dist/3d-force-graph.min.js"></script>
+</head><body>
+<div id="bar"><b>AIYZEN-HUB · 3D</b><input id="q" placeholder="search / focus" oninput="hi()"/><span id="kinds"></span><label><input type="checkbox" id="rot" checked onchange="tog()"/>rotate</label><span id="stat"></span></div>
+<div id="legend"><span class="dot" style="background:#ff5d5d"></span>lead &nbsp;<span class="dot" style="background:#b06bff"></span>auth &nbsp;<span class="dot" style="background:#3d8bff"></span>asset &nbsp;<span class="dot" style="background:#8b97a8"></span>owner &nbsp;<span class="dot" style="background:#ffd23d"></span>target<br>hover = name · click = focus · drag = move · scroll = zoom</div>
+<div id="panel"></div>
+<script>
+const G=__G__;
+const col={lead:'#ff5d5d',owner:'#8b97a8',asset:'#3d8bff','auth-surface':'#b06bff','data-class':'#ff9d3d',endpoint:'#31c48d',api:'#31c48d',app:'#3d8bff',cloud:'#3d8bff',finding:'#ff5d5d',target:'#ffd23d'};
+const kindOf=id=>{const n=G.nodes.find(x=>x.id===id);return n?n.kind:'asset';};
+const data={nodes:G.nodes.map(n=>({id:n.id,name:n.label||n.id,kind:n.kind,pri:n.priority||0})),
+ links:G.edges.map(e=>({source:e.from,target:e.to,rel:e.rel}))};
+const FG=ForceGraph3D()(document.body).graphData(data)
+ .backgroundColor('#05070d')
+ .nodeVal(n=>1+Math.min(8,(n.pri||10)/12))
+ .nodeColor(n=>col[n.kind]||'#5a6b82')
+ .nodeOpacity(.95).nodeResolution(12)
+ .linkColor(()=> 'rgba(120,160,220,.28)').linkWidth(.4)
+ .linkDirectionalParticles(1).linkDirectionalParticleWidth(.7).linkDirectionalParticleSpeed(.004)
+ .nodeLabel(n=>`${n.kind}: ${n.name}`)
+ .onNodeClick(n=>{const d=Math.hypot(n.x,n.y,n.z)||1,k=90/d;FG.cameraPosition({x:n.x*k,y:n.y*k,z:n.z*k},{x:n.x,y:n.y,z:n.z});
+   document.getElementById('panel').style.display='block';
+   document.getElementById('panel').innerHTML=`<b>${n.kind}</b><br>${n.name}<br><br>priority ${n.pri}<br>`+G.edges.filter(e=>e.from===n.id||e.to===n.id).map(e=>e.rel+' → '+(e.from===n.id?e.to:e.from)).join('<br>');});
+let off=new Set();
+document.getElementById('kinds').innerHTML=[...new Set(G.nodes.map(n=>n.kind))].map(k=>`<span class="chip" data-k="${k}">${k}</span>`).join(' ');
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const k=c.dataset.k;off.has(k)?off.delete(k):off.add(k);c.classList.toggle('off');apply();});
+function apply(){FG.nodeVisibility(n=>!off.has(n.kind));FG.linkVisibility(l=>!off.has(l.source.kind||kindOf(l.source))&&!off.has(l.target.kind||kindOf(l.target)));}
+function hi(){const q=document.getElementById('q').value.toLowerCase();FG.nodeVisibility(n=>!off.has(n.kind)&&(!q||n.name.toLowerCase().includes(q)));}
+function tog(){FG.controls().autoRotate=document.getElementById('rot').checked;FG.controls().autoRotateSpeed=.6;}
+tog();FG.controls().enableDamping=true;FG.controls().dampingFactor=.08;
+document.getElementById('stat').textContent=G.nodes.length+' nodes / '+G.edges.length+' edges';
+</script></body></html>"""
+
+IDX = """<!doctype html><html><head><meta charset="utf-8"><title>AIYZEN-HUB</title>
+<style>body{margin:0;background:#05070d;color:#dfe7f3;font:15px system-ui;display:grid;place-items:center;height:100vh}
+ a{color:#7fd1ff} .c{width:520px;background:#0b1220;border:1px solid #1b2740;border-radius:14px;padding:22px;line-height:1.9}
+ h1{color:#7fd1ff;font-size:22px;margin:.2em 0}</style></head><body><div class="c">
+<h1>AIYZEN-HUB</h1>__T__ · multi-backend lead hub
+<p><a href="lead_hub_3d.html">3D connecting-node graph</a><br>
+<a href="lead_hub.html">2D filterable graph</a><br>
+Neo4j Browser: <a href="http://127.0.0.1:7474">127.0.0.1:7474</a> · HackMap: <a href="http://127.0.0.1:5000">127.0.0.1:5000</a></p>
+<p style="color:#8ea3c4">Obsidian: open the vault → Work Hub → Leads Hub. All backends share one data set via <code>aiyzen-hub feed</code>.</p>
+</div></body></html>"""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
@@ -73,15 +129,16 @@ def main():
         print(f"no lead_graph.json; run hub_leads.py --graph first", file=sys.stderr)
         return 2
     data = json.load(open(g))
-    html = TMPL.replace("__T__", a.target).replace("__G__", json.dumps(data))
-    out = os.path.join(d, "lead_hub.html")
-    open(out, "w", encoding="utf-8").write(html)
-    print(f"hub app: {out} ({len(data.get('nodes', []))} nodes)")
+    gjson = json.dumps(data)
+    open(os.path.join(d, "lead_hub.html"), "w", encoding="utf-8").write(TMPL.replace("__T__", a.target).replace("__G__", gjson))
+    open(os.path.join(d, "lead_hub_3d.html"), "w", encoding="utf-8").write(TMPL3D.replace("__T__", a.target).replace("__G__", gjson))
+    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(IDX.replace("__T__", a.target))
+    print(f"hub app: 2D+3D+index ({len(data.get('nodes', []))} nodes) in {d}")
     if a.serve:
         import http.server
         import socketserver
         os.chdir(d)
-        print(f"serving http://127.0.0.1:{a.port}/lead_hub.html")
+        print(f"serving http://127.0.0.1:{a.port}/index.html")
         with socketserver.TCPServer(("127.0.0.1", a.port), http.server.SimpleHTTPRequestHandler) as httpd:
             httpd.serve_forever()
     return 0
