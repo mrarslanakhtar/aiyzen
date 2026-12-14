@@ -282,6 +282,11 @@ Mapping is not progress until a primitive exists. A host list, a path list and a
 
 **Planner output:** `state/recon/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
 
+## WORLD-CLASS EXTENSION (marker)
+Load **`references/DEEP-SHADOW-API.md`** for the deep hidden-API pass: spec archaeology (live+wayback),
+route brute (kr/ffuf), method/verb drift, version+authz drift, GraphQL introspection, gRPC reflection,
+param archaeology, and the exact kraken R1 examples. The extension points back to THIS file.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
