@@ -13,6 +13,7 @@ import time
 from datetime import datetime, timezone
 
 HOME = os.path.expanduser("~")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 RULES = [
     ("sqli", r"select|union|order by|sleep\(|benchmark|sql|quote\(|1=1|or 1"),
     ("xss", r"<script|javascript:|onerror|onload|%3cscript|alert\("),
