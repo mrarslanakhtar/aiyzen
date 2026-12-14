@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { appendFileSync, readFileSync, readdirSync, statSync } from "node:fs"
+import { appendFileSync, readFileSync, readdirSync, renameSync, statSync } from "node:fs"
 import { Plugin } from "@opencode/plugin"
 
 // Live advisor feed: the background advisor daemon (opencode-go/subq-savant-1.4-free)
@@ -14,6 +14,9 @@ const LOG = `${process.env.HOME ?? "/tmp"}/.local/share/opencode/advisor-feed.lo
 
 function log(line: string) {
   try {
+    try {
+      if (statSync(LOG).size > 1024 * 1024) renameSync(LOG, `${LOG}.1`)
+    } catch {}
     appendFileSync(LOG, `${new Date().toISOString()} ${line}\n`)
   } catch {}
 }
@@ -47,11 +50,20 @@ export default Plugin.define({
       return best
     }
 
-    const registration = await ctx.session.hook("prompt", (event: any) => {
+    const registration = await ctx.session.hook("prompt", async (event: any) => {
       const sid = String(event?.sessionID ?? "")
       const prompt = event?.prompt
       if (!sid || !prompt || typeof prompt.text !== "string") return
       if (prompt.text.includes("[ADVISOR LIVE")) return
+      // subagent (child) sessions have a parent: do not divert their focus
+      try {
+        const info = await ctx.session.get({ sessionID: sid })
+        const parent = (info as any)?.parentID ?? (info as any)?.parentId ?? (info as any)?.parent
+        if (parent) {
+          log(`skip child session ${sid}`)
+          return
+        }
+      } catch {}
 
       const dir = String(ctx.location?.directory ?? "")
       if (!dir) return

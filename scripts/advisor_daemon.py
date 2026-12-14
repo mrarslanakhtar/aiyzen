@@ -49,6 +49,11 @@ def paths(campaign):
 def log(campaign, msg):
     p = paths(campaign)
     os.makedirs(p["state"], exist_ok=True)
+    try:
+        if os.path.getsize(p["log"]) > 1024 * 1024:
+            os.replace(p["log"], p["log"] + ".1")
+    except OSError:
+        pass
     with open(p["log"], "a", encoding="utf-8") as fh:
         fh.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {msg}\n")
 
@@ -96,11 +101,17 @@ def context(campaign, target):
 
 def advise(campaign, target, timeout=420):
     ctx = context(campaign, target)
+    prev = ""
+    try:
+        prev = open(paths(campaign)["latest"], encoding="utf-8").read().strip()[:900]
+    except OSError:
+        pass
     prompt = (
         "You are AIYZEN's standing security advisor embedded in the engine. "
         "Below is the live brain state for this bug-bounty campaign. Be terse and operational.\n\n"
         f"{json.dumps(ctx, indent=2)[:6000]}\n\n"
-        "Answer with exactly three sections, max 200 words total:\n"
+        + (f"PREVIOUS ADVICE (do not repeat what still holds):\n{prev}\n\n" if prev else "")
+        + "If nothing material changed, reply exactly: UNCHANGED. Otherwise answer with exactly three sections, max 200 words total:\n"
         "1. NEXT 3 ACTIONS (ordered, concrete)\n"
         "2. WHAT IS MISSING / WEAK (coverage or reasoning gaps)\n"
         "3. BIGGEST RISK RIGHT NOW (one line)\n"
