@@ -22,6 +22,7 @@ Every landing: agent runs `aiyzen-hub feed` + `skill_sync` (vault/hub auto-updat
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -76,12 +77,33 @@ def init(a):
     print(f"init {a.category}/{a.target}: phase=recon_chain round1 model={MODELS['recon_r1']}")
 
 
+def top_focus(d):
+    import json as _j
+    p = os.path.join(d, "state", "top_issues.json")
+    try:
+        d2 = _j.load(open(p))
+    except Exception:
+        return []
+    out = []
+    for it in d2.get("items", [])[:5]:
+        nxt = str(it.get("next", ""))
+        skill = ""
+        for tok in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)+", nxt):
+            if tok not in ("deep-dive", "chain-hunt"):
+                skill = tok
+        out.append({"title": it.get("title"), "score": it.get("score"), "next": nxt, "skill": skill or "escalation-on-landing"})
+    return out
+
+
 def next_action(a):
     d, sp, _ = paths(a.target)
     st = load(sp)
     if not st:
         print("not initialized", file=sys.stderr); return 2
     ph = st["phase"]
+    focus = top_focus(d)
+    if focus:
+        print(f"TOP focus: " + " | ".join(f"{f['title']} -> {f['skill']}" for f in focus[:3]), file=sys.stderr)
     if ph == "recon_chain":
         if st["skill_idx"] < len(RECON):
             r = st["round"]
@@ -97,8 +119,8 @@ def next_action(a):
                     break
                 batches.append({"skills": grp, "model": model_at(i)})
             print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "recon", "round": st["round"],
-                              "batches": batches, "target": a.target,
-                              "note": "up to 5 parallel subagents (hard cap), max 2 skills each; each landing: aiyzen-hub feed + skill_sync"}))
+                              "batches": batches, "target": a.target, "focus": top_focus(d),
+                              "note": "up to 5 parallel subagents (hard cap), max 2 skills each; each landing: aiyzen-hub feed + skill_sync; consume focus[] first"}))
             return 0
         if st["round"] < 4:
             st.update({"round": st["round"] + 1, "skill_idx": 0}); save(sp, st)
@@ -140,6 +162,9 @@ def advance(a):
     st["last_action"] = now; st["last_result"] = a.result or ""; st["last_next_skill"] = a.next_skill or ""; st["last_skill"] = a.skill or a.next_skill or ""
     st["advances"] = int(st.get("advances", 0)) + 1
     ph = st["phase"]
+    focus = top_focus(d)
+    if focus:
+        print(f"TOP focus: " + " | ".join(f"{f['title']} -> {f['skill']}" for f in focus[:3]), file=sys.stderr)
     if ph == "recon_chain":
         st["skill_idx"] += 1
         if st["skill_idx"] >= len(RECON):

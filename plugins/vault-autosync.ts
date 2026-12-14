@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, openSync } from "node:fs"
+import { appendFileSync, existsSync, openSync, statSync, writeFileSync } from "node:fs"
 import { execFileSync, spawn } from "node:child_process"
 import { Plugin } from "@opencode/plugin"
 
@@ -103,8 +103,6 @@ export default Plugin.define({
         log("cycle: idle", sessionID)
         const r = run("skill_sync.py", ["--auto"])
         log("auto-sync rc=" + r.code + ":", (r.out.trim() || "(no output)").split("\n").pop())
-        const b = run("hub_leads.py", ["--round-bump"])
-        if (b.out.trim()) log("round:", b.out.trim())
         const c = run("lead_categorizer.py", ["--auto"])
         log("lead-categorizer rc=" + c.code + ":", (c.out.trim() || "(no output)").split("\n").pop())
         const m = run("loop_monitor.py", ["--auto", "--timeout", "7200"])
@@ -113,13 +111,15 @@ export default Plugin.define({
         log("advisor:", a.out.trim())
         const f = detach("hub_feeder.py", ["--auto", "--ensure"])
         log("hub-feeder:", f.out.trim())
-        const m = b.out.match(/(\d+)/)
-        const round = m ? parseInt(m[1], 10) : 0
-        if (round === 0 || round % 5 === 0) {
+        const stamp = `${process.cwd()}/state/.hub_all_stamp`
+        let age = 1e12
+        try { age = Date.now() - statSync(stamp).mtimeMs } catch {}
+        if (age > 10 * 60 * 1000) {
           const h = detach("hub_all.py", ["--auto"])
-          log("hub-all (round " + round + "):", h.out.trim())
+          try { writeFileSync(stamp, new Date().toISOString()) } catch {}
+          log("hub-all (10m throttle):", h.out.trim())
         } else {
-          log("hub-all: skipped (round " + round + ", next at 5)")
+          log("hub-all: skipped (last " + Math.round(age / 60000) + "m ago)")
         }
       } finally {
         cycling = false

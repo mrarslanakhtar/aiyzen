@@ -188,7 +188,13 @@ def _build_locked(target, st, vault, bdir, lp, cap):
             gp = _cand
             break
     if gp and os.path.isfile(gp):
+        _seen_g = set()
         for row in csv.DictReader(open(gp, encoding="utf-8"), delimiter="\t"):
+            k = re.sub(r"\s*\[[^\]]*\]", "", row.get("asset", "")).strip().lower()
+            k = re.sub(r":\d+$", "", k)
+            if k in _seen_g:
+                continue
+            _seen_g.add(k)
             gaps.append(row)
 
     seen = set()
@@ -270,11 +276,19 @@ def _build_locked(target, st, vault, bdir, lp, cap):
         by_cat[r[4]] = by_cat.get(r[4], 0) + 1
     tested_classes = {str(f.get("class", "")).lower() for f in findings}
     tested_cats = set()
-    for row in jl(os.path.join(st, "tests", "index.jsonl")) + []:
-        pass
     import glob as _glob
+    _skill_cat = {"idor": "idor", "sqli": "sqli", "ssrf": "ssrf", "xss": "xss", "auth": "auth",
+                  "jwt": "auth", "oauth": "auth", "mfa": "auth", "api": "api", "cloud": "cloud",
+                  "secrets": "secrets", "file": "file", "upload": "file", "injection": "injection",
+                  "ai": "ai", "mcp": "ai", "mobile": "mobile", "graphql": "api", "redirect": "ssrf"}
     tested_hosts = set()
+    tested_skills = set()
     for rp in _glob.glob(os.path.join(st, "tests", "*", "results.jsonl")):
+        skill = os.path.basename(os.path.dirname(rp))
+        tested_skills.add(skill)
+        for part in re.split(r"[-_]", skill):
+            if part in _skill_cat:
+                tested_cats.add(_skill_cat[part])
         for r in jl(rp, 50000):
             c = str(r.get("class") or r.get("category") or "").lower()
             if c:
@@ -287,7 +301,8 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     missed = [("category", c, n, "confirmed" if c.lower() in tested_classes else
                ("tested" if c.lower() in tested_cats else "no test run"))
               for c, n in sorted(by_cat.items(), key=lambda x: -x[1])
-              if c in ("auth", "idor", "sqli", "ssrf", "api", "cloud", "injection", "ai", "mobile", "file", "secrets")]
+              if c in ("auth", "idor", "sqli", "ssrf", "api", "cloud", "injection", "ai", "mobile", "file", "secrets", "other")]
+    missed = [(k, s, n, ("triage bucket: rank by host family before testing" if s == "other" else nt)) for k, s, n, nt in missed]
     missed += [("endpoint", g.get("asset", ""), 1, g.get("closure", "")) for g in gaps[:200]]
 
     # ---- CSVs ----

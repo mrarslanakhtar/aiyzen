@@ -29,6 +29,7 @@ SKIP = {STAMP, ".DS_Store", "category_loop.json", "lead_status.jsonl", "rounds.j
         "brain_brief.json", "advisor_feed.jsonl", "advisor_feed.latest", "advisor.log", "advisor.pid",
         "hub_feeder.log", "hub_feeder.pid", "hub.duckdb", "hub.kuzu", "hub.sqlite"}
 STATE_SUBS = ("state", "recon", "urls", "mine", "audit", "findings", "evidence", "10_reports", "00_memory")
+SIG_SKIP = ("ADVISOR_LIVE.md", "DIRECTION_LOG.md")
 
 
 def signature(d):
@@ -39,7 +40,7 @@ def signature(d):
             continue
         for root, _dirs, files in os.walk(base):
             for f in sorted(files):
-                if f in SKIP:
+                if f in SKIP or f in SIG_SKIP:
                     continue
                 p = os.path.join(root, f)
                 try:
@@ -110,8 +111,10 @@ def sync_one(c):
         return "clean"
     r = subprocess.run([sys.executable, SYNC, "--target", target, "--vault", vault, "--base", base],
                        capture_output=True, text=True)
-    write_stamp(d, target)
-    return "synced" if r.returncode == 0 else f"error({r.returncode})"
+    if r.returncode == 0:
+        write_stamp(d, target)
+        return "synced"
+    return f"error({r.returncode})"
 
 
 def main():

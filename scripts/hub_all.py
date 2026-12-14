@@ -48,12 +48,6 @@ def sync_campaign(target, camp, vault):
     for name, script, extra in [
         ("obsidian", "skill_sync.py", ["--target", target, "--vault", vault, "--base", camp["base"]]),
         ("lead-graph", "hub_leads.py", ["--target", target, "--force", "--graph"]),
-        ("ai-map-a", "ai_mapper.py", ["--target", target, "--out", "state/lead_map_A.json", "--n", "40"]),
-        ("ai-map-b", "ai_mapper.py", ["--target", target, "--provider", "crowllm",
-                                      "--model", "nemotron-3-ultra-550b-a55b-uncensored:free",
-                                      "--out", "state/lead_map_B.json", "--n", "40"]),
-        ("ai-merge", "leads_mapper.py", ["--target", target, "--merge", "state/lead_map_A.json", "state/lead_map_B.json"]),
-        ("lead-graph2", "hub_leads.py", ["--target", target, "--force", "--graph"]),
         ("hub-app", "hub_graph_app.py", ["--target", target]),
         ("hackmap", "hackmap_export.py", ["--target", target]),
         ("brain-db", "hub_feeder.py", ["--target", target, "--once"]),
@@ -65,13 +59,13 @@ def sync_campaign(target, camp, vault):
             print(f"  {name}: skip (app not installed/running)")
         else:
             print(f"  {name}: rc={rc} {last[0][:80]}")
-    if ensure_neo4j():
+    if "--neo4j" in sys.argv and ensure_neo4j():
         for name, script, extra in [("neo4j-ingest", "neo4j_ingest.py", ["--assets"]),
                                     ("neo4j-paths", "neo4j_paths.py", [])]:
             rc, last = run(script, ["--target", target] + extra)
             print(f"  {name}: rc={rc} {last[0][:80]}")
     else:
-        print("  neo4j: skipped (docker/bolt down)")
+        print("  neo4j: skipped (pass --neo4j to ingest the server graph)")
     rc, _ = run("skill_sync.py", ["--target", target, "--vault", vault, "--base", camp["base"]])
     print(f"  obsidian-resync: rc={rc}")
 
