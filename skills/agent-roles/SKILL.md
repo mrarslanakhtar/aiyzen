@@ -117,12 +117,13 @@ An audit that finds nothing is itself a claim requiring evidence. Name what was 
 
 **Planner output:** `state/audit/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
 
-## HANDOFF
+## ROUTES
 
 - Plan -> `campaign-autopilot` + `advisor-consult`.
 - Work -> matching `hunt-*` skill as a subagent.
 - Critique -> `hostile-gate-judge` + `quality_gate.py`.
 - File -> `report-director`, then the operator.
+
 ## FILING RULE (hard)
 
 - The agent drafts. The operator files.
