@@ -25,7 +25,7 @@ phases until an operator gate. No step waits for a reminder.
 1. One skill per subagent; the subagent loads the skill and does that one job.
 2. Every landing runs `aiyzen-hub feed <t>` + `skill_sync.py` (vault/hub auto-update) and writes its result to disk.
 3. Route the next subagent from the last verdict (`next_skill`), never from prose.
-4. Parallel cap = 5 subagents for BOTH recon and testing; free them and refill (next 5 skills / open leads).
+4. Parallel cap = 2 subagents; a single subagent runs at most 2 skills per round (quality over quantity). Free them and refill (next 2 skills / open leads).
 5. A lead tested 3 times (three different models) and still closed gets a `3-tried` marker and is closed in the vault.
 6. Operator gate is mandatory before report-director.
 
@@ -41,7 +41,7 @@ python3 "$AIYZEN_ROOT"/scripts/category_loop.py brief --target kraken
 write its row, then `advance` with the verdict and the next owner (or a status).
 
 ### Phases
-1. **recon_chain** — every recon skill once per round, launched in PARALLEL BATCHES OF 5; 2 rounds (deepseek → qwen4).
+1. **recon_chain** — every recon skill once per round, launched in PARALLEL BATCHES OF 2 (max 2 skills per subagent); 2 rounds (deepseek → qwen4).
 2. **recon_brief** — operator brief (notes/vault/graphs); bucket leads by class.
 3. **test_buckets / test_round1** — one subagent per lead bucket (owner skill), max 5 parallel; leads get status (open/exhausted/closed/finding).
 4. **findings_round** — findings to 3 dedicated subagents: verification-gate, chain-hunt, escalation-on-landing (+ what-did-imiss); model rounds 2 and 3.

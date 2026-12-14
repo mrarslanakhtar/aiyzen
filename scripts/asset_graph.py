@@ -219,15 +219,17 @@ def build(d, with_edges=False):
     for b in read_lines(os.path.join(d, "state", "buckets.txt")):
         node(f"cloud:{b}", "cloud", b, None)
 
-    # finding anchors -> endpoint/subdomain (unchanged semantics)
+    # finding anchors -> endpoint/subdomain (unchanged semantics, indexed)
+    ep_index = [(nid, n["value"]) for nid, n in nodes.items() if n["type"] == "endpoint"]
     for f in read_jsonl(os.path.join(d, "state", "findings.jsonl")):
         ep = str(f.get("endpoint") or "")
         host = str(f.get("host") or "").lower()
         eid = None
-        for nid, n in nodes.items():
-            if n["type"] == "endpoint" and ep and ep in n["value"]:
-                eid = nid
-                break
+        if ep:
+            for nid, val in ep_index:
+                if ep in val:
+                    eid = nid
+                    break
         if not eid and host:
             eid = f"h:{host}" if f"h:{host}" in nodes else None
         if eid:

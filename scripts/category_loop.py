@@ -75,22 +75,22 @@ def next_action(a):
     if ph == "recon_chain":
         if st["skill_idx"] < len(RECON):
             model = MODELS["recon_r1"] if st["round"] == 1 else MODELS["recon_r2"]
-            batch = RECON[st["skill_idx"]:st["skill_idx"] + 5]
-            print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "recon", "round": st["round"],
+            batch = RECON[st["skill_idx"]:st["skill_idx"] + 2]
+            print(json.dumps({"action": "launch_parallel", "cap": 2, "phase": "recon", "round": st["round"],
                               "skills": batch, "model": model, "target": a.target,
                               "note": "launch up to 5 in parallel; each landing: aiyzen-hub feed + skill_sync"}))
             return 0
         if st["round"] == 1:
             st.update({"round": 2, "skill_idx": 0}); save(sp, st)
-            print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "recon", "round": 2,
-                              "skills": RECON[0:5], "model": MODELS["recon_r2"], "target": a.target}))
+            print(json.dumps({"action": "launch_parallel", "cap": 2, "phase": "recon", "round": 2,
+                              "skills": RECON[0:2], "model": MODELS["recon_r2"], "target": a.target}))
             return 0
         st["phase"] = "recon_brief"; save(sp, st)
     if ph in ("recon_brief",):
         print(json.dumps({"action": "brief", "phase": "recon_brief", "target": a.target,
                           "note": "operator brief, then bucket leads by class"})); return 0
     if ph == "test_buckets":
-        print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "test_round1",
+        print(json.dumps({"action": "launch_parallel", "cap": 2, "phase": "test_round1",
                           "model": MODELS["test_r1"], "target": a.target,
                           "note": "one subagent per lead class bucket (owner skill), max 5 in parallel"})); return 0
     if ph == "test_round1":
