@@ -27,7 +27,11 @@ REG = os.path.join(HOME, ".local/share/opencode/vault-sync.json")
 STAMP = "vault_sync.json"
 SKIP = {STAMP, ".DS_Store", "category_loop.json", "lead_status.jsonl", "rounds.json", "hub_digest.json",
         "brain_brief.json", "advisor_feed.jsonl", "advisor_feed.latest", "advisor.log", "advisor.pid",
-        "hub_feeder.log", "hub_feeder.pid", "hub.duckdb", "hub.kuzu", "hub.sqlite"}
+        "hub_feeder.log", "hub_feeder.pid", "hub.duckdb", "hub.kuzu", "hub.sqlite",
+        "top_issues.json", "leads.jsonl", "lead_graph.json", "lead_clusters.json",
+        "hackmap_workspace.json", "neo4j_paths.json", "lead_categories.jsonl",
+        "lead_directions.jsonl", "escalations.jsonl", "escalation_queue.jsonl",
+        "doctrine.log", "index.html", "dashboard.html", "lead_graph.html", ".hub_all_stamp"}
 STATE_SUBS = ("state", "recon", "urls", "mine", "audit", "findings", "evidence", "10_reports", "00_memory")
 SIG_SKIP = ("ADVISOR_LIVE.md", "DIRECTION_LOG.md")
 
