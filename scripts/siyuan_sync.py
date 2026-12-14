@@ -5,7 +5,7 @@ Obsidian reads the vault directory; SiYuan must get the same tree so refs/tree f
 nodes. Reuses one notebook (remove+recreate, idempotent), walks the vault, creates one
 doc per *.md at the mirrored path (dirs become path segments).
 
-    python3 siyuan_sync.py --target kraken [--max 500] [--with-assets]
+    python3 siyuan_sync.py --target acme [--max 500] [--with-assets]
 Env: SIYUAN_URL, SIYUAN_TOKEN.
 """
 import argparse

@@ -10,10 +10,10 @@ server, not just one vault), and (5) detects duplicate vaults per project.
 
 Usage:
   # ensure + register everything discovered under project roots
-  python3 vault_registry.py --scan ~/kraken --scan ~/rapyd --ensure --register
+  python3 vault_registry.py --scan ~/acme --scan ~/globex --ensure --register
 
   # explicit list (id=path like obsidian-mcp)
-  python3 vault_registry.py --vault kraken=/path/vault --ensure --register
+  python3 vault_registry.py --vault acme=/path/vault --ensure --register
 
   # read the currently configured MCP vaults and just validate/rebuild graphs
   python3 vault_registry.py --from-config --ensure

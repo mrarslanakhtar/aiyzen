@@ -11,8 +11,8 @@ Dedup key: normalized (from -> to + root cause). Rows from distinct models are m
   votes = distinct models, models = [...], evidence = union, confidence = max
   corroborated = votes >= 2; single-model rows are marked weak and kept, never silently dropped.
 
-    python3 chain_merge.py --target kraken
-    python3 chain_merge.py --target kraken --write   # update state/chains.jsonl (default: dry report)
+    python3 chain_merge.py --target acme
+    python3 chain_merge.py --target acme --write   # update state/chains.jsonl (default: dry report)
 """
 import argparse
 import glob

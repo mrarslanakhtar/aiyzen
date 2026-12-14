@@ -8,7 +8,7 @@ Bulk CSV + COPY so a 200k-lead rebuild is fast; flock so concurrent feeds never 
 Tables: leads, edges, findings, escalation_gaps, blast_radius, chain_candidates,
 coverage_gaps, what_did_i_miss. Notes render into <vault>/Brain/*.md.
 
-    python3 hub_store.py --target kraken [--stats|--sql Q|--cypher Q]
+    python3 hub_store.py --target acme [--stats|--sql Q|--cypher Q]
 """
 import argparse
 import csv
@@ -492,12 +492,13 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     write_brief(st, target, findings, esc, chains, missed, gaps, blast)
     if res["gaps"] == 0 and gp:
         print(f"brain[{target}] WARNING: gaps file present but 0 parsed ({gp})")
-    if res["kuzu"] == 0:
+    expected = res["leads"]
+    if expected and res["kuzu"] == 0:
         print(f"brain[{target}] WARNING: kuzu=0 (graph empty) - check leads category/direction fields")
     print(f"brain[{target}] -> {bdir}: leads={res['leads']} findings={res['findings']} "
           f"esc_gaps={res['esc']} blast={res['blast']} chains={res['chains']} coverage={res['gaps']} "
           f"duckdb={res['duckdb']} kuzu={res['kuzu']} sqlite={res['sqlite']}")
-    return 0 if res["kuzu"] else 3
+    return 0 if (res["kuzu"] or not expected) else 3
 
 
 SEV = {"critical": 100, "high": 80, "medium": 45, "low": 20, "info": 5}

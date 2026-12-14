@@ -82,10 +82,21 @@ def main():
         if not os.path.isfile(a.verify_artifact):
             print(f"REFUSED: verify artifact not found: {a.verify_artifact}"); return 3
         try:
-            if os.path.getsize(a.verify_artifact) < 20:
-                print(f"REFUSED: verify artifact is empty: {a.verify_artifact}"); return 3
-        except OSError:
-            pass
+            body = open(a.verify_artifact, encoding="utf-8", errors="replace").read()
+        except OSError as exc:
+            print(f"REFUSED: verify artifact unreadable: {a.verify_artifact}: {exc}"); return 3
+        if len(body.strip()) < 20:
+            print(f"REFUSED: verify artifact is empty: {a.verify_artifact}"); return 3
+        import re as _re
+        verdict = ""
+        m = _re.search(r'verdict\s*["\']?\s*[:=]\s*["\']?([A-Za-z_-]+)', body, _re.I)
+        if m:
+            verdict = m.group(1).lower()
+        elif _re.search(r'(?im)^\s*(?:[-*]\s*)?PASS\b', body):
+            verdict = "pass"
+        if not verdict.startswith("pass"):
+            print(f"REFUSED: verify artifact has no PASS verdict (found: {verdict or 'none'}) - a non-empty file is not proof: {a.verify_artifact}")
+            return 3
         end_state = "proven_p1"
     elif a.result == "blocked":
         if not a.gate or not a.gate_owner:

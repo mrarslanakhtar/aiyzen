@@ -8,9 +8,9 @@ conflict leads for a third opinion.
 
 Provider base URL + key are read from the opencode config (never printed).
 
-    python3 ai_mapper.py --target kraken --provider tokenrouter \
+    python3 ai_mapper.py --target acme --provider tokenrouter \
         --model deepseek/deepseek-v4.1-flash-1017-free --out state/lead_map_A.json
-    python3 ai_mapper.py --target kraken --provider crowllm \
+    python3 ai_mapper.py --target acme --provider crowllm \
         --model nemotron-3-ultra-550b-a55b-uncensored:free --out state/lead_map_B.json
 """
 import argparse

@@ -35,6 +35,7 @@ FIXES = [
     ("missing repo script", "git -C %s pull --rebase" % REPO),
     ("missing deploy file", "git -C %s pull --rebase" % REPO),
     ("missing advisor package", "git -C %s pull --rebase" % REPO),
+    ("python modules missing", "pip3 install kuzu duckdb networkx pyvis python-louvain graphviz neo4j  (or re-run install.sh without --no-deps)"),
     ("project mixing", f"python3 {os.path.join(S, 'project_guard.py')} (inspect the crossing, else re-register the vault)"),
     ("opencode.json", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("advisor targets config still has CHANGEME", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
@@ -83,7 +84,7 @@ def main():
         print("\nrun all safe fixes at once:")
         print("  python3 " + os.path.abspath(__file__) + " --fix")
         return 1
-    env = os.path.join(HOME, ".aiyzen", "env")
+    env = os.path.join(REPO, "env")
     keys = []
     if os.path.isfile(env):
         def _valid(v):

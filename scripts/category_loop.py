@@ -14,12 +14,14 @@ Phases:
 
 Every landing: agent runs `aiyzen-hub feed` + `skill_sync` (vault/hub auto-update).
 
-    python3 category_loop.py init   --category recon --target kraken
-    python3 category_loop.py next   --target kraken
-    python3 category_loop.py advance --target kraken --result finding --next-skill hunt-ssrf
-    python3 category_loop.py brief  --target kraken
+    python3 category_loop.py init   --category recon --target acme
+    python3 category_loop.py next   --target acme
+    python3 category_loop.py advance --target acme --result finding --next-skill hunt-ssrf
+    python3 category_loop.py brief  --target acme
 """
 import argparse
+import contextlib
+import fcntl
 import json
 import os
 import re
@@ -28,6 +30,15 @@ from datetime import datetime, timezone
 
 HOME = os.path.expanduser("~")
 S = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(S)
+PHASES = {"recon_chain", "recon_brief", "test_buckets", "test_round1", "findings_round",
+          "retest_closed", "escalation", "operator_gate", "report_director", "done"}
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+try:
+    from aiyzen import config as aiyzen_config
+except Exception:  # keep the loop usable even if the package cannot be imported
+    aiyzen_config = None
 MODELS = {
     "recon_r1": "opencode/big-pickle",
     "recon_r2": "opencode-go/subq-savant-1.4-free",
@@ -69,8 +80,17 @@ RECON = ["asset-harvest", "historical-sweep", "osint-footprint", "host-coverage"
          "scope-policy", "redteam-mindset", "hub-lead-nodes", "recon-binary-apps", "recon-secrets-config", "recon-ai-llm", "recon-injection-mapping", "recon-push-notifications", "recon-oauth-dcr"]
 
 
-def paths(target):
-    d = os.path.join(HOME, "recon", target)
+def resolve_base(target, base=None):
+    """Same order as aiyzen.config.resolve_base: explicit --base, per-target map, ~/<target>, config base, ~/recon."""
+    if aiyzen_config is not None:
+        return str(aiyzen_config.resolve_base(target, base))
+    if base:
+        return os.path.expanduser(base)
+    return os.path.join(HOME, "recon")
+
+
+def paths(target, base=None):
+    d = os.path.join(resolve_base(target, base), target)
     return d, os.path.join(d, "state", "category_loop.json"), os.path.join(d, "state", "lead_status.jsonl")
 
 
@@ -83,7 +103,25 @@ def load(p):
 
 def save(p, o):
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    json.dump(o, open(p, "w"), indent=2)
+    tmp = f"{p}.tmp.{os.getpid()}"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(o, fh, indent=2)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, p)
+
+
+@contextlib.contextmanager
+def locked(p):
+    """Serialize read-modify-write of the loop state across concurrent next/advance."""
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    lk = open(p + ".lock", "w")
+    try:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        yield
+    finally:
+        fcntl.flock(lk, fcntl.LOCK_UN)
+        lk.close()
 
 
 def init(a):
@@ -191,7 +229,7 @@ def next_action(a):
                     break
                 batches.append({"skills": grp, "model": model_at(i)})
             st["pending_batch"] = sum(len(b["skills"]) for b in batches)
-            st["pending_per"] = 2
+            st["pending_sizes"] = [len(b["skills"]) for b in batches]
             save(sp, st)
             print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "recon", "round": st["round"],
                               "batches": batches, "target": a.target, "focus": top_focus(d),
@@ -229,6 +267,11 @@ def advance(a):
     d, sp, ls = paths(a.target, getattr(a, "base", None))
     st = load(sp)
     if not st: print("not initialized", file=sys.stderr); return 2
+    if a.next_skill:
+        sdir = os.path.join(ROOT, "skills")
+        if os.path.isdir(sdir) and not os.path.isdir(os.path.join(sdir, a.next_skill)):
+            print(f"unknown skill: {a.next_skill} (not in the catalogue at {sdir})", file=sys.stderr)
+            return 2
     now = datetime.now(timezone.utc).isoformat()
     if a.result:
         open(ls, "a").write(json.dumps({"ts": now, "lead": a.lead or "",
@@ -269,14 +312,19 @@ def advance(a):
         return 0
     if ph == "recon_chain":
         pend = int(st.get("pending_batch", 0) or 0)
-        per = int(st.get("pending_per", 2) or 2)
-        if pend > 0:
-            step = min(per, pend)
-            st["pending_batch"] = pend - step
-            if st["pending_batch"] == 0:
-                st.pop("pending_per", None)
+        sizes = st.get("pending_sizes") or []
+        if sizes:
+            step = int(sizes.pop(0))
+            st["pending_sizes"] = sizes
+        elif pend > 0:
+            # legacy state written before pending_sizes existed
+            step = min(int(st.get("pending_per", 2) or 2), pend)
         else:
             step = 1
+        if pend > 0:
+            st["pending_batch"] = max(0, pend - step)
+            if st["pending_batch"] == 0:
+                st.pop("pending_per", None)
         st["skill_idx"] += max(1, step)
         if st["skill_idx"] >= len(RECON):
             st["phase"] = "recon_brief"
@@ -375,7 +423,7 @@ def brief(a):
     n = sum(1 for _ in open(led)) if os.path.isfile(led) else 0
     print(json.dumps({"target": a.target, "phase": st.get("phase"), "round": st.get("round"),
                       "leads": n, "statuses": statuses,
-                      "vault": f"{HOME}/{a.target}/03_vaults/{a.target}_obsidian_vault"}, indent=2))
+                      "vault": os.path.join(d, "03_vaults", f"{a.target}_obsidian_vault")}, indent=2))
 
 
 def main():
@@ -384,10 +432,16 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--category", default="recon")
     ap.add_argument("--target", required=True)
+    ap.add_argument("--base", default=None)
     ap.add_argument("--result"); ap.add_argument("--next-skill"); ap.add_argument("--lead"); ap.add_argument("--skill")
     ap.add_argument("--attempt", type=int, default=0)
     a = ap.parse_args()
-    return {"init": init, "next": next_action, "advance": advance, "brief": brief, "chain": chain_plan}[a.cmd](a)
+    fn = {"init": init, "next": next_action, "advance": advance, "brief": brief, "chain": chain_plan}[a.cmd]
+    if a.cmd in ("init", "next", "advance"):
+        _d, sp, _ls = paths(a.target, a.base)
+        with locked(sp):
+            return fn(a)
+    return fn(a)
 
 
 if __name__ == "__main__":

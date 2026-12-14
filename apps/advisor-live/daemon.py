@@ -13,10 +13,10 @@ Design rules this file follows:
   * an optional pre-sync command runs first, to keep global gates fresh
 
 Usage:
-    advisor_daemon.py --target demo --base ~/recon --ensure
-    advisor_daemon.py --target demo --once
-    advisor_daemon.py --auto --config ~/.config/opencode/advisor-targets.json
-    advisor_daemon.py --target demo --stop
+    daemon.py --target demo --base ~/recon --ensure
+    daemon.py --target demo --once
+    daemon.py --auto --config ~/.config/opencode/advisor-targets.json
+    daemon.py --target demo --stop
 
 Config (JSON, optional if --target/--base given):
     {
@@ -116,12 +116,24 @@ def log(campaign, msg):
 
 
 def running(campaign):
+    """Return the pid only when the pidfile points at THIS campaign's advisor daemon."""
     pidf = paths(campaign)["pid"]
     try:
         pid = int(open(pidf, encoding="utf-8").read().strip() or 0)
     except (OSError, ValueError):
         return None
-    return pid if pid and os.path.isdir(f"/proc/{pid}") else None
+    if not pid or not os.path.isdir(f"/proc/{pid}"):
+        return None
+    try:
+        cmd = open(f"/proc/{pid}/cmdline", "rb").read().decode("utf-8", "replace")
+    except OSError:
+        return None
+    if "daemon.py" not in cmd:
+        return None
+    camp = os.path.abspath(campaign)
+    if camp not in cmd and os.path.realpath(campaign) not in cmd:
+        return None
+    return pid
 
 
 def signature(campaign, watch_extra=None):
@@ -186,13 +198,9 @@ def advise(campaign, target, model, timeout, pre_sync):
         r = subprocess.run([OPENCODE, "run", "-m", model, "--format", "json", "--archived", prompt],
                            capture_output=True, text=True, timeout=timeout, cwd=campaign)
     except FileNotFoundError:
-        return "(opencode not found)", 127
+        return f"(opencode not found at {OPENCODE})", 127
     except subprocess.TimeoutExpired:
         return "(advisor timed out)", 124
-    except FileNotFoundError:
-        return "(opencode not found)", 127
-    except FileNotFoundError:
-        return f"(opencode not found at {OPENCODE})", 127
 
     txt = ""
     for line in (r.stdout or "").splitlines():
@@ -477,6 +485,8 @@ def _parse(stdout):
             obj = json.loads(line)
         except Exception:
             continue
+        if not isinstance(obj, dict):
+            continue
         part = obj.get("part") if isinstance(obj.get("part"), dict) else {}
         if obj.get("type") == "text" and part.get("text"):
             out += part["text"]
@@ -537,6 +547,7 @@ def daemon(campaign, target, model, interval, timeout, pre_sync, watch_extra=Non
 
 
 def start(campaign, target, model, interval, timeout, pre_sync, watch_extra=None, defect_every=1800):
+    campaign = os.path.abspath(campaign)
     if running(campaign):
         print(f"advisor[{target}]: already running pid={running(campaign)}")
         return

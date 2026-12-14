@@ -20,7 +20,7 @@ set -euo pipefail
 REPO_URL="https://github.com/mrarslanakhtar/aiyzen.git"
 HOME_DIR="${AIYZEN_HOME:-$HOME/.aiyzen}"
 BIN_DIR="${AIYZEN_BIN:-$HOME/.local/bin}"
-VAULT="${AIYZEN_VAULT:-$HOME/.aiyzen/aiyzen-vault}"
+VAULT="${AIYZEN_VAULT:-}"
 DO_SKILLS=1
 DO_DEPS=1
 DO_OBSIDIAN=1
@@ -44,6 +44,7 @@ done
 
 HOME_DIR="${HOME_DIR/#\~/$HOME}"
 BIN_DIR="${BIN_DIR/#\~/$HOME}"
+VAULT="${VAULT:-$HOME_DIR/aiyzen-vault}"
 VAULT="${VAULT/#\~/$HOME}"
 
 remove_links() {
@@ -178,7 +179,7 @@ if [ "$UNINSTALL" = "1" ]; then
   # stop agents
   for p in $(ps -eo pid,args | awk -v root="$HOME_DIR" '/apps\/advisor-live\/daemon\.py --target|hub_feeder\.py --target/ && !/awk/ && index($0, root) {print $1}'); do kill "$p" 2>/dev/null || true; done
   # managed cron block + known AIYZEN lines, keep user jobs
-  if command -v crontab >/dev/null 2>&1; then
+  if [ -z "${AIYZEN_NO_CRON:-}" ] && command -v crontab >/dev/null 2>&1; then
     crontab -l 2>/dev/null | awk '
       /# BEGIN AIYZEN \(managed\)/ {skip=1; next}
       /# END AIYZEN \(managed\)/ {skip=0; next}
@@ -187,23 +188,36 @@ if [ "$UNINSTALL" = "1" ]; then
       {print}' | crontab - 2>/dev/null || true
   fi
   # installed plugins / keepers
-  rm -f "$HOME/.config/opencode/plugins/vault-autosync.ts" "$HOME/.config/opencode/plugins/advisor-feed.ts"
+  rm -f "$HOME/.config/opencode/plugins/vault-autosync.ts" "$HOME/.config/opencode/plugins/advisor-feed.ts" "$HOME/.config/opencode/plugins/auto-fallback.ts"
   for f in advisor_ensure.sh mcp_guard_ensure.sh mcp_guard.py caido_start.sh caido_login.sh sync-harnesses.sh aiyzen-root no-skills advisor-targets.json; do rm -f "$HOME/.config/opencode/$f"; done
   if [ -f "$HOME/.config/opencode/opencode.json" ]; then
     python3 - "$HOME/.config/opencode/opencode.json" <<'PYU'
-import json, sys
+import json, os, sys
 p = sys.argv[1]
+home = os.path.expanduser("~")
+cfg = os.path.join(home, ".config", "opencode")
+claude = os.path.join(home, ".claude")
 try:
     d = json.load(open(p)); m = d.get("mcp", {})
     for k in ("obsidian", "silverbullet", "silverbullet-desktop"):
         m.pop(k, None)
-    d["instructions"] = [x for x in d.get("instructions", []) if "RULES.md" not in x and "AGENTS.md" not in x]
+    def managed(x):
+        full = os.path.expanduser(x)
+        return os.path.basename(full) in ("RULES.md", "AGENTS.md", "CLAUDE.md") and os.path.dirname(full) in (cfg, claude)
+    d["instructions"] = [x for x in d.get("instructions", []) if not managed(x)]
     json.dump(d, open(p, "w"), indent=2)
 except Exception:
     pass
 PYU
   fi
   rm -f "$BIN_DIR/aiyzen" "$BIN_DIR/aiyzen-hub" "$BIN_DIR/aiyzen-sync" "$BIN_DIR/opencode-snapshot-health.sh"
+  # prune the backups our installer created (never user files)
+  for n in RULES.md AGENTS.md advisor_ensure.sh mcp_guard_ensure.sh caido_start.sh caido_login.sh \
+           advisor-feed.ts vault-autosync.ts auto-fallback.ts aiyzen-sync aiyzen-hub \
+           opencode-snapshot-health.sh advisor-targets.json opencode.json; do
+    rm -f "$HOME/.config/opencode/$n".bak-* "$HOME/.config/opencode/plugins/$n".bak-* \
+          "$BIN_DIR/$n".bak-* "$HOME/.claude/$n".bak-* 2>/dev/null || true
+  done
   remove_links
   echo "removed AIYZEN automation, launcher, keepers and skill links"
   echo "data kept at $HOME_DIR (vault + campaigns untouched); delete it manually for a full purge"
@@ -270,12 +284,15 @@ mkdir -p "$HOME/.config/opencode" "$HOME_DIR"
 mkdir -p "$HOME_DIR"
 [ -f "$HOME_DIR/env.example" ] || cp "$HOME_DIR/deploy/env.example" "$HOME_DIR/env.example" 2>/dev/null || true
 if [ -f "$HOME_DIR/scripts/install_automations.py" ]; then
+  AIYZEN_VERSION="$(git -C "$SOURCE_DIR" rev-parse --short HEAD 2>/dev/null || true)"
+  export AIYZEN_VERSION
   if [ "$DO_SKILLS" = "1" ]; then
     AIYZEN_ROOT="$HOME_DIR" python3 "$HOME_DIR/scripts/install_automations.py" --root "$HOME_DIR" >/dev/null 2>&1 || true
   else
     AIYZEN_ROOT="$HOME_DIR" python3 "$HOME_DIR/scripts/install_automations.py" --root "$HOME_DIR" --no-skills >/dev/null 2>&1 || true
   fi
   bash "$HOME_DIR/apps/advisor-live/ensure.sh" >/dev/null 2>&1 || true
+  python3 "$HOME_DIR/scripts/hub_feeder.py" --auto --ensure >/dev/null 2>&1 || true
   sleep 1
   if ! python3 "$HOME_DIR/scripts/ready.py"; then
     echo "install finished but AIYZEN is NOT ready - fix the defects above and run:"

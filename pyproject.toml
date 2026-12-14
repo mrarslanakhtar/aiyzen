@@ -17,3 +17,19 @@ aiyzen = "aiyzen.cli:main"
 
 [tool.setuptools]
 packages = ["aiyzen"]
+
+# A pip install must ship the engine, not only the CLI: scripts, deploy bundle,
+# apps and lib land under <prefix>/share/aiyzen, which aiyzen.config.home() falls
+# back to when ~/.aiyzen does not exist. The skill catalogue is installed by
+# install.sh into the harness roots (it is not Python package data).
+[tool.setuptools.data-files]
+"share/aiyzen/scripts" = ["scripts/*.py", "scripts/*.sh", "scripts/aiyzen-hub"]
+"share/aiyzen/lib/bindings" = ["lib/bindings/*"]
+"share/aiyzen/lib/tom-select" = ["lib/tom-select/*"]
+"share/aiyzen/lib/vis-9.1.2" = ["lib/vis-9.1.2/*"]
+"share/aiyzen/deploy/config" = ["deploy/config/*"]
+"share/aiyzen/deploy/bin" = ["deploy/bin/*"]
+"share/aiyzen/deploy/plugins" = ["deploy/plugins/*"]
+"share/aiyzen/deploy/cron" = ["deploy/cron/*"]
+"share/aiyzen/apps/advisor-live" = ["apps/advisor-live/*.py", "apps/advisor-live/*.sh", "apps/advisor-live/*.json"]
+"share/aiyzen/apps/aiyzen-hub" = ["apps/aiyzen-hub/*.py", "apps/aiyzen-hub/*.sh", "apps/aiyzen-hub/*.yml", "apps/aiyzen-hub/*.json", "apps/aiyzen-hub/*.md", "apps/aiyzen-hub/.env.example"]

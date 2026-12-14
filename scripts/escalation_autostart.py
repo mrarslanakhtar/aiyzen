@@ -4,7 +4,7 @@
 Open findings queue for escalation automatically; those with no ledger row get an
 initial `open` row with the next untried premise. Terminal findings are skipped.
 
-    python3 escalation_autostart.py --target kraken
+    python3 escalation_autostart.py --target acme
     python3 escalation_autostart.py --auto
 """
 import argparse

@@ -2,6 +2,7 @@
 # aiyzen-hub - ONE name for the whole hub stack (notes + mapper + grapher + Obsidian
 # + hub app + HackMap + Neo4j). Wraps the engine hub scripts.
 set -euo pipefail
+SELF="$(readlink -f "$0" 2>/dev/null || echo "$0")"
 APP_DEFAULT="/home/arslan/arsenal-skills"
 APP="${AIYZEN_ROOT:-}"
 if [ -z "$APP" ] || [ ! -f "$APP/scripts/hub_all.py" ]; then
@@ -9,7 +10,6 @@ if [ -z "$APP" ] || [ ! -f "$APP/scripts/hub_all.py" ]; then
 fi
 if [ -z "$APP" ] || [ ! -f "$APP/scripts/hub_all.py" ]; then
   if [ -f "$HOME/.aiyzen/scripts/hub_all.py" ]; then APP="$HOME/.aiyzen"
-  elif [ -f "$(dirname "$(readlink -f "$0")")/../scripts/hub_all.py" ]; then APP="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
   elif [ -f "$HOME/arsenal-skills/scripts/hub_all.py" ]; then APP="$HOME/arsenal-skills"
   else APP="${APP_DEFAULT:-$HOME/.aiyzen}"; fi
 fi
@@ -23,17 +23,19 @@ case "${1:-help}" in
   status) "$PY" "$S/vault_guard.py" --auto || true ;;
   feed|all) need "feed" "${2:-}"; "$PY" "$S/hub_all.py" --target "$2" && "$PY" "$S/skill_sync.py" --target "$2" ;;
   sync) need "sync" "${2:-}"; "$PY" "$S/hub_all.py" --target "$2" ;;
-  app) T="${3:-kraken}"; S2="$HOME/recon/$T/state"; WIN="${WIN_APPDATA:-/mnt/c/Users/$(cmd.exe /c 'echo %USERNAME%' 2>/dev/null | tr -d '\r')/AppData/Local}"
+  app) need "app" "${2:-}"; T="${3:-}"; need "app" "$T"; S2="$HOME/recon/$T/state"
+    VAULT="$HOME/recon/$T/03_vaults/${T}_obsidian_vault"
+    WIN="${WIN_APPDATA:-/mnt/c/Users/$(cmd.exe /c 'echo %USERNAME%' 2>/dev/null | tr -d '\r')/AppData/Local}"
     case "${2:-}" in
       siyuan) ID=$(jq -r .doc "$S2/siyuan_doc.json" 2>/dev/null || true); if [ -n "$ID" ] && [ "$ID" != null ]; then explorer.exe "siyuan://blocks/$ID" || true; else ( cd /mnt/c && cmd.exe /c start "" "$(wslpath -w "$WIN/Microsoft/WindowsApps/siyuan.exe")" ) || true; fi;;
       trilium) ID=$(jq -r .root "$S2/trilium_note.json" 2>/dev/null || true); if [ -n "$ID" ] && [ "$ID" != null ]; then explorer.exe "trilium://open/$ID" || true; else ( cd /mnt/c && cmd.exe /c start "" "$(wslpath -w "$WIN/trilium/trilium.exe")" ) || true; fi;;
-      obsidian) explorer.exe "obsidian://open?vault=kraken_obsidian_vault&file=Targets/$T/Leads%20Hub" || true;;
-      affine) cmd.exe /c start "" http://127.0.0.1:3010/;;
-      silverbullet|sb) cmd.exe /c start "" http://127.0.0.1:3000/notes/vault;;
-      foam) ( cd /mnt/c && cmd.exe /c start "" "code" ) 2>/dev/null || code "$HOME/$T/03_vaults/${T}_obsidian_vault" ; cd "$HOME/$T/03_vaults/${T}_obsidian_vault" 2>/dev/null && code . || true;;
-      *) echo "usage: aiyzen-hub app {siyuan|trilium|obsidian|affine} [target]";;
+      obsidian) explorer.exe "obsidian://open?vault=$(basename "$VAULT")&file=Targets/$T/Leads%20Hub" || true;;
+      affine) cmd.exe /c start "" http://127.0.0.1:3010/ ;;
+      silverbullet|sb) cmd.exe /c start "" http://127.0.0.1:3000/notes/vault ;;
+      foam) ( cd /mnt/c && cmd.exe /c start "" "code" ) 2>/dev/null || code "$VAULT" ; cd "$VAULT" 2>/dev/null && code . || true;;
+      *) echo "usage: aiyzen-hub app {siyuan|trilium|obsidian|affine|silverbullet|foam} [target]";;
     esac ;;
-  apps) echo "siyuan  -> Windows SiYuan app / block URI"; echo "trilium -> Windows Trilium app / note URI"; echo "obsidian-> Obsidian vault Leads Hub"; echo "affine  -> Affine web"; echo "silverbullet -> web hub :3000 (aiyzen/aiyzen)"; echo "foam    -> open vault in VS Code (Foam)";;
+  apps) echo "siyuan  -> Windows SiYuan app / block URI"; echo "trilium -> Windows Trilium app / note URI"; echo "obsidian-> Obsidian vault Leads Hub"; echo "affine  -> Affine web"; echo "silverbullet -> web hub :3000"; echo "foam    -> open vault in VS Code (Foam)";;
   serve) need "serve" "${2:-}"; "$PY" "$S/hub_graph_app.py" --target "$2" --serve --port "${3:-8789}" ;;
   open) need "open" "${2:-}"; T="$2"; PORT="${3:-8789}"
     docker compose --env-file "$APP/apps/aiyzen-hub/.env" -f "$APP/apps/aiyzen-hub/docker-compose.yml" up -d >/dev/null 2>&1 || true

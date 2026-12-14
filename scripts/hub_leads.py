@@ -11,8 +11,8 @@ vault graph gaps, frontier) and folds it into:
 It also owns the round counter (state/rounds.json) and the every-5-rounds trigger:
 `--round-bump` increments, `--auto` rebuilds the hub when rounds % 5 == 0 (or --force).
 
-    python3 hub_leads.py --target kraken --force
-    python3 hub_leads.py --target kraken --round-bump
+    python3 hub_leads.py --target acme --force
+    python3 hub_leads.py --target acme --round-bump
     python3 hub_leads.py --auto
 """
 import argparse

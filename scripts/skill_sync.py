@@ -9,7 +9,7 @@ being asked. `vault_guard.py` reads the stamp to fail the NEXT skill run with a
 hint if a sync was ever skipped.
 
     python3 skill_sync.py --auto                 # sync all dirty campaigns
-    python3 skill_sync.py --target kraken --base ~/recon --vault /path/to/vault
+    python3 skill_sync.py --target acme --base ~/recon --vault /path/to/vault
 """
 import argparse
 import glob
@@ -99,6 +99,12 @@ def discover():
     if os.path.isfile(REG):
         try:
             for k, v in json.load(open(REG, encoding="utf-8")).items():
+                if not isinstance(v, dict) or not v.get("campaign"):
+                    continue
+                v = dict(v)
+                v.setdefault("target", k)
+                v.setdefault("base", os.path.dirname(os.path.realpath(v["campaign"])))
+                v.setdefault("vault", os.path.join(v["campaign"], "03_vaults", f"{k}_obsidian_vault"))
                 out[k] = v
         except Exception:
             pass
@@ -106,7 +112,9 @@ def discover():
 
 
 def sync_one(c):
-    d, vault, base, target = c["campaign"], c["vault"], c["base"], c["target"]
+    d = c["campaign"]
+    vault, target = c["vault"], c["target"]
+    base = c.get("base") or os.path.dirname(os.path.realpath(d))
     if not os.path.isdir(os.path.join(d, "state")) and not os.path.isfile(os.path.join(d, "hosts.txt")):
         return "skip"
     before = read_stamp(d).get("sig")

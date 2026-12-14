@@ -9,8 +9,8 @@ opinion. It also has a heuristic mapper (no model needed) for the baseline graph
 
 Schema (both model files): {"map":[{"id","node_type","owner","edges":[{"rel","to"}],"confidence"}]}
 
-    python3 leads_mapper.py --target kraken --heuristic          # baseline map
-    python3 leads_mapper.py --target kraken --merge state/mapA.json state/mapB.json
+    python3 leads_mapper.py --target acme --heuristic          # baseline map
+    python3 leads_mapper.py --target acme --merge state/mapA.json state/mapB.json
 """
 import argparse
 import json

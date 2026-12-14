@@ -5,7 +5,7 @@ Answers the questions a hub-and-spoke graph is for: which hubs are densest, whic
 leads sit on a short path to a finding/terminal asset, which nodes bridge owners,
 and which are orphans. Writes state/neo4j_paths.json.
 
-    python3 neo4j_paths.py --target kraken
+    python3 neo4j_paths.py --target acme
 """
 import argparse
 import json
@@ -37,7 +37,7 @@ def main():
     ap.add_argument("--base", default=os.path.expanduser("~/recon"))
     ap.add_argument("--uri", default="bolt://127.0.0.1:7687")
     ap.add_argument("--user", default="neo4j")
-    ap.add_argument("--password", default=os.environ.get("NEO4J_PASSWORD", "krakenlab"))
+    ap.add_argument("--password", default=os.environ.get("NEO4J_PASSWORD", "neo4j"))
     a = ap.parse_args()
     d = os.path.join(os.path.expanduser(a.base), a.target, "state")
     from neo4j import GraphDatabase

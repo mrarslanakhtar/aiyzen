@@ -7,7 +7,7 @@ if it differs (a skill changed state but never synced the vault), prints an ERRO
 with a HINT and exits 1 so the next skill run says so instead of silently drifting.
 
     python3 vault_guard.py --auto             # check all campaigns (plugin start gate)
-    python3 vault_guard.py --target kraken    # check one
+    python3 vault_guard.py --target acme    # check one
 
 Exit 0 = fresh; 1 = stale (run skill_sync.py); 2 = no campaign/vault.
 """

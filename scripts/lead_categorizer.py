@@ -2,8 +2,8 @@
 """lead_categorizer.py - background lead classifier. Every lead gets a category
 + verdict on disk + a vault marker so testing targets them first.
 
-    python3 lead_categorizer.py --target kraken            # one pass
-    python3 lead_categorizer.py --target kraken --watch 300  # loop every 300s
+    python3 lead_categorizer.py --target acme            # one pass
+    python3 lead_categorizer.py --target acme --watch 300  # loop every 300s
 """
 import argparse
 import json
@@ -54,16 +54,16 @@ def urgency(v, kind=""):
     return score, "; ".join(why)
 DIRECTION = {
  "idor": "gate x-korigin then No session before object; test cross-user with 2 identities; funding account_id pre-auth oracle",
- "sqli": "unauth no signal (enum-validation FPs); re-test only with a session; api/futures params",
+ "sqli": "unauth no signal (enum-validation FPs); re-test only with a session; api params",
  "ssrf": "_next/image allowlisted; test metadata via any fetch tool; gopher/redis on internal",
- "redirect": "id.kraken client-side strict; test OAuth redirect_uri at handler (consent hop)",
- "auth": "needs 1 test account (iapi/pro/funding); DCR consent chain HIGH pending",
+ "redirect": "client-side strictness varies; test OAuth redirect_uri at the handler (consent hop)",
+ "auth": "needs 1 test account; DCR consent chain is a HIGH candidate",
  "api": "spec-vs-live diff; 35 security:false pro ops; dual-router funding",
  "file": "upload/export sinks; check authz + path traversal + SVG/XXE",
- "cloud": "dangling S3 rgvuepblhddvxhzg9; origin leaks RFC1918/Tailscale; buckets",
+ "cloud": "dangling S3/buckets; origin leaks RFC1918; verify each hit",
  "secrets": "closed-negative .env/.config/.db; verify only, no re-burn",
  "ai": "DCR->consent HIGH; unauth MCP catalogue; operator gate for consent",
- "mobile": "iapi host gate; proof actions only 4; deeplink cold-start; apps CF-gated",
+ "mobile": "api host gate; proof actions; deeplink cold-start; apps behind CDN",
  "injection": "per-class queues; unauth no signal; re-test with session/headers",
  "xss": "reflection check; CSP; DOM sinks",
  "other": "triage by stack: login->auth, param->injection, upload->file, bucket->cloud, hostname->takeover; then route",

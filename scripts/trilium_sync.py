@@ -5,7 +5,7 @@ Obsidian reads the vault directory; Trilium must get the same tree so its Note M
 builds nodes. Walks the vault (dirs -> book notes, *.md -> text notes with content),
 reusing one root book idempotently (children rebuilt, no duplicates).
 
-    python3 trilium_sync.py --target kraken [--max 500] [--with-assets]
+    python3 trilium_sync.py --target acme [--max 500] [--with-assets]
 Env: TRILIUM_MCP_URL, TRILIUM_TOKEN.
 """
 import argparse

@@ -32,7 +32,7 @@ PRIVATE_STRINGS = []
 # sensitive; use the manual review questions in PUBLIC_CONTENT.md then.
 NATIVE_PRIVATE_PROGRAMS = []
 # environment-specific but intentionally shipped defaults (warn only)
-ENV_STRINGS = ("krakenlab", "kraken-mobile-76eeb", "explorer.exe", "/mnt/c/Users")
+ENV_STRINGS = ("explorer.exe", "/mnt/c/Users")  # WSL-only conveniences, warn not fail
 
 PLACEHOLDER_EMAIL_DOMAINS = {
     "example.com", "example.net", "example.org", "test.com", "evil.com",
@@ -134,7 +134,7 @@ def main():
         blob = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in reporoot.rglob("*.py") if p.is_file() and ".git" not in str(p))
         hits = [w for w in ENV_STRINGS if w in blob]
         if hits:
-            print("env-default strings present (ok):", ", ".join(hits))
+            print("WARNING env-default strings present (review each):", ", ".join(hits))
     except Exception:
         pass
     if errors:

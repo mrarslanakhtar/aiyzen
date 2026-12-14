@@ -115,11 +115,12 @@ def main():
     open(os.path.join(CFG, "aiyzen-root"), "w").write(root + "\n")
     try:
         sha = os.environ.get("AIYZEN_VERSION", "").strip()
-        if not sha and os.path.isfile(os.path.join(root, "VERSION")):
-            sha = open(os.path.join(root, "VERSION")).read().strip()
         if not sha:
             import subprocess as _sp
-            sha = _sp.run(["git", "-C", root, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+            sha = _sp.run(["git", "-C", root, "rev-parse", "--short", "HEAD"],
+                          capture_output=True, text=True).stdout.strip()
+        if not sha and os.path.isfile(os.path.join(root, "VERSION")):
+            sha = open(os.path.join(root, "VERSION")).read().strip()
         if sha:
             open(os.path.join(root, "VERSION"), "w").write(sha + "\n")
     except Exception:

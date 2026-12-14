@@ -42,3 +42,7 @@ tools/caido/
 caido-cli
 *.bin
 VERSION
+
+# build artifacts
+build/
+*.egg-info/

@@ -26,9 +26,23 @@ def run(script, args):
     return r.returncode, (r.stdout + r.stderr).strip().splitlines()[-1:] or [""]
 
 
+def neo4j_container():
+    name = os.environ.get("NEO4J_CONTAINER")
+    if name:
+        return name
+    envf = os.path.join(os.path.dirname(S), "apps", "aiyzen-hub", ".env")
+    try:
+        for ln in open(envf, encoding="utf-8"):
+            if ln.strip().startswith("NEO4J_CONTAINER="):
+                return ln.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return "aiyzen-neo4j"
+
+
 def ensure_neo4j():
     try:
-        subprocess.run(["docker", "start", "kraken-neo4j"], capture_output=True)
+        subprocess.run(["docker", "start", neo4j_container()], capture_output=True)
         for _ in range(20):
             r = subprocess.run(["bash", "-c", "(echo > /dev/tcp/127.0.0.1/7687) 2>/dev/null"], capture_output=True)
             if r.returncode == 0:
@@ -43,6 +57,7 @@ def sync_campaign(target, camp, vault):
     print(f"[{target}]")
     global FAILED
     FAILED = []
+    camp_base = camp.get("base") or os.path.join(os.path.expanduser("~"), "recon")
     run("hub_feeder.py", ["--target", target, "--base", camp_base, "--ensure"])
     try:
         subprocess.run(["docker", "start", "silverbullet"], capture_output=True)
@@ -50,15 +65,15 @@ def sync_campaign(target, camp, vault):
         print("  silverbullet: docker not found (skipped)")
     except Exception as e:
         print(f"  silverbullet start warn: {e}")
-    camp_base = camp.get("base") or os.path.join(os.path.expanduser("~"), "recon")
     for name, script, extra in [
         ("obsidian", "skill_sync.py", ["--target", target, "--vault", vault, "--base", camp_base]),
-        ("lead-graph", "hub_leads.py", ["--target", target, "--force", "--graph"]),
-        ("hub-app", "hub_graph_app.py", ["--target", target]),
-        ("hackmap", "hackmap_export.py", ["--target", target]),
-        ("brain-db", "hub_feeder.py", ["--target", target, "--once"]),
-        ("trilium", "trilium_sync.py", ["--target", target]),
-        ("silverbullet", "silverbullet_sync.py", ["--target", target]),
+        ("asset-graph", "asset_graph.py", ["--target", target, "--base", camp_base]),
+        ("lead-graph", "hub_leads.py", ["--target", target, "--force", "--graph", "--base", camp_base]),
+        ("hub-app", "hub_graph_app.py", ["--target", target, "--base", camp_base]),
+        ("hackmap", "hackmap_export.py", ["--target", target, "--base", camp_base]),
+        ("brain-db", "hub_feeder.py", ["--target", target, "--base", camp_base, "--once"]),
+        ("trilium", "trilium_sync.py", ["--target", target, "--base", camp_base]),
+        ("silverbullet", "silverbullet_sync.py", ["--target", target, "--base", camp_base]),
     ]:
         rc, last = run(script, extra)
         if name in ("siyuan", "trilium") and rc != 0:
@@ -70,11 +85,11 @@ def sync_campaign(target, camp, vault):
     if "--neo4j" in sys.argv and ensure_neo4j():
         for name, script, extra in [("neo4j-ingest", "neo4j_ingest.py", ["--assets"]),
                                     ("neo4j-paths", "neo4j_paths.py", [])]:
-            rc, last = run(script, ["--target", target] + extra)
+            rc, last = run(script, ["--target", target, "--base", camp_base] + extra)
             print(f"  {name}: rc={rc} {last[0][:80]}")
     else:
         print("  neo4j: skipped (pass --neo4j to ingest the server graph)")
-    rc, _ = run("skill_sync.py", ["--target", target, "--vault", vault, "--base", camp["base"]])
+    rc, _ = run("skill_sync.py", ["--target", target, "--vault", vault, "--base", camp_base])
     print(f"  obsidian-resync: rc={rc}")
 
 

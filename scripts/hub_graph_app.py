@@ -6,8 +6,8 @@ an interactive Cytoscape graph with kind/owner/cluster filters, search, and a
 click-to-inspect panel. This is the self-hosted hub the mapper writes into; the
 Obsidian vault remains the note mirror. Serve it locally with --serve.
 
-    python3 hub_graph_app.py --target kraken           # write lead_hub.html
-    python3 hub_graph_app.py --target kraken --serve   # write + serve on :8788
+    python3 hub_graph_app.py --target acme           # write lead_hub.html
+    python3 hub_graph_app.py --target acme --serve   # write + serve on :8789
 """
 import argparse
 import base64
@@ -259,7 +259,7 @@ IDX = """<!doctype html><html><head><meta charset="utf-8"><title>AIYZEN-HUB</tit
   <span><i class="dot" style="background:#3d8bff"></i>asset</span><span><i class="dot" style="background:#8b97a8"></i>owner</span>
   <span><i class="dot" style="background:#ffd23d"></i>target</span></div>
   <p style="color:#8ea3c4;font-size:12px;margin-top:12px">Click a lead → open its note in Obsidian. The graph apps are the same data, animated. Neo4j answers attack-path queries.</p>
-  <p style="color:#8ea3c4;font-size:12px">Obsidian vault: <code>kraken_obsidian_vault</code> → Work Hub → Leads Hub.</p></div>
+  <p style="color:#8ea3c4;font-size:12px">Obsidian vault: <code>__VAULT__</code> → Work Hub → Leads Hub.</p></div>
 </div></div>
 <script>
  const vault="__VAULT__", tgt="__T__";
@@ -322,7 +322,7 @@ def main():
         import http.server
         from http.server import ThreadingHTTPServer
         os.chdir(d)
-        auth = "Basic " + base64.b64encode(os.environ.get("NEO4J_AUTH_UP", "neo4j:krakenlab").encode()).decode()
+        auth = "Basic " + base64.b64encode(os.environ.get("NEO4J_AUTH_UP", "neo4j:neo4j").encode()).decode()
 
         class H(http.server.SimpleHTTPRequestHandler):
             def do_POST(self):

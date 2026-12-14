@@ -5,8 +5,8 @@ Burp Suite exposes proxy history over its MCP server (default http://127.0.0.1:9
 This pulls recent HTTP history, keeps only in-scope hosts, writes the raw entries and
 unique URLs under the campaign, then feeds AIYZEN-HUB (leads -> graph -> hubs).
 
-    python3 burp_sync.py --target kraken --scope kraken.com --max 400
-    python3 burp_sync.py --target kraken --auto      # scope from scope list, run every round
+    python3 burp_sync.py --target acme --scope acme.com --max 400
+    python3 burp_sync.py --target acme --auto      # scope from scope list, run every round
 
 Enable auto-approve in Burp's MCP tab for unattended runs.
 """

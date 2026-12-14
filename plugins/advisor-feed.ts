@@ -33,6 +33,27 @@ function log(line: string) {
   } catch {}
 }
 
+// Raw CLI event JSON (a stale daemon) -> the text it carries. Empty when nothing parses.
+function parseEvents(text: string): string {
+  let out = ""
+  for (const line of text.split("\n")) {
+    const s = line.trim()
+    if (!s.startsWith("{") && !s.startsWith("[")) continue
+    try {
+      const obj = JSON.parse(s)
+      for (const it of Array.isArray(obj) ? obj : [obj]) {
+        if (!it || typeof it !== "object") continue
+        if (typeof it.text === "string") out += it.text
+        else if (typeof it.content === "string") out += it.content
+        else if (Array.isArray(it.content)) {
+          for (const c of it.content) if (c && typeof c.text === "string") out += c.text
+        } else if (it.part && typeof it.part.text === "string") out += it.part.text
+      }
+    } catch {}
+  }
+  return out.trim()
+}
+
 export default Plugin.define({
   id: "advisor-feed",
   async setup(ctx: any) {
@@ -102,10 +123,19 @@ export default Plugin.define({
         log(`skip stale ${file} age=${Math.round((Date.now() - mtime) / 60000)}m`)
         return
       }
-      // Guard against a broken advisor run dumping CLI help or raw event JSON.
-      if (text.startsWith("DESCRIPTION") || text.includes('"type":"step_start"')) {
+      // A stale daemon can still leave raw CLI event JSON in the feed: extract
+      // the text instead of dropping the advice, and skip only when nothing parses.
+      if (text.startsWith("DESCRIPTION")) {
         log(`skip malformed advice ${file}`)
         return
+      }
+      if (text.includes('"type":"step_start"') || text.startsWith("{") || text.startsWith("[")) {
+        const parsed = parseEvents(text)
+        if (!parsed) {
+          log(`skip malformed advice ${file}`)
+          return
+        }
+        text = parsed
       }
 
       const hash = createHash("sha1").update(text).digest("hex")

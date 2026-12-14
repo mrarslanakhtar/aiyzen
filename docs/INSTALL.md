@@ -1,5 +1,40 @@
 
 
+## Full engine install
+
+One command installs the CLI, the rules, the plugins, the keepers and the skill catalogue, then runs the ready gate:
+
+```bash
+git clone https://github.com/mrarslanakhtar/aiyzen.git && cd aiyzen && ./install.sh
+# or, non-interactive: curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
+```
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--home DIR` | `~/.aiyzen` | install root (engine copy, launcher target) |
+| `--bin DIR` | `~/.local/bin` | where the `aiyzen` launcher is written |
+| `--vault DIR` | `<home>/aiyzen-vault` | Obsidian vault |
+| `--no-skills` | off | do not link skills into harness roots |
+| `--no-deps` | off | skip system/Python dependency installation |
+| `--no-obsidian` | off | skip the Obsidian vault and MCP entry |
+| `--uninstall` | - | remove the launcher, keepers, plugins, managed cron and skill links (data is kept) |
+| `--source DIR` | the script's repo | install from another checkout |
+
+`bootstrap.sh` is `install.sh` plus the optional Neo4j/Affine docker stack, the ARTEX bridge and a smoke test (`bash bootstrap.sh [--no-docker] [--artex-url URL]`).
+
+After install:
+
+```bash
+cp ~/.aiyzen/env.example ~/.aiyzen/env     # add model keys (or: opencode auth login)
+python3 ~/.aiyzen/scripts/ready.py         # must print: AIYZEN IS CONFIGURED AND READY TO USE
+python3 ~/.aiyzen/scripts/ready.py --fix   # run the safe fixes, then re-check
+python3 ~/.aiyzen/scripts/verify_install.py  # the same checks without the ready wrapper
+```
+
+`ready.py` names every defect with the command that fixes it and never prints the READY line when anything is missing. A reinstall is idempotent, including on a machine that already has campaigns.
+
+A `pip install .` ships the CLI and the engine data under `<prefix>/share/aiyzen`; the skill catalogue is installed by `install.sh` into the harness roots, not by pip.
+
 ## Install the skills only
 
 ```bash

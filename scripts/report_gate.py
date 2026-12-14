@@ -7,8 +7,8 @@ A finding must be terminal before it is reported:
   - hard_gate            (named gate + gate owner + reopen condition)
 Anything still `open` blocks the report. Derived from escalations.jsonl, not typed fields.
 
-    python3 report_gate.py --target kraken            # exit 1 + list if blocked
-    python3 report_gate.py --target kraken --allow-medium   # operator override
+    python3 report_gate.py --target acme            # exit 1 + list if blocked
+    python3 report_gate.py --target acme --allow-medium   # operator override
 """
 import argparse
 import json

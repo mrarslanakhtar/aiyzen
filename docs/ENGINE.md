@@ -56,10 +56,10 @@ recon -> rank -> surface -> hunt -> validate -> chain -> audit
                                                     +--+  fail: owner skill, rebuild, re-gate
 ```
 
-Initialize:
+Initialize (legacy backend of `aiyzen run`; the agent-facing loop is `category_loop.py`):
 
 ```bash
-python3 ~/.aiyzen/scripts/campaign_loop.py (legacy backend of `aiyzen run`; agent-facing loop is `category_loop.py`) init \
+python3 ~/.aiyzen/scripts/campaign_loop.py init \
   --scope ~/recon/example/state/scope.json --target example --max-rounds 6
 ```
 

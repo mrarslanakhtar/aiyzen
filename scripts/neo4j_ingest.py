@@ -5,7 +5,7 @@ Neo4j (Bloom / Cytoscape / Cypher) scales to large hub-and-spoke graphs and answ
 shortest-path queries. This reads state/lead_graph.json and MERGEs typed nodes/rels
 in batches. Labels come from node kind, rels from the edge rel (upper-cased).
 
-    python3 neo4j_ingest.py --target kraken [--uri bolt://127.0.0.1:7687 --user neo4j --password krakenlab]
+    python3 neo4j_ingest.py --target acme [--uri bolt://127.0.0.1:7687 --user neo4j --password "$NEO4J_PASSWORD"]
 """
 import argparse
 import json
@@ -24,7 +24,7 @@ def main():
     ap.add_argument("--base", default=os.path.expanduser("~/recon"))
     ap.add_argument("--uri", default="bolt://127.0.0.1:7687")
     ap.add_argument("--user", default="neo4j")
-    ap.add_argument("--password", default=os.environ.get("NEO4J_PASSWORD", "krakenlab"))
+    ap.add_argument("--password", default=os.environ.get("NEO4J_PASSWORD", "neo4j"))
     ap.add_argument("--max", type=int, default=120000)
     ap.add_argument("--assets", action="store_true", help="also ingest asset_graph.json")
     a = ap.parse_args()

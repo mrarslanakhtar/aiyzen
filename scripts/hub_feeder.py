@@ -5,9 +5,9 @@ The AIYZEN loop keeps writing state; this daemon watches the state files and
 rebuilds the vault Brain DB (Kuzu + DuckDB + SQLite) when they change, debounced.
 Handoffs only call `--ensure` (fast) or `--once`; they never block on a full build.
 
-    python3 hub_feeder.py --target kraken --ensure     # start if not running (fast)
-    python3 hub_feeder.py --target kraken --once       # build now if dirty, then exit
-    python3 hub_feeder.py --target kraken --stop       # stop the daemon
+    python3 hub_feeder.py --target acme --ensure     # start if not running (fast)
+    python3 hub_feeder.py --target acme --once       # build now if dirty, then exit
+    python3 hub_feeder.py --target acme --stop       # stop the daemon
     python3 hub_feeder.py --auto                       # ensure/once for every campaign
 
 Watch set: leads.jsonl, lead_categories.jsonl, lead_directions.jsonl,

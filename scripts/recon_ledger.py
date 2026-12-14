@@ -18,7 +18,7 @@ Writes:
   state/frontier.jsonl  append uncovered surfaces (deduped) for expansion-loop
 
 Usage:
-  python3 scripts/recon_ledger.py --target kraken --base /home/arslan/kraken/01_recon
+  python3 scripts/recon_ledger.py --target acme --base ~/recon
 """
 import re
 import argparse

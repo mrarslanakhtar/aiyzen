@@ -104,10 +104,18 @@ def main():
                         capture_output=True, text=True)
     if "--force" not in (cl.stdout + cl.stderr):
         d.append("category_loop advance has no --force override")
-    rl = open(os.path.join(CFG, "RULES.md"), encoding="utf-8", errors="replace").read()
-    cl = open(os.path.join(HOME, ".claude", "CLAUDE.md"), encoding="utf-8", errors="replace").read()
+    rl = ""
+    try:
+        rl = open(os.path.join(CFG, "RULES.md"), encoding="utf-8", errors="replace").read()
+    except OSError:
+        pass
+    claude_txt = ""
+    try:
+        claude_txt = open(os.path.join(HOME, ".claude", "CLAUDE.md"), encoding="utf-8", errors="replace").read()
+    except OSError:
+        pass
     for needle in ("total-kill", "Never stop below P1"):
-        if needle not in rl and needle not in cl:
+        if needle not in rl and needle not in claude_txt:
             d.append(f"doctrine text missing: {needle}")
     ins = " ".join(cfg.get("instructions") or [])
     if "RULES.md" not in ins:
@@ -151,15 +159,26 @@ def main():
     else:
         print("note: no crontab on PATH (cron checks skipped)")
     # daemons/dirs
-    camps = [x for x in os.listdir(os.path.join(HOME, "recon"))] if os.path.isdir(os.path.join(HOME, "recon")) else []
+    camps = []
+    rec = os.path.join(HOME, "recon")
+    if os.path.isdir(rec):
+        camps += [os.path.join(rec, x) for x in sorted(os.listdir(rec))
+                  if os.path.isdir(os.path.join(rec, x))]
+    reg = os.path.join(HOME, ".local", "share", "opencode", "vault-sync.json")
+    try:
+        for v in json.load(open(reg, encoding="utf-8")).values():
+            c = v.get("campaign") if isinstance(v, dict) else None
+            if c and os.path.isdir(c) and c not in camps:
+                camps.append(c)
+    except (OSError, ValueError):
+        pass
     for name, pidfile in (("advisor", "advisor.pid"), ("feeder", "hub_feeder.pid")):
         if not camps:
             print(f"note: no campaign yet, {name} daemon starts with the first one")
             continue
         found = False
-        base = os.path.join(HOME, "recon")
-        for t in camps:
-            p = os.path.join(base, t, "state", pidfile)
+        for camp in camps:
+            p = os.path.join(camp, "state", pidfile)
             if os.path.isfile(p):
                 try:
                     pid = int(open(p).read().strip() or 0)

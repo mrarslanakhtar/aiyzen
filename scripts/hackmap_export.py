@@ -6,7 +6,7 @@ hub: typed nodes (PC/Endpoint/Lock/Person/Skull), edge labels, per-node shell lo
 Owned flags, PDF report, JSON import/export. This maps state/lead_graph.json to its
 workspace JSON so our leads appear there with shell-history capable nodes.
 
-    python3 hackmap_export.py --target kraken [--max 400]
+    python3 hackmap_export.py --target acme [--max 400]
     # then start HackMap: python3 ~/tools/HackMap/app.py ; open http://localhost:5000 ; Import
 """
 import argparse

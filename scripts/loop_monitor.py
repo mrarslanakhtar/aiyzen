@@ -6,8 +6,8 @@ This monitor guarantees nothing is missed: a stale vault, missing hub artifacts,
 model/round, a lost handoff, or a heartbeat gap makes the loop fail LOUD with a hint
 instead of drifting. Run it after every `category_loop.py advance` and on each loop tick.
 
-    python3 loop_monitor.py --target kraken            # exit 0 ok / 1 error+hint
-    python3 loop_monitor.py --target kraken --timeout 900
+    python3 loop_monitor.py --target acme            # exit 0 ok / 1 error+hint
+    python3 loop_monitor.py --target acme --timeout 900
 """
 import argparse
 import json
@@ -19,24 +19,33 @@ from datetime import datetime, timezone
 HOME = os.path.expanduser("~")
 S = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, S)
-MODELS_OK = {
-    1: {"tokenrouter/deepseek/deepseek-v4.1-flash-1017-free"},
-    2: {"crowllm/nemotron-3-ultra-550b-a55b-uncensored:free",
-        "refuseless/qwen4-35b-abliterated"},
-}
-PHASES = {"recon_chain", "recon_brief", "test_buckets", "test_round1", "findings_round",
-          "retest_closed", "escalation", "operator_gate", "report_director", "done"}
+_cl = None
+try:
+    import category_loop as _cl
+    PHASES = set(_cl.PHASES)
+except Exception:  # keep monitoring even if the loop module cannot load
+    PHASES = {"recon_chain", "recon_brief", "test_buckets", "test_round1", "findings_round",
+              "retest_closed", "escalation", "operator_gate", "report_director", "done"}
+
+
+def resolve_base(target, base=None):
+    try:
+        if _cl is not None:
+            return _cl.resolve_base(target, base)
+    except Exception:
+        pass
+    return os.path.expanduser(base) if base else os.path.join(HOME, "recon")
 
 
 def skills_root():
-    for c in (os.environ.get("AIYZEN_ROOT"), os.path.join(HOME, ".aiyzen"), os.path.join(HOME, "arsenal-skills")):
+    for c in (os.environ.get("AIYZEN_ROOT"), os.path.dirname(S), os.path.join(HOME, ".aiyzen"), os.path.join(HOME, "arsenal-skills")):
         if c and os.path.isdir(os.path.join(c, "skills")):
             return os.path.join(c, "skills")
     return os.path.join(HOME, "arsenal-skills", "skills")
 
 
-def errs(target, timeout):
-    d = os.path.join(HOME, "recon", target)
+def errs(target, timeout, base=None, campaign=None):
+    d = campaign or os.path.join(resolve_base(target, base), target)
     sp = os.path.join(d, "state", "category_loop.json")
     out = []
     if not os.path.isfile(sp):
@@ -104,6 +113,7 @@ def errs(target, timeout):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target")
+    ap.add_argument("--base", default=None)
     ap.add_argument("--timeout", type=int, default=7200)
     ap.add_argument("--auto", action="store_true")
     a = ap.parse_args()
@@ -111,19 +121,29 @@ def main():
         ap.error("--target required unless --auto")
     if a.auto:
         import glob
-        bad=0
-        seen=0
-        for d in sorted(glob.glob(os.path.join(HOME,"recon","*"))):
-            if not os.path.isdir(d): continue
-            if not os.path.isfile(os.path.join(d,"state","category_loop.json")): continue
-            seen+=1
-            t=os.path.basename(d); e=errs(t, a.timeout)
+        camps = {}
+        try:
+            import skill_sync as ss
+            camps.update({t: c["campaign"] for t, c in ss.discover().items()})
+        except Exception:
+            pass
+        for dd in sorted(glob.glob(os.path.join(HOME, "recon", "*"))):
+            if os.path.isdir(dd):
+                camps.setdefault(os.path.basename(dd), dd)
+        bad = 0
+        seen = 0
+        for t, cdir in sorted(camps.items()):
+            if not os.path.isfile(os.path.join(cdir, "state", "category_loop.json")):
+                continue
+            seen += 1
+            e = errs(t, a.timeout, campaign=cdir)
             if e:
-                bad+=1
-                for k,m in e: print(f"{t} ERROR[{k}] {m}")
-        print(f"loop-monitor --auto: {seen} loop campaign(s), {'OK' if not bad else str(bad)+' need attention'}")
+                bad += 1
+                for k, m in e:
+                    print(f"{t} ERROR[{k}] {m}")
+        print(f"loop-monitor --auto: {seen} loop campaign(s), {'OK' if not bad else str(bad) + ' need attention'}")
         return 1 if bad else 0
-    es = errs(a.target, a.timeout)
+    es = errs(a.target, a.timeout, base=a.base)
     if not es:
         print(f"loop-monitor: OK ({a.target})")
         return 0

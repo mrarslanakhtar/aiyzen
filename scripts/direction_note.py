@@ -6,7 +6,7 @@ blocked/closed) must also live on disk so the direction is never lost:
   - <campaign>/00_memory/DIRECTION_LOG.md   (append-only)
   - <vault>/Targets/<t>/Direction.md        (readable, linked to hub)
 
-    python3 direction_note.py --target kraken "DCR->consent HIGH candidate; gate: 1 account"
+    python3 direction_note.py --target acme "DCR->consent HIGH candidate; gate: 1 account"
 """
 import argparse
 import os

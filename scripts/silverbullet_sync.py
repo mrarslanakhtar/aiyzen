@@ -5,7 +5,7 @@ Per-project isolation: every campaign syncs into <space>/<target>/, so two campa
 never delete or overwrite each other (the old whole-space --delete made the last feed win).
 A root landing page links every target.
 
-    python3 silverbullet_sync.py --target kraken [--space /space-dir]
+    python3 silverbullet_sync.py --target acme [--space /space-dir]
 """
 import argparse
 import os

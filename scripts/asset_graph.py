@@ -19,7 +19,7 @@ chase C1 (CVSS 9.0+) surfagce first instead of a flat host list. The triggers
 let watchdog/campaign_loop reopen recon on genuinely new surface.
 
 Usage:
-  python3 scripts/asset_graph.py --target kraken --base /home/arslan/kraken/01_recon
+  python3 scripts/asset_graph.py --target acme --base ~/recon
   python3 scripts/asset_graph.py --target acme --json
 """
 import argparse

@@ -9,7 +9,21 @@ DEFAULT_AGENT = "opencode run --agent build"
 
 
 def home() -> Path:
-    return Path(os.environ.get("AIYZEN_HOME", Path.home() / ".aiyzen")).expanduser()
+    env = os.environ.get("AIYZEN_HOME")
+    if env:
+        return Path(env).expanduser()
+    p = Path.home() / ".aiyzen"
+    if p.exists():
+        return p
+    # pip install: the engine data lives under <prefix>/share/aiyzen
+    try:
+        import sysconfig
+        inst = Path(sysconfig.get_path("data")) / "share" / "aiyzen"
+        if (inst / "scripts").is_dir():
+            return inst
+    except Exception:
+        pass
+    return p
 
 
 def recon_base() -> Path:

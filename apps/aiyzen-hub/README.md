@@ -34,9 +34,9 @@ blind spot is caught.
 ```bash
 cp .env.example .env          # set NEO4J_PASSWORD
 ./install.sh                  # deps + docker compose up + health check
-./hubctl all kraken           # build every backend from the campaign state
-./hubctl serve kraken         # http://127.0.0.1:8788/lead_hub.html
-./hubctl paths kraken         # write state/neo4j_paths.json (attack paths, hubs)
+./hubctl all example           # build every backend from the campaign state
+./hubctl serve example         # http://127.0.0.1:8788/lead_hub.html
+./hubctl paths example         # write state/neo4j_paths.json (attack paths, hubs)
 ```
 Neo4j Browser: `http://127.0.0.1:7474` (user `neo4j`, password from `.env`).
 
@@ -51,7 +51,7 @@ hubctl ingest <target>           # push leads into Neo4j
 hubctl paths <target>            # attack-path / hub / bridge queries -> json
 hubctl gate <target>             # vault guard (stale check)
 ```
-`<target>` is a campaign under `~/recon/<target>` with a vault, e.g. `kraken`.
+`<target>` is a campaign under `~/recon/<target>` with a vault, e.g. `example`.
 
 ## Guarantees
 - **Synchronized:** `hub_all.py` runs all backends in one pass; the handoff of every
@@ -82,15 +82,15 @@ browser. Then:
 - **3D from Neo4j**: `lead_hub_neo4j.html` — same animation, data pulled live from Neo4j over a local proxy.
 - **2D filterable graph**: `lead_hub.html`.
 - **HackMap** `:5000` — auto-loaded workspace (no import), per-node shell logs, PDF.
-- **Obsidian** note mirror: `Work Hub` → `Leads Hub`; **Neo4j Browser** `:7474` (neo4j/krakenlab).
+- **Obsidian** note mirror: `Work Hub` → `Leads Hub`; **Neo4j Browser** `:7474` (neo4j/$NEO4J_PASSWORD).
 Every view shares one `state/leads.jsonl`; none hand-edited.
 
 ## Open the Windows apps from WSL
 Launch/install-free (mirrored networking + firewall off on this host):
 ```bash
-aiyzen-hub app obsidian kraken     # obsidian:// -> Leads Hub
-aiyzen-hub app siyuan kraken       # Windows SiYuan app / siyuan://blocks/<doc>
-aiyzen-hub app trilium kraken      # Windows Trilium app / trilium://open/<note>
+aiyzen-hub app obsidian example     # obsidian:// -> Leads Hub
+aiyzen-hub app siyuan example       # Windows SiYuan app / siyuan://blocks/<doc>
+aiyzen-hub app trilium example      # Windows Trilium app / trilium://open/<note>
 aiyzen-hub app affine              # http://127.0.0.1:3010
 aiyzen-hub apps                    # list
 ```

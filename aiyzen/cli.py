@@ -46,6 +46,21 @@ def cmd_init(args):
     lp = st_dir / "leads.jsonl"
     if not lp.exists():
         lp.write_text("")
+    # register the campaign so every consumer (hub, skill_sync, loop_monitor,
+    # verify_install) discovers it even when it lives outside ~/recon
+    reg = Path.home() / ".local" / "share" / "opencode" / "vault-sync.json"
+    try:
+        data = json.loads(reg.read_text(encoding="utf-8")) if reg.is_file() else {}
+        if not isinstance(data, dict):
+            data = {}
+        data[args.target] = {"campaign": str(tdir), "base": str(base),
+                             "target": args.target, "vault": str(vdir)}
+        reg.parent.mkdir(parents=True, exist_ok=True)
+        tmp = reg.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        tmp.replace(reg)
+    except (OSError, ValueError):
+        pass
     print(f"initialized {args.target}")
     print(f"scope: {meta['scope']}")
     print(f"campaign: {config.target_dir(args.target, base)}")
