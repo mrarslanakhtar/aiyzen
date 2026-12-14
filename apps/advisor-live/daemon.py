@@ -34,6 +34,8 @@ import hashlib
 import json
 import os
 import shutil
+import fcntl
+import signal
 import subprocess
 import sys
 import time
@@ -162,6 +164,8 @@ def advise(campaign, target, model, timeout, pre_sync):
     try:
         r = subprocess.run([OPENCODE, "run", "-m", model, "--format", "json", "--archived", prompt],
                            capture_output=True, text=True, timeout=timeout, cwd=campaign)
+    except FileNotFoundError:
+        return "(opencode not found)", 127
     except subprocess.TimeoutExpired:
         return "(advisor timed out)", 124
     except FileNotFoundError:
@@ -207,11 +211,19 @@ def once(campaign, target, model, timeout, pre_sync, watch_extra=None, last_sig=
         return sig, "UNCHANGED", 0, 0.0
     started = time.time()
     text, rc = advise(campaign, target, model, timeout, pre_sync)
-    record(campaign, target, model, text)
+    if rc == 0 and text.strip() and not text.startswith("("):
+        record(campaign, target, model, text)
     return sig, text, rc, time.time() - started
 
 
 def daemon(campaign, target, model, interval, timeout, pre_sync, watch_extra=None):
+    os.makedirs(paths(campaign)["state"], exist_ok=True)
+    lock = open(paths(campaign)["pid"], "a+")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return
+    lock.seek(0); lock.truncate(); lock.write(str(os.getpid())); lock.flush()
     log(campaign, f"advisor start pid={os.getpid()} model={model} interval={interval}")
     last = None
     while True:
@@ -227,7 +239,9 @@ def start(campaign, target, model, interval, timeout, pre_sync, watch_extra=None
     if running(campaign):
         print(f"advisor[{target}]: already running pid={running(campaign)}")
         return
-    os.makedirs(campaign, exist_ok=True)
+    if not os.path.isdir(os.path.join(campaign, "state")):
+        print(f"advisor[{target}]: no campaign state at {campaign} (typo?)")
+        return
     p = paths(campaign)
     os.makedirs(p["state"], exist_ok=True)
     args = [sys.executable, os.path.abspath(__file__), "--target", campaign,
@@ -248,7 +262,13 @@ def stop(campaign, target):
         print(f"advisor[{target}]: not running")
         return
     try:
-        os.kill(pid, 15)
+        os.kill(pid, signal.SIGTERM)
+        for _ in range(20):
+            if not os.path.isdir(f"/proc/{pid}"):
+                break
+            time.sleep(0.2)
+        else:
+            os.kill(pid, signal.SIGKILL)
         print(f"advisor[{target}]: stopped pid={pid}")
     except OSError as exc:
         print(f"advisor[{target}]: stop failed: {exc}")

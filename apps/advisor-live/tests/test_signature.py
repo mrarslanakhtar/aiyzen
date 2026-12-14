@@ -57,3 +57,25 @@ class SignatureTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EdgeTests(unittest.TestCase):
+    def test_start_refuses_missing_campaign(self):
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            daemon.start("/tmp/does-not-exist-xyz", "ghost", "m", 300, 10, None)
+        self.assertIn("no campaign state", buf.getvalue())
+
+    def test_failure_text_not_recorded(self):
+        import tempfile, types
+        camp = tempfile.mkdtemp()
+        os.makedirs(os.path.join(camp, "state"))
+        orig = daemon.advise
+        daemon.advise = lambda *a, **k: ("(advisor timed out)", 124)
+        try:
+            daemon.once(camp, "t", "m", 10, None, None, None)
+            latest = os.path.join(camp, "state", "advisor_feed.latest")
+            self.assertFalse(os.path.exists(latest) and "timed out" in open(latest).read())
+        finally:
+            daemon.advise = orig

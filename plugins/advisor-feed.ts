@@ -44,8 +44,9 @@ export default Plugin.define({
           if (d.isDirectory()) tryDirs.push(`${dir}/${d.name}`)
         }
       } catch {}
+      const proj = String((ctx.location as any)?.project?.canonical ?? "").split("/").pop()
       let best: string | null = null
-      let bestM = 0
+      let bestScore = -1
       for (const base of tryDirs) {
         for (const cand of [
           `${base}/state/advisor_feed.latest`,
@@ -53,7 +54,8 @@ export default Plugin.define({
         ]) {
           try {
             const m = statSync(cand).mtimeMs
-            if (m > bestM) { bestM = m; best = cand }
+            const score = (proj && cand.includes(`/${proj}/`) ? 2 : 0) + m / 1e13
+            if (score > bestScore) { bestScore = score; best = cand }
           } catch {}
         }
       }
