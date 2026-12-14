@@ -48,7 +48,6 @@ def ensure_neo4j():
 
 def sync_campaign(target, camp, vault):
     print(f"[{target}]")
-        subprocess.run(["docker", "start", "trilium"], capture_output=True)
     subprocess.run(["docker", "start", "silverbullet"], capture_output=True)
     for name, script, extra in [
         ("obsidian", "skill_sync.py", ["--target", target, "--vault", vault, "--base", camp["base"]]),
