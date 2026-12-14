@@ -7,9 +7,6 @@ elif [ -f "$(dirname "$0")/../scripts/advisor_daemon.py" ]; then ROOT="$(cd "$(d
 elif [ -f "$HOME/.aiyzen/scripts/advisor_daemon.py" ]; then ROOT="$HOME/.aiyzen"
 else ROOT="$HOME/arsenal-skills"; fi
 DAEMON="$ROOT/scripts/advisor_daemon.py"
-if [ -x "$ROOT/apps/advisor-live/ensure.sh" ]; then
-  bash "$ROOT/apps/advisor-live/ensure.sh" >/dev/null 2>&1 || true
-fi
 if [ -f "$DAEMON" ]; then
   python3 "$DAEMON" --auto --base "${ADVISOR_BASE:-$HOME/recon}" >/dev/null 2>&1 || true
 fi
