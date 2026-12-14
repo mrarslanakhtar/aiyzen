@@ -27,7 +27,8 @@
     "scripts/loop_monitor.py",
     "scripts/lead_categorizer.py",
     "scripts/direction_note.py",
-    "scripts/recon_ledger.py"
+    "scripts/recon_ledger.py",
+    "hub_store.py"
   ],
   "requires": [
     "docker",
@@ -37,7 +38,8 @@
     "python-louvain",
     "graphviz",
     "neo4j",
-    "kuzu"
+    "kuzu",
+    "duckdb"
   ],
   "license": "MIT"
 }

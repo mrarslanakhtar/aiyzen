@@ -18,6 +18,7 @@ import argparse
 import glob
 import json
 import os
+import sys
 import re
 from datetime import date, datetime, timezone
 
@@ -211,9 +212,10 @@ def write_overview(vault, target, state, d, hosts, findings, identities, reports
 
 
 def finding_link(target, f):
-    fid = f.get("id", "F-?")
+    fid = f.get("fid") or f.get("id") or "F-?"
     title = f.get("title") or f.get("class") or "finding"
-    return f"[[Targets/{target}/Findings/{slug(fid+' '+title)}|{fid} {title}]]"
+    name = os.path.basename(f["_path"])[:-3] if f.get("_path") else slug(fid + " " + title)
+    return f"[[Targets/{target}/Findings/{name}|{fid} {title}]]"
 
 
 def write_findings(vault, target, d, findings):
@@ -225,9 +227,9 @@ def write_findings(vault, target, d, findings):
     for row in thinking:
         lens_by_id.setdefault(row.get("id"), {}).setdefault(row.get("lens", "?"), []).append(row)
     for f in findings:
-        fid = f.get("id", "F-?")
+        fid = f.get("fid") or f.get("id") or "F-?"
         title = f.get("title") or f.get("class") or "finding"
-        path = os.path.join(vault, "Targets", target, "Findings", slug(f"{fid} {title}") + ".md")
+        path = f.get("_path") or os.path.join(vault, "Targets", target, "Findings", slug(f"{fid} {title}") + ".md")
         ev = f.get("evidence") or ""
         val = values.get(fid, {})
         value = val.get("value")
@@ -321,7 +323,7 @@ def write_thinking(vault, target, d, findings):
         lens_by_id.setdefault(row.get("id"), {}).setdefault(row.get("lens", "?"), []).append(row)
     weak = []
     for f in findings:
-        fid = f.get("id", "F-?")
+        fid = f.get("fid") or f.get("id") or "F-?"
         value = values.get(fid, {}).get("value")
         if value is None or value >= bar:
             continue
@@ -338,7 +340,7 @@ def write_thinking(vault, target, d, findings):
     if not weak:
         lines.append("No weak findings below the bar. Every recorded finding is strong, or none recorded yet.")
     for f, value, got, pending in weak:
-        fid = f.get("id", "F-?")
+        fid = f.get("fid") or f.get("id") or "F-?"
         lines.append(f"## {finding_link(target, f)} - value {value}")
         lines.append("")
         lines.append(f"- class: {f.get('class')} | severity: {f.get('severity')} | status: {f.get('status')}")
@@ -751,6 +753,26 @@ def main():
     state = read_json(os.path.join(d, "state", "campaign.json"))
     hosts = read_lines(os.path.join(d, "hosts.txt"))
     findings = read_jsonl(os.path.join(d, "state", "findings.jsonl"))
+    _fdir = os.path.join(vault, "Targets", args.target, "Findings")
+    if os.path.isdir(_fdir):
+        _have = {str(f.get("fid") or f.get("id") or "") for f in findings}
+        for _fn in sorted(os.listdir(_fdir)):
+            if not _fn.endswith(".md"):
+                continue
+            _m = re.match(r"^([A-Za-z]+-[A-Za-z0-9]+-\d+)-(.+)$", _fn[:-3])
+            _fid = _m.group(1) if _m else _fn[:-3]
+            if _fid in _have:
+                continue
+            _txt = open(os.path.join(_fdir, _fn), encoding="utf-8", errors="replace").read()[:800]
+            _sev = re.search(r"^severity:\s*(\S+)", _txt, re.M)
+            _cls = re.search(r"^class:\s*(\S+)", _txt, re.M)
+            _title = (_m.group(2) if _m else _fn[:-3]).replace("-", " ")
+            findings.append({"fid": _fid, "title": _title, "_path": os.path.join(_fdir, _fn),
+                             "severity": _sev.group(1) if _sev else "?",
+                             "class": _cls.group(1) if _cls else "?"})
+    _idx = os.path.join(vault, "index.md")
+    if (not os.path.exists(_idx)) or "${query" in open(_idx, encoding="utf-8", errors="replace").read():
+        open(_idx, "w", encoding="utf-8").write("# AIYZEN-HUB\n\n[[Work Hub]]\n")
 
     identities = write_identities(vault, args.target, d)
     write_findings(vault, args.target, d, findings)

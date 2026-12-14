@@ -59,6 +59,7 @@ def read_json(p):
 
 
 def write_json(p, data):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
     bak = f"{p}.bak-vaultreg-{int(datetime.now().timestamp())}"
     if os.path.exists(p):
         open(bak, "w", encoding="utf-8").write(open(p, encoding="utf-8").read())

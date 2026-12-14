@@ -48,7 +48,7 @@ def files():
     for p in (ROOT / "skills").glob("*/templates/*.md"):
         yield p
     for p in (ROOT / "scripts").glob("*.py"):
-        if p.name != "check_naming_drift.py" and not p.is_symlink():
+        if p.name not in ("check_naming_drift.py", "check_description.py") and not p.is_symlink():
             yield p
 
 

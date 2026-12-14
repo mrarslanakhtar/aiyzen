@@ -274,7 +274,7 @@ def main():
     ap.add_argument("--target", required=True)
     ap.add_argument("--base", default=os.path.expanduser("~/recon"))
     ap.add_argument("--serve", action="store_true")
-    ap.add_argument("--port", type=int, default=8788)
+    ap.add_argument("--port", type=int, default=8789)
     a = ap.parse_args()
     d = os.path.join(os.path.expanduser(a.base), a.target, "state")
     g = os.path.join(d, "lead_graph.json")

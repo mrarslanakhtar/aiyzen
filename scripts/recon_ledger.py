@@ -20,6 +20,7 @@ Writes:
 Usage:
   python3 scripts/recon_ledger.py --target kraken --base /home/arslan/kraken/01_recon
 """
+import re
 import argparse
 import json
 import os
@@ -49,6 +50,7 @@ def ts():
 
 
 def host_of(url):
+    url = re.sub(r"^\[[A-Za-z0-9_]+\]\s*", "", str(url).strip())
     return url.split("://")[-1].split("/")[0].split(":")[0].lower()
 
 
@@ -76,9 +78,9 @@ def main():
     tested_hosts = set()
     for row in (read_jsonl(os.path.join(d, "state", "loop.jsonl"))
                 + [r for p in _glob(os.path.join(d, "state", "tests")) for r in read_jsonl(p)]):
-        h = str(row.get("host") or "").lower()
+        h = str(row.get("host") or row.get("url") or row.get("value") or row.get("endpoint") or "")
         if h:
-            tested_hosts.add(h)
+            tested_hosts.add(host_of(h))
 
     # source parity
     sources = []
@@ -149,10 +151,10 @@ def _glob(dirpath):
     if not os.path.isdir(dirpath):
         return []
     out = []
-    for name in os.listdir(dirpath):
-        p = os.path.join(dirpath, name)
-        if os.path.isfile(p) and p.endswith(".jsonl"):
-            out.append(p)
+    for root, _dirs, files in os.walk(dirpath):
+        for name in files:
+            if name.endswith(".jsonl"):
+                out.append(os.path.join(root, name))
     return out
 
 

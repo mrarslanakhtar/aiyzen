@@ -119,10 +119,16 @@ def main():
     ap.add_argument("--base", default=os.path.join(HOME, "recon"))
     ap.add_argument("--vault")
     a = ap.parse_args()
-    if a.target and a.vault:
-        camp = {"campaign": os.path.join(os.path.expanduser(a.base), a.target),
-                "base": os.path.expanduser(a.base), "target": a.target,
-                "vault": os.path.expanduser(a.vault)}
+    if a.target:
+        camp = None
+        if a.vault:
+            camp = {"campaign": os.path.join(os.path.expanduser(a.base), a.target),
+                    "base": os.path.expanduser(a.base), "target": a.target,
+                    "vault": os.path.expanduser(a.vault)}
+        else:
+            camp = discover().get(a.target)
+        if not camp:
+            print(f"unknown target: {a.target}"); return 2
         print(sync_one(camp))
         return 0
     camps = discover()

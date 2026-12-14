@@ -8,12 +8,12 @@ PY="${PYTHON:-python3}"
 
 need(){ [ -n "${2:-}" ] || { echo "usage: aiyzen-hub $1 <target>"; exit 2; }; }
 case "${1:-help}" in
-  up)   docker compose --env-file "$APP/apps/hub-graph/.env" -f "$APP/apps/hub-graph/docker-compose.yml" up -d ;;
-  down) docker compose --env-file "$APP/apps/hub-graph/.env" -f "$APP/apps/hub-graph/docker-compose.yml" down ;;
+  up)   docker compose --env-file "$APP/apps/aiyzen-hub/.env" -f "$APP/apps/aiyzen-hub/docker-compose.yml" up -d ;;
+  down) docker compose --env-file "$APP/apps/aiyzen-hub/.env" -f "$APP/apps/aiyzen-hub/docker-compose.yml" down ;;
   status) "$PY" "$S/vault_guard.py" --auto || true ;;
   feed|all) need "feed" "${2:-}"; "$PY" "$S/hub_all.py" --target "$2" && "$PY" "$S/skill_sync.py" --target "$2" ;;
   sync) need "sync" "${2:-}"; "$PY" "$S/hub_all.py" --target "$2" ;;
-  app) T="${3:-kraken}"; S2="$HOME/recon/$T/state"; WIN=/mnt/c/Users/mrars/AppData/Local
+  app) T="${3:-kraken}"; S2="$HOME/recon/$T/state"; WIN="${WIN_APPDATA:-/mnt/c/Users/$(cmd.exe /c 'echo %USERNAME%' 2>/dev/null | tr -d '\r')/AppData/Local}"
     case "${2:-}" in
       siyuan) ID=$(jq -r .doc "$S2/siyuan_doc.json" 2>/dev/null || true); if [ -n "$ID" ] && [ "$ID" != null ]; then explorer.exe "siyuan://blocks/$ID" || true; else ( cd /mnt/c && cmd.exe /c start "" "$(wslpath -w "$WIN/Microsoft/WindowsApps/siyuan.exe")" ) || true; fi;;
       trilium) ID=$(jq -r .root "$S2/trilium_note.json" 2>/dev/null || true); if [ -n "$ID" ] && [ "$ID" != null ]; then explorer.exe "trilium://open/$ID" || true; else ( cd /mnt/c && cmd.exe /c start "" "$(wslpath -w "$WIN/trilium/trilium.exe")" ) || true; fi;;
@@ -24,7 +24,7 @@ case "${1:-help}" in
       *) echo "usage: aiyzen-hub app {siyuan|trilium|obsidian|affine} [target]";;
     esac ;;
   apps) echo "siyuan  -> Windows SiYuan app / block URI"; echo "trilium -> Windows Trilium app / note URI"; echo "obsidian-> Obsidian vault Leads Hub"; echo "affine  -> Affine web"; echo "silverbullet -> web hub :3000 (aiyzen/aiyzen)"; echo "foam    -> open vault in VS Code (Foam)";;
-  serve) need "serve" "${2:-}"; "$PY" "$S/hub_graph_app.py" --target "$2" --serve --port "${3:-8788}" ;;
+  serve) need "serve" "${2:-}"; "$PY" "$S/hub_graph_app.py" --target "$2" --serve --port "${3:-8789}" ;;
   open) need "open" "${2:-}"; T="$2"; PORT="${3:-8789}"
     docker compose --env-file "$APP/apps/aiyzen-hub/.env" -f "$APP/apps/aiyzen-hub/docker-compose.yml" up -d >/dev/null 2>&1 || true
     "$PY" "$S/hub_all.py" --target "$T" >/dev/null 2>&1 || true

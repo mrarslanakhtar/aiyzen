@@ -198,13 +198,25 @@ def map_graph(d, target, vault, leads, want_html=False):
     # vault lead notes for the top 300 so the Obsidian graph shows them as nodes
     ldir = os.path.join(vault, "Targets", target, "Leads")
     os.makedirs(ldir, exist_ok=True)
+    cat = {}
+    _cp = os.path.join(d, "state", "lead_categories.jsonl")
+    if os.path.isfile(_cp):
+        for _ln in open(_cp, encoding="utf-8", errors="replace"):
+            try:
+                _r = json.loads(_ln); cat[_r["id"]] = _r
+            except Exception:
+                pass
     for l in top[:300]:
+        _c = cat.get(l["id"], {})
         body = ["---", f"target: {target}", "type: lead", f"kind: {l['kind']}",
                 f"owner: {l['owner']}", f"priority: {l['priority']}",
+                f"category: {_c.get('category', 'other')}", f"marker: cat/{_c.get('category', 'other')}",
+                f"direction: {_c.get('direction', '')}",
                 f"cluster: {clusters.get('lead:'+l['id'], 0)}", "tags: [lead, type/lead]", "---", "",
                 f"# {l['kind']}: {l['value']}", "",
-                f"Target: [[Targets/{target}/Overview|Overview]] | [[Work Hub]]",
+                f"Target: [[Targets/{target}/Overview|Overview]] | [[Work Hub]] | [[Targets/{target}/Leads Categories|Categories]]",
                 f"Owner: `{l['owner']}` | priority {l['priority']} | source `{l['source']}`", "",
+                f"Category: `cat/{_c.get('category', 'other')}`  ", f"Direction: {_c.get('direction', 'triage')}", "",
                 "Status: open"]
         open(os.path.join(ldir, l["id"] + ".md"), "w", encoding="utf-8").write("\n".join(body) + "\n")
     idx = ["---", f"target: {target}", "type: index", "tags: [lead, index]", "---", "",
@@ -213,11 +225,17 @@ def map_graph(d, target, vault, leads, want_html=False):
     for l in top[:300]:
         idx.append(f"- [[Targets/{target}/Leads/{l['id']}|{l['kind']}: {l['value']}]] -> {l['owner']}")
     open(os.path.join(ldir, "Leads Index.md"), "w", encoding="utf-8").write("\n".join(idx) + "\n")
-    return len(clusters), len(nodes), len(edges)
+    return len(set(clusters.values())), len(nodes), len(edges)
 
 
 def write_hub(campaign, target, vault, leads, want_html=False):
     os.makedirs(os.path.join(campaign, "state"), exist_ok=True)
+    _u, _s = [], set()
+    for _l in leads:
+        if _l["id"] in _s:
+            continue
+        _s.add(_l["id"]); _u.append(_l)
+    leads = _u
     with open(os.path.join(campaign, "state", "leads.jsonl"), "w", encoding="utf-8") as fh:
         for l in leads:
             fh.write(json.dumps(l, sort_keys=True) + "\n")

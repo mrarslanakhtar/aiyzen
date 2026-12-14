@@ -16,8 +16,8 @@ say "AIYZEN bootstrap (repo $REPO)"
 
 # 1 python deps
 say "python deps"
-pip3 install --quiet --break-system-packages networkx pyvis python-louvain graphviz neo4j kuzu 2>/dev/null \
-  || pip3 install --quiet networkx pyvis python-louvain graphviz neo4j kuzu 2>/dev/null || say "pip issues (continue)"
+pip3 install --quiet --break-system-packages networkx pyvis python-louvain graphviz neo4j kuzu duckdb 2>/dev/null \
+  || pip3 install --quiet networkx pyvis python-louvain graphviz neo4j kuzu duckdb 2>/dev/null || say "pip issues (continue)"
 
 # 2 engine vault (isolated shared engine vault)
 V="$HOME/.aiyzen/aiyzen-vault"; mkdir -p "$V/.obsidian" "$V/Targets"
@@ -27,10 +27,12 @@ ok "vault $V"
 
 # 3 opencode config: register vault + plugin + optional artex
 CFG="$HOME/.config/opencode/opencode.json"
+# plugin is installed regardless of an existing config so a fresh harness gets autosync
+mkdir -p "$HOME/.config/opencode/plugins"
+cp "$REPO/plugins/vault-autosync.ts" "$HOME/.config/opencode/plugins/" 2>/dev/null && ok "autosync plugin installed"
+export AIYZEN_ROOT="${AIYZEN_ROOT:-$REPO}"
 if [ -f "$CFG" ]; then
   python3 "$REPO/scripts/vault_registry.py" --vault "main=$V" --ensure --register >/dev/null 2>&1 && ok "vault registered in MCP"
-  mkdir -p "$HOME/.config/opencode/plugins"
-  cp "$REPO/plugins/vault-autosync.ts" "$HOME/.config/opencode/plugins/" && ok "autosync plugin installed"
   [ -n "$ARTEX" ] && python3 "$REPO/scripts/artex_connect.py" --url "$ARTEX" && ok "artex MCP registered"
 else
   say "no opencode config; skipping MCP registration (run scripts/vault_registry.py later)"

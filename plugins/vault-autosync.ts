@@ -62,12 +62,14 @@ export default Plugin.define({
     // new skill run: re-arm the guard
     await register("prompt", () => {
       armed = false
+      log("handler: prompt (guard armed)")
     })
 
     // start gate: first tool call of a run checks the vault; stale -> error + hint
     await register("tool.execute.before", (event: any) => {
       if (armed) return
       armed = true
+      log("handler: tool.execute.before (guard firing)")
       const cwd = process.cwd() || HOME
       const r = run("vault_guard.py", ["--cwd", cwd])
       if (r.code !== 0) {
@@ -79,8 +81,9 @@ export default Plugin.define({
 
     // skill end: update the hub automatically (no reminder needed) + round counter + 5-round leads loop
     await register("stop", () => {
+      log("handler: stop (cycling)")
       const r = run("skill_sync.py", ["--auto"])
-      if (r.out.trim()) log("auto-sync:", r.out.trim())
+      log("auto-sync rc=" + r.code + ":", (r.out.trim() || "(no output)").split("\n").pop())
       const b = run("hub_leads.py", ["--round-bump"])
       if (b.out.trim()) log("round:", b.out.trim())
       // every 5 rounds -> synchronize ALL hub backends + recategorise leads
@@ -90,7 +93,8 @@ export default Plugin.define({
       if (c.out.trim()) log("lead-categorizer:", c.out.trim().split("\n").pop())
       // monitor anomalies every cycle (fast)
       const m = run("loop_monitor.py", ["--auto", "--timeout", "7200"])
-      log("loop-monitor:", m.out.trim().split("\n").pop())
+      log("loop-monitor rc=" + m.code + ":", (m.out.trim() || "(no output)").split("\n").pop())
+      log("handler: stop done")
     })
 
     // safety net: also sync on idle if the stop hook did not fire

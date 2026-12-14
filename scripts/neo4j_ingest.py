@@ -25,7 +25,7 @@ def main():
     ap.add_argument("--uri", default="bolt://127.0.0.1:7687")
     ap.add_argument("--user", default="neo4j")
     ap.add_argument("--password", default=os.environ.get("NEO4J_PASSWORD", "krakenlab"))
-    ap.add_argument("--max", type=int, default=4000)
+    ap.add_argument("--max", type=int, default=120000)
     a = ap.parse_args()
     d = os.path.join(os.path.expanduser(a.base), a.target, "state")
     g = json.load(open(os.path.join(d, "lead_graph.json")))

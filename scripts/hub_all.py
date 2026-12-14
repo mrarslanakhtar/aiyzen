@@ -48,7 +48,12 @@ def ensure_neo4j():
 
 def sync_campaign(target, camp, vault):
     print(f"[{target}]")
-    subprocess.run(["docker", "start", "silverbullet"], capture_output=True)
+    try:
+        subprocess.run(["docker", "start", "silverbullet"], capture_output=True)
+    except FileNotFoundError:
+        print("  silverbullet: docker not found (skipped)")
+    except Exception as e:
+        print(f"  silverbullet start warn: {e}")
     for name, script, extra in [
         ("obsidian", "skill_sync.py", ["--target", target, "--vault", vault, "--base", camp["base"]]),
         ("lead-graph", "hub_leads.py", ["--target", target, "--force", "--graph"]),

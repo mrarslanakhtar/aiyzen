@@ -29,10 +29,10 @@ HOME = os.path.expanduser("~")
 S = os.path.dirname(os.path.abspath(__file__))
 MODELS = {
     "recon_r1": "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free",
-    "recon_r2": "refuseless/qwen4-35b-abliterated",
+    "recon_r2": "crowllm/nemotron-3-ultra-550b-a55b-uncensored:free",
     "test_r1": "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free",
     "test_r2": "crowllm/nemotron-3-ultra-550b-a55b-uncensored:free",
-    "test_r3": "refuseless/qwen4-35b-abliterated",
+    "test_r3": "opencode-ai/big-pickle",
 }
 # Round 3 = ALL free models, rotated per pair (deepseek + opencode own + crowllm + openrouter + runcomputer)
 R3_FREE = [

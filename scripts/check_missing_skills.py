@@ -7,6 +7,10 @@ Exit 1 when any miss is reported, so CI or a cron can alert.
 """
 import json, os, sys, urllib.request
 
+if "--help" in sys.argv or "-h" in sys.argv:
+    print("check_missing_skills.py - report skills invoked but missing (needs live ARTEX token)")
+    print("  ARTEX_URL env (default http://127.0.0.1:8787); exit 0 ok/skip, 1 miss")
+    sys.exit(0)
 base = os.environ.get("ARTEX_URL", "http://127.0.0.1:8787")
 tok = ""
 try:

@@ -56,18 +56,19 @@ def classify(v):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--target", required=True)
+    ap.add_argument("--target")
     ap.add_argument("--base", default=os.path.join(HOME, "recon"))
     ap.add_argument("--watch", type=int, default=0)
     ap.add_argument("--auto", action="store_true", help="every ~/recon campaign")
     a = ap.parse_args()
+    if not a.auto and not a.target:
+        ap.error("--target required unless --auto")
     if a.auto:
         base=os.path.join(HOME,"recon")
         for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
             d=os.path.join(base,name)
             if os.path.isdir(d) and os.path.isfile(os.path.join(d,"state","leads.jsonl")):
-                class _A: target=name; base=base
-                run(_A)
+                run(__import__("types").SimpleNamespace(target=name, base=base))
         return 0
     while True:
         run(a)
@@ -113,14 +114,24 @@ def run(a):
     if os.path.isdir(V):
         tdir = os.path.join(V, "Targets", a.target)
         os.makedirs(tdir, exist_ok=True)
+        # render from the FULL state file (never empty on a no-op rerun)
+        full = {}
+        _cf = os.path.join(d, "state", "lead_categories.jsonl")
+        if os.path.isfile(_cf):
+            for _ln in open(_cf, encoding="utf-8", errors="replace"):
+                try:
+                    _r = json.loads(_ln)
+                except Exception:
+                    continue
+                full.setdefault(_r.get("category", "other"), []).append(_r)
         lines = ["---", f"target: {a.target}", "type: index", "tags: [leads, categories, testing]", "---", "",
                  f"# {a.target} lead categories (testing order)", "",
-                 f"Source: `state/lead_categories.jsonl` · new this pass: {n}", ""]
-        for cat in sorted(groups, key=lambda c: -len(groups[c])):
-            lines.append(f"## {cat} ({len(groups[cat])})")
+                 f"Source: `state/lead_categories.jsonl` · total {sum(len(v) for v in full.values())} · new this pass: {n}", ""]
+        for cat in sorted(full, key=lambda c: -len(full[c])):
+            lines.append(f"## {cat} ({len(full[cat])})")
             lines.append(f"_Direction: {DIRECTION.get(cat, DIRECTION['other'])}_")
-            for r in sorted(groups[cat], key=lambda x: -x["priority"])[:80]:
-                lines.append(f"- [P{r['priority']}] `{r['value'][:80]}` -> {r['owner']}  <!-- {r['marker']} -->")
+            for r in sorted(full[cat], key=lambda x: -(x.get("priority", 0) or 0))[:80]:
+                lines.append(f"- [P{r.get('priority', 0)}] `{str(r.get('value',''))[:80]}` -> {r.get('owner','')}  <!-- cat/{cat} -->")
             lines.append("")
         open(os.path.join(tdir, "Leads Categories.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print(f"lead_categorizer: +{n} categorized; groups={ {k: len(v) for k,v in groups.items()} }")
