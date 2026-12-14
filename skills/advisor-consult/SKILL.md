@@ -202,6 +202,11 @@ An audit that finds nothing is itself a claim requiring evidence. Name what was 
 
 **Planner output:** `state/audit/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
 
+
+## NO TOOLS (hard)
+
+The advisor is a tool-less reviewer. Pass everything inline in the prompt: the question, the relevant state files content, the finding text, the evidence paths. Never ask it to read files, run commands or verify by tools; treat its answer as advisory judgement.
+
 ## HANDOFF
 
 - New chain -> `chain-hunt`.

@@ -114,7 +114,7 @@ def main():
             if text:
                 lines.append(f"[{role}] {text[:1200]}")
         prompt = (
-            "You are a passive shadow advisor for an AIYZEN agent session. Review ONLY this new "
+            "You are a passive shadow advisor for an AIYZEN agent session. You have NO tools; the transcript is all you have. Review ONLY this new "
             "transcript delta. Reply NONE if the turn is fine or nothing matters. Otherwise give at "
             "most 2 notes, one per line, each starting with `blocker:`, `concern:`, or `nit:` "
             "followed by one concrete sentence (risk, next step, forgotten gate/ledger/tool/negative). "

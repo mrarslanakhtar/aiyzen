@@ -149,7 +149,13 @@ def context(campaign, target):
                                if line.strip())
         except OSError:
             counts[name] = 0
-    return {"target": target, "campaign": campaign, "counts": counts, "brief": brief}
+    top = {}
+    try:
+        t = json.load(open(os.path.join(st, "top_issues.json"), encoding="utf-8"))
+        top = {"risk": t.get("risk", ""), "items": [x.get("title") for x in (t.get("items") or [])[:8]]}
+    except (OSError, json.JSONDecodeError):
+        pass
+    return {"target": target, "campaign": campaign, "counts": counts, "brief": brief, "top": top}
 
 
 def advise(campaign, target, model, timeout, pre_sync):
@@ -161,7 +167,8 @@ def advise(campaign, target, model, timeout, pre_sync):
         pass
     prompt = (
         "You are a standing security advisor embedded in a bug-bounty campaign. "
-        "You are reading the live brain state of this campaign. Be terse and operational.\n\n"
+        "You have NO tools: everything you need is in the context below; do not claim to inspect files. "
+        "Be terse and operational.\n\n"
         f"{json.dumps(ctx, indent=2)[:6000]}\n\n"
         + (f"PREVIOUS ADVICE (do not repeat what still holds):\n{prev}\n\n" if prev else "")
         + "If nothing material changed, reply exactly: UNCHANGED. Otherwise answer with exactly three sections, max 200 words total:\n"
@@ -246,11 +253,29 @@ def defect_scan(campaign, target, model, timeout):
         cfg = {"idx": 0, "seen": []}
     idx = int(cfg.get("idx", 0)) % len(AREAS)
     area, globs, focus = AREAS[idx]
+    import glob as _g
+    files = []
+    budget = 60000
+    for pat in globs.split():
+        for fp in sorted(_g.glob(os.path.join(REPO, pat))):
+            try:
+                body = open(fp, encoding="utf-8", errors="replace").read()
+            except OSError:
+                continue
+            rel = os.path.relpath(fp, REPO)
+            chunk = body[:9000]
+            files.append(f"--- FILE {rel} (lines 1-{chunk.count(chr(10)) + 1}) ---\n{chunk}")
+            budget -= len(chunk)
+            if budget <= 0:
+                break
+        if budget <= 0:
+            break
     prompt = (
-        "You are the AIYZEN DEFECT SCANNER. Read-only. Hunt real defects, not style.\n"
-        f"Area: {area}. Focus: {focus}.\nFiles: {globs} (under the repo root).\n"
+        "You are the AIYZEN DEFECT SCANNER. You have NO tools; the files are inlined below. "
+        "Hunt real defects, not style.\n"
+        f"Area: {area}. Focus: {focus}.\n"
         "Return at most 3 defects, each as one line: `severity|file:line|defect|fix`. "
-        "Only defects you can point at in the file. If none, reply NONE.")
+        "Line numbers refer to the inlined file. If none, reply NONE.\n\n" + "\n\n".join(files))
     try:
         r = subprocess.run([OPENCODE, "run", "-m", model, "--format", "json", "--archived", "--agent", "plan", prompt],
                            capture_output=True, text=True, timeout=min(timeout, 240), cwd=REPO)
