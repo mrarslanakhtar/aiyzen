@@ -231,7 +231,7 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     write_csv(os.path.join(td, "chains_rel.csv"), ["from", "to"], [(a, b) for a, b, _ in chains])
 
     res = {"leads": len(rows), "findings": len(findings), "esc": len(esc), "blast": len(blast),
-           "chains": len(chains), "gaps": len(gaps), "duckdb": 0, "kuzu": 0}
+           "chains": len(chains), "gaps": len(gaps), "duckdb": 0, "kuzu": 0, "sqlite": 0}
 
     # ---- DuckDB ----
     dpath = os.path.join(bdir, "hub.duckdb")
@@ -267,6 +267,52 @@ def _build_locked(target, st, vault, bdir, lp, cap):
         res["duckdb"] = len(rows)
     except Exception as e:
         print("duckdb warn:", str(e)[:200])
+
+    # ---- SQLite (dashboard) ----
+    spath = os.path.join(bdir, "hub.sqlite")
+    stmp = spath + ".tmp"
+    for f in (stmp, stmp + "-wal", stmp + "-shm"):
+        if os.path.exists(f):
+            os.remove(f)
+    try:
+        import sqlite3
+        con = sqlite3.connect(stmp)
+        con.execute("PRAGMA synchronous=OFF")
+        con.execute("PRAGMA journal_mode=MEMORY")
+        tbls = {
+            "leads": ("id TEXT PRIMARY KEY, value TEXT, kind TEXT, priority INTEGER, category TEXT, direction TEXT, owner TEXT", "leads"),
+            "edges": ("src TEXT, dst TEXT, rel TEXT", "edges"),
+            "findings": ("fid TEXT PRIMARY KEY, title TEXT, severity TEXT, class TEXT, host TEXT, status TEXT, value INTEGER", "findings"),
+            "escalation_gaps": ("finding TEXT, severity TEXT, class TEXT, missing_lenses TEXT", "esc"),
+            "blast_radius": ("finding TEXT, reachable_assets INTEGER", "blast"),
+            "chain_candidates": ("a TEXT, b TEXT, link TEXT", "chains"),
+            "coverage_gaps": ("asset TEXT, kind TEXT, state TEXT, owner TEXT, closure TEXT", "gaps"),
+            "what_did_i_miss": ("kind TEXT, subject TEXT, count INTEGER, note TEXT", "miss"),
+        }
+        for tb, (cols, f) in tbls.items():
+            con.execute(f"CREATE TABLE {tb}({cols})")
+            with open(os.path.join(td, f + ".csv"), newline="", encoding="utf-8") as fh:
+                rd = csv.reader(fh); next(rd, None)
+                rows_in = [tuple(x) for x in rd]
+            if rows_in:
+                con.executemany(f"INSERT INTO {tb} VALUES ({','.join(['?'] * len(rows_in[0]))})", rows_in)
+        con.execute("CREATE INDEX ix_leads_cat ON leads(category)")
+        con.execute("CREATE INDEX ix_leads_pri ON leads(priority)")
+        con.execute("CREATE INDEX ix_find_sev ON findings(severity)")
+        con.execute("CREATE VIEW v_category_counts AS SELECT category, count(*) AS n FROM leads GROUP BY category ORDER BY n DESC")
+        con.execute("CREATE VIEW v_findings AS SELECT * FROM findings ORDER BY severity")
+        con.execute("CREATE VIEW v_miss AS SELECT * FROM what_did_i_miss ORDER BY count DESC")
+        con.execute("CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT)")
+        con.executemany("INSERT INTO meta VALUES (?,?)", [("target", target), ("vault", vault),
+                        ("built_epoch", str(int(time.time()))), ("leads", str(len(rows))), ("findings", str(len(findings)))])
+        con.commit(); con.close()
+        for f in (spath, spath + "-wal", spath + "-shm"):
+            if os.path.exists(f):
+                os.remove(f)
+        os.replace(stmp, spath)
+        res["sqlite"] = len(rows)
+    except Exception as e:
+        print("sqlite warn:", str(e)[:200])
 
     # ---- Kuzu ----
     kp = os.path.join(bdir, "hub.kuzu")
@@ -305,7 +351,8 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     except Exception as e:
         print("kuzu warn:", str(e)[:200])
 
-    for src, dst in ((dpath, os.path.join(st, "hub.duckdb")), (kp, os.path.join(st, "hub.kuzu"))):
+    for src, dst in ((dpath, os.path.join(st, "hub.duckdb")), (kp, os.path.join(st, "hub.kuzu")),
+                     (spath, os.path.join(st, "hub.sqlite"))):
         if os.path.lexists(dst):
             os.remove(dst)
         try:
@@ -317,7 +364,7 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     render_notes(bdir, target, findings, esc, blast, chains, gaps, missed)
     print(f"brain[{target}] -> {bdir}: leads={res['leads']} findings={res['findings']} "
           f"esc_gaps={res['esc']} blast={res['blast']} chains={res['chains']} coverage={res['gaps']} "
-          f"duckdb={res['duckdb']} kuzu={res['kuzu']}")
+          f"duckdb={res['duckdb']} kuzu={res['kuzu']} sqlite={res['sqlite']}")
     return 0
 
 
@@ -333,7 +380,13 @@ def render_notes(bdir, target, findings, esc, blast, chains, gaps, missed):
     w("Chain Candidates", "Chain candidates (shared host/neighbour)", [f"- **{a}** + **{b}** via `{l}`" for a, b, l in chains] or ["none"])
     w("Coverage Gaps", "Coverage gaps", [f"- `{g.get('asset','')}` {g.get('state','')} -> {g.get('owner','')} ({g.get('closure','')})" for g in gaps[:300]] or ["none"])
     w("What Did I Miss", "What did I miss", [f"- [{k}] {s} ({c}) - {n}" for k, s, c, n in sorted(missed, key=lambda x: -x[2])[:300]] or ["none"])
-    w("Brain Index", "Brain index", ["- [[Brain/Findings|Findings]]", "- [[Brain/Escalation Gaps|Escalation gaps]]",
+    w("Dashboard", "Dashboard (SQLite)", [
+        "Open `<vault>/Brain/hub.sqlite` in any SQLite dashboard (Metabase, Grafana SQLite plugin, DB Browser, Datasette).",
+        "", "Views:", "- `v_category_counts` (category, n)", "- `v_findings` (severity ordered)",
+        "- `v_miss` (what-did-i-miss, count desc)", "",
+        "Quick SQL:", "```sql", "SELECT * FROM v_category_counts;", "SELECT * FROM v_findings;",
+        "SELECT * FROM v_miss LIMIT 20;", "SELECT severity,count(*) FROM findings GROUP BY 1;", "```"])
+    w("Brain Index", "Brain index", ["- [[Brain/Dashboard|Dashboard (SQLite)]]", "- [[Brain/Findings|Findings]]", "- [[Brain/Escalation Gaps|Escalation gaps]]",
                                     "- [[Brain/Blast Radius|Blast radius]]", "- [[Brain/Chain Candidates|Chain candidates]]",
                                     "- [[Brain/Coverage Gaps|Coverage gaps]]", "- [[Brain/What Did I Miss|What did I miss]]"])
 
@@ -366,6 +419,14 @@ def stats(target, base):
         print(f"  {c:12s} {n}")
     con.close()
     try:
+        import sqlite3
+        sc = sqlite3.connect(_db(target, base, "hub.sqlite"))
+        print("sqlite rows:", {tb: sc.execute(f"SELECT count(*) FROM {tb}").fetchone()[0]
+              for tb in ("leads", "findings", "escalation_gaps", "blast_radius", "chain_candidates", "coverage_gaps", "what_did_i_miss")})
+        sc.close()
+    except Exception as e:
+        print("sqlite warn:", str(e)[:120])
+    try:
         import kuzu
         kc = _connect(_db(target, base, "hub.kuzu"), lambda x: kuzu.Connection(kuzu.Database(x, read_only=True)))
         print("kuzu leads:", kc.execute("MATCH (l:Lead) RETURN count(l)").get_next()[0],
@@ -378,6 +439,14 @@ def stats(target, base):
 def sql(target, base, q):
     import duckdb
     con = _connect(_db(target, base, "hub.duckdb"), lambda x: duckdb.connect(x, read_only=True))
+    for row in con.execute(q).fetchall():
+        print("\t".join("" if v is None else str(v) for v in row))
+    return 0
+
+
+def sq(target, base, q):
+    import sqlite3
+    con = _connect(_db(target, base, "hub.sqlite"), lambda x: sqlite3.connect(f"file:{x}?mode=ro", uri=True))
     for row in con.execute(q).fetchall():
         print("\t".join("" if v is None else str(v) for v in row))
     return 0
@@ -400,6 +469,7 @@ def main():
     ap.add_argument("--stats", action="store_true")
     ap.add_argument("--sql", default=None)
     ap.add_argument("--cypher", default=None)
+    ap.add_argument("--sq", default=None, help="SQLite (dashboard) query")
     a = ap.parse_args()
     if a.stats:
         return stats(a.target, a.base)
@@ -407,6 +477,8 @@ def main():
         return sql(a.target, a.base, a.sql)
     if a.cypher:
         return cypher(a.target, a.base, a.cypher)
+    if a.sq:
+        return sq(a.target, a.base, a.sq)
     return build(a.target, a.base, a.max)
 
 
