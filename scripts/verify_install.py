@@ -15,7 +15,7 @@ REPO = os.path.dirname(S)
 CFG = os.path.join(HOME, ".config", "opencode")
 
 REQUIRED_SCRIPTS = [
-    "hub_store.py", "hub_feeder.py", "hub_all.py", "advisor_daemon.py", "escalation_log.py",
+    "hub_store.py", "hub_feeder.py", "hub_all.py", "escalation_log.py",
     "lead_categorizer.py", "direction_note.py", "skill_sync.py", "vault_guard.py",
     "loop_monitor.py", "category_loop.py", "verify_install.py", "install_automations.py", "ready.py", "doctrine_guard.py", "escalation_autostart.py", "hub_filter.py", "project_guard.py",
 ]

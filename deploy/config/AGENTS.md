@@ -123,7 +123,7 @@ The Go Plus plan meters every paid model separately, and all of them draw on the
 
 The campaign advisor is a standing process, not a one-shot subagent:
 
-- Script: `~/.config/opencode/advisor_ensure.sh` -> `arsenal-skills/apps/advisor-live/ensure.sh` (reads `~/.config/opencode/advisor-targets.json`), kept alive by cron every minute and on boot. Legacy `advisor_daemon.py` remains for compat only.
+- Script: `~/.config/opencode/advisor_ensure.sh` -> `apps/advisor-live/ensure.sh` (reads `~/.config/opencode/advisor-targets.json`), kept alive by cron every minute and on boot. Single stack; the legacy `advisor_daemon.py` is deleted.
 - Model: `opencode-go/subq-savant-1.4-free` (4M context), long-context lane fallback applies.
 - It watches the brain (`state/brain_brief.json`, findings, thinking) and on every change writes advice to `state/advisor_feed.latest` plus append-only `state/advisor_feed.jsonl` and `00_memory/ADVISOR_LIVE.md`.
 - The `advisor-feed` plugin pushes the newest advice into the next user prompt of the same campaign (fresh under 45m, deduped per content hash, capped at 1200 chars, marked `[ADVISOR LIVE (subq, background)]`).

@@ -310,7 +310,7 @@ Neo4j browser is `http://127.0.0.1:7474`; embedded brain DB is `state/hub.kuzu` 
 
 ## 25. Persistent live advisor (subq)
 
-- `advisor_daemon.py --target <t> --ensure` keeps a background advisor (`opencode-go/subq-savant-1.4-free`, 4M) alive; it reads the brain and appends advice to `00_memory/ADVISOR_LIVE.md`, `state/advisor_feed.jsonl`, `state/advisor_feed.latest` whenever state changes (interval default 300s).
+- `apps/advisor-live/ensure.sh` keeps the background advisor (`opencode-go/subq-savant-1.4-free`, 4M) alive; the daemon reads the brain and appends advice to `00_memory/ADVISOR_LIVE.md`, `state/advisor_feed.jsonl`, `state/advisor_feed.latest` on state change, plus live watch/defect scan and the per-turn review.
 - **Every round, read `state/advisor_feed.latest` BEFORE planning** so the main agent consumes the advisor's next-actions/missing/risk.
 - The plugin ensures the daemon on every cycle, so it survives restarts. Fallback model chain is the long-context lane.
 

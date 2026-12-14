@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# Keep the persistent advisor daemon alive for every campaign under the recon base.
-# Idempotent (pidfile + flock), safe to run every minute. Also re-asserts MCP entries.
+# Keep the live advisor daemon alive for every campaign (single stack: apps/advisor-live).
+# Idempotent (pidfile + flock); safe every minute. Also re-asserts MCP entries.
 set -u
 if [ -n "${AIYZEN_ROOT:-}" ]; then ROOT="$AIYZEN_ROOT"
-elif [ -f "$(dirname "$0")/../scripts/advisor_daemon.py" ]; then ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-elif [ -f "$HOME/.aiyzen/scripts/advisor_daemon.py" ]; then ROOT="$HOME/.aiyzen"
+elif [ -f "$(dirname "$0")/../apps/advisor-live/ensure.sh" ]; then ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+elif [ -f "$HOME/.aiyzen/apps/advisor-live/ensure.sh" ]; then ROOT="$HOME/.aiyzen"
 else ROOT="$HOME/arsenal-skills"; fi
-DAEMON="$ROOT/scripts/advisor_daemon.py"
-if [ -f "$DAEMON" ]; then
-  python3 "$DAEMON" --auto --base "${ADVISOR_BASE:-$HOME/recon}" >/dev/null 2>&1 || true
+if [ -x "$ROOT/apps/advisor-live/ensure.sh" ]; then
+  bash "$ROOT/apps/advisor-live/ensure.sh" >/dev/null 2>&1 || true
 fi
 python3 - "$HOME/.config/opencode/opencode.json" <<'PY'
 import json, os, sys
@@ -29,5 +28,5 @@ for k, v in want.items():
     if k not in m:
         m[k] = v; changed = True
 if changed:
-    json.dump(d, open(p, "w"), indent=2); print("mcp entries restored")
+    json.dump(d, open(p, "w"), indent=2)
 PY
