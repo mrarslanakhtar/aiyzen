@@ -106,6 +106,8 @@ def open_findings(d):
             try:
                 r = _j.loads(ln)
                 st[r.get("id")] = r.get("end_state") or "open"
+                if r.get("fid"):
+                    st[r.get("fid")] = r.get("end_state") or "open"
             except Exception:
                 pass
     except OSError:
@@ -118,7 +120,7 @@ def open_findings(d):
             except Exception:
                 continue
             fid = r.get("fid") or r.get("id")
-            if (st.get(fid, "open")) not in TERMINAL:
+            if (st.get(fid, st.get(r.get("id"), "open"))) not in TERMINAL:
                 out.append(r)
     except OSError:
         pass
@@ -131,6 +133,8 @@ def next_action(a):
     if not st:
         print("not initialized", file=sys.stderr); return 2
     ph = st["phase"]
+    if open_findings(d) and ph in ("operator_gate", "done"):
+        st["phase"] = "escalation"; save(sp, st); ph = "escalation"
     import subprocess as _sp
     try:
         _sp.run([sys.executable, os.path.join(S, "escalation_autostart.py"), "--target", a.target],
@@ -142,7 +146,7 @@ def next_action(a):
     if focus:
         print(f"TOP focus: " + " | ".join(f"{f['title']} -> {f['skill']}" for f in focus[:3]), file=sys.stderr)
         print("ESCALATION GATE: no finding closes below Critical/P1 (total-kill); Medium/Low are unfinished.", file=sys.stderr)
-    if opened:
+    if opened and not getattr(a, "force", False):
         print(f"ESCALATION GATE: {len(opened)} finding(s) not terminal (proven_p1/closed_negative/hard_gate) - report blocked", file=sys.stderr)
         print(json.dumps({"action": "escalate", "phase": ph, "target": a.target,
                           "skill": "escalation-on-landing",
@@ -230,7 +234,7 @@ def advance(a):
     if focus:
         print(f"TOP focus: " + " | ".join(f"{f['title']} -> {f['skill']}" for f in focus[:3]), file=sys.stderr)
         print("ESCALATION GATE: no finding closes below Critical/P1 (total-kill); Medium/Low are unfinished.", file=sys.stderr)
-    if opened:
+    if opened and not getattr(a, "force", False):
         print(f"ESCALATION GATE: {len(opened)} finding(s) not terminal (proven_p1/closed_negative/hard_gate) - report blocked", file=sys.stderr)
         print(json.dumps({"action": "escalate", "phase": ph, "target": a.target,
                           "skill": "escalation-on-landing",

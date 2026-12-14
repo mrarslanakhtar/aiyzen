@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 # AIYZEN installer. Works from a clone or from curl | bash.
 #
 #   git clone https://github.com/mrarslanakhtar/aiyzen.git
@@ -191,6 +192,8 @@ if [ -x "$HOME_DIR/scripts/opencode-commands.sh" ]; then
 fi
 
 # automations, rules, plugins, cron, verifier (everything except keys)
+mkdir -p "$HOME/.config/opencode" "$HOME_DIR"
+[ -f "$HOME/.config/opencode/opencode.json" ] || echo '{}' > "$HOME/.config/opencode/opencode.json"
 mkdir -p "$HOME_DIR"
 [ -f "$HOME_DIR/env.example" ] || cp "$HOME_DIR/deploy/env.example" "$HOME_DIR/env.example" 2>/dev/null || true
 if [ -f "$HOME_DIR/scripts/install_automations.py" ]; then

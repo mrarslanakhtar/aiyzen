@@ -23,7 +23,7 @@ def main():
     a = ap.parse_args()
     base = os.path.expanduser(a.base)
     if not os.path.isdir(base):
-        print("no base"); return 2
+        print("project_guard: OK (no campaigns yet)"); return 0
     try:
         import skill_sync as ss
         camps = ss.discover()

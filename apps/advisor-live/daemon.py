@@ -46,6 +46,16 @@ DEFAULT_INTERVAL = int(os.environ.get("ADVISOR_INTERVAL", "300"))
 DEFAULT_TIMEOUT = int(os.environ.get("ADVISOR_TIMEOUT", "420"))
 DEFAULT_CONFIG = os.environ.get(
     "ADVISOR_CONFIG", os.path.join(HOME, ".config", "opencode", "advisor-targets.json"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+AREAS = [
+    ("handoff", "skills/*/SKILL.md", "HANDOFF blocks: next owner real, disk-first, no dead routes, no duplicated preamble"),
+    ("loop", "scripts/category_loop.py scripts/plan_next.py scripts/escalation_log.py scripts/escalation_autostart.py scripts/report_gate.py", "loop gates, ledger rules, terminal states, escalation ordering"),
+    ("feeding", "scripts/hub_store.py scripts/obsidian_sync.py scripts/hub_leads.py scripts/hub_filter.py scripts/skill_sync.py scripts/project_guard.py", "feeding correctness, isolation, filter loss, stale/prune, exit codes"),
+    ("deploy", "deploy/ scripts/install_automations.py scripts/verify_install.py scripts/ready.py install.sh bootstrap.sh", "installer idempotency, readiness truth, portability, cron"),
+    ("plugins", "plugins/*.ts apps/advisor-live/daemon.py apps/advisor-live/plugin/advisor-feed.ts", "hooks, locks, failure handling, injection scope, dedupe"),
+    ("skills", "skills/escalation-on-landing/SKILL.md skills/total-kill/SKILL.md skills/verification-gate/SKILL.md skills/report-director/SKILL.md", "doctrine enforcement, premise ladder, gate vocabulary, evidence minimum"),
+]
 OPENCODE = (os.environ.get("ADVISOR_OPENCODE")
             or shutil.which("opencode")
             or os.path.join(HOME, ".opencode/bin/opencode"))
@@ -205,6 +215,69 @@ def record(campaign, target, model, advice):
         fh.write(f"\n## {now()}\n\n{advice}\n")
 
 
+def _defect_state(campaign):
+    return os.path.join(paths(campaign)["state"], "defect_scan.json")
+
+
+def defect_scan(campaign, target, model, timeout):
+    stt = _defect_state(campaign)
+    try:
+        cfg = json.load(open(stt, encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        cfg = {"idx": 0, "seen": []}
+    idx = int(cfg.get("idx", 0)) % len(AREAS)
+    area, globs, focus = AREAS[idx]
+    prompt = (
+        "You are the AIYZEN DEFECT SCANNER. Read-only. Hunt real defects, not style.\n"
+        f"Area: {area}. Focus: {focus}.\nFiles: {globs} (under the repo root).\n"
+        "Return at most 3 defects, each as one line: `severity|file:line|defect|fix`. "
+        "Only defects you can point at in the file. If none, reply NONE.")
+    r = subprocess.run([OPENCODE, "run", "-m", model, "--format", "json", "--archived", "--agent", "build", "--auto", prompt],
+                       capture_output=True, text=True, timeout=timeout, cwd=REPO)
+    text = _parse(r.stdout)
+    if r.returncode != 0 or not text.strip():
+        return None
+    lines, new = [], 0
+    seen = set(cfg.get("seen", []))
+    for ln in text.splitlines():
+        ln = ln.strip()
+        if "|" not in ln or ln.upper().startswith("NONE"):
+            continue
+        h = hashlib.sha1(ln.encode()).hexdigest()[:12]
+        if h in seen:
+            continue
+        seen.add(h); new += 1; lines.append(ln)
+    cfg["idx"] = idx + 1
+    cfg["seen"] = list(seen)[-400:]
+    os.makedirs(os.path.dirname(stt), exist_ok=True)
+    json.dump(cfg, open(stt, "w"), indent=2)
+    if not lines:
+        return "UNCHANGED"
+    body = f"DEFECT SCAN [{area}]\n" + "\n".join(f"- {l}" for l in lines)
+    mem = paths(campaign)["defects"]
+    with open(mem, "a", encoding="utf-8") as fh:
+        fh.write(f"\n## {now()} [{area}]\n" + "\n".join(f"- {l}" for l in lines) + "\n")
+    record(campaign, target, f"[DEFECT SCAN {area}] {body.replace(chr(10), ' ')}")
+    log(campaign, f"defect scan {area}: {new} new")
+    return body
+
+
+def _parse(stdout):
+    out = ""
+    for line in (stdout or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except Exception:
+            continue
+        part = obj.get("part") if isinstance(obj.get("part"), dict) else {}
+        if obj.get("type") == "text" and part.get("text"):
+            out += part["text"]
+    return out
+
+
 def once(campaign, target, model, timeout, pre_sync, watch_extra=None, last_sig=None):
     sig = signature(campaign, watch_extra)
     if last_sig is not None and sig == last_sig:
@@ -216,7 +289,7 @@ def once(campaign, target, model, timeout, pre_sync, watch_extra=None, last_sig=
     return sig, text, rc, time.time() - started
 
 
-def daemon(campaign, target, model, interval, timeout, pre_sync, watch_extra=None):
+def daemon(campaign, target, model, interval, timeout, pre_sync, watch_extra=None, defect_every=1800):
     os.makedirs(paths(campaign)["state"], exist_ok=True)
     lock = open(paths(campaign)["pid"], "a+")
     try:
@@ -226,16 +299,28 @@ def daemon(campaign, target, model, interval, timeout, pre_sync, watch_extra=Non
     lock.seek(0); lock.truncate(); lock.write(str(os.getpid())); lock.flush()
     log(campaign, f"advisor start pid={os.getpid()} model={model} interval={interval}")
     last = None
+    idle = 0
+    next_defect = time.time() + defect_every
     while True:
         try:
             last, text, rc, took = once(campaign, target, model, timeout, pre_sync, watch_extra, last)
             log(campaign, f"advice rc={rc} {took:.1f}s chars={len(text)}")
+            if text == "UNCHANGED":
+                idle += 1
+            else:
+                idle = 0
+            if time.time() >= next_defect:
+                try:
+                    defect_scan(campaign, target, model, timeout)
+                except Exception as exc:
+                    log(campaign, f"defect scan error: {exc}")
+                next_defect = time.time() + defect_every
         except Exception as exc:  # never die on one bad cycle
             log(campaign, f"cycle error: {exc}")
         time.sleep(interval)
 
 
-def start(campaign, target, model, interval, timeout, pre_sync, watch_extra=None):
+def start(campaign, target, model, interval, timeout, pre_sync, watch_extra=None, defect_every=1800):
     if running(campaign):
         print(f"advisor[{target}]: already running pid={running(campaign)}")
         return
@@ -246,6 +331,7 @@ def start(campaign, target, model, interval, timeout, pre_sync, watch_extra=None
     os.makedirs(p["state"], exist_ok=True)
     args = [sys.executable, os.path.abspath(__file__), "--target", campaign,
             "--daemon", "--model", model, "--interval", str(interval), "--timeout", str(timeout)]
+    args += ["--defect-every", str(defect_every)]
     if pre_sync:
         args += ["--pre-sync", pre_sync]
     for w in watch_extra or []:
@@ -298,6 +384,8 @@ def main():
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--daemon", action="store_true")
     ap.add_argument("--stop", action="store_true")
+    ap.add_argument("--defect-every", type=int, default=1800)
+    ap.add_argument("--defect-once", action="store_true")
     a = ap.parse_args()
 
     cfg = load_config(a.config)
@@ -316,14 +404,18 @@ def main():
 
         if a.stop:
             stop(camp, target)
+        elif a.defect_once:
+            print(defect_scan(camp, target, model, timeout) or "NONE")
         elif a.once:
             sig, text, rc, took = once(camp, target, model, timeout, pre_sync, watch)
             print(text)
             log(camp, f"once rc={rc} {took:.1f}s chars={len(text)}")
         elif a.daemon:
-            daemon(camp, target, model, interval, timeout, pre_sync, watch)
+            daemon(camp, target, model, interval, timeout, pre_sync, watch,
+                   defect_every=int(row.get("defect_every") or a.defect_every))
         elif a.ensure:
-            start(camp, target, model, interval, timeout, pre_sync, watch)
+            start(camp, target, model, interval, timeout, pre_sync, watch,
+                  defect_every=int(row.get("defect_every") or a.defect_every))
         else:
             ap.print_help()
 

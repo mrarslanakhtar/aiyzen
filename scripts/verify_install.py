@@ -24,6 +24,11 @@ REQUIRED_BIN = ["advisor_ensure.sh", "mcp_guard_ensure.sh", "caido_start.sh"]
 REQUIRED_MCP = ["obsidian", "silverbullet"]
 
 
+def shutil_which_bin(name):
+    import shutil
+    return shutil.which(name)
+
+
 def main():
     d = []
 
@@ -36,6 +41,8 @@ def main():
             d.append(f"missing advisor package file: {f}")
     if not os.path.isfile(os.path.join(CFG, "advisor-targets.json")):
         d.append("advisor targets config missing (run install_automations.py)")
+    elif "CHANGEME" in open(os.path.join(CFG, "advisor-targets.json"), encoding="utf-8", errors="replace").read():
+        d.append("advisor targets config still has CHANGEME paths (run install_automations.py)")
     for s in REQUIRED_SCRIPTS:
         if not os.path.isfile(os.path.join(REPO, "scripts", s)):
             d.append(f"missing repo script: {s}")
@@ -56,6 +63,8 @@ def main():
             d.append(f"keeper not installed: {b}")
         elif not os.access(path, os.X_OK):
             d.append(f"keeper not executable: {b}")
+    if not os.path.isfile(os.path.join(CFG, "opencode.json")):
+        d.append("opencode.json missing (run install_automations.py)")
     for name in ("RULES.md", "AGENTS.md", os.path.join("..", "..", ".claude", "CLAUDE.md")):
         if not os.path.isfile(os.path.normpath(os.path.join(CFG, name))):
             d.append(f"policy missing: {name}")
@@ -67,6 +76,9 @@ def main():
         d.append("opencode.json unreadable")
     for m in REQUIRED_MCP:
         if m not in (cfg.get("mcp") or {}):
+            if m == "obsidian" and not shutil_which_bin("obsidian-mcp"):
+                print("note: obsidian-mcp binary not installed; obsidian MCP entry skipped (npm i -g obsidian-mcp)")
+                continue
             d.append(f"mcp entry missing: {m}")
     # functional checks: things that were green-by-construction before
     nh = open(os.path.join(REPO, "scripts", "normalize_handoff.py"), encoding="utf-8", errors="replace").read()
@@ -75,6 +87,15 @@ def main():
     sample = open(os.path.join(REPO, "skills", "hunt-idor", "SKILL.md"), encoding="utf-8", errors="replace").read()
     if "${AIYZEN_ROOT:-" not in sample:
         d.append("handoff block not regenerated with a runnable root default")
+    else:
+        rr = subprocess.run(["bash", "-c", 'echo ${AIYZEN_ROOT:-$( [ -d $HOME/.aiyzen/scripts ] && echo $HOME/.aiyzen || echo $HOME/arsenal-skills )}'],
+                            capture_output=True, text=True)
+        root_res = rr.stdout.strip()
+        if root_res in ("", "/scripts"):
+            d.append("handoff root default resolves to an empty path")
+        elif not os.path.isfile(os.path.join(root_res, "scripts", "skill_sync.py")):
+            if os.path.isdir(os.path.join(HOME, ".aiyzen")) or os.path.isdir(os.path.join(HOME, "arsenal-skills")):
+                d.append(f"handoff root default points at {root_res} but scripts/skill_sync.py is not there")
     cl = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "category_loop.py"), "advance", "--help"],
                         capture_output=True, text=True)
     if "--force" not in (cl.stdout + cl.stderr):
@@ -91,8 +112,8 @@ def main():
     sd = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "sync_deploy.py"), "--check"],
                         capture_output=True, text=True)
     if sd.returncode != 0:
-        d.append("deploy drift (run scripts/sync_deploy.py): " + " ".join(
-            x.split(": ", 1)[1] for x in sd.stdout.splitlines() if x.startswith("drift: ")))
+        d.append("deploy drift (run scripts/sync_deploy.py): " + " ; ".join(
+            x.strip() for x in sd.stdout.splitlines() if x.startswith("drift: ")))
     # skill parity
     repo_skills = sorted(x for x in os.listdir(os.path.join(REPO, "skills")))
     skdir = os.path.join(CFG, "skills")
@@ -105,9 +126,11 @@ def main():
                 d.append(f"skill not linked: {s}")
     pg = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "project_guard.py")], capture_output=True, text=True)
     if pg.returncode != 0:
-        d.append("project mixing: " + " ".join(x for x in pg.stdout.splitlines() if x.strip().startswith("-")))
+        d.append("project mixing: " + " ; ".join(x.strip()[2:] for x in pg.stdout.splitlines() if x.strip().startswith("- ")))
     # cron
-    if shutil_which := subprocess.run(["bash", "-lc", "command -v crontab"], capture_output=True, text=True).stdout.strip():
+    if os.environ.get("AIYZEN_NO_CRON"):
+        print("note: AIYZEN_NO_CRON set, cron checks skipped")
+    elif shutil_which := subprocess.run(["bash", "-lc", "command -v crontab"], capture_output=True, text=True).stdout.strip():
         cur = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
         for needle in ("advisor_ensure.sh", "mcp_guard_ensure.sh", "hub_feeder.py", "skill_sync.py --auto"):
             if needle not in cur:

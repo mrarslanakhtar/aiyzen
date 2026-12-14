@@ -14,9 +14,10 @@ import pathlib
 import re
 import sys
 
-SKILLS = pathlib.Path("/home/arslan/.config/opencode/skills")
-REPO = pathlib.Path("/home/arslan/arsenal-skills")
-BUNDLES = pathlib.Path("/home/arslan/wrike/10_reports")
+HOME = pathlib.Path.home()
+SKILLS = HOME / ".config" / "opencode" / "skills"
+REPO = HOME / "arsenal-skills"
+BUNDLES = HOME / "wrike" / "10_reports"
 
 REF = re.compile(r"(?<![\w/.-])(scripts|templates|references)/([A-Za-z0-9_.-]+)")
 ABS = re.compile(r"(/home/[A-Za-z0-9_.-]+|/app/data)")

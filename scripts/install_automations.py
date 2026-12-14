@@ -8,6 +8,7 @@ lines idempotently. Safe to re-run; existing files are backed up.
     python3 install_automations.py [--root DIR] [--no-cron] [--verify]
 """
 import argparse
+import json
 import os
 import shutil
 import stat
@@ -59,15 +60,35 @@ def main():
         if name == "aiyzen-hub":
             os.makedirs(os.path.join(HOME, ".local", "bin"), exist_ok=True)
         copy(os.path.join(root, "deploy", "bin", name), target, executable=True)
-    # advisor targets config (created once from the example)
+    # advisor targets config: real campaigns under ~/recon, never a CHANGEME path
     tgt = os.path.join(CFG, "advisor-targets.json")
-    if not os.path.isfile(tgt):
-        shutil.copy2(os.path.join(root, "apps", "advisor-live", "targets.example.json"), tgt)
-        print(f"  advisor config: {tgt} (edit targets)")
-    # instructions: ensure the managed files load
+    if not os.path.isfile(tgt) or "CHANGEME" in open(tgt, encoding="utf-8", errors="replace").read():
+        base = os.path.join(HOME, "recon")
+        camps = []
+        for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+            if os.path.isdir(os.path.join(base, name, "state")):
+                camps.append({"target": name, "base": base})
+        json.dump({"model": "opencode-go/subq-savant-1.4-free", "interval": 300, "timeout": 420,
+                   "pre_sync": f"python3 {root}/scripts/skill_sync.py --auto", "targets": camps},
+                  open(tgt, "w"), indent=2)
+        print(f"  advisor config: {tgt} ({len(camps)} campaign(s))")
     cfgp = os.path.join(CFG, "opencode.json")
+    if not os.path.exists(cfgp):
+        os.makedirs(CFG, exist_ok=True)
+        open(cfgp, "w").write("{}")
+    # MCP entries (silverbullet always; obsidian only when the server is installed)
+    try:
+        d2 = json.load(open(cfgp, encoding="utf-8")) if os.path.isfile(cfgp) else {}
+        m = d2.setdefault("mcp", {})
+        m.setdefault("silverbullet", {"type": "http", "url": "http://127.0.0.1:3000/.mcp", "enabled": True})
+        m.setdefault("silverbullet-desktop", {"type": "http", "url": "http://127.0.0.1:3001/.mcp", "enabled": True})
+        if shutil.which("obsidian-mcp") or "obsidian" in m:
+            m.setdefault("obsidian", {"type": "local", "command": ["obsidian-mcp", "serve"], "enabled": True})
+        json.dump(d2, open(cfgp, "w"), indent=2)
+    except Exception as e:
+        print("  mcp entries warn:", str(e)[:80])
+    # instructions: ensure the managed files load
     if os.path.isfile(cfgp):
-        import json
         d = json.load(open(cfgp))
         ins = d.setdefault("instructions", [])
         for p in (os.path.join(CFG, "RULES.md"), os.path.join(CFG, "AGENTS.md"), os.path.join(HOME, ".claude", "CLAUDE.md")):

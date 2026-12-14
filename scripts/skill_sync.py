@@ -138,8 +138,9 @@ def main():
             camp = discover().get(a.target)
         if not camp:
             print(f"unknown target: {a.target}"); return 2
-        print(sync_one(camp))
-        return 0
+        res1 = sync_one(camp)
+        print(res1)
+        return 1 if str(res1).startswith("error") else 0
     camps = discover()
     res = {}
     for t, c in camps.items():

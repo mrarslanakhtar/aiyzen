@@ -35,6 +35,11 @@ def cmd_init(args):
     platform = args.platform or ("bugcrowd" if args.bugcrowd else "hackerone")
     meta = engine.init_target(scope_path, args.target, platform,
                               args.max_rounds, args.max_minutes, base)
+    st_dir = config.target_dir(args.target, base) / "state"
+    st_dir.mkdir(parents=True, exist_ok=True)
+    lp = st_dir / "leads.jsonl"
+    if not lp.exists():
+        lp.write_text("")
     print(f"initialized {args.target}")
     print(f"scope: {meta['scope']}")
     print(f"campaign: {config.target_dir(args.target, base)}")

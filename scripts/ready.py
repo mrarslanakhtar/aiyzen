@@ -36,7 +36,10 @@ FIXES = [
     ("missing deploy file", "git -C %s pull --rebase" % REPO),
     ("missing advisor package", "git -C %s pull --rebase" % REPO),
     ("project mixing", f"python3 {os.path.join(S, 'project_guard.py')} (inspect the crossing, else re-register the vault)"),
-    ("opencode.json unreadable", "fix the JSON, or restore a backup next to it"),
+    ("opencode.json", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("advisor targets config still has CHANGEME", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("handoff root default", "python3 %s --apply && git -C %s commit -am 'handoff' (or git pull)" % (os.path.join(S, 'normalize_handoff.py'), REPO)),
+    ("cron line missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("silverbullet", f"bash {os.path.join(HOME, '.config/opencode/advisor_ensure.sh')}"),
 ]
 
@@ -83,8 +86,11 @@ def main():
     env = os.path.join(HOME, ".aiyzen", "env")
     keys = []
     if os.path.isfile(env):
+        def _valid(v):
+            v = v.strip().strip('"').strip("'")
+            return len(v) >= 16 and " " not in v and "bogus" not in v.lower()
         keys = [l.split("=", 1)[0] for l in open(env, encoding="utf-8", errors="replace")
-                if "=" in l and l.split("=", 1)[1].strip() and not l.startswith("#")]
+                if "=" in l and _valid(l.split("=", 1)[1]) and not l.startswith("#")]
     if not keys:
         print("keys: none in ~/.aiyzen/env - add one or run `opencode auth login` (engine still works)")
         if "--require-keys" in sys.argv:
