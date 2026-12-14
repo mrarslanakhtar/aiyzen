@@ -20,6 +20,8 @@ const MAX_CHARS = Number(process.env.ADVISOR_MAX_CHARS ?? 1200)
 const LABEL = process.env.ADVISOR_LABEL ?? "advisor"
 const MARKER = "[ADVISOR LIVE"
 const LOG = `${process.env.HOME ?? "/tmp"}/.local/share/opencode/advisor-feed.log`
+let ROOT_HINT = ""
+try { ROOT_HINT = readFileSync(`${process.env.HOME ?? "/tmp"}/.config/opencode/aiyzen-root`, "utf8").trim() } catch {}
 
 function log(line: string) {
   try {
