@@ -22,6 +22,7 @@ phases until an operator gate. No step waits for a reminder.
 - **Recon = 2 rounds** (deepseek, then qwen4). **Testing = 3 rounds** (deepseek, nemotron, qwen4).
 
 ## IRON RULES
+0. **MAX 2 SKILLS PER SUBAGENT PER ROUND.** Never combine 3-4 skills into one subagent; 1-2 each, then land+feed+advance.
 1. One skill per subagent; the subagent loads the skill and does that one job.
 2. Every landing runs `aiyzen-hub feed <t>` + `skill_sync.py` (vault/hub auto-update) and writes its result to disk.
 3. Route the next subagent from the last verdict (`next_skill`), never from prose.
