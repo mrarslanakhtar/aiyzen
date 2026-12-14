@@ -78,7 +78,7 @@ def next_action(a):
             batch = RECON[st["skill_idx"]:st["skill_idx"] + 2]
             print(json.dumps({"action": "launch_parallel", "cap": 2, "phase": "recon", "round": st["round"],
                               "skills": batch, "model": model, "target": a.target,
-                              "note": "launch up to 5 in parallel; each landing: aiyzen-hub feed + skill_sync"}))
+                              "note": "launch up to 2 in parallel (max 2 skills per subagent); each landing: aiyzen-hub feed + skill_sync"}))
             return 0
         if st["round"] == 1:
             st.update({"round": 2, "skill_idx": 0}); save(sp, st)
