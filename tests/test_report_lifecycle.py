@@ -1,5 +1,6 @@
 """Report lifecycle: gates must pass before ready, and every move updates the index."""
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -19,12 +20,20 @@ def bundle(tmp):
     (b / "audit/hostile-57.json").write_text(json.dumps(
         {"accept_valid": True, "reproduce": "yes", "defects": []}))
     (b / "audit/sandbox-run-57.json").write_text(json.dumps({"cycles": [{}, {}]}))
+    # campaign for the doctrine gate: one proven P1
+    st = tmp / "recon" / "t" / "state"
+    st.mkdir(parents=True)
+    (st / "findings.jsonl").write_text(json.dumps(
+        {"fid": "T-1", "severity": "Critical", "end_state": "proven_p1", "total_kill": True}) + "\n")
+    (st / "escalations.jsonl").write_text(json.dumps(
+        {"id": "T-1", "end_state": "proven_p1", "result": "total_kill", "premise": "identity"}) + "\n")
     return root, b
 
 
 def run(root, *args):
+    env = dict(os.environ, AIYZEN_TARGET="t", HOME=str(Path(root).parent))
     return subprocess.run([sys.executable, str(SCRIPT), "--reports-root", str(root), *args],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, env=env)
 
 
 def test_promote_only_when_gates_pass(tmp_path):

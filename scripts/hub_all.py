@@ -101,21 +101,23 @@ def main():
             continue
         try:
             sync_campaign(t, c, c["vault"])
+            camp_failed = list(FAILED)
         finally:
             fcntl.flock(lk, fcntl.LOCK_UN); lk.close()
+            try:
+                if camp_failed:
+                    open(os.path.join(c["campaign"], "state", "hub_all_failures.log"), "a").write(
+                        f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} failed: {', '.join(camp_failed)}\n")
+                else:
+                    open(os.path.join(c["campaign"], "state", ".hub_all_stamp"), "w").write(
+                        time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+            except OSError:
+                pass
+    if not camps:
+        return 0
     if FAILED:
-        print(f"hub_all: {len(FAILED)} step(s) failed: {', '.join(FAILED)}")
-        try:
-            open(os.path.join(camp["campaign"], "state", "hub_all_failures.log"), "a").write(
-                f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} failed: {', '.join(FAILED)}\n")
-        except OSError:
-            pass
+        print(f"hub_all: {len(FAILED)} step(s) failed in the last campaign: {', '.join(FAILED)}")
         return 1
-    try:
-        open(os.path.join(camp["campaign"], "state", ".hub_all_stamp"), "w").write(
-            time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
-    except OSError:
-        pass
     return 0
 
 

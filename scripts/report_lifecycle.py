@@ -352,6 +352,9 @@ def cmd_promote(a):
         print(f"already {state_of(b, a.root)}: {b}"); return 0
     if not a.dry_run:
         tgt = getattr(a, "target", "") or os.environ.get("AIYZEN_TARGET", "")
+        if not tgt:
+            print("refusing promotion: pass --target <t> (or set AIYZEN_TARGET) so the doctrine gate runs", file=sys.stderr)
+            return 2
         if tgt:
             rg = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "report_gate.py"),
                                  "--target", tgt] + (["--allow-medium"] if getattr(a, "allow_medium", False) else []),

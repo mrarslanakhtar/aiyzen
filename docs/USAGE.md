@@ -43,7 +43,7 @@ After every round use what-did-imiss. When the audit is covered, use report-dire
 
 ```bash
 python3 scripts/scope_check.py show   --scope ~/recon/acme/state/scope.json
-python3 scripts/campaign_loop.py next --target acme
+python3 scripts/campaign_loop.py (legacy backend of `aiyzen run`; the agent-facing loop is `category_loop.py`) next --target acme
 python3 scripts/round_audit.py        --target acme --round 3
 python3 scripts/state_log.py summary  --target acme
 python3 scripts/obsidian_sync.py      --target acme

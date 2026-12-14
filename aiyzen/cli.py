@@ -35,7 +35,13 @@ def cmd_init(args):
     platform = args.platform or ("bugcrowd" if args.bugcrowd else "hackerone")
     meta = engine.init_target(scope_path, args.target, platform,
                               args.max_rounds, args.max_minutes, base)
-    st_dir = config.target_dir(args.target, base) / "state"
+    tdir = config.target_dir(args.target, base)
+    vdir = tdir / "03_vaults" / f"{args.target}_obsidian_vault"
+    (vdir / ".obsidian").mkdir(parents=True, exist_ok=True)
+    (vdir / ".obsidian" / "app.json").write_text("{}")
+    if not (vdir / "Work Hub.md").exists():
+        (vdir / "Work Hub.md").write_text("---\ntype: hub\ntags: [hub]\n---\n\n# Work Hub\n")
+    st_dir = tdir / "state"
     st_dir.mkdir(parents=True, exist_ok=True)
     lp = st_dir / "leads.jsonl"
     if not lp.exists():

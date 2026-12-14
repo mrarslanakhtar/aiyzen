@@ -164,7 +164,11 @@ export default Plugin.define({
         }).filter(Boolean)
         if (!slim.length) { inFlight.delete(sid); return }
         const safe = sid.replace(/[^A-Za-z0-9._-]/g, "_")
-        writeFileSync(`${stateDir}/turn_context.${safe}.json`, JSON.stringify({ session: sid, messages: slim }))
+        const red = (x: string) => x
+          .replace(/(cookie|authorization|token|bearer|apikey|api_key)\s*[:=]\s*(bearer\s+)?\S+/gi, "$1: <redacted>")
+          .replace(/eyJ[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, "<jwt>")
+        const slimRed = slim.map((m: any) => ({ role: m.role, text: red(m.text) }))
+        writeFileSync(`${stateDir}/turn_context.${safe}.json`, JSON.stringify({ session: sid, messages: slimRed }))
         const script = `${scriptsDir()}/turn_review.py`
         execFile("python3", [script, "--campaign", campaign, "--session", sid], { timeout: 150000 }, (err, stdout) => {
           inFlight.delete(sid)

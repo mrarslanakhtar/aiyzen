@@ -63,15 +63,8 @@ def process(target, base):
             continue
         tried = premises.get(fid, [])
         premise = next((p for p in NEXT if p not in tried), "chain")
-        if fid not in led:
-            row = {"id": fid, "loop": "auto", "premise": premise, "test": "AUTO-OPEN: escalation pending",
-                   "result": "positive", "severity_before": f.get("severity", ""), "severity_after": "",
-                   "end_state": "open", "gate": "", "gate_owner": "", "reopen": "",
-                   "evidence": "", "owner": "escalation-on-landing", "next_test": NEXT.get(premise, ""),
-                   "kill_id": "", "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-            with open(lp, "a", encoding="utf-8") as fh:
-                fh.write(json.dumps(row) + "\n")
-            opened += 1
+        # queue only: a seeded ledger row would consume the first premise and block the real one
+        opened += 1
         with open(qp, "a", encoding="utf-8") as fh:
             fh.write(json.dumps({"id": fid, "premise": premise, "next": NEXT.get(premise, ""),
                                  "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}) + "\n")

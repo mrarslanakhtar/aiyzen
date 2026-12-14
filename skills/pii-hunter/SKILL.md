@@ -1496,7 +1496,7 @@ For export endpoints, scope the export query to the authenticated user's own rec
 
 ## TOOL REFERENCE — PII HUNT TOOLKIT
 
-```bash
+```text
 # Surface mapping
 subfinder, amass, httpx, naabu, shodan
 

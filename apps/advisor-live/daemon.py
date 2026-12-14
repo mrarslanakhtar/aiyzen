@@ -222,6 +222,10 @@ def advise(campaign, target, model, timeout, pre_sync):
 def record(campaign, target, model, advice):
     p = paths(campaign)
     os.makedirs(p["state"], exist_ok=True)
+    if '"type":"step_start"' in advice or advice.lstrip().startswith(("{", "[")):
+        parsed = _parse(advice)
+        if parsed.strip():
+            advice = parsed.strip()
     with open(p["feed"], "a", encoding="utf-8") as fh:
         fh.write(json.dumps({"ts": now(), "target": target, "model": model, "advice": advice}) + "\n")
     if '"type":"step_start"' in advice or advice.lstrip().startswith("{"):
@@ -301,14 +305,18 @@ def defect_scan(campaign, target, model, timeout):
         os.makedirs(os.path.dirname(stt), exist_ok=True)
         json.dump(cfg, open(stt, "w"), indent=2)
         return "UNCHANGED"
-    cfg["seen"] = list(seen)[-400:]
-    os.makedirs(os.path.dirname(stt), exist_ok=True)
-    json.dump(cfg, open(stt, "w"), indent=2)
+    # candidates first, marked unverified; seen only after delivery
+    cand = os.path.join(paths(campaign)["state"], "defect_candidates.jsonl")
+    with open(cand, "a", encoding="utf-8") as fh:
+        for l in lines:
+            fh.write(json.dumps({"ts": now(), "area": area, "claim": l, "verified": False}) + "\n")
     body = f"DEFECT SCAN [{area}]\n" + "\n".join(f"- {l}" for l in lines)
     mem = paths(campaign)["defects"]
     with open(mem, "a", encoding="utf-8") as fh:
         fh.write(f"\n## {now()} [{area}]\n" + "\n".join(f"- {l}" for l in lines) + "\n")
-    record(campaign, target, model, f"[DEFECT SCAN {area}] {body.replace(chr(10), ' ')}")
+    record(campaign, target, model, f"[DEFECT SCAN {area} - unverified] {body.replace(chr(10), ' ')}")
+    cfg["seen"] = list(seen)[-400:]
+    json.dump(cfg, open(stt, "w"), indent=2)
     log(campaign, f"defect scan {area}: {new} new")
     return body
 
@@ -434,6 +442,21 @@ def live_watch(campaign, target, model, timeout, last=None):
 
 def _parse(stdout):
     out = ""
+    raw = (stdout or "").strip()
+    if raw.startswith("["):
+        try:
+            arr = json.loads(raw)
+        except Exception:
+            arr = None
+        if isinstance(arr, list):
+            for it in arr:
+                if isinstance(it, dict):
+                    if isinstance(it.get("text"), str):
+                        out += it["text"]
+                    elif isinstance(it.get("content"), str):
+                        out += it["content"]
+            if out:
+                return out
     for line in (stdout or "").splitlines():
         line = line.strip()
         if not line:

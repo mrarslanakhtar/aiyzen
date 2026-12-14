@@ -54,7 +54,7 @@ rounds, so the hub is always current and every next skill reads it as an input.
 - `hub_all.py` ensures it at feed start and refreshes the brain as a step.
 
 ## Live advisor (background)
-- `advisor_daemon.py --target <t> --ensure` runs a persistent advisor (model `opencode-go/subq-savant-1.4-free`, 4M) that reads the brain and appends advice to `00_memory/ADVISOR_LIVE.md`, `state/advisor_feed.jsonl`, `state/advisor_feed.latest`.
+- `apps/advisor-live/ensure.sh` runs the persistent advisor (via `advisor_ensure.sh`) (model `opencode-go/subq-savant-1.4-free`, 4M) that reads the brain and appends advice to `00_memory/ADVISOR_LIVE.md`, `state/advisor_feed.jsonl`, `state/advisor_feed.latest`.
 - The main agent reads `state/advisor_feed.latest` first each round; the plugin ensures the daemon every cycle. `--once`, `--stop`, `--auto` supported.
 
 ## ARTEX (optional MCP bridge)

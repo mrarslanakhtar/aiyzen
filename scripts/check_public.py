@@ -31,6 +31,8 @@ PRIVATE_STRINGS = []
 # skill. Keep this list out of the repository when the names themselves are
 # sensitive; use the manual review questions in PUBLIC_CONTENT.md then.
 NATIVE_PRIVATE_PROGRAMS = []
+# environment-specific but intentionally shipped defaults (warn only)
+ENV_STRINGS = ("krakenlab", "kraken-mobile-76eeb", "explorer.exe", "/mnt/c/Users")
 
 PLACEHOLDER_EMAIL_DOMAINS = {
     "example.com", "example.net", "example.org", "test.com", "evil.com",

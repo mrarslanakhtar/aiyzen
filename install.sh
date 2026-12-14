@@ -170,10 +170,24 @@ PYVAULT
 }
 
 if [ "$UNINSTALL" = "1" ]; then
-  rm -f "$BIN_DIR/aiyzen"
+  # stop agents
+  for p in $(ps -eo pid,args | awk '/apps\/advisor-live\/daemon\.py --target|hub_feeder\.py --target/ && !/awk/ {print $1}'); do kill "$p" 2>/dev/null || true; done
+  # managed cron block + known AIYZEN lines, keep user jobs
+  if command -v crontab >/dev/null 2>&1; then
+    crontab -l 2>/dev/null | awk '
+      /# BEGIN AIYZEN \(managed\)/ {skip=1; next}
+      /# END AIYZEN \(managed\)/ {skip=0; next}
+      skip {next}
+      /advisor_ensure\.sh|hub_feeder\.py|skill_sync\.py --auto|doctrine_guard\.py|mcp_guard_ensure\.sh|caido_start\.sh|opencode-snapshot-health\.sh|aiyzen-sync/ {next}
+      {print}' | crontab - 2>/dev/null || true
+  fi
+  # installed plugins / keepers
+  rm -f "$HOME/.config/opencode/plugins/vault-autosync.ts" "$HOME/.config/opencode/plugins/advisor-feed.ts"
+  for f in advisor_ensure.sh mcp_guard_ensure.sh mcp_guard.py caido_start.sh caido_login.sh sync-harnesses.sh aiyzen-root no-skills advisor-targets.json; do rm -f "$HOME/.config/opencode/$f"; done
+  rm -f "$BIN_DIR/aiyzen" "$BIN_DIR/aiyzen-hub" "$BIN_DIR/aiyzen-sync" "$BIN_DIR/opencode-snapshot-health.sh"
   remove_links
-  echo "removed AIYZEN launcher and skill links"
-  echo "data kept at $HOME_DIR"
+  echo "removed AIYZEN automation, launcher, keepers and skill links"
+  echo "data kept at $HOME_DIR (vault + campaigns untouched); delete it manually for a full purge"
   exit 0
 fi
 

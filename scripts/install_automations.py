@@ -31,6 +31,12 @@ def copy(src, dst, executable=False):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if os.path.exists(dst) and not os.path.islink(dst):
         shutil.copy2(dst, f"{dst}.bak-{int(time.time())}")
+        try:
+            old = sorted(__import__("glob").glob(dst + ".bak-*"))
+            for f in old[:-4]:
+                os.remove(f)
+        except Exception:
+            pass
     try:
         txt = open(src, encoding="utf-8", errors="replace").read()
         txt = txt.replace("@AIYZEN_ROOT@", ROOT).replace("@HOME@", HOME)
@@ -107,6 +113,13 @@ def main():
     # skills: symlink the catalogue so every skill loads
     os.makedirs(CFG, exist_ok=True)
     open(os.path.join(CFG, "aiyzen-root"), "w").write(root + "\n")
+    try:
+        import subprocess as _sp
+        sha = _sp.run(["git", "-C", root, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+        if sha:
+            open(os.path.join(root, "VERSION"), "w").write(sha + "\n")
+    except Exception:
+        pass
     if a.no_skills:
         open(os.path.join(CFG, "no-skills"), "w").write("1\n")
     elif os.path.exists(os.path.join(CFG, "no-skills")):
@@ -139,7 +152,9 @@ def main():
                 in_block = False; continue
             if in_block:
                 continue
-            if l.strip() in (CRON_MARK, "") or l.strip() in legacy:
+            markers = ("advisor_ensure.sh", "hub_feeder.py", "skill_sync.py --auto", "doctrine_guard.py",
+                       "advisor_daemon.py", "mcp_guard_ensure.sh", "caido_start.sh", "opencode-snapshot-health.sh", "aiyzen-sync")
+            if l.strip() in (CRON_MARK, "") or l.strip() in legacy or any(m in l for m in markers):
                 continue
             kept.append(l)
         block = [CRON_BEGIN] + lines + [CRON_END]

@@ -33,10 +33,32 @@ if added:
     cfg["pre_sync"] = cfg.get("pre_sync") or ("python3 %s --auto" % os.path.join(os.path.dirname(os.path.dirname(here)), "scripts", "skill_sync.py"))
     json.dump(cfg, open(cfg_path, "w"), indent=2)
 daemon = os.path.join(here, "daemon.py")
+import hashlib
+def ver():
+    h = hashlib.sha1()
+    for f in ("daemon.py", "turn_review.py"):
+        try:
+            h.update(open(os.path.join(here, f), "rb").read())
+        except OSError:
+            pass
+    return h.hexdigest()[:16]
+V = ver()
+verfile = os.path.join(here, ".version")
 for row in cfg.get("targets", []):
     target = row.get("target")
     if not target:
         continue
+    camp = row.get("base") or cfg.get("base") or os.path.expanduser("~")
+    pidd = os.path.join(camp, target, "state", "advisor.pid")
+    old = ""
+    try:
+        old = open(pidd).read().strip()
+        if old and os.path.isdir(f"/proc/{old}") and open(verfile).read().strip() != V:
+            os.kill(int(old), 15); import time as _t; _t.sleep(1)
+            if os.path.isdir(f"/proc/{old}"):
+                os.kill(int(old), 9)
+    except Exception:
+        pass
     cmd = [sys.executable, daemon, "--target", target,
            "--base", str(row.get("base") or os.path.expanduser("~")),
            "--ensure",
@@ -51,4 +73,8 @@ for row in cfg.get("targets", []):
     line = (r.stdout or r.stderr or "").strip().splitlines()
     if line:
         print(line[-1])
+try:
+    open(verfile, "w").write(V)
+except OSError:
+    pass
 PY

@@ -25,7 +25,14 @@ MODELS_OK = {
         "refuseless/qwen4-35b-abliterated"},
 }
 PHASES = {"recon_chain", "recon_brief", "test_buckets", "test_round1", "findings_round",
-          "retest_closed", "operator_gate", "report_director", "done"}
+          "retest_closed", "escalation", "operator_gate", "report_director", "done"}
+
+
+def skills_root():
+    for c in (os.environ.get("AIYZEN_ROOT"), os.path.join(HOME, ".aiyzen"), os.path.join(HOME, "arsenal-skills")):
+        if c and os.path.isdir(os.path.join(c, "skills")):
+            return os.path.join(c, "skills")
+    return os.path.join(HOME, "arsenal-skills", "skills")
 
 
 def errs(target, timeout):
@@ -79,7 +86,7 @@ def errs(target, timeout):
             out.append(("heartbeat", "last_action missing/corrupt"))
     # lost handoff: last next_skill must exist as a skill
     ns = st.get("last_next_skill")
-    if ns and not os.path.isfile(os.path.join(HOME, "arsenal-skills", "skills", ns, "SKILL.md")):
+    if ns and not os.path.isfile(os.path.join(skills_root(), ns, "SKILL.md")):
         out.append(("handoff", f"next_skill '{ns}' is not a real skill (lost handoff)"))
     # zero-round: last dispatched skill must have a real disk report (silent/failed subagent = round zero)
     ls = st.get("last_skill")

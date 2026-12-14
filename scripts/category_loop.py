@@ -149,6 +149,10 @@ def next_action(a):
     st = load(sp)
     if not st:
         print("not initialized", file=sys.stderr); return 2
+    if os.path.exists(os.path.join(d, "state", "PAUSE_TESTING")):
+        print(json.dumps({"action": "paused", "target": a.target,
+                          "note": "state/PAUSE_TESTING present; remove it to resume"}))
+        return 0
     ph = st["phase"]
     if open_findings(d) and ph in ("operator_gate", "done"):
         st["phase"] = "escalation"; save(sp, st); ph = "escalation"
@@ -187,6 +191,7 @@ def next_action(a):
                     break
                 batches.append({"skills": grp, "model": model_at(i)})
             st["pending_batch"] = len(batches) * 2
+            st["pending_per"] = 2
             save(sp, st)
             print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "recon", "round": st["round"],
                               "batches": batches, "target": a.target, "focus": top_focus(d),
@@ -263,7 +268,15 @@ def advance(a):
                           "rule": "no report below High; no park without terminal row (2 premises + gate + reopen); use escalation_log.py"}))
         return 0
     if ph == "recon_chain":
-        step = int(st.pop("pending_batch", 1) or 1)
+        pend = int(st.get("pending_batch", 0) or 0)
+        per = int(st.get("pending_per", 2) or 2)
+        if pend > 0:
+            step = min(per, pend)
+            st["pending_batch"] = pend - step
+            if st["pending_batch"] == 0:
+                st.pop("pending_per", None)
+        else:
+            step = 1
         st["skill_idx"] += max(1, step)
         if st["skill_idx"] >= len(RECON):
             st["phase"] = "recon_brief"
