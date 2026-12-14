@@ -88,7 +88,7 @@ def next_action(a):
             def model_at(i):
                 if r == 1: return MODELS["recon_r1"]
                 if r == 2: return MODELS["recon_r2"]
-                return R3_FREE[(i // 2) % len(R3_FREE)]
+                return R3_FREE[((i // 2) + st.get("round", 3)) % len(R3_FREE)]
             batches = []
             for j in range(3):  # 3 parallel subagents
                 i = st["skill_idx"] + j * 2
@@ -100,7 +100,7 @@ def next_action(a):
                               "batches": batches, "target": a.target,
                               "note": "3 parallel subagents, max 2 skills each; each landing: aiyzen-hub feed + skill_sync"}))
             return 0
-        if st["round"] < 3:
+        if st["round"] < 4:
             st.update({"round": st["round"] + 1, "skill_idx": 0}); save(sp, st)
             print(json.dumps({"action": "next_round", "round": st["round"], "target": a.target,
                               "note": "call next again for the parallel batches"}))
