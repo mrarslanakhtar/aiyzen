@@ -30,7 +30,8 @@
     "scripts/recon_ledger.py",
     "scripts/hub_store.py",
     "scripts/hub_feeder.py",
-    "scripts/advisor_daemon.py"
+    "scripts/advisor_daemon.py",
+    "scripts/advisor_ensure.sh"
   ],
   "requires": [
     "docker",

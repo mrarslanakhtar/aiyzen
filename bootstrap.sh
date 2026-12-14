@@ -30,6 +30,13 @@ CFG="$HOME/.config/opencode/opencode.json"
 # plugin is installed regardless of an existing config so a fresh harness gets autosync
 mkdir -p "$HOME/.config/opencode/plugins"
 cp "$REPO/plugins/vault-autosync.ts" "$HOME/.config/opencode/plugins/" 2>/dev/null && ok "autosync plugin installed"
+cp "$REPO/plugins/advisor-feed.ts" "$HOME/.config/opencode/plugins/" 2>/dev/null && ok "advisor-feed plugin installed"
+install -m 755 "$REPO/scripts/advisor_ensure.sh" "$HOME/.config/opencode/advisor_ensure.sh" 2>/dev/null && ok "advisor ensure installed"
+if command -v crontab >/dev/null 2>&1; then
+  { crontab -l 2>/dev/null | grep -v 'advisor_ensure.sh'; \
+    echo "@reboot $HOME/.config/opencode/advisor_ensure.sh >/dev/null 2>&1"; \
+    echo "* * * * * $HOME/.config/opencode/advisor_ensure.sh"; } | crontab - 2>/dev/null && ok "advisor cron installed"
+fi
 export AIYZEN_ROOT="${AIYZEN_ROOT:-$REPO}"
 if [ -f "$CFG" ]; then
   python3 "$REPO/scripts/vault_registry.py" --vault "main=$V" --ensure --register >/dev/null 2>&1 && ok "vault registered in MCP"
