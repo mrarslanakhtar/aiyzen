@@ -336,3 +336,14 @@ Neo4j browser is `http://127.0.0.1:7474`; embedded brain DB is `state/hub.kuzu` 
 - Applies to: `escalation-on-landing`, `total-kill`, `impact-first`, `report-director`, `category-loop`, and the advisor daemon prompt.
 - **Attempt ledger:** every escalation attempt is a row in `state/escalations.jsonl` via `escalation_log.py` (premise, test, result, severity_after, gate). `hub_store` derives `attempts`, `premises`, `last_gate` and `total_kill` from it; a finding without ledger rows has not been escalated, and TOP shows `attempts n/2` plus the gate.
 - **Quality over quantity:** one proven Critical beats ten Mediums. A finding that cannot escalate stays a lead; it is not filed.
+
+## 29. Per-project isolation (hard)
+
+- Campaigns never mix: state, vault, Brain DB, advisors, logs stay under that project. The plugin resolves the campaign from the session project (`ctx.location.project.canonical`), not from `cwd`.
+- `project_guard.py` fails when a campaign's vault, hub DB symlinks or `campaign.json` target cross into another project, or two campaigns share a vault. `verify_install.py` runs it.
+- Cross-campaign writes only via `--target`/`--base`, never by relying on the current directory.
+
+## 30. Hub filter (light, never lossy for findings)
+
+- The DB keeps every lead; the vault/graph surfaces pass through `hub_filter.py`: findings, urgent leads and security categories are never dropped, the rest is per-category/per-host capped and path-deduped.
+- Filter is advisory not strict; raise `PER_CAT`/`per_host` if a category needs more surface.
