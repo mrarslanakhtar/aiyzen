@@ -65,6 +65,7 @@ def sync_campaign(target, camp, vault):
         ("lead-graph2", "hub_leads.py", ["--target", target, "--force", "--graph"]),
         ("hub-app", "hub_graph_app.py", ["--target", target]),
         ("hackmap", "hackmap_export.py", ["--target", target]),
+        ("brain-db", "hub_store.py", ["--target", target]),
         ("trilium", "trilium_sync.py", ["--target", target]),
         ("silverbullet", "silverbullet_sync.py", ["--target", target]),
     ]:
@@ -74,8 +75,9 @@ def sync_campaign(target, camp, vault):
         else:
             print(f"  {name}: rc={rc} {last[0][:80]}")
     if ensure_neo4j():
-        for name, script in [("neo4j-ingest", "neo4j_ingest.py"), ("neo4j-paths", "neo4j_paths.py")]:
-            rc, last = run(script, ["--target", target])
+        for name, script, extra in [("neo4j-ingest", "neo4j_ingest.py", ["--assets"]),
+                                    ("neo4j-paths", "neo4j_paths.py", [])]:
+            rc, last = run(script, ["--target", target] + extra)
             print(f"  {name}: rc={rc} {last[0][:80]}")
     else:
         print("  neo4j: skipped (docker/bolt down)")

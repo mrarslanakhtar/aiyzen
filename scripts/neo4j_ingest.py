@@ -26,6 +26,7 @@ def main():
     ap.add_argument("--user", default="neo4j")
     ap.add_argument("--password", default=os.environ.get("NEO4J_PASSWORD", "krakenlab"))
     ap.add_argument("--max", type=int, default=120000)
+    ap.add_argument("--assets", action="store_true", help="also ingest asset_graph.json")
     a = ap.parse_args()
     d = os.path.join(os.path.expanduser(a.base), a.target, "state")
     g = json.load(open(os.path.join(d, "lead_graph.json")))
@@ -58,6 +59,23 @@ def main():
                 f"UNWIND $rows AS r MATCH (a {{id:r.a}}),(b {{id:r.b}}) MERGE (a)-[:{rel}]->(b)",
                 rows=[{"a": r["from"], "b": r["to"]} for r in rows],
             ).consume()
+        if a.assets and os.path.isfile(os.path.join(d, "asset_graph.json")):
+            ag = json.load(open(os.path.join(d, "asset_graph.json")))
+            an = ag.get("nodes", [])[:a.max]
+            akeep = {n.get("id") for n in an}
+            aby = {}
+            for n in an:
+                aby.setdefault(LABEL.get(n.get("kind"), "Asset"), []).append(n)
+            for lbl, rows in aby.items():
+                s.run(f"UNWIND $rows AS r MERGE (n:{lbl} {{id:r.id}}) SET n.kind=r.kind",
+                      rows=[{"id": r["id"], "kind": r.get("kind", "")} for r in rows if r.get("id")]).consume()
+            arels = {}
+            for ae in ag.get("edges", []):
+                if ae.get("from") in akeep and ae.get("to") in akeep:
+                    arels.setdefault((ae.get("rel") or "REL").upper().replace("-", "_"), []).append(ae)
+            for rel, rows in arels.items():
+                s.run(f"UNWIND $rows AS r MATCH (a {{id:r.a}}),(b {{id:r.b}}) MERGE (a)-[:{rel}]->(b)",
+                      rows=[{"a": r["from"], "b": r["to"]} for r in rows]).consume()
         c = s.run("MATCH (n) RETURN count(n) AS n").single()["n"]
         e = s.run("MATCH ()-[r]->() RETURN count(r) AS e").single()["e"]
     drv.close()

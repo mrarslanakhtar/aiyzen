@@ -42,6 +42,11 @@ rounds, so the hub is always current and every next skill reads it as an input.
 - **Hub feed:** `aiyzen-hub feed <t>` (flock, idempotent, full vault tree to Obsidian/SilverBullet + mirrors).
 - Plugin `vault-autosync` runs feed + categorizer + monitor on stop/idle automatically.
 
+## Brain DB (embedded, no docker)
+- `hub_store.py --target <t>` builds `state/hub.kuzu` (property graph) + `state/hub.duckdb` (tables + edges). Runs inside every hub feed.
+- Query: `--stats`, `--sql "SELECT ..."`, `--cypher "MATCH ..."`. Neo4j (:7474) stays the server graph; this is the always-available saved brain.
+- Hub app serves on :8789 (8788 is ARTEX).
+
 ## ARTEX (optional MCP bridge)
 `python3 scripts/artex_connect.py --url http://127.0.0.1:8787/mcp [--token JWT]`
 registers ARTEX as a remote MCP server. Remove with `--remove`. AYZEN runs fine

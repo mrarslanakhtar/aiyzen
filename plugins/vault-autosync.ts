@@ -1,5 +1,5 @@
-import { appendFileSync } from "node:fs"
-import { execFileSync } from "node:child_process"
+import { appendFileSync, openSync } from "node:fs"
+import { execFileSync, spawn } from "node:child_process"
 import { Plugin } from "@opencode/plugin"
 
 // vault-autosync: the hub updates itself when a skill ends, and the next skill
@@ -31,6 +31,19 @@ const log = (...args: any[]) => {
   try {
     console.log("[vault-autosync]", ...args)
   } catch {}
+}
+
+const detach = (script: string, args: string[]) => {
+  try {
+    const out = openSync(LOG, "a")
+    const child = spawn("python3", [`${SCRIPTS}/${script}`, ...args], {
+      detached: true, stdio: ["ignore", out, out],
+    })
+    child.unref()
+    return { code: 0, out: `detached pid ${child.pid}` }
+  } catch (e: any) {
+    return { code: 1, out: String(e?.message ?? e) }
+  }
 }
 
 const run = (script: string, args: string[]) => {
@@ -87,8 +100,8 @@ export default Plugin.define({
       const b = run("hub_leads.py", ["--round-bump"])
       if (b.out.trim()) log("round:", b.out.trim())
       // every 5 rounds -> synchronize ALL hub backends + recategorise leads
-      const h = run("hub_all.py", ["--auto"])
-      if (h.out.trim()) log("hub-all:", h.out.trim())
+      const h = detach("hub_all.py", ["--auto"])
+      log("hub-all:", h.out.trim())
       const c = run("lead_categorizer.py", ["--auto"])
       if (c.out.trim()) log("lead-categorizer:", c.out.trim().split("\n").pop())
       // monitor anomalies every cycle (fast)
