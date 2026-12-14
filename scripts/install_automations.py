@@ -59,6 +59,11 @@ def main():
         if name == "aiyzen-hub":
             os.makedirs(os.path.join(HOME, ".local", "bin"), exist_ok=True)
         copy(os.path.join(root, "deploy", "bin", name), target, executable=True)
+    # advisor targets config (created once from the example)
+    tgt = os.path.join(CFG, "advisor-targets.json")
+    if not os.path.isfile(tgt):
+        shutil.copy2(os.path.join(root, "apps", "advisor-live", "targets.example.json"), tgt)
+        print(f"  advisor config: {tgt} (edit targets)")
     # instructions: ensure the managed files load
     cfgp = os.path.join(CFG, "opencode.json")
     if os.path.isfile(cfgp):

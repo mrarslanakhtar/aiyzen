@@ -1,0 +1,18 @@
+{
+  "model": "opencode-go/subq-savant-1.4-free",
+  "interval": 300,
+  "timeout": 420,
+  "pre_sync": "python3 /home/CHANGEME/arsenal-skills/scripts/skill_sync.py --auto",
+  "targets": [
+    {
+      "target": "demo",
+      "base": "/home/CHANGEME/recon"
+    },
+    {
+      "target": "second-campaign",
+      "base": "/home/CHANGEME/recon",
+      "interval": 600,
+      "watch": ["state/extra-signal.json"]
+    }
+  ]
+}

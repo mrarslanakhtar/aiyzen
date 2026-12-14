@@ -36,7 +36,10 @@
     "scripts/install_automations.py",
     "scripts/verify_install.py",
     "scripts/report_gate.py",
-    "scripts/sync_deploy.py"
+    "scripts/sync_deploy.py",
+    "apps/advisor-live/daemon.py",
+    "apps/advisor-live/ensure.sh",
+    "apps/advisor-live/targets.example.json"
   ],
   "requires": [
     "docker",

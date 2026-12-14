@@ -329,6 +329,10 @@ dist/                      packaged reports
 
 Resume from state, never from zero. A new session reads `state/campaign.json`, `audit/followups.jsonl` and the vault overview, then continues.
 
+## Live advisor package
+
+`apps/advisor-live/` is the standing advisor: daemon + prompt plugin + targets config + tests, MIT. It ships with its own installer (`apps/advisor-live/install.sh`) and is wired into bootstrap via `deploy/bin/advisor_ensure.sh` and cron. Cores: state-gated (no change, no call), UNCHANGED never wipes last advice, pre_sync keeps gates fresh.
+
 ## Never shipped
 
 Three things stay local, never in git: **API keys** (`env`, `.env`, `~/.aiyzen/env`), **project/campaign data** (`state/`, `Targets/`, `*.duckdb|kuzu|sqlite|db`, vaults), and **Caido binaries** (`tools/caido/`). They are all in `.gitignore`.

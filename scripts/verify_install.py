@@ -31,6 +31,11 @@ def main():
               "deploy/config/AGENTS.md", "deploy/plugins/auto-fallback.ts"):
         if not os.path.isfile(os.path.join(REPO, f)):
             d.append(f"missing deploy file: {f}")
+    for f in ("apps/advisor-live/daemon.py", "apps/advisor-live/ensure.sh", "apps/advisor-live/targets.example.json", "apps/advisor-live/tests/test_signature.py"):
+        if not os.path.isfile(os.path.join(REPO, f)):
+            d.append(f"missing advisor package file: {f}")
+    if not os.path.isfile(os.path.join(CFG, "advisor-targets.json")):
+        d.append("advisor targets config missing (run install_automations.py)")
     for s in REQUIRED_SCRIPTS:
         if not os.path.isfile(os.path.join(REPO, "scripts", s)):
             d.append(f"missing repo script: {s}")
