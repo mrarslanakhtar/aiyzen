@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto"
 import { appendFileSync, readFileSync, readdirSync, renameSync, statSync } from "node:fs"
+import { execFile } from "node:child_process"
+import { writeFileSync } from "node:fs"
 import { Plugin } from "@opencode/plugin"
 
 // Live advisor feed.
@@ -115,7 +117,55 @@ export default Plugin.define({
       log(`injected ${body.length} chars into ${sid} from ${file}`)
     })
 
-    log("ready: live advisor feed on prompt")
+    // passive per-turn review (OMP-style): on session.idle, review the delta and inject a note
+    const lastTurn = new Map<string, number>()
+    const scriptsDir = () => {
+      const cands = [ROOT_HINT ? `${ROOT_HINT}/apps/advisor-live` : "", `${HOME}/arsenal-skills/apps/advisor-live`, `${HOME}/.aiyzen/apps/advisor-live`].filter(Boolean)
+      return cands.find((p) => existsSync(`${p}/turn_review.py`)) ?? `${HOME}/arsenal-skills/apps/advisor-live`
+    }
+    const turnReview = async (sid: string) => {
+      if (process.env.ADVISOR_TURN_OFF === "1") return
+      const now = Date.now()
+      if (now - (lastTurn.get(sid) ?? 0) < 60000) return
+      lastTurn.set(sid, now)
+      try {
+        const info = await ctx.session.get({ sessionID: sid })
+        const parent = (info as any)?.parentID ?? (info as any)?.parentId ?? (info as any)?.parent
+        if (parent) return
+        const dir = String((ctx.location as any)?.directory ?? "")
+        const feed = findFeed(dir)
+        if (!feed) return
+        const stateDir = feed.replace(/\/advisor_feed\.latest$/, "")
+        const campaign = stateDir.replace(/\/state$/, "")
+        const msgs = await ctx.session.context({ sessionID: sid })
+        const slim = (msgs || []).slice(-12).map((m: any) => {
+          const c = m?.content
+          let text = typeof c === "string" ? c : Array.isArray(c) ? c.map((p: any) => p?.text ?? "").join(" ") : (m?.text ?? "")
+          if (!m?.role || !text) return null
+          return { role: m.role, text: String(text).slice(0, 1500) }
+        }).filter(Boolean)
+        if (!slim.length) return
+        writeFileSync(`${stateDir}/turn_context.json`, JSON.stringify({ session: sid, messages: slim }))
+        const script = `${scriptsDir()}/turn_review.py`
+        execFile("python3", [script, "--campaign", campaign, "--session", sid], { timeout: 150000 }, (err, stdout) => {
+          const note = String(stdout ?? "").trim()
+          if (err || !note.startsWith("[ADVISOR TURN]")) return
+          log(`turn note ${sid}: ${note.slice(0, 120)}`)
+          try { (ctx.session as any).synthetic?.({ sessionID: sid, text: note }) } catch {}
+        })
+      } catch {}
+    }
+    const ctrl = new AbortController()
+    void (async () => {
+      try {
+        for await (const ev of ctx.event.subscribe({ signal: ctrl.signal, types: ["session.idle"] })) {
+          const sid = String((ev as any)?.properties?.sessionID ?? (ev as any)?.sessionID ?? "")
+          if (sid) void turnReview(sid)
+        }
+      } catch {}
+    })()
+
+    log("ready: live advisor feed on prompt + passive turn review on idle")
     return () => {
       void registration?.dispose?.()
     }

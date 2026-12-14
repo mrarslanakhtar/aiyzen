@@ -35,6 +35,10 @@ plugin/advisor-feed.ts
   agent will skip. The prompt hook makes it mandatory without changing the model prompt
   files.
 
+## Passive turn review (per session turn)
+
+On `session.idle` the advisor-feed plugin dumps the session transcript to `state/turn_context.json` and runs `turn_review.py`. It reviews only the new delta and emits at most 3 notes tagged `blocker:` / `concern:` / `nit:` (or `NONE` when the turn is fine). Notes are injected into the same session via `session.synthetic`, and also written to the feed for the next prompt. Guards: per-session delta index, fingerprint dedupe (a repeat must escalate to blocker to reappear), 60s per-session cooldown, read-only `--agent plan`, bounded context. Disable with `ADVISOR_TURN_OFF=1`.
+
 ## Install
 
 ```bash
