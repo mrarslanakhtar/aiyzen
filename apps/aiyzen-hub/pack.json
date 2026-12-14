@@ -29,7 +29,8 @@
     "scripts/direction_note.py",
     "scripts/recon_ledger.py",
     "scripts/hub_store.py",
-    "scripts/hub_feeder.py"
+    "scripts/hub_feeder.py",
+    "scripts/advisor_daemon.py"
   ],
   "requires": [
     "docker",
