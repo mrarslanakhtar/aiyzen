@@ -34,6 +34,14 @@ aiyzen-hub gate <target>        # stale-vault guard
 `feed` is also run automatically at every skill handoff (item 2) and every 5 test
 rounds, so the hub is always current and every next skill reads it as an input.
 
+## Automatic rules (installed by bootstrap/plugin)
+- **Disk-first:** every subagent writes `state/tests/<skill>/report.md|json|raw/` before feeding.
+- **Loop:** `category_loop.py next/advance`; silent/failed = round zero (rerun another free model).
+- **Monitor:** `loop_monitor.py --target` (exit 1 + hint) and `lead_categorizer.py` after each landing.
+- **Direction:** every verdict persisted (`direction_note.py` → DIRECTION_LOG + vault Direction); every lead carries a direction (`lead_categorizer` → lead_directions.jsonl + vault Categories).
+- **Hub feed:** `aiyzen-hub feed <t>` (flock, idempotent, full vault tree to Obsidian/SilverBullet + mirrors).
+- Plugin `vault-autosync` runs feed + categorizer + monitor on stop/idle automatically.
+
 ## ARTEX (optional MCP bridge)
 `python3 scripts/artex_connect.py --url http://127.0.0.1:8787/mcp [--token JWT]`
 registers ARTEX as a remote MCP server. Remove with `--remove`. AYZEN runs fine

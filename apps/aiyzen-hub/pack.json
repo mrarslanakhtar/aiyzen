@@ -6,12 +6,38 @@
   "summary": "Multi-backend lead hub: one lead set synchronized across Obsidian, a custom Cytoscape graph app, HackMap and Neo4j, with dual-model AI mapping and attack-path queries.",
   "entry": "hubctl",
   "skill": "hub-lead-nodes",
-  "backends": ["obsidian", "hub-app", "hackmap", "neo4j"],
-  "scripts": [
-    "scripts/hub_all.py", "scripts/hub_leads.py", "scripts/hub_graph_app.py",
-    "scripts/hackmap_export.py", "scripts/neo4j_ingest.py", "scripts/neo4j_paths.py",
-    "scripts/leads_mapper.py", "scripts/ai_mapper.py"
+  "backends": [
+    "obsidian",
+    "hub-app",
+    "hackmap",
+    "neo4j"
   ],
-  "requires": ["docker", "python3", "networkx", "pyvis", "python-louvain", "graphviz", "neo4j", "kuzu"],
+  "scripts": [
+    "scripts/hub_all.py",
+    "scripts/hub_leads.py",
+    "scripts/hub_graph_app.py",
+    "scripts/hackmap_export.py",
+    "scripts/neo4j_ingest.py",
+    "scripts/neo4j_paths.py",
+    "scripts/leads_mapper.py",
+    "scripts/ai_mapper.py",
+    "scripts/skill_sync.py",
+    "scripts/vault_guard.py",
+    "scripts/category_loop.py",
+    "scripts/loop_monitor.py",
+    "scripts/lead_categorizer.py",
+    "scripts/direction_note.py",
+    "scripts/recon_ledger.py"
+  ],
+  "requires": [
+    "docker",
+    "python3",
+    "networkx",
+    "pyvis",
+    "python-louvain",
+    "graphviz",
+    "neo4j",
+    "kuzu"
+  ],
   "license": "MIT"
 }

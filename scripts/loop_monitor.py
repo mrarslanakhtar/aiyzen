@@ -97,7 +97,7 @@ def errs(target, timeout):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
-    ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--timeout", type=int, default=7200)
     ap.add_argument("--auto", action="store_true")
     a = ap.parse_args()
     if a.auto:

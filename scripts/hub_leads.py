@@ -285,7 +285,12 @@ def main():
     elif a.target:
         # build a campaign entry from base/target + vault guess
         d = os.path.join(os.path.expanduser(a.base), a.target)
-        vault = os.path.expanduser(a.vault) if a.vault else d + f"/{a.target}_obsidian_vault"
+        if a.vault:
+            vault = os.path.expanduser(a.vault)
+        else:
+            _real = os.path.realpath(d); _proj = os.path.dirname(_real)
+            _canon = os.path.join(_proj, "03_vaults", a.target + "_obsidian_vault")
+            vault = _canon if os.path.isdir(_canon) else d + f"/{a.target}_obsidian_vault"
         camps = {a.target: {"campaign": d, "base": os.path.expanduser(a.base), "target": a.target, "vault": vault}}
 
     total = 0

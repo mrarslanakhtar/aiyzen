@@ -76,11 +76,18 @@ def main():
         print(f"vault not found: {V}", file=sys.stderr)
         return 2
     name = f"AIYZEN-HUB {a.target}"
+    nb = None
     for b in call(a.url, token, "/api/notebook/lsNotebooks", {}).get("data", {}).get("notebooks", []):
         if b.get("name") == name:
-            call(a.url, token, "/api/notebook/removeNotebook", {"notebook": b["id"]})
-            time.sleep(0.5)
-    nb = call(a.url, token, "/api/notebook/createNotebook", {"name": name}).get("data", {}).get("notebook", {}).get("id")
+            # count existing docs; only replace on a full/equal run, never shrink on --max small
+            existing = call(a.url, token, "/api/filetree/listDocsByPath", {"notebook": b["id"], "path": "/"}).get("data", {}).get("files", [])
+            if a.max >= len(existing):
+                call(a.url, token, "/api/notebook/removeNotebook", {"notebook": b["id"]}); time.sleep(0.5)
+            else:
+                nb = b["id"]  # partial run: reuse, don't wipe
+            break
+    if not nb:
+        nb = call(a.url, token, "/api/notebook/createNotebook", {"name": name}).get("data", {}).get("notebook", {}).get("id")
     if not nb:
         print("notebook create failed", file=sys.stderr)
         return 3

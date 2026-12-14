@@ -728,8 +728,13 @@ def main():
     d = os.path.join(os.path.expanduser(args.base), args.target)
     if not os.path.isdir(d):
         raise SystemExit(f"target dir not found: {d}")
-    vault = os.path.expanduser(args.vault) if args.vault else os.path.join(
-        d, (args.vault_name or os.path.basename(os.path.normpath(d))) + "_obsidian_vault")
+    if args.vault:
+        vault = os.path.expanduser(args.vault)
+    else:
+        tgt = args.vault_name or os.path.basename(os.path.normpath(d))
+        _real = os.path.realpath(d); _proj = os.path.dirname(_real)
+        _canon = os.path.join(_proj, "03_vaults", tgt + "_obsidian_vault")
+        vault = _canon if os.path.isdir(_canon) else os.path.join(d, tgt + "_obsidian_vault")
 
     reason = vault_isolation_problem(vault, args.target, args.allow_shared)
     if reason:
