@@ -33,6 +33,8 @@ OPENCODE = (
 
 
 def paths(campaign):
+    real = os.path.realpath(campaign)
+    project = os.path.dirname(real) if os.path.basename(real).startswith(("01_recon", "recon")) else real
     st = os.path.join(campaign, "state")
     return {
         "state": st,
@@ -42,7 +44,8 @@ def paths(campaign):
         "latest": os.path.join(st, "advisor_feed.latest"),
         "brief": os.path.join(st, "brain_brief.json"),
         "watch": [os.path.join(st, f) for f in ("brain_brief.json", "findings.jsonl", "thinking.jsonl")],
-        "mem": os.path.join(campaign, "00_memory", "ADVISOR_LIVE.md"),
+        "mem": os.path.join(project, "00_memory", "ADVISOR_LIVE.md"),
+        "mem_legacy": os.path.join(campaign, "00_memory", "ADVISOR_LIVE.md"),
     }
 
 

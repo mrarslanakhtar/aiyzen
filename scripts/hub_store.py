@@ -70,8 +70,10 @@ def collect_findings(st, vault, target):
             txt = open(os.path.join(fdir, fn), encoding="utf-8", errors="replace").read()[:4000]
             sev = re.search(r"^severity:\s*(\S+)", txt, re.M)
             cls = re.search(r"^class:\s*(\S+)", txt, re.M)
-            host = re.search(r"^host:\s*(\S+)", txt, re.M)
+            host = re.search(r"^host:[ \t]*(\S+)", txt, re.M)
             h = host.group(1) if host else ""
+            if h.endswith(":") or h in ("", "null", "none", "~"):
+                h = ""
             if not h:
                 hm = re.search(r"https?://([A-Za-z0-9._-]+)", txt)
                 h = hm.group(1) if hm else ""
