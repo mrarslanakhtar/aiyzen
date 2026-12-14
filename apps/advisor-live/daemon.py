@@ -233,7 +233,7 @@ def defect_scan(campaign, target, model, timeout):
         "Return at most 3 defects, each as one line: `severity|file:line|defect|fix`. "
         "Only defects you can point at in the file. If none, reply NONE.")
     r = subprocess.run([OPENCODE, "run", "-m", model, "--format", "json", "--archived", "--agent", "build", "--auto", prompt],
-                       capture_output=True, text=True, timeout=timeout, cwd=REPO)
+                       capture_output=True, text=True, timeout=min(timeout, 240), cwd=REPO)
     text = _parse(r.stdout)
     if r.returncode != 0 or not text.strip():
         return None
