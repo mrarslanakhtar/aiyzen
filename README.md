@@ -329,6 +329,10 @@ dist/                      packaged reports
 
 Resume from state, never from zero. A new session reads `state/campaign.json`, `audit/followups.jsonl` and the vault overview, then continues.
 
+## Never shipped
+
+Three things stay local, never in git: **API keys** (`env`, `.env`, `~/.aiyzen/env`), **project/campaign data** (`state/`, `Targets/`, `*.duckdb|kuzu|sqlite|db`, vaults), and **Caido binaries** (`tools/caido/`). They are all in `.gitignore`.
+
 ## Install AIYZEN
 
 ```bash

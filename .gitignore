@@ -6,3 +6,38 @@ __pycache__/
 venv/
 .DS_Store
 *.log
+
+# --- never shipped ---
+# 1. keys / local secrets
+env
+.env
+.env.*
+!.env.example
+!*.env.example
+*.pem
+*.key
+auth.json
+
+# 2. campaign / project data (per engagement)
+recon/
+state/
+Targets/
+03_vaults/
+10_reports/
+audit/
+urls/
+mine/
+*.duckdb
+*.kuzu
+*.sqlite
+*.sqlite3
+*.db
+*.duckdb.wal
+*.kuzu.wal
+*.pid
+*_obsidian_vault/
+
+# 3. caido binaries / local tools
+tools/caido/
+caido-cli
+*.bin
