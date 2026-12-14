@@ -41,7 +41,7 @@ def main():
     r = subprocess.run(["rsync", "-a", "--delete",
                         "--exclude", ".obsidian/", "--exclude", ".obsidian-mcp/", "--exclude", ".trash/",
                         "--exclude", "__pycache__/", "--exclude", ".git/",
-                        "--exclude", "Assets/", "--exclude", "Skills/", "--exclude", "Parts/", "--exclude", ".dashboard/",
+                        "--exclude", ".dashboard/",
                         V.rstrip("/") + "/", dest.rstrip("/") + "/"],
                        capture_output=True, text=True)
     if r.returncode != 0:
