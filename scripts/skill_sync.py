@@ -144,6 +144,10 @@ def main():
     res = {}
     for t, c in camps.items():
         res[t] = sync_one(c)
+    failed = [t for t, r in res.items() if str(r).startswith("error")]
+    if failed:
+        print(f"skill_sync: {len(failed)} target(s) failed: {', '.join(failed)}")
+        return 1
     if not a.auto:
         for t, s in res.items():
             print(f"{t}: {s}")

@@ -17,6 +17,9 @@ sys.path.insert(0, S)
 import skill_sync as ss  # discover()
 
 
+FAILED = []
+
+
 def run(script, args):
     r = subprocess.run([sys.executable, os.path.join(S, script)] + args,
                        capture_output=True, text=True)
@@ -59,6 +62,8 @@ def sync_campaign(target, camp, vault):
             print(f"  {name}: skip (app not installed/running)")
         else:
             print(f"  {name}: rc={rc} {last[0][:80]}")
+            if rc != 0 and name != "trilium":
+                FAILED.append(name)
     if "--neo4j" in sys.argv and ensure_neo4j():
         for name, script, extra in [("neo4j-ingest", "neo4j_ingest.py", ["--assets"]),
                                     ("neo4j-paths", "neo4j_paths.py", [])]:
@@ -96,6 +101,9 @@ def main():
             sync_campaign(t, c, c["vault"])
         finally:
             fcntl.flock(lk, fcntl.LOCK_UN); lk.close()
+    if FAILED:
+        print(f"hub_all: {len(FAILED)} step(s) failed: {', '.join(FAILED)}")
+        return 1
     return 0
 
 
