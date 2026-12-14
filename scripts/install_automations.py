@@ -87,7 +87,7 @@ def main():
             os.symlink(src, dst); n += 1
     print(f"  linked {n} new skills ({len(os.listdir(skdir))} total)")
     # cron
-    if not a.no_cron and shutil.which("crontab"):
+    if not a.no_cron and not os.environ.get("AIYZEN_NO_CRON") and shutil.which("crontab"):
         tpl = open(os.path.join(root, "deploy", "cron", "aiyzen.cron.template"), encoding="utf-8").read()
         lines = [l.replace("@AIYZEN_ROOT@", root).replace("@HOME@", HOME)
                  for l in tpl.splitlines() if l.strip() and not l.startswith("#")]
