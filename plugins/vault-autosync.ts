@@ -12,7 +12,13 @@ import { Plugin } from "@opencode/plugin"
 // python + scripts are the source of truth; this plugin only triggers them.
 
 const HOME = process.env.HOME ?? "/home/arslan"
-const SCRIPTS = `${HOME}/arsenal-skills/scripts`
+import { existsSync } from "node:fs"
+const CANDIDATES = [
+  process.env.AIYZEN_ROOT ? `${process.env.AIYZEN_ROOT}/scripts` : "",
+  `${HOME}/arsenal-skills/scripts`,
+  `${HOME}/.aiyzen/scripts`,
+].filter(Boolean)
+const SCRIPTS = CANDIDATES.find((p) => existsSync(`${p}/hub_all.py`)) ?? `${HOME}/arsenal-skills/scripts`
 const LOG = `${HOME}/.local/share/opencode/vault-autosync.log`
 
 const log = (...args: any[]) => {
@@ -77,12 +83,12 @@ export default Plugin.define({
       if (r.out.trim()) log("auto-sync:", r.out.trim())
       const b = run("hub_leads.py", ["--round-bump"])
       if (b.out.trim()) log("round:", b.out.trim())
-      // every 5 rounds -> synchronize ALL hub backends (obsidian, hub app, hackmap, neo4j)
+      // every 5 rounds -> synchronize ALL hub backends + recategorise leads
       const h = run("hub_all.py", ["--auto"])
       if (h.out.trim()) log("hub-all:", h.out.trim())
-      // mandatory: keep leads categorised + monitor anomalies every cycle
       const c = run("lead_categorizer.py", ["--auto"])
       if (c.out.trim()) log("lead-categorizer:", c.out.trim().split("\n").pop())
+      // monitor anomalies every cycle (fast)
       const m = run("loop_monitor.py", ["--auto", "--timeout", "7200"])
       log("loop-monitor:", m.out.trim().split("\n").pop())
     })
