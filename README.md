@@ -18,6 +18,8 @@ One command installs the CLI, the rules, the plugins, the keepers and the skill 
 - **Findings arrive with proof.** Request, response, redaction, hashes and a reproduction that runs without your machine.
 - **The agent drafts, the operator files.** Every skill stops at `READY_FOR_OPERATOR_REVIEW`.
 
+> After install, restart your harness once so MCP servers and plugins load.
+
 ## Quick start
 
 ```bash

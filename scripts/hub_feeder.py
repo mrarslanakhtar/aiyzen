@@ -185,7 +185,10 @@ def main():
             for name in sorted(os.listdir(base)):
                 d = os.path.join(base, name)
                 if os.path.isdir(d) and os.path.isfile(os.path.join(d, "state", "leads.jsonl")):
-                    rc |= ensure(d, name, base, a.interval, a.debounce)
+                    if a.stop:
+                        rc |= stop(d, name)
+                    else:
+                        rc |= ensure(d, name, base, a.interval, a.debounce)
         return rc
     if not a.target:
         ap.error("--target required unless --auto")

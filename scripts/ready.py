@@ -93,7 +93,7 @@ def main():
         keys = [l.split("=", 1)[0] for l in open(env, encoding="utf-8", errors="replace")
                 if "=" in l and _valid(l.split("=", 1)[1]) and not l.startswith("#")]
     if not keys:
-        print("keys: none in ~/.aiyzen/env - add one or run `opencode auth login` (engine still works)")
+        print("keys: none in ~/.aiyzen/env - the CLI and hub work without keys; a campaign (aiyzen run) needs a model: add one to ~/.aiyzen/env or run `opencode auth login`")
         if "--require-keys" in sys.argv:
             print("AIYZEN IS NOT READY - no model key")
             return 1

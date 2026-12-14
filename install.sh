@@ -12,7 +12,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 #   --bin DIR       binary directory (default ~/.local/bin)
 #   --vault DIR     Obsidian vault (default ~/.aiyzen/aiyzen-vault)
 #   --no-skills     do not link skills into harness roots
-#   --no-deps       skip automatic system dependency installation
+#   --no-deps       skip automatic system dependency installation (you must install: kuzu duckdb networkx pyvis python-louvain graphviz neo4j)
 #   --no-obsidian   skip Obsidian vault and MCP configuration
 #   --uninstall     remove the launcher and AIYZEN-owned skill links
 set -euo pipefail
@@ -83,7 +83,8 @@ install_deps() {
   if [ "$DO_DEPS" = "1" ] && command -v pip3 >/dev/null 2>&1; then
     python3 -c "import kuzu, duckdb, networkx, pyvis, neo4j" >/dev/null 2>&1 || \
       pip3 install --quiet --break-system-packages kuzu duckdb networkx pyvis python-louvain graphviz neo4j >/dev/null 2>&1 || \
-      pip3 install --quiet kuzu duckdb networkx pyvis python-louvain graphviz neo4j >/dev/null 2>&1 || true
+      pip3 install --quiet kuzu duckdb networkx pyvis python-louvain graphviz neo4j >/dev/null 2>&1 || \
+        echo "WARN: python deps install failed; install manually: pip3 install kuzu duckdb networkx pyvis python-louvain graphviz neo4j (use --break-system-packages or a venv)"
   fi
   if ! command -v obsidian-mcp >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 && [ "$DO_DEPS" = "1" ]; then
     echo "installing Obsidian MCP"
@@ -301,6 +302,14 @@ if [ -f "$HOME_DIR/scripts/install_automations.py" ]; then
   fi
 fi
 
+# make ~/.local/bin reachable (idempotent, marker-guarded)
+if ! printf '%s' ":$PATH:" | grep -q ":$BIN_DIR:"; then
+  for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile"; do
+    [ -f "$rc" ] || continue
+    grep -q "aiyzen PATH marker" "$rc" 2>/dev/null || printf '\n# aiyzen PATH marker\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >> "$rc"
+  done
+  echo "note: added $BIN_DIR to PATH in your shell rc (open a new shell, or: export PATH=\"$BIN_DIR:\$PATH\")"
+fi
 echo "AIYZEN installed"
 echo "  home: $HOME_DIR"
 echo "  bin:  $BIN_DIR/aiyzen"
