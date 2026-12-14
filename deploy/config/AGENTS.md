@@ -160,5 +160,6 @@ Working note from earlier campaigns: DeepSeek is the broad first pass, an uncens
 - **Model diversity rotation:** never ask the same model twice for the same question or finding. Chain-hunt pool = subq (4M) + deepseek-1214-fast + qwen4-35b-abliterated + one rotating free-family model (`opencode/mimo-v2.6-flash-free`, `nemotron-3.5-lightning-free`, `deepseek-v4.1-flash-free`, `flint-v1.1-free`, `big-pickle`). Record the model id with every candidate/verdict so the brain and advisor keep multi-model opinions; new information only counts when it is not a repeat of the same model.
 - **Advisor is a tool-less reviewer:** every advisor call (daemon advice, defect scan, passive turn review) must embed its context inline (brain brief, TOP items, transcript, or the files under review). Never rely on tool calls or file reads; never claim to have inspected files it was not given.
 
-## Independent review protocol
-- Any subq review is a COMPLETE end-to-end product review (all stages, all defects, sandbox on a mock new machine); last round's defects are only a subset to re-check, never the scope. Loop until subq says: A FULLY END TO END SELF CONTAINED WORKING PRODUCT.
+## Independent review protocol (AIYZEN work only)
+- Scope: applies ONLY when the task is AIYZEN itself (engine / AIYZEN-HUB / skills / scripts / plugins / deploy / docs). Other projects use their own scope; do not apply this protocol to them unless the operator asks.
+- For AIYZEN work, any subq review is a COMPLETE end-to-end product review (all stages, all defects, sandbox on a mock new machine); last round's defects are only a subset to re-check, never the scope. Loop until subq says: A FULLY END TO END SELF CONTAINED WORKING PRODUCT.

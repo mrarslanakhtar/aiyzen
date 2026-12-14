@@ -365,9 +365,11 @@ Neo4j browser is `http://127.0.0.1:7474`; embedded brain DB is `state/hub.kuzu` 
 - **Model diversity rotation:** never ask the same model twice for the same question or finding. Chain-hunt pool = subq (4M) + deepseek-1214-fast + qwen4-35b-abliterated + one rotating free-family model (`opencode/mimo-v2.6-flash-free`, `nemotron-3.5-lightning-free`, `deepseek-v4.1-flash-free`, `flint-v1.1-free`, `big-pickle`). Record the model id with every candidate/verdict so the brain and advisor keep multi-model opinions; new information only counts when it is not a repeat of the same model.
 - **Advisor is a tool-less reviewer:** every advisor call (daemon advice, defect scan, passive turn review) must embed its context inline (brain brief, TOP items, transcript, or the files under review). Never rely on tool calls or file reads; never claim to have inspected files it was not given.
 
-## 31. Independent review protocol (subq auditor loop)
+## 31. Independent review protocol (subq auditor loop) — AIYZEN engine work only
 
-- Every independent review is a **complete end-to-end review of the whole product** (install -> ready -> init -> loop -> brain -> hub -> handoff/skills -> advisor -> deploy/cron/roots -> docs -> tests), with a mock new-machine sandbox every round. Previous-round defects are checked as a **subset** (FIXED/PARTIAL/BROKEN), never the review scope.
+Applies ONLY when the task is AIYZEN itself (building, fixing, or auditing the AIYZEN engine / AIYZEN-HUB / its skills, scripts, plugins, deploy or docs). Other projects and unrelated tasks keep their own review scope and do NOT apply this protocol unless the operator explicitly asks for a full product review of that project.
+
+- For AIYZEN work, every independent review is a **complete end-to-end review of the whole AIYZEN product** (install -> ready -> init -> loop -> brain -> hub -> handoff/skills -> advisor -> deploy/cron/roots -> docs -> tests), with a mock new-machine sandbox every round. Previous-round defects are checked as a **subset** (FIXED/PARTIAL/BROKEN), never the review scope.
 - The auditor reports **every** defect it can evidence (severity, file:line or command output, why it matters, exact fix), not only High.
 - Loop: AUDIT (subq, complete + sandbox) -> CORRECTIONS (main) -> COMPLETE RE-AUDIT (subq) -> ... until the auditor itself writes the exact verdict sentence "A FULLY END TO END SELF CONTAINED WORKING PRODUCT".
 - Auditor is read-only; the main agent is the corrector. Synthetic sandbox tests always run; READY must come from ready.py only.
