@@ -42,8 +42,9 @@ rounds, so the hub is always current and every next skill reads it as an input.
 - **Hub feed:** `aiyzen-hub feed <t>` (flock, idempotent, full vault tree to Obsidian/SilverBullet + mirrors).
 - Plugin `vault-autosync` runs feed + categorizer + monitor on stop/idle automatically.
 
-## Brain DB (embedded, no docker)
-- `hub_store.py --target <t>` builds `state/hub.kuzu` (property graph) + `state/hub.duckdb` (tables + edges). Runs inside every hub feed.
+## Brain DB (embedded, per-project, inside the vault)
+- `hub_store.py --target <t>` builds `<vault>/Brain/hub.kuzu` (property graph) + `<vault>/Brain/hub.duckdb` (tables), symlinked into `state/`. Each project keeps its own DB. Runs inside every hub feed and every handoff.
+- Tables: leads, edges, **findings**, escalation_gaps, blast_radius, chain_candidates, coverage_gaps, what_did_i_miss. Notes render into `<vault>/Brain/*.md`.
 - Query: `--stats`, `--sql "SELECT ..."`, `--cypher "MATCH ..."`. Neo4j (:7474) stays the server graph; this is the always-available saved brain.
 - Hub app serves on :8789 (8788 is ARTEX).
 
