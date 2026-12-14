@@ -68,6 +68,11 @@ def main():
     for m in REQUIRED_MCP:
         if m not in (cfg.get("mcp") or {}):
             d.append(f"mcp entry missing: {m}")
+    rl = open(os.path.join(CFG, "RULES.md"), encoding="utf-8", errors="replace").read()
+    cl = open(os.path.join(HOME, ".claude", "CLAUDE.md"), encoding="utf-8", errors="replace").read()
+    for needle in ("total-kill", "Never stop below P1"):
+        if needle not in rl and needle not in cl:
+            d.append(f"doctrine text missing: {needle}")
     ins = " ".join(cfg.get("instructions") or [])
     if "RULES.md" not in ins:
         d.append("instructions does not load RULES.md")
@@ -87,6 +92,9 @@ def main():
         for s in repo_skills:
             if s not in have:
                 d.append(f"skill not linked: {s}")
+    pg = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "project_guard.py")], capture_output=True, text=True)
+    if pg.returncode != 0:
+        d.append("project mixing: " + " ".join(x for x in pg.stdout.splitlines() if x.strip().startswith("-")))
     # cron
     if shutil_which := subprocess.run(["bash", "-lc", "command -v crontab"], capture_output=True, text=True).stdout.strip():
         cur = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout

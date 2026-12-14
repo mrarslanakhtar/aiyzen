@@ -66,10 +66,12 @@ export default Plugin.define({
     let cycling = false
     const lastCycle = new Map<string, number>()
 
+    const projectDir = () => String((ctx.location as any)?.project?.canonical ?? process.cwd() ?? HOME)
+
     const guard = async () => {
       if (armed) return
       armed = true
-      const cwd = process.cwd() || HOME
+      const cwd = projectDir()
       const r = run("vault_guard.py", ["--cwd", cwd])
       if (r.code !== 0) {
         const msg = r.out.trim() || "vault stale: run skill_sync.py"
@@ -103,6 +105,8 @@ export default Plugin.define({
         log("cycle: idle", sessionID)
         const r = run("skill_sync.py", ["--auto"])
         log("auto-sync rc=" + r.code + ":", (r.out.trim() || "(no output)").split("\n").pop())
+        const ea = run("escalation_autostart.py", ["--auto"])
+        if (ea.out.trim()) log("escalation-autostart:", ea.out.trim())
         const c = run("lead_categorizer.py", ["--auto"])
         log("lead-categorizer rc=" + c.code + ":", (c.out.trim() || "(no output)").split("\n").pop())
         const m = run("loop_monitor.py", ["--auto", "--timeout", "7200"])
@@ -111,7 +115,7 @@ export default Plugin.define({
         log("advisor:", a.out.trim())
         const f = detach("hub_feeder.py", ["--auto", "--ensure"])
         log("hub-feeder:", f.out.trim())
-        const stamp = `${process.cwd()}/state/.hub_all_stamp`
+        const stamp = `${projectDir()}/state/.hub_all_stamp`
         let age = 1e12
         try { age = Date.now() - statSync(stamp).mtimeMs } catch {}
         if (age > 10 * 60 * 1000) {

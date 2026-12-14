@@ -206,7 +206,7 @@ def map_graph(d, target, vault, leads, want_html=False):
                 _r = json.loads(_ln); cat[_r["id"]] = _r
             except Exception:
                 pass
-    for l in top[:300]:
+    for l in (view[:300] if 'view' in dir() else top[:300]):
         _c = cat.get(l["id"], {})
         body = ["---", f"target: {target}", "type: lead", f"kind: {l['kind']}",
                 f"owner: {l['owner']}", f"priority: {l['priority']}",
@@ -222,7 +222,7 @@ def map_graph(d, target, vault, leads, want_html=False):
     idx = ["---", f"target: {target}", "type: index", "tags: [lead, index]", "---", "",
            f"# {target} leads", "", f"Target: [[Targets/{target}/Overview|Overview]] | [[Work Hub]]", "",
            f"Clusters: {len(set(clusters.values()))} | top leads:"]
-    for l in top[:300]:
+    for l in (view[:300] if 'view' in dir() else top[:300]):
         idx.append(f"- [[Targets/{target}/Leads/{l['id']}|{l['kind']}: {l['value']}]] -> {l['owner']}")
     open(os.path.join(ldir, "Leads Index.md"), "w", encoding="utf-8").write("\n".join(idx) + "\n")
     return len(set(clusters.values())), len(nodes), len(edges)
@@ -245,8 +245,16 @@ def write_hub(campaign, target, vault, leads, want_html=False):
     for l in leads:
         by_kind[l["kind"]] = by_kind.get(l["kind"], 0) + 1
         by_owner[l["owner"]] = by_owner.get(l["owner"], 0) + 1
-    ncl, nnodes, nedges = map_graph(campaign, target, vault, leads, want_html)
-    digest = {"target": target, "total": len(leads), "by_kind": by_kind,
+    try:
+        import hub_filter
+        filtered = hub_filter.select(leads)
+        if filtered and len(filtered) < len(leads):
+            print("  " + hub_filter.stats(len(leads), len(filtered)))
+        view = filtered
+    except Exception:
+        view = leads
+    ncl, nnodes, nedges = map_graph(campaign, target, vault, view, want_html)
+    digest = {"target": target, "total": len(view), "raw_total": len(leads), "by_kind": by_kind,
               "by_owner": by_owner, "clusters": ncl, "graph_nodes": nnodes,
               "graph_edges": nedges, "top": leads[:40],
               "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}

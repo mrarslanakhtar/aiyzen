@@ -13,3 +13,4 @@
 * * * * * python3 @AIYZEN_ROOT@/scripts/skill_sync.py --auto >/dev/null 2>&1
 */15 * * * * @HOME@/.local/bin/opencode-snapshot-health.sh >/dev/null 2>&1
 */5 * * * * @HOME@/.local/bin/aiyzen-sync >/dev/null 2>&1
+*/15 * * * * python3 @AIYZEN_ROOT@/scripts/doctrine_guard.py --quiet >/dev/null 2>&1

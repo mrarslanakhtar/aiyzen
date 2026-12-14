@@ -39,7 +39,11 @@
     "scripts/sync_deploy.py",
     "apps/advisor-live/daemon.py",
     "apps/advisor-live/ensure.sh",
-    "apps/advisor-live/targets.example.json"
+    "apps/advisor-live/targets.example.json",
+    "scripts/hub_filter.py",
+    "scripts/escalation_autostart.py",
+    "scripts/doctrine_guard.py",
+    "scripts/project_guard.py"
   ],
   "requires": [
     "docker",

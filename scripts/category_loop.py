@@ -120,6 +120,12 @@ def next_action(a):
     if not st:
         print("not initialized", file=sys.stderr); return 2
     ph = st["phase"]
+    import subprocess as _sp
+    try:
+        _sp.run([sys.executable, os.path.join(S, "escalation_autostart.py"), "--target", a.target],
+                capture_output=True, timeout=60)
+    except Exception:
+        pass
     opened = open_findings(d)
     focus = top_focus(d)
     if focus:
@@ -192,6 +198,12 @@ def advance(a):
     st["last_action"] = now; st["last_result"] = a.result or ""; st["last_next_skill"] = a.next_skill or ""; st["last_skill"] = a.skill or a.next_skill or ""
     st["advances"] = int(st.get("advances", 0)) + 1
     ph = st["phase"]
+    import subprocess as _sp
+    try:
+        _sp.run([sys.executable, os.path.join(S, "escalation_autostart.py"), "--target", a.target],
+                capture_output=True, timeout=60)
+    except Exception:
+        pass
     opened = open_findings(d)
     focus = top_focus(d)
     if focus:

@@ -2,6 +2,17 @@
 
 **Version: 2.1**
 
+## 0A. HARD DOCTRINE (global, every task, every project)
+
+- **Never stop below P1/Critical.** Every finding escalates until it is a total kill or is provably dead.
+- **total-kill is the standard.** Medium/Low are unfinished work, never the deliverable. Only Critical and High are reported.
+- **Quality over quantity.** One proven Critical beats ten Mediums; a finding that cannot escalate stays a lead.
+- **Close only with evidence:** two different-premise loops + a named hard gate + a reopen condition, recorded in `state/escalations.jsonl` via `escalation_log.py`.
+- A finding without ledger rows has not been escalated. `total_kill: true` only after a verify artifact exists.
+- Applies to every skill, loop, advisor, report and subagent, in every campaign. Automation enforces it: `report_gate.py` blocks promotion, `category_loop next` returns the escalation action first, TOP ranks unproven findings above coverage.
+
+
+
 ---
 
 ## 0. Framework Library (Load at Session Start)
