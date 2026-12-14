@@ -197,7 +197,11 @@ mkdir -p "$HOME/.config/opencode" "$HOME_DIR"
 mkdir -p "$HOME_DIR"
 [ -f "$HOME_DIR/env.example" ] || cp "$HOME_DIR/deploy/env.example" "$HOME_DIR/env.example" 2>/dev/null || true
 if [ -f "$HOME_DIR/scripts/install_automations.py" ]; then
-  AIYZEN_ROOT="$HOME_DIR" python3 "$HOME_DIR/scripts/install_automations.py" --root "$HOME_DIR" >/dev/null 2>&1 || true
+  if [ "$DO_SKILLS" = "1" ]; then
+    AIYZEN_ROOT="$HOME_DIR" python3 "$HOME_DIR/scripts/install_automations.py" --root "$HOME_DIR" >/dev/null 2>&1 || true
+  else
+    AIYZEN_ROOT="$HOME_DIR" python3 "$HOME_DIR/scripts/install_automations.py" --root "$HOME_DIR" --no-skills >/dev/null 2>&1 || true
+  fi
   if ! python3 "$HOME_DIR/scripts/ready.py"; then
     echo "install finished but AIYZEN is NOT ready - fix the defects above and run:"
     echo "  python3 $HOME_DIR/scripts/ready.py --fix"

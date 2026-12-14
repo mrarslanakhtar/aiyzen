@@ -87,15 +87,19 @@ def paths(campaign, watch_extra=None):
     watch = [os.path.join(campaign, w) for w in WATCH_NAMES]
     for w in watch_extra or []:
         watch.append(os.path.join(campaign, w))
+    real = os.path.realpath(campaign)
+    project = os.path.dirname(real) if os.path.basename(real).startswith(("01_recon", "recon")) else real
     return {
         "state": st,
+        "project": project,
         "pid": os.path.join(st, "advisor.pid"),
         "log": os.path.join(st, "advisor.log"),
         "feed": os.path.join(st, "advisor_feed.jsonl"),
         "latest": os.path.join(st, "advisor_feed.latest"),
         "brief": os.path.join(st, "brain_brief.json"),
         "watch": watch,
-        "mem": os.path.join(campaign, "00_memory", "ADVISOR_LIVE.md"),
+        "mem": os.path.join(project, "00_memory", "ADVISOR_LIVE.md"),
+        "defects": os.path.join(project, "00_memory", "ADVISOR_DEFECTS.md"),
     }
 
 
@@ -179,6 +183,8 @@ def advise(campaign, target, model, timeout, pre_sync):
     except subprocess.TimeoutExpired:
         return "(advisor timed out)", 124
     except FileNotFoundError:
+        return "(opencode not found)", 127
+    except FileNotFoundError:
         return f"(opencode not found at {OPENCODE})", 127
 
     txt = ""
@@ -202,6 +208,10 @@ def record(campaign, target, model, advice):
     os.makedirs(p["state"], exist_ok=True)
     with open(p["feed"], "a", encoding="utf-8") as fh:
         fh.write(json.dumps({"ts": now(), "target": target, "model": model, "advice": advice}) + "\n")
+    if '"type":"step_start"' in advice or advice.lstrip().startswith("{"):
+        parsed = _parse(advice)
+        if parsed.strip():
+            advice = parsed.strip()
     # Keep the last substantive advice. An UNCHANGED cycle must not wipe it,
     # because the plugin injects this file into the next prompt.
     if advice.strip() != "UNCHANGED":
@@ -232,8 +242,13 @@ def defect_scan(campaign, target, model, timeout):
         f"Area: {area}. Focus: {focus}.\nFiles: {globs} (under the repo root).\n"
         "Return at most 3 defects, each as one line: `severity|file:line|defect|fix`. "
         "Only defects you can point at in the file. If none, reply NONE.")
-    r = subprocess.run([OPENCODE, "run", "-m", model, "--format", "json", "--archived", "--agent", "build", "--auto", prompt],
-                       capture_output=True, text=True, timeout=min(timeout, 240), cwd=REPO)
+    try:
+        r = subprocess.run([OPENCODE, "run", "-m", model, "--format", "json", "--archived", "--agent", "plan", prompt],
+                           capture_output=True, text=True, timeout=min(timeout, 240), cwd=REPO)
+    except subprocess.TimeoutExpired:
+        return "TIMEOUT (defect scan exceeded timeout)"
+    except FileNotFoundError:
+        return "NO_OPENCODE (opencode CLI not on PATH)"
     text = _parse(r.stdout)
     if r.returncode != 0 or not text.strip():
         return None
@@ -248,18 +263,139 @@ def defect_scan(campaign, target, model, timeout):
             continue
         seen.add(h); new += 1; lines.append(ln)
     cfg["idx"] = idx + 1
+    if not lines:
+        os.makedirs(os.path.dirname(stt), exist_ok=True)
+        json.dump(cfg, open(stt, "w"), indent=2)
+        return "UNCHANGED"
     cfg["seen"] = list(seen)[-400:]
     os.makedirs(os.path.dirname(stt), exist_ok=True)
     json.dump(cfg, open(stt, "w"), indent=2)
-    if not lines:
-        return "UNCHANGED"
     body = f"DEFECT SCAN [{area}]\n" + "\n".join(f"- {l}" for l in lines)
     mem = paths(campaign)["defects"]
     with open(mem, "a", encoding="utf-8") as fh:
         fh.write(f"\n## {now()} [{area}]\n" + "\n".join(f"- {l}" for l in lines) + "\n")
-    record(campaign, target, f"[DEFECT SCAN {area}] {body.replace(chr(10), ' ')}")
+    record(campaign, target, model, f"[DEFECT SCAN {area}] {body.replace(chr(10), ' ')}")
     log(campaign, f"defect scan {area}: {new} new")
     return body
+
+
+def system_probe(campaign, target):
+    """Cheap deterministic signals the advisor watches continuously."""
+    st = paths(campaign)["state"]
+    home = os.path.expanduser("~")
+    out = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "anomalies": []}
+    # daemons
+    for pidf in ("advisor.pid", "hub_feeder.pid"):
+        pf = os.path.join(st, pidf)
+        alive = False
+        try:
+            pid = int(open(pf).read().strip() or 0)
+            alive = pid > 0 and os.path.isdir(f"/proc/{pid}")
+        except (OSError, ValueError):
+            pass
+        out[pidf] = alive
+        if not alive:
+            out["anomalies"].append(f"{pidf} daemon not running")
+    # guard
+    try:
+        r = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "vault_guard.py"), "--cwd",
+                            os.path.dirname(campaign)], capture_output=True, text=True, timeout=30)
+        out["guard_ok"] = r.returncode == 0
+        if r.returncode != 0:
+            out["anomalies"].append("vault guard red: " + (r.stdout or r.stderr).strip().splitlines()[0][:120])
+    except Exception as e:
+        out["guard_ok"] = None
+    # cron
+    try:
+        cur = subprocess.run(["crontab", "-l"], capture_output=True, text=True, timeout=10).stdout
+        need = ("advisor_ensure.sh", "hub_feeder.py", "doctrine_guard.py")
+        miss = [n for n in need if n not in cur]
+        out["cron_missing"] = miss
+        if miss and os.environ.get("AIYZEN_NO_CRON") is None:
+            out["anomalies"].append("cron missing: " + ", ".join(miss))
+    except Exception:
+        out["cron_missing"] = []
+    # plugin failures
+    fl = os.path.join(home, ".local", "share", "opencode", "vault-autosync.failures.log")
+    try:
+        lines = open(fl, encoding="utf-8", errors="replace").read().strip().splitlines()[-5:]
+        out["feed_failures"] = len(lines)
+        if lines and time.time() - os.path.getmtime(fl) < 3600:
+            out["anomalies"].append("recent feed failure: " + lines[-1][:120])
+    except OSError:
+        out["feed_failures"] = 0
+    # repo state (dirty files + code mtime signature)
+    try:
+        g = subprocess.run(["git", "-C", REPO, "status", "--porcelain"], capture_output=True, text=True, timeout=10).stdout
+        out["dirty"] = len([l for l in g.splitlines() if l.strip()])
+    except Exception:
+        out["dirty"] = None
+    try:
+        h = hashlib.sha1()
+        for sub in ("scripts", "plugins", "skills", "apps/advisor-live"):
+            base = os.path.join(REPO, sub)
+            n = 0
+            for root, _d, files in os.walk(base):
+                for f in sorted(files):
+                    if f.endswith((".py", ".ts", ".md", ".sh")):
+                        p = os.path.join(root, f)
+                        s = os.stat(p)
+                        h.update(f"{p}:{s.st_size}:{int(s.st_mtime)}".encode())
+                        n += 1
+                        if n > 4000:
+                            break
+                if n > 4000:
+                    break
+        out["repo_sig"] = h.hexdigest()[:16]
+    except Exception:
+        out["repo_sig"] = ""
+    # findings state
+    try:
+        st_sig = hashlib.sha1()
+        for f in ("findings.jsonl", "escalations.jsonl", "top_issues.json", "brain_brief.json"):
+            p = os.path.join(st, f)
+            try:
+                s = os.stat(p); st_sig.update(f"{f}:{s.st_size}:{int(s.st_mtime)}".encode())
+            except OSError:
+                pass
+        out["campaign_sig"] = st_sig.hexdigest()[:16]
+    except Exception:
+        out["campaign_sig"] = ""
+    return out
+
+
+def live_watch(campaign, target, model, timeout, last=None):
+    """Continuous watcher: heartbeat every call; alert on anomalies; code-change scan."""
+    st = paths(campaign)["state"]
+    hb = os.path.join(st, "advisor_heartbeat.json")
+    try:
+        prev = json.load(open(hb, encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        prev = {}
+    p = system_probe(campaign, target)
+    alerts = []
+    key = (p["campaign_sig"], p["repo_sig"])
+    prev_same = (prev.get("campaign_sig"), prev.get("repo_sig")) == key
+    if p.get("repo_sig") and prev.get("repo_sig") and p["repo_sig"] != prev["repo_sig"]:
+        alerts.append("repo code changed - targeted defect scan queued")
+        try:
+            defect_scan(campaign, target, model, timeout)
+        except Exception as exc:
+            log(campaign, f"targeted scan error: {exc}")
+    if p["anomalies"] and p["anomalies"] != prev.get("anomalies", []):
+        alerts.append("system anomalies: " + "; ".join(p["anomalies"]))
+    p["prev_campaign_sig"] = prev.get("campaign_sig")
+    p["prev_repo_sig"] = prev.get("repo_sig")
+    p["alerts"] = alerts
+    os.makedirs(st, exist_ok=True)
+    json.dump(p, open(hb, "w"), indent=2)
+    log(campaign, f"heartbeat: anomalies={len(p['anomalies'])} alerts={len(alerts)} repo_changed={bool(prev.get('repo_sig') and p['repo_sig'] != prev.get('repo_sig'))}")
+    if alerts:
+        txt = "[LIVE WATCH] " + " | ".join(alerts)
+        body = (f"Live watch [{target}] anomalies: " + "; ".join(p["anomalies"])) if p["anomalies"] else txt
+        record(campaign, target, model, f"[LIVE] {body}")
+        return body
+    return "OK"
 
 
 def _parse(stdout):
@@ -301,8 +437,15 @@ def daemon(campaign, target, model, interval, timeout, pre_sync, watch_extra=Non
     last = None
     idle = 0
     next_defect = time.time() + defect_every
+    next_live = 0
     while True:
         try:
+            if time.time() >= next_live:
+                try:
+                    live_watch(campaign, target, model, timeout)
+                except Exception as exc:
+                    log(campaign, f"live watch error: {exc}")
+                next_live = time.time() + max(30, min(interval, 120))
             last, text, rc, took = once(campaign, target, model, timeout, pre_sync, watch_extra, last)
             log(campaign, f"advice rc={rc} {took:.1f}s chars={len(text)}")
             if text == "UNCHANGED":
@@ -311,9 +454,13 @@ def daemon(campaign, target, model, interval, timeout, pre_sync, watch_extra=Non
                 idle = 0
             if time.time() >= next_defect:
                 try:
-                    defect_scan(campaign, target, model, timeout)
+                    subprocess.Popen([sys.executable, os.path.abspath(__file__), "--target", campaign,
+                                      "--base", os.path.dirname(campaign), "--defect-once",
+                                      "--model", model, "--timeout", str(timeout)],
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                     stdin=subprocess.DEVNULL, start_new_session=True)
                 except Exception as exc:
-                    log(campaign, f"defect scan error: {exc}")
+                    log(campaign, f"defect spawn error: {exc}")
                 next_defect = time.time() + defect_every
         except Exception as exc:  # never die on one bad cycle
             log(campaign, f"cycle error: {exc}")
@@ -386,6 +533,7 @@ def main():
     ap.add_argument("--stop", action="store_true")
     ap.add_argument("--defect-every", type=int, default=1800)
     ap.add_argument("--defect-once", action="store_true")
+    ap.add_argument("--live-once", action="store_true")
     a = ap.parse_args()
 
     cfg = load_config(a.config)
@@ -404,6 +552,8 @@ def main():
 
         if a.stop:
             stop(camp, target)
+        elif a.live_once:
+            print(live_watch(camp, target, model, timeout))
         elif a.defect_once:
             print(defect_scan(camp, target, model, timeout) or "NONE")
         elif a.once:
@@ -412,7 +562,7 @@ def main():
             log(camp, f"once rc={rc} {took:.1f}s chars={len(text)}")
         elif a.daemon:
             daemon(camp, target, model, interval, timeout, pre_sync, watch,
-                   defect_every=int(row.get("defect_every") or a.defect_every))
+                   defect_every=int(row.get("defect_every") or cfg.get("defect_every") or a.defect_every))
         elif a.ensure:
             start(camp, target, model, interval, timeout, pre_sync, watch,
                   defect_every=int(row.get("defect_every") or a.defect_every))

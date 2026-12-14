@@ -17,7 +17,7 @@ import os
 import re
 import sys
 
-SKILLS = os.path.expanduser("~/arsenal-skills/skills")
+SKILLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills")
 MARKER = "## HANDOFF (mandatory)"
 
 FALLBACK = [

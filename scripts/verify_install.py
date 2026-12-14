@@ -148,8 +148,16 @@ def main():
         for t in camps:
             p = os.path.join(base, t, "state", pidfile)
             if os.path.isfile(p):
-                found = True
-                break
+                try:
+                    pid = int(open(p).read().strip() or 0)
+                    if pid > 0:
+                        os.kill(pid, 0)
+                        cmd = open(f"/proc/{pid}/cmdline", "rb").read().decode("utf-8", "replace")
+                        if ("daemon.py" in cmd or "hub_feeder.py" in cmd):
+                            found = True
+                            break
+                except (OSError, ValueError):
+                    continue
         if not found:
             d.append(f"{name} daemon not running for any campaign")
 

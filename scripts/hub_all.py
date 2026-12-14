@@ -41,6 +41,8 @@ def ensure_neo4j():
 
 def sync_campaign(target, camp, vault):
     print(f"[{target}]")
+    global FAILED
+    FAILED = []
     run("hub_feeder.py", ["--target", target, "--base", camp["base"], "--ensure"])
     try:
         subprocess.run(["docker", "start", "silverbullet"], capture_output=True)
@@ -103,7 +105,17 @@ def main():
             fcntl.flock(lk, fcntl.LOCK_UN); lk.close()
     if FAILED:
         print(f"hub_all: {len(FAILED)} step(s) failed: {', '.join(FAILED)}")
+        try:
+            open(os.path.join(camp["campaign"], "state", "hub_all_failures.log"), "a").write(
+                f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} failed: {', '.join(FAILED)}\n")
+        except OSError:
+            pass
         return 1
+    try:
+        open(os.path.join(camp["campaign"], "state", ".hub_all_stamp"), "w").write(
+            time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    except OSError:
+        pass
     return 0
 
 

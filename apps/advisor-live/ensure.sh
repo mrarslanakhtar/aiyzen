@@ -17,10 +17,21 @@ if [ ! -f "$CONFIG" ]; then
   exit 0
 fi
 
-python3 - "$CONFIG" "$HERE" <<'PY'
+python3 - "$CONFIG" "$HERE" "${ADVISOR_BASE:-$HOME/recon}" <<'PY'
 import json, os, subprocess, sys
-cfg_path, here = sys.argv[1], sys.argv[2]
+cfg_path, here, base = sys.argv[1], sys.argv[2], sys.argv[3]
 cfg = json.load(open(cfg_path, encoding="utf-8"))
+# auto-register campaigns created after install (state/ exists, not in targets)
+have = {r.get("target") for r in cfg.get("targets", [])}
+added = False
+for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+    d = os.path.join(base, name)
+    if os.path.isdir(os.path.join(d, "state")) and name not in have:
+        cfg.setdefault("targets", []).append({"target": name, "base": base})
+        added = True
+if added:
+    cfg["pre_sync"] = cfg.get("pre_sync") or ("python3 %s --auto" % os.path.join(os.path.dirname(os.path.dirname(here)), "scripts", "skill_sync.py"))
+    json.dump(cfg, open(cfg_path, "w"), indent=2)
 daemon = os.path.join(here, "daemon.py")
 for row in cfg.get("targets", []):
     target = row.get("target")

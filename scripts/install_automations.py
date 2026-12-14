@@ -22,6 +22,8 @@ REPO = os.path.dirname(S)
 CFG = os.path.join(HOME, ".config", "opencode")
 MARK = "# aiyzen-automation-managed"
 CRON_MARK = "# AIYZEN automations (managed by install_automations.py)"
+CRON_BEGIN = "# BEGIN AIYZEN (managed)"
+CRON_END = "# END AIYZEN (managed)"
 ROOT = REPO
 
 
@@ -45,6 +47,7 @@ def main():
     ap.add_argument("--root", default=REPO)
     ap.add_argument("--no-cron", action="store_true")
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--no-skills", action="store_true")
     a = ap.parse_args()
     global ROOT
     root = os.path.abspath(os.path.expanduser(a.root))
@@ -78,7 +81,11 @@ def main():
         open(cfgp, "w").write("{}")
     # MCP entries (silverbullet always; obsidian only when the server is installed)
     try:
-        d2 = json.load(open(cfgp, encoding="utf-8")) if os.path.isfile(cfgp) else {}
+        try:
+            d2 = json.load(open(cfgp, encoding="utf-8")) if os.path.isfile(cfgp) else {}
+        except Exception:
+            d2 = {}
+            print("  opencode.json unreadable; rebuilding base")
         m = d2.setdefault("mcp", {})
         m.setdefault("silverbullet", {"type": "http", "url": "http://127.0.0.1:3000/.mcp", "enabled": True})
         m.setdefault("silverbullet-desktop", {"type": "http", "url": "http://127.0.0.1:3001/.mcp", "enabled": True})
@@ -98,10 +105,12 @@ def main():
         json.dump(d, open(cfgp, "w"), indent=2)
         print("  instructions updated")
     # skills: symlink the catalogue so every skill loads
+    os.makedirs(CFG, exist_ok=True)
+    open(os.path.join(CFG, "aiyzen-root"), "w").write(root + "\n")
     skdir = os.path.join(CFG, "skills")
     os.makedirs(skdir, exist_ok=True)
     n = 0
-    for name in sorted(os.listdir(os.path.join(root, "skills"))):
+    for name in ([] if a.no_skills else sorted(os.listdir(os.path.join(root, "skills")))):
         src = os.path.join(root, "skills", name)
         dst = os.path.join(skdir, name)
         if os.path.isdir(src) and not os.path.lexists(dst):
@@ -116,9 +125,21 @@ def main():
             cur = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
         except Exception:
             cur = ""
-        kept = [l for l in cur.splitlines() if l.strip() and l != CRON_MARK
-                and not any(k in l for k in ("aiyzen", "/.config/opencode/", "/.local/bin/", "opencode-snapshot-health"))]
-        all_lines = list(dict.fromkeys(kept + (["", CRON_MARK] if kept else [CRON_MARK]) + lines))
+        # strip only our previous managed block (or exact legacy template lines), never user jobs
+        kept, in_block = [], False
+        legacy = set(lines)
+        for l in cur.splitlines():
+            if l.strip() == CRON_BEGIN:
+                in_block = True; continue
+            if l.strip() == CRON_END:
+                in_block = False; continue
+            if in_block:
+                continue
+            if l.strip() in (CRON_MARK, "") or l.strip() in legacy:
+                continue
+            kept.append(l)
+        block = [CRON_BEGIN] + lines + [CRON_END]
+        all_lines = [l for l in kept if l.strip()] + ([""] if kept else []) + block
         new = "\n".join(all_lines) + "\n"
         subprocess.run(["crontab", "-"], input=new, text=True)
         print(f"  cron installed ({len(lines)} lines)")

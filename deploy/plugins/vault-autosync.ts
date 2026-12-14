@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, openSync, statSync, writeFileSync } from "node:fs"
+import { appendFileSync, existsSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { execFileSync, spawn } from "node:child_process"
 import { Plugin } from "@opencode/plugin"
 
@@ -10,8 +10,11 @@ import { Plugin } from "@opencode/plugin"
 //  - session hook prompt     -> re-arm the guard for the new run
 
 const HOME = process.env.HOME ?? "@HOME@"
+let ROOT_HINT = ""
+try { ROOT_HINT = readFileSync(`${HOME}/.config/opencode/aiyzen-root`, "utf8").trim() } catch {}
 const CANDIDATES = [
   process.env.AIYZEN_ROOT ? `${process.env.AIYZEN_ROOT}/scripts` : "",
+  ROOT_HINT ? `${ROOT_HINT}/scripts` : "",
   `${HOME}/arsenal-skills/scripts`,
   `${HOME}/.aiyzen/scripts`,
 ].filter(Boolean)
