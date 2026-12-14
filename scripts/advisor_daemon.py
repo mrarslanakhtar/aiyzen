@@ -16,6 +16,7 @@ import fcntl
 import hashlib
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -23,6 +24,12 @@ import time
 
 HOME = os.path.expanduser("~")
 MODEL = os.environ.get("AIYZEN_ADVISOR_MODEL", "opencode-go/subq-savant-1.4-free")
+# cron runs with a minimal PATH; resolve the CLI once instead of guessing.
+OPENCODE = (
+    os.environ.get("AIYZEN_OPENCODE")
+    or shutil.which("opencode")
+    or os.path.join(HOME, ".opencode/bin/opencode")
+)
 
 
 def paths(campaign):
@@ -99,7 +106,7 @@ def advise(campaign, target, timeout=420):
         "3. BIGGEST RISK RIGHT NOW (one line)\n"
         "No preamble, no restating the data."
     )
-    r = subprocess.run(["opencode", "run", "-m", MODEL, "--format", "json", "--archived", prompt],
+    r = subprocess.run([OPENCODE, "run", "-m", MODEL, "--format", "json", "--archived", prompt],
                        capture_output=True, text=True, timeout=timeout, cwd=campaign)
     txt = ""
     try:
