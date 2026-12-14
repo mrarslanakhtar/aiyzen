@@ -186,6 +186,8 @@ def next_action(a):
                 if not grp:
                     break
                 batches.append({"skills": grp, "model": model_at(i)})
+            st["pending_batch"] = len(batches) * 2
+            save(sp, st)
             print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "recon", "round": st["round"],
                               "batches": batches, "target": a.target, "focus": top_focus(d),
                               "note": "up to 5 parallel subagents (hard cap), max 2 skills each; each landing: aiyzen-hub feed + skill_sync; consume focus[] first"}))
@@ -261,7 +263,8 @@ def advance(a):
                           "rule": "no report below High; no park without terminal row (2 premises + gate + reopen); use escalation_log.py"}))
         return 0
     if ph == "recon_chain":
-        st["skill_idx"] += 1
+        step = int(st.pop("pending_batch", 1) or 1)
+        st["skill_idx"] += max(1, step)
         if st["skill_idx"] >= len(RECON):
             st["phase"] = "recon_brief"
     elif ph == "recon_brief":
@@ -320,7 +323,16 @@ def chain_plan(a):
         "focus": top,
         "lanes": lanes,
         "diversity": {"rule": "never ask the same model twice for the same finding; rotate free family per run", "rotated_free": free_model},
-        "merge": "union both models' candidates, keep only edges with request/response evidence, then run verification-gate/chain-hunt to score and dedupe",
+        "paths": {
+            "independent": "state/chain_candidates/<model>.jsonl  (each worker writes ONLY its own file, no shared notes)",
+            "synthesis": "state/chain_candidates/_synthesis.jsonl  (subq second opinion, still not canonical)",
+            "canonical": "state/chains.jsonl  (written only by the MAIN AGENT via chain_merge.py)",
+        },
+        "consolidation": {
+            "owner": "main-agent",
+            "command": "python3 scripts/chain_merge.py --target <t> --write",
+            "rule": "dedupe by edge+root cause, votes = distinct models, corroborated >= 2, single-model kept as weak; then verification-gate on corroborated rows only",
+        },
         "synthesis": {
             "step": 1,
             "model": CHAIN_PAIR[0],

@@ -196,10 +196,19 @@ def advise(campaign, target, model, timeout, pre_sync):
             obj = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if isinstance(obj, dict) and obj.get("type") == "text" and isinstance(obj.get("content"), str):
+        if not isinstance(obj, dict) or obj.get("type") != "text":
+            continue
+        part = obj.get("part") if isinstance(obj.get("part"), dict) else {}
+        if isinstance(part.get("text"), str):
+            txt += part["text"]
+        elif isinstance(obj.get("content"), str):
             txt += obj["content"]
     if not txt.strip():
-        txt = (r.stdout or "")[-4000:] or (r.stderr or "")[-2000:] or "(no advisor output)"
+        raw = (r.stdout or "").strip()
+        if raw.startswith("{"):
+            txt = "(advisor output unparsed)"
+        else:
+            txt = raw[-4000:] or (r.stderr or "")[-2000:] or "(no advisor output)"
     return txt.strip(), r.returncode
 
 

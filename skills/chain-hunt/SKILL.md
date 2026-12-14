@@ -346,6 +346,14 @@ Merge: union both candidates, keep only edges with request/response evidence, th
 - subq (4M) is the second opinion and synthesis: merges both candidate sets, rejects weak edges, ranks cross-finding and cross-class chains, and names the exact evidence each edge still needs.
 - DeepSeek then runs the aggressive proof pass on the synthesised top chains (request/response or recorded negative).
 
+
+### Where notes live (hard)
+
+- **Independent stage:** every worker writes ONLY `state/chain_candidates/<model>.jsonl` (one row per chain: from, to, root_cause, evidence/needed_evidence, confidence, model). No worker touches another's file or the canonical ledger.
+- **Synthesis:** subq writes `state/chain_candidates/_synthesis.jsonl`. Still not canonical.
+- **Consolidation:** the MAIN AGENT runs `chain_merge.py --target <t> --write`. It dedupes by edge+root cause, counts distinct-model votes, marks `corroborated` at >=2 models, keeps single-model rows as `weak`. Only it writes `state/chains.jsonl`.
+- **Gate:** verification-gate runs on `corroborated` rows only; weak rows stay queued for another model pass.
+
 ## HANDOFF
 
 - Component findings -> owning `hunt-*` skill.

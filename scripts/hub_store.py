@@ -575,7 +575,9 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
     if "BIGGEST RISK" in adv:
         risk = adv.split("BIGGEST RISK", 1)[1].strip(" :\n")
         risk = re.sub(r"^(RIGHT NOW|NOW)[:\s]*", "", risk, flags=re.I).strip()
-        risk = re.sub(r"^[-*\s]+", "", risk).strip()[:300]
+        risk = re.sub(r"^[-*\s]+", "", risk).strip()
+        risk = risk.split('","time"')[0].split('"type":"step')[0].strip(" \n\t\"")
+        risk = risk[:300]
     items.sort(key=lambda x: -x["score"])
     top = {"target": target, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "risk": risk, "items": items[:25]}

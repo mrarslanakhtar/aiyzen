@@ -32,7 +32,7 @@ def evaluate(d, bar=None, max_mediums=None):
 
     findings = fv.load_jsonl(os.path.join(d, "state", "findings.jsonl"))
     chains = fv.load_jsonl(os.path.join(d, "state", "chains.jsonl"))
-    confirmed = [f for f in findings if f.get("status") == "confirmed"]
+    confirmed = [f for f in findings if f.get("status") in ("confirmed", "proven") or f.get("total_kill")]
 
     valued = []
     for f in confirmed:
