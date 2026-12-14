@@ -43,7 +43,8 @@
     "scripts/hub_filter.py",
     "scripts/escalation_autostart.py",
     "scripts/doctrine_guard.py",
-    "scripts/project_guard.py"
+    "scripts/project_guard.py",
+    "scripts/ready.py"
   ],
   "requires": [
     "docker",
