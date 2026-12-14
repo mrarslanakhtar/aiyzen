@@ -34,6 +34,9 @@ def allowed(path, line):
         return True
     if "SHARED" in line:
         return True
+    # state artifact path (state/tests/<skill>/report.md) is not a report deliverable
+    if "state/tests/" in line or '"tests"' in line or "tests/" in line:
+        return True
     return False
 
 
