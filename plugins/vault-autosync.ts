@@ -80,6 +80,11 @@ export default Plugin.define({
       // every 5 rounds -> synchronize ALL hub backends (obsidian, hub app, hackmap, neo4j)
       const h = run("hub_all.py", ["--auto"])
       if (h.out.trim()) log("hub-all:", h.out.trim())
+      // mandatory: keep leads categorised + monitor anomalies every cycle
+      const c = run("lead_categorizer.py", ["--auto"])
+      if (c.out.trim()) log("lead-categorizer:", c.out.trim().split("\n").pop())
+      const m = run("loop_monitor.py", ["--auto", "--timeout", "7200"])
+      log("loop-monitor:", m.out.trim().split("\n").pop())
     })
 
     // safety net: also sync on idle if the stop hook did not fire
