@@ -577,6 +577,15 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
              f"Brain for [[Targets/{target}/Overview|Overview]] | [[Brain/Brain Index|Index]]", ""]
     if risk:
         lines += [f"> **BIGGEST RISK:** {risk}", ""]
+    if items:
+        lines += ["## URGENT ACTIONS (do these first)", ""]
+        for i, it in enumerate(items[:3], 1):
+            cmd = "escalation-on-landing"
+            if it["kind"] == "finding":
+                cmd = f"escalation_log.py --target {target} --finding {it['title'].split()[0]} --premise <p> --test \"...\" --result <r>"
+            lines.append(f"{i}. {it['title']}  ")
+            lines.append(f"   run: `{cmd}`")
+        lines.append("")
     num = {"finding": "FINDING", "escalation_gap": "ESCALATE", "chain": "CHAIN", "coverage": "COVERAGE", "urgent_lead": "URGENT"}
     for i, it in enumerate(items[:25], 1):
         lines.append(f"{i}. {num.get(it['kind'],'')} [score {it['score']}] **{it['title']}**  ")
