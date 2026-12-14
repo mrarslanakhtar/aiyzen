@@ -2,7 +2,17 @@
 # aiyzen-hub - ONE name for the whole hub stack (notes + mapper + grapher + Obsidian
 # + hub app + HackMap + Neo4j). Wraps the engine hub scripts.
 set -euo pipefail
-APP="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # real repo root (resolve symlink)
+APP_DEFAULT="/home/arslan/arsenal-skills"
+APP="${AIYZEN_ROOT:-}"
+if [ -z "$APP" ] || [ ! -f "$APP/scripts/hub_all.py" ]; then
+  if [ -f "$APP_DEFAULT/scripts/hub_all.py" ]; then APP="$APP_DEFAULT"; fi
+fi
+if [ -z "$APP" ] || [ ! -f "$APP/scripts/hub_all.py" ]; then
+  if [ -f "$HOME/.aiyzen/scripts/hub_all.py" ]; then APP="$HOME/.aiyzen"
+  elif [ -f "$(dirname "$(readlink -f "$0")")/../scripts/hub_all.py" ]; then APP="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+  elif [ -f "$HOME/arsenal-skills/scripts/hub_all.py" ]; then APP="$HOME/arsenal-skills"
+  else APP="${APP_DEFAULT:-$HOME/.aiyzen}"; fi
+fi
 S="$APP/scripts"
 PY="${PYTHON:-python3}"
 
