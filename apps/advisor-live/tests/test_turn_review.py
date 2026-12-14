@@ -12,6 +12,11 @@ class TurnReviewTests(unittest.TestCase):
     def test_fingerprint_ignores_severity(self):
         self.assertEqual(tr.fingerprint("nit: same thing"), tr.fingerprint("blocker: same thing"))
 
+    def test_redact(self):
+        s = tr.redact("Authorization: Bearer abc123 Cookie: sid=zzz")
+        self.assertIn("<redacted>", s)
+        self.assertNotIn("abc123", s)
+
     def test_msg_text_variants(self):
         self.assertEqual(tr.msg_text({"text": "a"}), "a")
         self.assertEqual(tr.msg_text({"content": [{"text": "a"}, {"text": "b"}]}), "a b")
