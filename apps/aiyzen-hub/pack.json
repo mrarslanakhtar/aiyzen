@@ -31,7 +31,8 @@
     "scripts/hub_store.py",
     "scripts/hub_feeder.py",
     "scripts/advisor_daemon.py",
-    "scripts/advisor_ensure.sh"
+    "scripts/advisor_ensure.sh",
+    "scripts/escalation_log.py"
   ],
   "requires": [
     "docker",

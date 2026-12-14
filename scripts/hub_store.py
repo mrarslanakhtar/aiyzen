@@ -172,6 +172,19 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     dirs = {r.get("id"): r for r in jl(os.path.join(st, "lead_directions.jsonl"), cap)}
     findings = collect_findings(st, vault, target)
     thinking = jl(os.path.join(st, "thinking.jsonl"))
+    esc_log = jl(os.path.join(st, "escalations.jsonl"))
+    esc_by = {}
+    for r in esc_log:
+        esc_by.setdefault(str(r.get("id")), []).append(r)
+    for f in findings:
+        rows_f = esc_by.get(f["fid"], [])
+        if rows_f:
+            f["attempts"] = len(rows_f)
+            f["premises"] = sorted({str(r.get("premise")) for r in rows_f})
+            f["last_gate"] = rows_f[-1].get("gate", "")
+            if any(str(r.get("result")) == "total_kill" or str(r.get("severity_after", "")).lower() in ("critical", "p1") for r in rows_f):
+                f["total_kill"] = True
+                f["severity"] = "Critical"
     asset_graph = {}
     agp = os.path.join(st, "asset_graph.json")
     if os.path.isfile(agp):
@@ -237,7 +250,11 @@ def _build_locked(target, st, vault, bdir, lp, cap):
         val = v.get("value")
         done = bool(f.get("total_kill")) or str(f.get("severity", "")).lower() in ("critical", "p1")
         if not done or missing or (val is not None and val < bar):
+            att = int(f.get("attempts", 0) or 0)
             note = ",".join(missing) if missing else (f"below P1 (severity {f.get('severity')})" if not done else f"value {val} < bar {bar}")
+            note += f" | attempts {att}/2 premises {','.join(f.get('premises') or []) or '-'}"
+            if f.get("last_gate"):
+                note += f" | gate {f.get('last_gate')}"
             esc.append((f["fid"], f["severity"], f["class"], "total-kill pending: " + note))
     adj = {}
     for e in asset_graph.get("edges", []):
@@ -499,7 +516,8 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
         if val and val < 15:
             score += 10
         why = f"host={f.get('host','') or '-'} value={val or 'unscored'}"
-        why += " | TOTAL-KILL PENDING: push to P1/Critical before closing" if not done else " | total-kill proven"
+        why += (f" | TOTAL-KILL PENDING (attempts {f.get('attempts', 0)}/2" +
+                (f", gate {f.get('last_gate')}" if f.get("last_gate") else "") + ")") if not done else " | total-kill proven"
         items.append({"kind": "finding", "score": score,
                       "title": f"{f['fid']} [{f.get('severity')}/{f.get('class')}] {f.get('title','')}",
                       "why": why,

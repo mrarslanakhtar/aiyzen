@@ -121,6 +121,13 @@ def advise(campaign, target, timeout=420):
         "3. BIGGEST RISK RIGHT NOW (one line)\n"
         "No preamble, no restating the data."
     )
+    # Keep the global vault gate fresh before the model call. Every advisor write
+    # touches campaign state, so a sibling campaign can otherwise block this run.
+    try:
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "skill_sync.py"), "--auto"], capture_output=True, timeout=180)
+    except Exception:
+        pass
     r = subprocess.run([OPENCODE, "run", "-m", MODEL, "--format", "json", "--archived", prompt],
                        capture_output=True, text=True, timeout=timeout, cwd=campaign)
     txt = ""
