@@ -54,8 +54,6 @@ state/inject/{q_sqli,q_nosqli,q_ssti,q_xxe,q_xpath,q_ldap,q_ssrf,q_redirect,q_sh
 state/tests/recon-injection-mapping/{report.md,report.json,raw/}
 ```
 
-| a C1 path from these assets | `total-kill` |
-
 ## ROUTING AND BOUNDARY
 | If you need | Load |
 |---|---|
@@ -68,6 +66,7 @@ state/tests/recon-injection-mapping/{report.md,report.json,raw/}
 | os/cmd | `hunt-rce` |
 
 **Planner output:** `state/tests/recon-injection-mapping/results.jsonl` with `surface`,`result`,`confidence`,`next_skill`.
+| a C1 path from these assets | `total-kill` |
 
 ## INPUTS
 | Source | Take | Why |

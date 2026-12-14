@@ -55,8 +55,6 @@ state/apps.json                app nodes (platform,version)
 state/tests/recon-binary-apps/{report.md,report.json,raw/}
 ```
 
-| a C1 path from these assets | `total-kill` |
-
 ## ROUTING AND BOUNDARY
 | If you need | Load |
 |---|---|
@@ -67,6 +65,7 @@ state/tests/recon-binary-apps/{report.md,report.json,raw/}
 | secrets exploitation | `hunt-secrets-config` |
 
 **Planner output:** `state/tests/recon-binary-apps/results.jsonl`, one row with `surface`,`result`,`confidence`,`next_skill`.
+| a C1 path from these assets | `total-kill` |
 
 ## INPUTS
 | Source | Take | Why |

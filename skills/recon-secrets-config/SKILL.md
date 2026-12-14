@@ -60,8 +60,6 @@ state/secrets/catchall.txt        shared-body hashes (drop)
 state/tests/recon-secrets-config/{report.md,report.json,raw/}
 ```
 
-| a C1 path from these assets | `total-kill` |
-
 ## ROUTING AND BOUNDARY
 | If you need | Load |
 |---|---|
@@ -71,6 +69,7 @@ state/tests/recon-secrets-config/{report.md,report.json,raw/}
 | verify key | `escalation-on-landing` |
 
 **Planner output:** `state/tests/recon-secrets-config/results.jsonl` with `surface`,`result`,`confidence`,`next_skill`.
+| a C1 path from these assets | `total-kill` |
 
 ## INPUTS
 | Source | Take | Why |
