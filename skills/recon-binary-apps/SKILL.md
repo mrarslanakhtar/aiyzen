@@ -40,7 +40,7 @@ calls the app's `/api/internal`, never exposes the deeplink scheme, never ships 
 
 ## PIPELINE (per app)
 ```bash
-A=state/apps/<app>; mkdir -p "$A/raw"
+A="state/apps/${APP:-app}"; mkdir -p "$A/raw"
 apktool d -f app.apk -o "$A/apktool"; jadx -d "$A/jadx" app.apk
 grep -rhoE 'https?://[^"'\'' ]+' "$A/jadx" | sort -u > "$A/urls.txt"
 grep -riE 'api_key|secret|token|bearer|firebase|supabase|quicknode|amazonaws|AIza' "$A/jadx" "$A/apktool" > "$A/secrets.txt"

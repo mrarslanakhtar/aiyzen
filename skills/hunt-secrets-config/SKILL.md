@@ -60,7 +60,7 @@ state/tests/hunt-secrets-config/{report.md,report.json,results.jsonl,raw/}
 |---|---|
 | cloud key escalation | `cloud-iam-deep` |
 | bucket access | `hunt-cloud-misconfig` |
-| PII data proof | `pii-hunter` |
+| PII data proof | `hunt-idor`, `info-disclosure` |
 | confirmed access | `escalation-on-landing` |
 | chain to asset | `chain-hunt`, `total-kill` |
 
