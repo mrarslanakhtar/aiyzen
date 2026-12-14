@@ -48,6 +48,7 @@ def ensure_neo4j():
 
 def sync_campaign(target, camp, vault):
     print(f"[{target}]")
+    run("hub_feeder.py", ["--target", target, "--base", camp["base"], "--ensure"])
     try:
         subprocess.run(["docker", "start", "silverbullet"], capture_output=True)
     except FileNotFoundError:
@@ -65,7 +66,7 @@ def sync_campaign(target, camp, vault):
         ("lead-graph2", "hub_leads.py", ["--target", target, "--force", "--graph"]),
         ("hub-app", "hub_graph_app.py", ["--target", target]),
         ("hackmap", "hackmap_export.py", ["--target", target]),
-        ("brain-db", "hub_store.py", ["--target", target]),
+        ("brain-db", "hub_feeder.py", ["--target", target, "--once"]),
         ("trilium", "trilium_sync.py", ["--target", target]),
         ("silverbullet", "silverbullet_sync.py", ["--target", target]),
     ]:

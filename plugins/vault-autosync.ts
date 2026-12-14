@@ -105,6 +105,8 @@ export default Plugin.define({
         log("lead-categorizer rc=" + c.code + ":", (c.out.trim() || "(no output)").split("\n").pop())
         const m = run("loop_monitor.py", ["--auto", "--timeout", "7200"])
         log("loop-monitor rc=" + m.code + ":", (m.out.trim() || "(no output)").split("\n").pop())
+        const f = detach("hub_feeder.py", ["--auto", "--ensure"])
+        log("hub-feeder:", f.out.trim())
         const h = detach("hub_all.py", ["--auto"])
         log("hub-all:", h.out.trim())
       } finally {

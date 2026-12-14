@@ -28,7 +28,8 @@
     "scripts/lead_categorizer.py",
     "scripts/direction_note.py",
     "scripts/recon_ledger.py",
-    "hub_store.py"
+    "hub_store.py",
+    "hub_feeder.py"
   ],
   "requires": [
     "docker",
