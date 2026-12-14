@@ -105,7 +105,12 @@ def run(a):
         groups.setdefault(cat, []).append(row)
     fh.close()
     # vault marker note (grouped, pointer to disk)
-    V = os.path.join(d, "03_vaults", f"{a.target}_obsidian_vault")
+    try:
+        import skill_sync as ss
+        _v = ss.discover().get(a.target, {}).get("vault")
+    except Exception:
+        _v = None
+    V = _v or os.path.join(d, "03_vaults", f"{a.target}_obsidian_vault")
     if os.path.isdir(V):
         tdir = os.path.join(V, "Targets", a.target)
         os.makedirs(tdir, exist_ok=True)
