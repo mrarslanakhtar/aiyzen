@@ -21,6 +21,7 @@ def main():
     ap.add_argument("--target", required=True)
     ap.add_argument("note", nargs="+")
     ap.add_argument("--base", default=os.path.join(HOME, "recon"))
+    ap.add_argument("--lead", action="append", default=[], help="lead id(s) this direction applies to")
     a = ap.parse_args()
     note = " ".join(a.note).strip()
     d = os.path.join(os.path.expanduser(a.base), a.target)
@@ -47,7 +48,11 @@ def main():
             f"# {a.target} Direction log\n\nTarget: [[Targets/{a.target}/Overview|Overview]] | [[Work Hub]]\n\n")
     with open(dv, "a", encoding="utf-8") as fh:
         fh.write(f"- **{ts}** — {note}\n")
-    print(f"direction noted -> {log} + vault Direction.md")
+    if a.lead:
+        with open(os.path.join(d, "state", "lead_directions.jsonl"), "a", encoding="utf-8") as lf:
+            for lid in a.lead:
+                lf.write(__import__("json").dumps({"id": lid, "direction": note, "source": "direction_note"}) + "\n")
+    print(f"direction noted -> {log} + vault Direction.md" + (f" (+{len(a.lead)} lead links)" if a.lead else ""))
 
 
 if __name__ == "__main__":

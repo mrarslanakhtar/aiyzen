@@ -28,6 +28,22 @@ RULES = [
     ("api", r"/api/|/graphql|/rest|/v[0-9]+/|/ws|/rpc"),
 ]
 COMPILED = [(c, re.compile(p, re.I)) for c, p in RULES] if (re := __import__("re")) else []
+DIRECTION = {
+ "idor": "gate x-korigin then No session before object; test cross-user with 2 identities; funding account_id pre-auth oracle",
+ "sqli": "unauth no signal (enum-validation FPs); re-test only with a session; api/futures params",
+ "ssrf": "_next/image allowlisted; test metadata via any fetch tool; gopher/redis on internal",
+ "redirect": "id.kraken client-side strict; test OAuth redirect_uri at handler (consent hop)",
+ "auth": "needs 1 test account (iapi/pro/funding); DCR consent chain HIGH pending",
+ "api": "spec-vs-live diff; 35 security:false pro ops; dual-router funding",
+ "file": "upload/export sinks; check authz + path traversal + SVG/XXE",
+ "cloud": "dangling S3 rgvuepblhddvxhzg9; origin leaks RFC1918/Tailscale; buckets",
+ "secrets": "closed-negative .env/.config/.db; verify only, no re-burn",
+ "ai": "DCR->consent HIGH; unauth MCP catalogue; operator gate for consent",
+ "mobile": "iapi host gate; proof actions only 4; deeplink cold-start; apps CF-gated",
+ "injection": "per-class queues; unauth no signal; re-test with session/headers",
+ "xss": "reflection check; CSP; DOM sinks",
+ "other": "triage; map to a class or park with reason",
+}
 
 
 def classify(v):
@@ -81,8 +97,11 @@ def run(a):
         cat = classify(str(l.get("value", "")) + " " + str(l.get("kind", "")))
         row = {"id": l.get("id"), "value": l.get("value"), "kind": l.get("kind"),
                "category": cat, "owner": l.get("owner"), "priority": l.get("priority", 0),
-               "marker": f"cat/{cat}", "ts": datetime.now(timezone.utc).isoformat()}
+               "marker": f"cat/{cat}", "direction": DIRECTION.get(cat, DIRECTION["other"]),
+               "ts": datetime.now(timezone.utc).isoformat()}
         fh.write(json.dumps(row) + "\n"); seen.add(l.get("id")); n += 1
+        with open(os.path.join(d, "state", "lead_directions.jsonl"), "a") as ldf:
+            ldf.write(json.dumps({"id": row["id"], "category": cat, "direction": row["direction"]}) + "\n")
         groups.setdefault(cat, []).append(row)
     fh.close()
     # vault marker note (grouped, pointer to disk)
@@ -95,6 +114,7 @@ def run(a):
                  f"Source: `state/lead_categories.jsonl` · new this pass: {n}", ""]
         for cat in sorted(groups, key=lambda c: -len(groups[c])):
             lines.append(f"## {cat} ({len(groups[cat])})")
+            lines.append(f"_Direction: {DIRECTION.get(cat, DIRECTION['other'])}_")
             for r in sorted(groups[cat], key=lambda x: -x["priority"])[:80]:
                 lines.append(f"- [P{r['priority']}] `{r['value'][:80]}` -> {r['owner']}  <!-- {r['marker']} -->")
             lines.append("")
