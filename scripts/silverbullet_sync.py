@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""silverbullet_sync.py - mirror the target vault into the SilverBullet space.
+"""silverbullet_sync.py - mirror a target vault into its own SilverBullet sub-space.
 
-SilverBullet is an Obsidian-like web hub (markdown + wikilinks + graph). The space is
-a directory; this rsyncs the vault into it, deletes stale, excludes app debris. Overwrite
-is idempotent by design.
+Per-project isolation: every campaign syncs into <space>/<target>/, so two campaigns
+never delete or overwrite each other (the old whole-space --delete made the last feed win).
+A root landing page links every target.
 
     python3 silverbullet_sync.py --target kraken [--space /space-dir]
 """
@@ -36,7 +36,7 @@ def main():
     if not os.path.isdir(V):
         print(f"vault not found: {V}", file=sys.stderr)
         return 2
-    dest = a.space
+    dest = os.path.join(a.space, a.target)
     os.makedirs(dest, exist_ok=True)
     r = subprocess.run(["rsync", "-a", "--delete",
                         "--exclude", ".obsidian/", "--exclude", ".obsidian-mcp/", "--exclude", ".trash/",
@@ -47,8 +47,18 @@ def main():
     if r.returncode != 0:
         print(f"rsync failed: {r.stderr[:200]}", file=sys.stderr)
         return 3
+    # root landing: one line per target, idempotent
+    idx = os.path.join(a.space, "index.md")
+    lines = ["# AIYZEN-HUB", ""]
+    for name in sorted(x for x in os.listdir(a.space) if os.path.isdir(os.path.join(a.space, x))):
+        lines.append(f"- [[{name}/vault|{name}]]")
+    open(idx, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    target_idx = os.path.join(dest, "vault.md")
+    if not os.path.exists(target_idx):
+        open(target_idx, "w", encoding="utf-8").write(
+            f"# AIYZEN-HUB {a.target}\n\n[[Work Hub]] · [[Targets/{a.target}/Leads Hub]] · [[Targets/{a.target}/Overview]] · [[Targets/{a.target}/Leads/Leads Index]]\n")
     n = sum(len(fs) for _, _, fs in os.walk(dest))
-    print(f"silverbullet: mirrored {n} files into {dest} (view /notes/vault)")
+    print(f"silverbullet: mirrored {n} files into {dest} (view /notes/{a.target}/vault)")
     return 0
 
 

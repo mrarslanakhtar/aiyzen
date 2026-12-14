@@ -89,7 +89,7 @@ def build_once(campaign, target, base):
     t0 = time.time()
     r = subprocess.run([sys.executable, os.path.join(S, "hub_store.py"), "--target", target, "--base", base],
                        capture_output=True, text=True)
-    out = (r.stdout or r.stderr or "").strip().splitlines()
+    out = ((r.stdout or "") + "\n" + (r.stderr or "")).strip().splitlines()
     log(campaign, f"build rc={r.returncode} {round(time.time()-t0,1)}s :: {out[-1] if out else ''}")
     return r.returncode
 
@@ -135,7 +135,8 @@ def daemon_loop(campaign, target, base, interval, debounce):
     lock.seek(0); lock.truncate(); lock.write(str(os.getpid())); lock.flush()
     log(campaign, f"daemon start pid={os.getpid()} interval={interval} debounce={debounce}")
     last = signature(campaign, target)
-    build_once(campaign, target, base)  # initial build
+    if os.path.isfile(os.path.join(campaign, "state", "leads.jsonl")):
+        build_once(campaign, target, base)  # initial build
     dirty_at = None
     try:
         while True:
@@ -145,8 +146,12 @@ def daemon_loop(campaign, target, base, interval, debounce):
                 last = sig
                 dirty_at = time.time()
             if dirty_at and time.time() - dirty_at >= debounce:
-                build_once(campaign, target, base)
-                dirty_at = None
+                # require a stable signature (no mid-write churn)
+                if signature(campaign, target) == last:
+                    build_once(campaign, target, base)
+                    dirty_at = None
+                else:
+                    dirty_at = time.time()
     except (KeyboardInterrupt, SystemExit):
         pass
     finally:

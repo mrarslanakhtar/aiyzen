@@ -28,21 +28,22 @@ from datetime import datetime, timezone
 HOME = os.path.expanduser("~")
 S = os.path.dirname(os.path.abspath(__file__))
 MODELS = {
-    "recon_r1": "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free",
-    "recon_r2": "crowllm/nemotron-3-ultra-550b-a55b-uncensored:free",
-    "test_r1": "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free",
-    "test_r2": "crowllm/nemotron-3-ultra-550b-a55b-uncensored:free",
-    "test_r3": "opencode-ai/big-pickle",
+    "recon_r1": "opencode/big-pickle",
+    "recon_r2": "opencode-go/subq-savant-1.4-free",
+    "test_r1": "opencode/big-pickle",
+    "test_r2": "refuseless/qwen4-35b-abliterated",
+    "test_r3": "opencode-go/deepseek-v4.1-flash",
 }
-# Round 3 = ALL free models, rotated per pair (deepseek + opencode own + crowllm + openrouter + runcomputer)
+# Round 3 = ALL free models, rotated per pair (opencode free group, TokenRouter free, CrowLLM free)
 R3_FREE = [
-    "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free",
-    "opencode-ai/big-pickle",
-    "crowllm/nemotron-3-ultra-550b-a55b-uncensored:free",
-    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
-    "crowllm/k2-horizon-375b-a23b-uncensored:free",
-    "crowllm/gemma-4-31b-uncensored:free",
-    "runcomputer/subq-savant-1.4-free",
+    "opencode/big-pickle",
+    "opencode/deepseek-v4.1-flash-free",
+    "opencode/flint-v1.1-free",
+    "opencode/hy4-flash-free",
+    "opencode/mimo-v2.6-flash-free",
+    "opencode/nemotron-3.5-lightning-free",
+    "opencode/tidepool-alpha-free",
+    "opencode/subq-savant-1.4-free",
 ]
 RECON = ["asset-harvest", "historical-sweep", "osint-footprint", "host-coverage", "url-js-harvest",
          "js-endpoint-mining", "js-deobfuscation", "info-disclosure", "api-spec-recon", "visual-tech-recon",

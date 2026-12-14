@@ -55,9 +55,13 @@ const run = (script: string, args: string[]) => {
   }
 }
 
+let __initialized = false
+
 export default Plugin.define({
   id: "vault-autosync",
   async setup(ctx: any) {
+    if (__initialized) { log("setup skipped (already initialized)"); return }
+    __initialized = true
     let armed = false // guard fires once per prompt
     let cycling = false
     const lastCycle = new Map<string, number>()

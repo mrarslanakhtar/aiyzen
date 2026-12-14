@@ -105,13 +105,16 @@ def main():
     if a.auto:
         import glob
         bad=0
+        seen=0
         for d in sorted(glob.glob(os.path.join(HOME,"recon","*"))):
             if not os.path.isdir(d): continue
+            if not os.path.isfile(os.path.join(d,"state","category_loop.json")): continue
+            seen+=1
             t=os.path.basename(d); e=errs(t, a.timeout)
             if e:
                 bad+=1
                 for k,m in e: print(f"{t} ERROR[{k}] {m}")
-        print(f"loop-monitor --auto: {'OK' if not bad else str(bad)+' campaign(s) need attention'}")
+        print(f"loop-monitor --auto: {seen} loop campaign(s), {'OK' if not bad else str(bad)+' need attention'}")
         return 1 if bad else 0
     es = errs(a.target, a.timeout)
     if not es:

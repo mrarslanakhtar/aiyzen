@@ -13,6 +13,7 @@ coverage_gaps, what_did_i_miss. Notes render into <vault>/Brain/*.md.
 import argparse
 import csv
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -37,6 +38,14 @@ def jl(p, cap=None):
 
 
 def find_vault(campaign, target=None):
+    t0 = target or os.path.basename(os.path.realpath(campaign))
+    try:
+        import skill_sync as _ss
+        v = _ss.discover().get(t0, {}).get("vault")
+        if v and os.path.isdir(v):
+            return v
+    except Exception:
+        pass
     real = os.path.realpath(campaign)
     proj = os.path.dirname(real)
     t = target or os.path.basename(real)
@@ -89,6 +98,25 @@ def write_csv(path, header, rows):
         w.writerows(rows)
 
 
+def inputs_signature(st, vault, target):
+    h = hashlib.sha1()
+    files = [os.path.join(st, f) for f in ("leads.jsonl", "lead_categories.jsonl", "lead_directions.jsonl",
+                                           "findings.jsonl", "thinking.jsonl", "asset_graph.json",
+                                           "values.jsonl", "scope.json")]
+    fdir = os.path.join(vault, "Targets", target, "Findings")
+    if os.path.isdir(fdir):
+        files += [os.path.join(fdir, x) for x in sorted(os.listdir(fdir)) if x.endswith(".md")]
+    for f in files:
+        try:
+            s = os.stat(f)
+            h.update(f"{os.path.basename(f)}:{s.st_size}:{int(s.st_mtime)}".encode())
+            if s.st_size < 2_000_000:
+                h.update(open(f, "rb").read())
+        except OSError:
+            pass
+    return h.hexdigest()
+
+
 def lock_wait(path, timeout=20):
     fh = open(path, "a+")
     end = time.time() + timeout
@@ -103,7 +131,7 @@ def lock_wait(path, timeout=20):
             time.sleep(0.5)
 
 
-def build(target, base, cap):
+def build(target, base, cap, force=False):
     campaign = os.path.join(os.path.expanduser(base), target)
     st = os.path.join(campaign, "state")
     lp = os.path.join(st, "leads.jsonl")
@@ -112,12 +140,22 @@ def build(target, base, cap):
     vault = find_vault(campaign, target)
     bdir = os.path.join(vault, "Brain")
     os.makedirs(bdir, exist_ok=True)
-    lk = lock_wait(os.path.join(bdir, ".brain.lock"), timeout=2)
+    lk = lock_wait(os.path.join(bdir, ".brain.lock"), timeout=60)
     if lk is None:
-        print(f"brain[{target}]: another build in progress, skipped")
-        return 0
+        print(f"brain[{target}]: another build holds the lock after 60s")
+        return 4
     try:
-        return _build_locked(target, st, vault, bdir, lp, cap)
+        sig = inputs_signature(st, vault, target)
+        sigf = os.path.join(bdir, ".signature")
+        have = open(sigf).read().strip() if os.path.isfile(sigf) else ""
+        ok = all(os.path.exists(os.path.join(bdir, f)) for f in ("hub.duckdb", "hub.kuzu", "hub.sqlite"))
+        if not force and ok and have == sig:
+            print(f"brain[{target}]: unchanged, skipped ({bdir})")
+            return 0
+        rc = _build_locked(target, st, vault, bdir, lp, cap)
+        if rc == 0:
+            open(sigf, "w").write(sig)
+        return rc
     finally:
         try:
             fcntl.flock(lk, fcntl.LOCK_UN); lk.close()
@@ -169,12 +207,22 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     lenses = {}
     for t in thinking:
         lenses.setdefault(str(t.get("id")), set()).add(t.get("lens", "?"))
+    values = {str(r.get("id")): r for r in jl(os.path.join(st, "values.jsonl"))}
+    scope = {}
+    try:
+        scope = json.load(open(os.path.join(st, "scope.json")))
+    except Exception:
+        pass
+    bar = (scope.get("impact_contract") or {}).get("min_value", 15)
     esc = []
     for f in findings:
         tried = lenses.get(f["fid"], set())
         missing = [l for l in ("iterate", "escalate", "chain") if l not in tried]
-        if missing:
-            esc.append((f["fid"], f["severity"], f["class"], ",".join(missing)))
+        v = values.get(f["fid"], {})
+        val = v.get("value")
+        if missing or (val is not None and val < bar):
+            note = ",".join(missing) if missing else f"value {val} < bar {bar}"
+            esc.append((f["fid"], f["severity"], f["class"], note))
     adj = {}
     for e in asset_graph.get("edges", []):
         adj.setdefault(str(e.get("from")), set()).add(str(e.get("to")))
@@ -206,7 +254,23 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     for r in rows:
         by_cat[r[4]] = by_cat.get(r[4], 0) + 1
     tested_classes = {str(f.get("class", "")).lower() for f in findings}
-    missed = [("category", c, n, "confirmed" if c.lower() in tested_classes else "no confirmed test/finding")
+    tested_cats = set()
+    for row in jl(os.path.join(st, "tests", "index.jsonl")) + []:
+        pass
+    import glob as _glob
+    tested_hosts = set()
+    for rp in _glob.glob(os.path.join(st, "tests", "*", "results.jsonl")):
+        for r in jl(rp, 50000):
+            c = str(r.get("class") or r.get("category") or "").lower()
+            if c:
+                tested_cats.add(c)
+            h = str(r.get("host") or r.get("url") or "")
+            if h:
+                m2 = re.search(r"([A-Za-z0-9.-]+\.[A-Za-z]{2,})", h)
+                if m2:
+                    tested_hosts.add(m2.group(1).lower())
+    missed = [("category", c, n, "confirmed" if c.lower() in tested_classes else
+               ("tested" if c.lower() in tested_cats else "no test run"))
               for c, n in sorted(by_cat.items(), key=lambda x: -x[1])
               if c in ("auth", "idor", "sqli", "ssrf", "api", "cloud", "injection", "ai", "mobile", "file", "secrets")]
     missed += [("endpoint", g.get("asset", ""), 1, g.get("closure", "")) for g in gaps[:200]]
@@ -370,12 +434,41 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     shutil.rmtree(td, ignore_errors=True)
 
     render_notes(bdir, target, findings, esc, blast, chains, gaps, missed)
+    render_health(bdir, target, res, inputs_signature(st, vault, target))
+    write_brief(st, target, findings, esc, chains, missed, gaps, blast)
     if res["kuzu"] == 0:
         print(f"brain[{target}] WARNING: kuzu=0 (graph empty) - check leads category/direction fields")
     print(f"brain[{target}] -> {bdir}: leads={res['leads']} findings={res['findings']} "
           f"esc_gaps={res['esc']} blast={res['blast']} chains={res['chains']} coverage={res['gaps']} "
           f"duckdb={res['duckdb']} kuzu={res['kuzu']} sqlite={res['sqlite']}")
     return 0 if res["kuzu"] else 3
+
+
+def render_health(bdir, target, res, sig):
+    ok = all(res.get(k) for k in ("duckdb", "kuzu", "sqlite"))
+    lines = ["---", f"target: {target}", "type: brain", "section: Health", "tags: [brain, health]", "---", "",
+             f"# Brain health ({'OK' if ok else 'DEGRADED'})", "",
+             f"| backend | rows |", "|---|---|",
+             f"| duckdb | {res.get('duckdb')} |", f"| kuzu | {res.get('kuzu')} |", f"| sqlite | {res.get('sqlite')} |",
+             f"| findings | {res.get('findings')} |", f"| escalation gaps | {res.get('esc')} |",
+             f"| chains | {res.get('chains')} |", f"| coverage gaps | {res.get('gaps')} |", "",
+             f"signature: `{sig[:16]}`", "", f"Built: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}", ""]
+    open(os.path.join(bdir, "Health.md"), "w", encoding="utf-8").write("\n".join(lines))
+
+
+def write_brief(st, target, findings, esc, chains, missed, gaps, blast):
+    brief = {
+        "target": target,
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "escalate": [{"finding": a, "severity": b, "class": c, "why": d} for a, b, c, d in esc][:50],
+        "chains": [{"a": a, "b": b, "link": l} for a, b, l in chains][:50],
+        "miss": [{"kind": k, "subject": s, "count": n, "note": note} for k, s, n, note in
+                 sorted(missed, key=lambda x: -x[2]) if note == "no test run"][:50],
+        "coverage_sample": [g.get("asset", "") for g in gaps[:50]],
+        "blast": [{"finding": a, "reachable": n} for a, n in sorted(blast, key=lambda x: -x[1])][:20],
+    }
+    os.makedirs(st, exist_ok=True)
+    json.dump(brief, open(os.path.join(st, "brain_brief.json"), "w"), indent=2)
 
 
 def render_notes(bdir, target, findings, esc, blast, chains, gaps, missed):
@@ -480,6 +573,7 @@ def main():
     ap.add_argument("--sql", default=None)
     ap.add_argument("--cypher", default=None)
     ap.add_argument("--sq", default=None, help="SQLite (dashboard) query")
+    ap.add_argument("--force", action="store_true", help="rebuild even if inputs unchanged")
     a = ap.parse_args()
     if a.stats:
         return stats(a.target, a.base)
@@ -489,7 +583,7 @@ def main():
         return cypher(a.target, a.base, a.cypher)
     if a.sq:
         return sq(a.target, a.base, a.sq)
-    return build(a.target, a.base, a.max)
+    return build(a.target, a.base, a.max, force=a.force)
 
 
 if __name__ == "__main__":

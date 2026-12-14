@@ -236,9 +236,11 @@ def write_hub(campaign, target, vault, leads, want_html=False):
             continue
         _s.add(_l["id"]); _u.append(_l)
     leads = _u
-    with open(os.path.join(campaign, "state", "leads.jsonl"), "w", encoding="utf-8") as fh:
+    _tmp = os.path.join(campaign, "state", "leads.jsonl.tmp")
+    with open(_tmp, "w", encoding="utf-8") as fh:
         for l in leads:
             fh.write(json.dumps(l, sort_keys=True) + "\n")
+    os.replace(_tmp, os.path.join(campaign, "state", "leads.jsonl"))
     by_kind, by_owner = {}, {}
     for l in leads:
         by_kind[l["kind"]] = by_kind.get(l["kind"], 0) + 1

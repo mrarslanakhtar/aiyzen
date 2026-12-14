@@ -45,7 +45,7 @@ rounds, so the hub is always current and every next skill reads it as an input.
 ## Brain DB (embedded, per-project, inside the vault)
 - `hub_store.py --target <t>` builds `<vault>/Brain/hub.kuzu` (property graph) + `<vault>/Brain/hub.duckdb` (tables), symlinked into `state/`. Each project keeps its own DB. Runs inside every hub feed and every handoff.
 - Tables: leads, edges, **findings**, escalation_gaps, blast_radius, chain_candidates, coverage_gaps, what_did_i_miss. Notes render into `<vault>/Brain/*.md`.
-- Query: `--stats`, `--sql "SELECT ..."`, `--cypher "MATCH ..."`. Neo4j (:7474) stays the server graph; this is the always-available saved brain.
+- Query: `--stats`, `--sql`, `--cypher`, `--sq` (SQLite dashboard). Neo4j (:7474) stays the server graph.
 - Hub app serves on :8789 (8788 is ARTEX).
 
 ## ARTEX (optional MCP bridge)
