@@ -60,6 +60,8 @@ state/secrets/catchall.txt        shared-body hashes (drop)
 state/tests/recon-secrets-config/{report.md,report.json,raw/}
 ```
 
+| a C1 path from these assets | `total-kill` |
+
 ## ROUTING AND BOUNDARY
 | If you need | Load |
 |---|---|

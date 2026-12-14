@@ -55,6 +55,8 @@ state/apps.json                app nodes (platform,version)
 state/tests/recon-binary-apps/{report.md,report.json,raw/}
 ```
 
+| a C1 path from these assets | `total-kill` |
+
 ## ROUTING AND BOUNDARY
 | If you need | Load |
 |---|---|

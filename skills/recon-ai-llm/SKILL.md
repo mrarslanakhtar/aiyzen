@@ -59,6 +59,8 @@ state/ai/rag_stores.txt  vector store hosts
 state/tests/recon-ai-llm/{report.md,report.json,raw/}
 ```
 
+| a C1 path from these assets | `total-kill` |
+
 ## ROUTING AND BOUNDARY
 | If you need | Load |
 |---|---|
