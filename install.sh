@@ -119,8 +119,8 @@ if os.path.exists(path):
     except Exception:
         data = {}
 data.setdefault("mcp", {})["obsidian"] = {"type": "local", "command": cmd, "enabled": True}
-data["mcp"].setdefault("silverbullet", {"type": "http", "url": "http://127.0.0.1:3001/.mcp", "enabled": True})
-data["mcp"].setdefault("silverbullet-web", {"type": "http", "url": "http://127.0.0.1:3000/.mcp", "enabled": True})
+data["mcp"].setdefault("silverbullet", {"type": "http", "url": "http://127.0.0.1:3000/.mcp", "enabled": True})
+data["mcp"].setdefault("silverbullet-desktop", {"type": "http", "url": "http://127.0.0.1:3001/.mcp", "enabled": True})
 with open(path, "w", encoding="utf-8") as fh:
     json.dump(data, fh, indent=2, sort_keys=True)
     fh.write("\n")

@@ -18,8 +18,8 @@ except Exception:
     sys.exit(0)
 m = d.setdefault("mcp", {})
 want = {
-    "silverbullet": {"type": "http", "url": "http://127.0.0.1:3001/.mcp", "enabled": True},
-    "silverbullet-web": {"type": "http", "url": "http://127.0.0.1:3000/.mcp", "enabled": True},
+    "silverbullet": {"type": "http", "url": "http://127.0.0.1:3000/.mcp", "enabled": True},
+    "silverbullet-desktop": {"type": "http", "url": "http://127.0.0.1:3001/.mcp", "enabled": True},
 }
 changed = False
 for k, v in want.items():

@@ -42,7 +42,6 @@ R3_FREE = [
     "opencode/hy4-flash-free",
     "opencode/mimo-v2.6-flash-free",
     "opencode/nemotron-3.5-lightning-free",
-    "opencode/tidepool-alpha-free",
     "opencode/subq-savant-1.4-free",
 ]
 RECON = ["asset-harvest", "historical-sweep", "osint-footprint", "host-coverage", "url-js-harvest",
