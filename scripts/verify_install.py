@@ -27,6 +27,10 @@ REQUIRED_MCP = ["obsidian", "silverbullet"]
 def main():
     d = []
 
+    for f in ("deploy/README.md", "deploy/cron/aiyzen.cron.template", "deploy/config/RULES.md",
+              "deploy/config/AGENTS.md", "deploy/plugins/auto-fallback.ts"):
+        if not os.path.isfile(os.path.join(REPO, f)):
+            d.append(f"missing deploy file: {f}")
     for s in REQUIRED_SCRIPTS:
         if not os.path.isfile(os.path.join(REPO, "scripts", s)):
             d.append(f"missing repo script: {s}")
