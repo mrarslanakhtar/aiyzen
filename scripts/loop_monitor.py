@@ -47,7 +47,19 @@ def errs(target, timeout):
         if not stamp:
             out.append(("vault-unstamped", "vault never synced: run `aiyzen-hub feed %s`" % target))
         elif stamp.get("sig") != ss.signature(d):
-            out.append(("vault-stale", "state changed after last vault sync (missed feed/handoff): run `aiyzen-hub feed %s`" % target))
+            # concurrency: if state was modified very recently, active subagents are writing -> warn, not fail
+            newest = 0
+            sd = os.path.join(d, "state")
+            for rt, _ds, fs in os.walk(sd):
+                for fn in fs:
+                    try:
+                        newest = max(newest, os.path.getmtime(os.path.join(rt, fn)))
+                    except OSError:
+                        pass
+            if newest and (time.time() - newest) < 180:
+                print(f"  warn[vault-active] state being written by active subagents; will be fresh after the batch feed")
+            else:
+                out.append(("vault-stale", "state changed after last vault sync (missed feed/handoff): run `aiyzen-hub feed %s`" % target))
     except Exception as e:
         out.append(("vault-check-fail", f"vault check error: {e}"))
     # hub artifacts (brain)
