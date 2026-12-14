@@ -128,13 +128,13 @@ def block(next_skill):
     return (
         f"{MARKER}\n\n"
         "1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result "
-        "before you yield. Run `python3 \"$AIYZEN_ROOT\"/scripts/skill_sync.py --target <t>` "
+        "before you yield. Run `python3 \"${AIYZEN_ROOT:-$HOME/arsenal-skills}\"/scripts/skill_sync.py --target <t>` "
         "(the `vault-autosync` plugin also runs it on stop/session-idle, so it updates "
         "without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] "
         "with provenance (source + evidence). If a run ends without this, the NEXT skill's "
         "start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.\n"
         "2. **AIYZEN-HUB (auto: full VAULT-TREE feed, ALL backends)** - before yielding run "
-        "`aiyzen-hub feed <t>` (fallback `python3 \"$AIYZEN_ROOT\"/scripts/hub_all.py --target <t>`). "
+        "`aiyzen-hub feed <t>` (fallback `python3 \"${AIYZEN_ROOT:-$HOME/arsenal-skills}\"/scripts/hub_all.py --target <t>`). "
         "It aggregates this skill's output into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and "
         "mirrors the FULL vault TREE (dirs + every note) to EVERY hub: PRIMARY = Obsidian vault + "
         "SilverBullet desktop (space = same vault, zero-copy) + SilverBullet web mirror; MIRRORS = SiYuan doc tree, "
@@ -167,7 +167,7 @@ def main():
         nxt = derive_next(name, text, ids)
         blk = block(nxt)
         # strip any existing mandatory block (so it is always the final section)
-        m = re.search(rf"\n*{re.escape(MARKER)}.*?(?=\n## |\Z)", text, flags=re.S)
+        m = re.search(rf"\n*{re.escape(MARKER)}.*?(?=\n#{2,3} |\Z)", text, flags=re.S)
         tail = text[m.end():].rstrip() if m else ""
         body = (text[:m.start()] if m else text).rstrip()
         new = body + ("\n\n" + tail if tail else "") + "\n\n" + blk

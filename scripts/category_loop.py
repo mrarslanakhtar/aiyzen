@@ -131,12 +131,6 @@ def next_action(a):
     if not st:
         print("not initialized", file=sys.stderr); return 2
     ph = st["phase"]
-    opened = open_findings(d)
-    if opened and ph in ("operator_gate", "done") and not getattr(a, "force", False):
-        st["phase"] = "escalation"
-        save(sp, st)
-        print(f"advance: held at escalation - {len(opened)} finding(s) not terminal (use --force to override)")
-        return 0
     import subprocess as _sp
     try:
         _sp.run([sys.executable, os.path.join(S, "escalation_autostart.py"), "--target", a.target],
@@ -216,6 +210,10 @@ def advance(a):
     st["advances"] = int(st.get("advances", 0)) + 1
     ph = st["phase"]
     opened = open_findings(d)
+    if ph == "escalation" and not opened:
+        st["phase"] = "operator_gate"; save(sp, st)
+        print("escalation cleared (every finding terminal) -> operator_gate")
+        return 0
     if opened and ph in ("operator_gate", "done") and not getattr(a, "force", False):
         st["phase"] = "escalation"
         save(sp, st)
@@ -282,6 +280,7 @@ def brief(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["init", "next", "advance", "brief"])
+    ap.add_argument("--force", action="store_true")
     ap.add_argument("--category", default="recon")
     ap.add_argument("--target", required=True)
     ap.add_argument("--result"); ap.add_argument("--next-skill"); ap.add_argument("--lead"); ap.add_argument("--skill")

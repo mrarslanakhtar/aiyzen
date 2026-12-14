@@ -1,171 +1,58 @@
-# Start prompt: sync AIYZEN into any harness on any machine
+# Start prompt: install AIYZEN with your harness
 
-Give the repo link plus the prompt below to any agent on a new machine. It is written for a first-time operator and for a harness that has never seen AIYZEN. It installs what is missing, syncs the engine and every skill into whichever harness is present (OpenCode, Claude Code, Codex, Hermes, or the ARTEX engine), verifies the result, fetches the live scope, and only then starts work. It stops for the operator to file.
+Give this prompt to OpenCode, Claude Code or Codex on the target machine. It is the only install prompt; `install.sh` does the work, `ready.py` decides success.
 
-The only things the person must supply:
+Supported harnesses: **OpenCode** (primary), **Claude Code**, **Codex**. Hermes and ARTEX work only if already wired; do not advertise them.
 
-- the Bugcrowd Hacker API token (starts with `Token `, from https://bugcrowd.com/settings/api_credentials)
-- the engagement URL or code
-
-Everything else is installed, linked and verified by the prompt.
-
-## The prompt
+## Prompt (copy everything in the block)
 
 ```text
-You are installing and synchronising the AIYZEN offensive-security engine on this
-machine, then using it. Work in the current directory. Do every step in order, show
-the command and its output, and if something fails, fix it before moving on.
+Install AIYZEN on this machine, verify it, and stop.
 
-The theme, and it is not decoration: nothing scattered, nothing broken, nothing that
-stops dead. A skill that produces a finding and does not name where it goes next is a
-defect. If you find one, fix it and say so.
-
-0) DETECT
-   - OS and package manager (apt/dnf/pacman, brew, winget/choco). On WSL, treat it as
-     Linux with apt.
-   - Which harnesses exist on this machine:
-       OpenCode  ~/.config/opencode
-       Claude    ~/.claude
-       Codex     ~/.codex
-       Hermes    ~/.hermes
-       ARTEX     ~/ARTEX
-   - Report the list. You will sync every one that exists.
-
-1) PREREQUISITES (install only what is missing)
-   git curl python3 pip jq dig openssl pdftotext node npm
-   - Debian/Ubuntu: sudo apt-get update && sudo apt-get install -y git curl python3 python3-pip jq dnsutils openssl poppler-utils nodejs npm
-   - Fedora: sudo dnf install -y git curl python3 python3-pip jq bind-utils openssl poppler-utils nodejs npm
-   - macOS: brew install git curl jq bind openssl poppler node
-   - Windows: winget install Git.Git Python.Python.3.12 jqlang.jq OpenSSL.Light OpenJS.NodeJS
-   Confirm each with --version.
-
-2) GET AIYZEN
-   - If ~/arsenal-skills already exists, update it:
-       git -C ~/arsenal-skills pull --ff-only
-     else clone it:
-       git clone https://github.com/mrarslanakhtar/aiyzen.git ~/arsenal-skills
-   - Confirm PARTS.md, skills/ and scripts/ exist. Report the skill count:
-       ls ~/arsenal-skills/skills | wc -l
-
-3) SYNC SKILLS INTO EVERY HARNESS (keep native skills)
-   - Run:
-       bash ~/arsenal-skills/scripts/sync-harnesses.sh
-   - It symlinks AIYZEN skills into every harness root, fills gaps, and never deletes a
-     native directory that differs from the repo. ARTEX is handled in copy mode because a
-     container cannot resolve host symlinks.
-   - Report the per-harness line it prints (linked / refreshed / filled / native-kept).
-   - If a harness root does not exist, create it and re-run so it is included.
-
-4) VERIFY THE SYNC (do not skip; a broken sync is worse than none)
-   - python3 ~/arsenal-skills/scripts/validate-skills.py
-       expect: errors=0, warnings only from imported skills
-   - python3 ~/arsenal-skills/scripts/build_routing_index.py
-       regenerates docs/routing-index.md and skills/route-skills/SKILL.md
-   - python3 -m pytest ~/arsenal-skills/tests -q
-   - Confirm the dispatch map exists and is small enough to inject:
-       wc -c ~/arsenal-skills/skills/route-skills/SKILL.md
-   - Report all four results.
-
-5) ENGINE WIRING — ARTEX (skip if ARTEX is absent)
-   - ARTEX runs from a container. Skills are a bind mount, so a sync is live immediately.
-     Engine code is baked into the image, so code changes need a deploy. Use the one
-     command; it builds the frontend when needed, builds WITH `-tags embedui`, swaps the
-     binary, restarts, verifies the UI and resumes the tasks it paused:
-       bash ~/arsenal-skills/scripts/deploy-artex.sh
-     It exits non-zero if the UI does not answer 200 or the binary still has the frontend
-     stub. `--image` rebuilds the whole image with docker compose instead of swapping the
-     binary (validated: the Dockerfile no longer needs buildx); `--no-pause` skips pausing
-     running tasks.
-   - Never run `go build` without `-tags embedui`. Without the tag the binary serves
-     "Frontend is not embedded in this binary" instead of the UI.
-   - Bind the full skill set to the working agents. A partial binding is the quiet
-     failure: the router names a skill, the agent cannot load it, and the load is
-     reported as "missing". Run:
-       bash ~/arsenal-skills/scripts/bind-skills.sh
-     It binds every skill directory to planner, worker, mainagent and reporter and prints
-     the per-agent count.
-   - Verify routing injection is live:
-       docker logs artex-artex-1 --since 5m | grep "\[routing\]"
-     expect a line like: [routing] injected NNNN chars from /app/skills/route-skills/SKILL.md
-   - Verify no runtime misses:
-       python3 ~/arsenal-skills/scripts/check_missing_skills.py
-   - THEN RESUME the task. A restart pauses in-flight work; resume it explicitly.
-
-6) ENGINE WIRING — OpenCode (skip if absent)
-   - Skills are symlinks, so a sync is live after an OpenCode restart. Tell the operator
-     to restart OpenCode, because the skill catalog is read at start.
-   - Confirm route-skills resolves:
-       readlink ~/.config/opencode/skills/route-skills
-
-7) BUGCROWD TOKEN
-   - Confirm BUGCROWD_API_TOKEN is set and starts with "Token ". If not, ask the operator,
-     add it to the shell profile, source it, and verify. Never print the full token.
-
-8) TARGET
-   - TARGET = the current folder name (basename "$PWD"). If unclear, ask.
-
-9) FETCH THE LIVE SCOPE (never hand-type scope)
-   - The Hacker API base is: https://hacker-api.bugcrowd.com
-   - From https://bugcrowd.com/engagements/<code>, the engagement code is the last segment.
-   - Preferred: aiyzen init --target <TARGET> --bugcrowd <code> --platform bugcrowd
-   - If the CLI is unavailable, fetch directly and save the raw response:
-       curl -sS -H "Authorization: $BUGCROWD_API_TOKEN" \
-         -H "Accept: application/vnd.bugcrowd+json" \
-         "https://hacker-api.bugcrowd.com/engagements/<code>" -o state/bugcrowd-engagement.json
-   - Report how many assets are in scope and out of scope. If the API returns 401 or 403,
-     stop and ask for a fresh token; do not invent scope.
-
-10) WRITE THE SCOPE CONTRACT
-   - Produce state/scope.json and scope.md: in-scope assets, out-of-scope assets, excluded
-     bug classes, rate rules. Default deny. Deny wins.
-   - Show the first ten in-scope and first ten out-of-scope entries.
-
-11) DRY RUN FIRST
-   - aiyzen run --target <TARGET> --once --dry-run
-   - Read the first phase prompt. Confirm the scope, the boundary and the phase look
-     right. Fix anything wrong before spending API time.
-
-12) RUN
-   - aiyzen run --target <TARGET>
-   - Phases: recon -> rank -> surface -> hunt -> validate -> chain -> audit -> report.
-   - At every checkpoint ask the two questions: is this a total kill, and is every chain
-     formally proven? Keep going until the audit has no open P1 gap.
-   - Route first, act second: load route-skills, then the skill it names for the gap.
-     A confirmed result must leave with a named next skill. It must never stop dead.
-
-13) OBSIDIAN HUB (optional but useful)
-   - aiyzen obsidian --target <TARGET>; report the vault path.
-   - If Obsidian is installed, open it. If not, the vault is plain markdown and can wait.
-
-14) WRAP UP
-   - aiyzen status --target <TARGET>
-   - Report: what was tested, findings, chains, and what sits at READY_FOR_OPERATOR_REVIEW.
-   - Do not file. The operator files.
-
-HARNESS APPENDIX
-- OpenCode: skills at ~/.config/opencode/skills (symlinks). Restart required after sync.
-- Claude Code: ~/.claude/skills (symlinks). Restart required.
-- Codex: ~/.codex/skills (symlinks). Restart required.
-- Hermes: ~/.hermes/skills (symlinks). Restart required.
-- ARTEX: ~/ARTEX/skills (copies; bind-mounted into the container). Container restart
-  required only for engine code, not for skills.
-
-RULES
-- Enforce scope before every request. Default deny, deny wins.
-- Draft only; never submit, send or publish.
-- Every claim needs a command and its output. "Demonstrated", not "could".
-- Only touch in-scope assets. Gathering may be broad; testing stays inside the boundary.
-- Native skills that differ from the repo are kept. Never delete them to force a sync.
-- If a step is impossible on this machine, say which step and why, and continue with the
-  rest. A partial sync that is reported is usable; a silent one is not.
+1. Run: curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
+   (pipe to bash, not sh). If curl or git is missing, install it with this system's
+   package manager first. If the URL fails, clone
+   https://github.com/mrarslanakhtar/aiyzen.git and run its install.sh instead.
+2. Run: python3 ~/.aiyzen/scripts/ready.py
+   Its exit code and output decide success, not install.sh's own messages.
+3. If ready.py did not print the READY line, fix every defect it lists by following
+   the hint in the defect text, then run ready.py again. Re-run install.sh when a
+   defect says a file or automation is missing. After two attempts at the same
+   defect, stop and report the exact defect text plus what you already tried.
+4. Keys are the only manual step. If ready.py says no keys are set, ask me once for a
+   model key, then put it in ~/.aiyzen/env (or use `opencode auth login` where it
+   exists). Never echo a key, never put it in a command, never commit it.
+5. Only when ready.py itself printed it, copy the line verbatim from its output:
+   AIYZEN IS CONFIGURED AND READY TO USE
+   Then tell me to restart this harness once so MCP servers and plugins load.
+6. Do not start a campaign, do not file or submit anything, and never print the READY
+   line after a failure, a timeout, a partial install, or on your own judgement.
 ```
 
-## Notes
+## Failure rules
 
-- The prompt is harness-agnostic. Step 0 decides which of the five harnesses exist, and steps 3, 5 and 6 sync only those.
-- The dispatch map, `skills/route-skills/SKILL.md`, is both a normal skill and the block the engine injects into planner and worker prompts. It is generated from every skill's routing table, so it cannot drift unless someone edits a router without re-running `scripts/build_routing_index.py`.
-- Nothing is deleted. The sync script replaces symlinks and fills gaps; a real directory that differs from the repo is treated as native and left alone.
-- Scope is always fetched, never typed. The Hacker API base is `https://hacker-api.bugcrowd.com` and the token starts with `Token `.
-- Restart is part of the install. Skills are read at harness start and engine code is baked into the ARTEX image, so a sync without a restart is a no-op that looks successful.
-- If the machine has no Bugcrowd engagement, replace steps 9 and 10 with a local scope file:
-  `aiyzen init --scope <file> --target <TARGET> --platform <platform>`.
+`ready.py` prints the READY line; the agent may only copy it from that output.
+
+- **install.sh fails:** read the real error, retry once, install the named dependency, re-run. Never claim installed because earlier lines printed.
+- **install.sh exits 0 but ready.py fails:** trust `ready.py` (install masks non-critical steps).
+- **Same defect twice:** stop, paste the full defect list, classify it (fixable now / needs operator / environment limit), ask. No third identical attempt, no READY.
+- **Changing defects:** continue, log each round, hard cap five rounds.
+- **No network:** if `~/.aiyzen` exists, skip install and run `ready.py` (say it was skipped); otherwise stop and ask for network or a repo copy. Never fabricate.
+- **No key:** ask once; `ready.py` still prints READY with a warning, so state the warning.
+- **Invalid key (401/403):** one retry, report provider + status + endpoint, ask for a replacement.
+- **Timeout:** report command, timeout and last output; treat as not installed.
+
+## After READY: start the campaign
+
+The install prompt stops at READY. Starting work is a separate prompt, and the scope comes from the API, never hand-typed:
+
+```bash
+aiyzen init --target <target> --bugcrowd <engagement-code> --platform bugcrowd
+aiyzen fetch-scope --target <target>          # refresh
+aiyzen run --target <target>
+```
+
+- Bugcrowd Hacker API base `https://hacker-api.bugcrowd.com`, token starts with `Token `, stored in `~/.aiyzen/env`; a 401/403 means stop and ask.
+- Draft only. The operator files; every skill stops at `READY_FOR_OPERATOR_REVIEW`.
+
+More: [`USAGE.md`](USAGE.md), [`RECIPES.md`](RECIPES.md), [`../INSTALL.md`](../INSTALL.md).

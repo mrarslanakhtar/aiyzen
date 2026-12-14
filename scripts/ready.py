@@ -24,6 +24,7 @@ FIXES = [
     ("keeper", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("policy missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("instructions", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("mcp entry missing: obsidian", "npm install -g obsidian-mcp && python3 %s --root %s" % (os.path.join(S, 'install_automations.py'), REPO)),
     ("mcp entry", f"bash {os.path.join(HOME, '.config/opencode/advisor_ensure.sh')}"),
     ("skill not linked", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("cron line missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),

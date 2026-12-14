@@ -84,7 +84,7 @@ def main():
              if (r.get("end_state") or "open") == "open"]
     if tries:
         r = tries[-1]
-        emit("escalation-on-landing", r.get("next_test"), r.get("evidence"),
+        emit("escalation-on-landing", r.get("next_test"), r.get("next_test") or "response differs from baseline",
              "escalation attempt left open", "escalations.jsonl", "escalate")
         return
 

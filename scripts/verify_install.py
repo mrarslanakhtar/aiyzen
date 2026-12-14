@@ -104,10 +104,14 @@ def main():
     else:
         print("note: no crontab on PATH (cron checks skipped)")
     # daemons/dirs
+    camps = [x for x in os.listdir(os.path.join(HOME, "recon"))] if os.path.isdir(os.path.join(HOME, "recon")) else []
     for name, pidfile in (("advisor", "advisor.pid"), ("feeder", "hub_feeder.pid")):
+        if not camps:
+            print(f"note: no campaign yet, {name} daemon starts with the first one")
+            continue
         found = False
         base = os.path.join(HOME, "recon")
-        for t in os.listdir(base) if os.path.isdir(base) else []:
+        for t in camps:
             p = os.path.join(base, t, "state", pidfile)
             if os.path.isfile(p):
                 found = True

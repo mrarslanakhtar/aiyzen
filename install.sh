@@ -195,7 +195,11 @@ mkdir -p "$HOME_DIR"
 [ -f "$HOME_DIR/env.example" ] || cp "$HOME_DIR/deploy/env.example" "$HOME_DIR/env.example" 2>/dev/null || true
 if [ -f "$HOME_DIR/scripts/install_automations.py" ]; then
   AIYZEN_ROOT="$HOME_DIR" python3 "$HOME_DIR/scripts/install_automations.py" --root "$HOME_DIR" >/dev/null 2>&1 || true
-  python3 "$HOME_DIR/scripts/verify_install.py" || true
+  if ! python3 "$HOME_DIR/scripts/ready.py"; then
+    echo "install finished but AIYZEN is NOT ready - fix the defects above and run:"
+    echo "  python3 $HOME_DIR/scripts/ready.py --fix"
+    exit 1
+  fi
 fi
 
 echo "AIYZEN installed"
@@ -203,6 +207,6 @@ echo "  home: $HOME_DIR"
 echo "  bin:  $BIN_DIR/aiyzen"
 echo "  vault: $VAULT"
 echo "  keys: cp $HOME_DIR/env.example $HOME_DIR/env && edit it (or run: opencode auth login)"
-echo "  next: aiyzen doctor"
+echo "  next: aiyzen doctor   (ready gate already passed)"
 echo "        aiyzen init --scope scope.md --target example"
 echo "        aiyzen run --target example"
