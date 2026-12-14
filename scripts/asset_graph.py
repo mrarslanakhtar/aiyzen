@@ -200,6 +200,22 @@ def build(d, with_edges=False):
         if not name:
             continue
         node(f"app:{name}", "app", f"{app.get('platform', 'app')}:{name}", None)
+        # wire the app to the surface it originated (#8): hosts + endpoints mined
+        # from the bundle, so an app node is never an orphan in the graph.
+        for h in app.get("hosts") or []:
+            hid = f"h:{str(h).lower()}"
+            if hid in nodes:
+                edge(f"app:{name}", hid)
+        for ep in app.get("endpoints") or []:
+            ep = str(ep).strip("/")
+            if not ep:
+                continue
+            eid = f"e:{ep}"
+            node(eid, "endpoint", ep, f"app:{name}")
+            edge(f"app:{name}", eid)
+            host = ep.split("/")[0].lower()
+            if f"h:{host}" in nodes:
+                edge(f"h:{host}", eid)
     for b in read_lines(os.path.join(d, "state", "buckets.txt")):
         node(f"cloud:{b}", "cloud", b, None)
 

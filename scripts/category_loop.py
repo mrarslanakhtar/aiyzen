@@ -34,9 +34,11 @@ MODELS = {
     "test_r2": "crowllm/nemotron-3-ultra-550b-a55b-uncensored:free",
     "test_r3": "refuseless/qwen4-35b-abliterated",
 }
-RECON = ["asset-harvest", "osint-footprint", "host-coverage", "url-js-harvest", "js-endpoint-mining",
-         "js-deobfuscation", "info-disclosure", "api-spec-recon", "visual-tech-recon", "mobile-recon",
-         "recon-ledger", "hub-lead-nodes"]
+RECON = ["asset-harvest", "historical-sweep", "osint-footprint", "host-coverage", "url-js-harvest",
+         "js-endpoint-mining", "js-deobfuscation", "info-disclosure", "api-spec-recon", "visual-tech-recon",
+         "mobile-recon", "hunt-shadow-api", "hunt-metrics-exposure", "url-normalization", "recon-ledger",
+         "recon-scope-triage", "regression-hunting", "supply-chain-attack-recon", "bb-local-toolkit",
+         "scope-policy", "redteam-mindset", "hub-lead-nodes"]
 
 
 def paths(target):

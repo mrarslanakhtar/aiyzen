@@ -105,7 +105,10 @@ def main():
         data = json.loads(m.group(0)) if m else {"map": []}
     out = a.out if os.path.isabs(a.out) else os.path.join(d, a.out)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-    json.dump(data, open(out, "w"), indent=2)
+    tmp = out + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(data, fh, indent=2)
+    os.replace(tmp, out)
     print(f"{a.provider}/{a.model}: {len(data.get('map', []))} rows -> {out}")
     return 0
 
