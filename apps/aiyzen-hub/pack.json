@@ -34,7 +34,9 @@
     "scripts/advisor_ensure.sh",
     "scripts/escalation_log.py",
     "scripts/install_automations.py",
-    "scripts/verify_install.py"
+    "scripts/verify_install.py",
+    "scripts/report_gate.py",
+    "scripts/sync_deploy.py"
   ],
   "requires": [
     "docker",

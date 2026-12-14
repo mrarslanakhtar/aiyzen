@@ -4,11 +4,11 @@
 # the UI if you want saved projects; the instance keeps the same port.
 set -u
 
-BIN=/home/arslan/tools/caido/caido-cli
+BIN=@HOME@/tools/caido/caido-cli
 PORT="${CAIDO_PORT:-8081}"
 DATA="${CAIDO_DATA:-$HOME/.local/share/caido}"
-LOG=/home/arslan/.local/share/caido.log
-PIDFILE=/home/arslan/.local/share/caido.pid
+LOG=@HOME@/.local/share/caido.log
+PIDFILE=@HOME@/.local/share/caido.pid
 
 if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
   echo "caido already running on 127.0.0.1:$PORT (pid $(cat "$PIDFILE"))"

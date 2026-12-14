@@ -53,8 +53,7 @@ def main():
     if a.cwd:
         p = os.path.abspath(os.path.expanduser(a.cwd))
         camps = {t: c for t, c in camps.items()
-                 if project_of(c) == p or p.startswith(project_of(c) + os.sep)
-                 or project_of(c).startswith(p + os.sep)}
+                 if project_of(c) == p or p.startswith(project_of(c) + os.sep)}
     if a.target:
         if a.target not in camps:
             print(f"ERROR[vault-guard] no vault found for target '{a.target}'. Register the campaign or run from ~/recon/<target>.")

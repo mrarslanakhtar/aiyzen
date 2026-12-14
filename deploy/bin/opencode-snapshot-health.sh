@@ -22,7 +22,7 @@
 
 set -uo pipefail
 
-HOME_DIR=/home/arslan
+HOME_DIR=@HOME@
 REPO="$HOME_DIR"
 EXCLUDE="$HOME_DIR/.git/info/exclude"
 BACKUP="$HOME_DIR/.local/state/opencode/snapshot-exclude.backup"

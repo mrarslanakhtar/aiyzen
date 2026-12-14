@@ -13,6 +13,7 @@ the writer enforces the rules so no model can talk past them:
 Derived, never typed: attempts, distinct premises, end_state, total_kill.
 """
 import argparse
+import fcntl
 import json
 import os
 import sys
@@ -57,6 +58,8 @@ def main():
     if not os.path.isdir(d):
         print(f"no state dir: {d}"); return 2
     p = os.path.join(d, "escalations.jsonl")
+    lock = open(p + ".lock", "a+")
+    fcntl.flock(lock, fcntl.LOCK_EX)
     prior = [r for r in rows(p) if r.get("id") == a.finding]
     premises = {r.get("premise") for r in prior}
     neg_premises = {r.get("premise") for r in prior if r.get("result") == "negative"}
@@ -67,11 +70,17 @@ def main():
 
     sev_after = a.severity_after.lower()
     end_state = "open"
+    if terminal and not a.reopen:
+        fcntl.flock(lock, fcntl.LOCK_UN); lock.close()
+        print(f"REFUSED: {a.finding} is already terminal ({'proven' if any(r.get('end_state')=='proven_p1' for r in prior) else 'parked'}). Pass --reopen to add a row.")
+        return 3
     if a.result == "total_kill" or sev_after in ("critical", "p1"):
         if not a.evidence:
             print("REFUSED: proven_p1 needs --evidence"); return 3
         if not a.verify_artifact:
             print("REFUSED: proven_p1 needs --verify-artifact (verification-gate output)"); return 3
+        if not os.path.isfile(a.verify_artifact):
+            print(f"REFUSED: verify artifact not found: {a.verify_artifact}"); return 3
         end_state = "proven_p1"
     elif a.result == "blocked":
         if not a.gate or not a.gate_owner:
@@ -94,6 +103,9 @@ def main():
            "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     with open(p, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(row) + "\n")
+    with open(os.path.join(d, "thinking.jsonl"), "a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"id": a.finding, "lens": a.premise, "hypothesis": a.test,
+                             "result": a.result, "ts": row["ts"]}) + "\n")
 
     # reflect derived state into findings.jsonl
     fp = os.path.join(d, "findings.jsonl")
@@ -124,6 +136,7 @@ def main():
                     fh.write(json.dumps(r) + "\n")
             os.replace(tmp, fp)
 
+    fcntl.flock(lock, fcntl.LOCK_UN); lock.close()
     print(f"logged {a.finding} premise={a.premise} result={a.result} -> end_state={end_state}"
           + (f" attempts={len(prior)+1}" if prior else " attempt=1"))
     return 0

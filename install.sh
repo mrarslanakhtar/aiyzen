@@ -190,10 +190,19 @@ if [ -x "$HOME_DIR/scripts/opencode-commands.sh" ]; then
   "$HOME_DIR/scripts/opencode-commands.sh" >/dev/null 2>&1 || true
 fi
 
+# automations, rules, plugins, cron, verifier (everything except keys)
+mkdir -p "$HOME_DIR"
+[ -f "$HOME_DIR/env.example" ] || cp "$HOME_DIR/deploy/env.example" "$HOME_DIR/env.example" 2>/dev/null || true
+if [ -f "$HOME_DIR/scripts/install_automations.py" ]; then
+  AIYZEN_ROOT="$HOME_DIR" python3 "$HOME_DIR/scripts/install_automations.py" --root "$HOME_DIR" >/dev/null 2>&1 || true
+  python3 "$HOME_DIR/scripts/verify_install.py" || true
+fi
+
 echo "AIYZEN installed"
 echo "  home: $HOME_DIR"
 echo "  bin:  $BIN_DIR/aiyzen"
 echo "  vault: $VAULT"
+echo "  keys: cp $HOME_DIR/env.example $HOME_DIR/env && edit it (or run: opencode auth login)"
 echo "  next: aiyzen doctor"
 echo "        aiyzen init --scope scope.md --target example"
 echo "        aiyzen run --target example"

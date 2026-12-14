@@ -21,6 +21,7 @@ one line to the target's session note. It never files anything.
 import argparse
 import json
 import os
+import subprocess
 import re
 import shutil
 import sys
@@ -349,6 +350,16 @@ def cmd_promote(a):
         print(f"bundle not found: {a.bundle}", file=sys.stderr); return 2
     if state_of(b, a.root) in ("ready", "open", "decided"):
         print(f"already {state_of(b, a.root)}: {b}"); return 0
+    if not a.dry_run:
+        tgt = getattr(a, "target", "") or os.environ.get("AIYZEN_TARGET", "")
+        if tgt:
+            rg = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "report_gate.py"),
+                                 "--target", tgt] + (["--allow-medium"] if getattr(a, "allow_medium", False) else []),
+                                capture_output=True, text=True)
+            if rg.returncode != 0:
+                print(rg.stdout or rg.stderr, file=sys.stderr)
+                print("refusing promotion; doctrine gate unmet (use --allow-medium to override)", file=sys.stderr)
+                return 2
     problems = gate_problems(b)
     if problems:
         print("refusing promotion; gates are not all pass:", file=sys.stderr)
@@ -424,6 +435,7 @@ def main():
     p = sub.add_parser("promote")
     p.add_argument("--bundle", required=True); p.add_argument("--dry-run", action="store_true")
     p.add_argument("--target", default="")
+    p.add_argument("--allow-medium", action="store_true")
     p.set_defaults(fn=cmd_promote)
 
     p = sub.add_parser("filed")

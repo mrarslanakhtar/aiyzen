@@ -21,13 +21,19 @@ REPO = os.path.dirname(S)
 CFG = os.path.join(HOME, ".config", "opencode")
 MARK = "# aiyzen-automation-managed"
 CRON_MARK = "# AIYZEN automations (managed by install_automations.py)"
+ROOT = REPO
 
 
 def copy(src, dst, executable=False):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if os.path.exists(dst) and not os.path.islink(dst):
         shutil.copy2(dst, f"{dst}.bak-{int(time.time())}")
-    shutil.copy2(src, dst)
+    try:
+        txt = open(src, encoding="utf-8", errors="replace").read()
+        txt = txt.replace("@AIYZEN_ROOT@", ROOT).replace("@HOME@", HOME)
+        open(dst, "w", encoding="utf-8").write(txt)
+    except Exception:
+        shutil.copy2(src, dst)
     if executable:
         os.chmod(dst, os.stat(dst).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     print(f"  installed {dst}")
@@ -39,7 +45,9 @@ def main():
     ap.add_argument("--no-cron", action="store_true")
     ap.add_argument("--verify", action="store_true")
     a = ap.parse_args()
+    global ROOT
     root = os.path.abspath(os.path.expanduser(a.root))
+    ROOT = root
     print("[automations]")
     for name in ("RULES.md", "AGENTS.md"):
         copy(os.path.join(root, "deploy", "config", name), os.path.join(CFG, name))

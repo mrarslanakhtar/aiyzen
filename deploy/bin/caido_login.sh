@@ -4,11 +4,11 @@
 # Guest Mode without an account; only the MCP server needs this login.
 set -u
 
-MCP=/home/arslan/.local/bin/caido-mcp-server
+MCP=@HOME@/.local/bin/caido-mcp-server
 URL="${CAIDO_URL:-http://127.0.0.1:8081}"
-CFG=/home/arslan/.config/opencode/opencode.json
+CFG=@HOME@/.config/opencode/opencode.json
 
-/home/arslan/.config/opencode/caido_start.sh >/dev/null 2>&1 || true
+@HOME@/.config/opencode/caido_start.sh >/dev/null 2>&1 || true
 
 echo "Starting Caido MCP login against $URL"
 echo "A URL and a code will appear below. Open the URL, sign in, and approve."
@@ -30,7 +30,7 @@ p = sys.argv[1]
 d = json.load(open(p))
 caido = d.setdefault("mcp", {}).setdefault("caido", {
     "type": "local",
-    "command": ["/home/arslan/.local/bin/caido-mcp-server", "serve"],
+    "command": ["@HOME@/.local/bin/caido-mcp-server", "serve"],
     "environment": {"CAIDO_URL": "http://127.0.0.1:8081"},
 })
 caido["enabled"] = True
@@ -41,4 +41,4 @@ PY
 
 echo
 echo "OpenCode reloads config automatically. Check with:"
-echo "  cd /home/arslan/kraken && opencode mcp list"
+echo "  cd @HOME@/kraken && opencode mcp list"

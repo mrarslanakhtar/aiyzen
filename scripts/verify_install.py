@@ -38,7 +38,10 @@ def main():
         if not os.path.isfile(os.path.join(CFG, "plugins", p)):
             d.append(f"plugin not installed: {p}")
         elif os.path.isfile(os.path.join(REPO, "deploy", "plugins", p)):
-            if open(os.path.join(CFG, "plugins", p), "rb").read() != open(os.path.join(REPO, "deploy", "plugins", p), "rb").read():
+            live = open(os.path.join(CFG, "plugins", p), encoding="utf-8", errors="replace").read()
+            want = open(os.path.join(REPO, "deploy", "plugins", p), encoding="utf-8", errors="replace").read()
+            want = want.replace("@AIYZEN_ROOT@", REPO).replace("@HOME@", HOME)
+            if live != want:
                 d.append(f"plugin drift: {p}")
     if not os.access(os.path.join(HOME, ".local", "bin", "aiyzen-hub"), os.X_OK):
         d.append("aiyzen-hub CLI not installed")
@@ -63,6 +66,12 @@ def main():
     ins = " ".join(cfg.get("instructions") or [])
     if "RULES.md" not in ins:
         d.append("instructions does not load RULES.md")
+    # deploy drift (live vs vauled deploy copies)
+    sd = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "sync_deploy.py"), "--check"],
+                        capture_output=True, text=True)
+    if sd.returncode != 0:
+        d.append("deploy drift (run scripts/sync_deploy.py): " + " ".join(
+            x.split(": ", 1)[1] for x in sd.stdout.splitlines() if x.startswith("drift: ")))
     # skill parity
     repo_skills = sorted(x for x in os.listdir(os.path.join(REPO, "skills")))
     skdir = os.path.join(CFG, "skills")

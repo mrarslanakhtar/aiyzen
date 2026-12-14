@@ -916,7 +916,7 @@ Operator specialization: IAM/SSO misconfiguration research at scale — Zendesk 
 
 Installed and expected to be used without being re-explained. Tools from the `obsidian` and `notebooklm` MCP servers are exposed as `mcp__obsidian__*` and `mcp__notebooklm__*`.
 
-- **Notes — Obsidian.** Vault `main` at `/home/arslan/Documents/Obsidian/Main`, new notes in `Inbox/`. Use the `obsidian` MCP for create/read/search/append/link, or direct file writes if it is down. Save durable notes, decisions and research findings when asked or when something is worth keeping; link instead of duplicating.
+- **Notes — Obsidian.** Vault `main` at `@HOME@/Documents/Obsidian/Main`, new notes in `Inbox/`. Use the `obsidian` MCP for create/read/search/append/link, or direct file writes if it is down. Save durable notes, decisions and research findings when asked or when something is worth keeping; link instead of duplicating.
 - **Learning — NotebookLM.** Use the `notebooklm` MCP to create notebooks, ingest sources, ask grounded questions and generate summaries/audio. Prefer notebook-grounded answers over generic web research when the user is studying.
 - **Voice input — OpenWhispr.** The user dictates through a hotkey into the focused window; text arrives as normal input. Silently repair obvious transcription slips from context.
 - **Voice output — Edge TTS.** Replies are spoken automatically via the `Stop` hook (`tts-say`, edge-tts + PulseAudio). Keep prose TTS-friendly: short sentences, few dense tables. Manual speech: `printf '%s' "text" | tts-say`.

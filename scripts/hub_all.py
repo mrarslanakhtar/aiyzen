@@ -83,17 +83,8 @@ def main():
             return 2
         camps = {a.target: camps[a.target]}
     elif a.auto:
-        due = []
-        for t, c in camps.items():
-            rp = os.path.join(c["campaign"], "state", "rounds.json")
-            try:
-                import json
-                n = int(json.load(open(rp)).get("rounds", 0))
-            except Exception:
-                n = 0
-            if n % a.every == 0:
-                due.append(t)
-        camps = {t: camps[t] for t in due}
+        # feeds run every call; the plugin applies its own 10-minute throttle
+        camps = dict(camps)
     for t, c in camps.items():
         lk = open(f"/tmp/aiyzen-hub-{t}.lock", "w")
         try:

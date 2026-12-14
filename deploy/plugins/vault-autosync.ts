@@ -9,7 +9,7 @@ import { Plugin } from "@opencode/plugin"
 //  - tool hook execute.before -> vault_guard.py --cwd (once per prompt: ERROR+HINT if stale)
 //  - session hook prompt     -> re-arm the guard for the new run
 
-const HOME = process.env.HOME ?? "/home/arslan"
+const HOME = process.env.HOME ?? "@HOME@"
 const CANDIDATES = [
   process.env.AIYZEN_ROOT ? `${process.env.AIYZEN_ROOT}/scripts` : "",
   `${HOME}/arsenal-skills/scripts`,

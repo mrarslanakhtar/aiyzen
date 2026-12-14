@@ -6,8 +6,8 @@
 set -u
 
 PY=/usr/bin/python3
-GUARD=/home/arslan/.config/opencode/mcp_guard.py
-PIDFILE=/home/arslan/.local/share/opencode/mcp-guard.watch.pid
+GUARD=@HOME@/.config/opencode/mcp_guard.py
+PIDFILE=@HOME@/.local/share/opencode/mcp-guard.watch.pid
 
 if pgrep -f "mcp_guard.py --watch" >/dev/null 2>&1; then
   exit 0
@@ -20,7 +20,7 @@ setsid "$PY" "$GUARD" --watch >/dev/null 2>&1 < /dev/null &
 sleep 1
 
 if pgrep -f "mcp_guard.py --watch" >/dev/null 2>&1; then
-  printf '%s ensure: watcher started\n' "$(date -Iseconds)" >> /home/arslan/.local/share/opencode/mcp-guard.log
+  printf '%s ensure: watcher started\n' "$(date -Iseconds)" >> @HOME@/.local/share/opencode/mcp-guard.log
 else
-  printf '%s ensure: FAILED to start watcher\n' "$(date -Iseconds)" >> /home/arslan/.local/share/opencode/mcp-guard.log
+  printf '%s ensure: FAILED to start watcher\n' "$(date -Iseconds)" >> @HOME@/.local/share/opencode/mcp-guard.log
 fi
