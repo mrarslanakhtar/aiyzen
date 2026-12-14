@@ -9,14 +9,14 @@ import { Plugin } from "@opencode/plugin"
 //  - tool hook execute.before -> vault_guard.py --cwd (once per prompt: ERROR+HINT if stale)
 //  - session hook prompt     -> re-arm the guard for the new run
 
-const HOME = process.env.HOME ?? "@HOME@"
+const HOME = process.env.HOME ?? "/tmp"
 let ROOT_HINT = ""
 try { ROOT_HINT = readFileSync(`${HOME}/.config/opencode/aiyzen-root`, "utf8").trim() } catch {}
 const CANDIDATES = [
   process.env.AIYZEN_ROOT ? `${process.env.AIYZEN_ROOT}/scripts` : "",
   ROOT_HINT ? `${ROOT_HINT}/scripts` : "",
-  `${HOME}/arsenal-skills/scripts`,
   `${HOME}/.aiyzen/scripts`,
+  `${HOME}/arsenal-skills/scripts`,
 ].filter(Boolean)
 const SCRIPTS = CANDIDATES.find((p) => existsSync(`${p}/hub_all.py`)) ?? `${HOME}/arsenal-skills/scripts`
 const LOG = `${HOME}/.local/share/opencode/vault-autosync.log`
@@ -129,7 +129,6 @@ export default Plugin.define({
         try { age = Date.now() - statSync(stamp).mtimeMs } catch {}
         if (age > 10 * 60 * 1000) {
           const h = detach("hub_all.py", ["--auto"])
-          try { writeFileSync(stamp, new Date().toISOString()) } catch {}
           log("hub-all (10m throttle):", h.out.trim())
         } else {
           log("hub-all: skipped (last " + Math.round(age / 60000) + "m ago)")

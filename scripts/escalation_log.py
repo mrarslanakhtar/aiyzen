@@ -81,6 +81,11 @@ def main():
             print("REFUSED: proven_p1 needs --verify-artifact (verification-gate output)"); return 3
         if not os.path.isfile(a.verify_artifact):
             print(f"REFUSED: verify artifact not found: {a.verify_artifact}"); return 3
+        try:
+            if os.path.getsize(a.verify_artifact) < 20:
+                print(f"REFUSED: verify artifact is empty: {a.verify_artifact}"); return 3
+        except OSError:
+            pass
         end_state = "proven_p1"
     elif a.result == "blocked":
         if not a.gate or not a.gate_owner:

@@ -43,15 +43,16 @@ def sync_campaign(target, camp, vault):
     print(f"[{target}]")
     global FAILED
     FAILED = []
-    run("hub_feeder.py", ["--target", target, "--base", camp["base"], "--ensure"])
+    run("hub_feeder.py", ["--target", target, "--base", camp_base, "--ensure"])
     try:
         subprocess.run(["docker", "start", "silverbullet"], capture_output=True)
     except FileNotFoundError:
         print("  silverbullet: docker not found (skipped)")
     except Exception as e:
         print(f"  silverbullet start warn: {e}")
+    camp_base = camp.get("base") or os.path.join(os.path.expanduser("~"), "recon")
     for name, script, extra in [
-        ("obsidian", "skill_sync.py", ["--target", target, "--vault", vault, "--base", camp["base"]]),
+        ("obsidian", "skill_sync.py", ["--target", target, "--vault", vault, "--base", camp_base]),
         ("lead-graph", "hub_leads.py", ["--target", target, "--force", "--graph"]),
         ("hub-app", "hub_graph_app.py", ["--target", target]),
         ("hackmap", "hackmap_export.py", ["--target", target]),
@@ -92,6 +93,7 @@ def main():
     elif a.auto:
         # feeds run every call; the plugin applies its own 10-minute throttle
         camps = dict(camps)
+    any_failed = False
     for t, c in camps.items():
         lk = open(f"/tmp/aiyzen-hub-{t}.lock", "w")
         try:
@@ -99,9 +101,15 @@ def main():
         except BlockingIOError:
             print(f"[{t}] feed already running (lock held) - skip concurrent feed")
             continue
+        camp_failed = []
+        all_fail = False
         try:
             sync_campaign(t, c, c["vault"])
             camp_failed = list(FAILED)
+        except Exception as _e:
+            camp_failed = [f"sync error: {_e}"]
+            print(f"  [{t}] sync error: {_e}")
+            all_fail = True
         finally:
             fcntl.flock(lk, fcntl.LOCK_UN); lk.close()
             try:
@@ -113,12 +121,15 @@ def main():
                         time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
             except OSError:
                 pass
+        if camp_failed:
+            any_failed = True
+            print(f"  [{t}] failed: {', '.join(camp_failed)}")
     if not camps:
         return 0
-    if FAILED:
-        print(f"hub_all: {len(FAILED)} step(s) failed in the last campaign: {', '.join(FAILED)}")
+    if all_fail:
         return 1
-    return 0
+    # rc reflects ANY campaign failure, not just the last one
+    return 1 if any_failed else 0
 
 
 if __name__ == "__main__":

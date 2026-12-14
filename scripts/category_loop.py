@@ -87,7 +87,7 @@ def save(p, o):
 
 
 def init(a):
-    d, sp, _ = paths(a.target)
+    d, sp, _ = paths(a.target, getattr(a, "base", None))
     st = {"target": a.target, "category": a.category, "phase": "recon_chain", "round": 1,
           "skill_idx": 0, "bucket_idx": 0, "models": MODELS, "ts": datetime.now(timezone.utc).isoformat()}
     save(sp, st)
@@ -145,7 +145,7 @@ def open_findings(d):
 
 
 def next_action(a):
-    d, sp, _ = paths(a.target)
+    d, sp, _ = paths(a.target, getattr(a, "base", None))
     st = load(sp)
     if not st:
         print("not initialized", file=sys.stderr); return 2
@@ -190,7 +190,7 @@ def next_action(a):
                 if not grp:
                     break
                 batches.append({"skills": grp, "model": model_at(i)})
-            st["pending_batch"] = len(batches) * 2
+            st["pending_batch"] = sum(len(b["skills"]) for b in batches)
             st["pending_per"] = 2
             save(sp, st)
             print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "recon", "round": st["round"],
@@ -226,7 +226,7 @@ def next_action(a):
 
 
 def advance(a):
-    d, sp, ls = paths(a.target)
+    d, sp, ls = paths(a.target, getattr(a, "base", None))
     st = load(sp)
     if not st: print("not initialized", file=sys.stderr); return 2
     now = datetime.now(timezone.utc).isoformat()
@@ -299,7 +299,7 @@ def advance(a):
 
 def chain_plan(a):
     """Chain-hunt runs two models in parallel: subq (4M context) + deepseek 1214-fast."""
-    d, sp, _ = paths(a.target)
+    d, sp, _ = paths(a.target, getattr(a, "base", None))
     top = top_focus(d)
     open_rows = []
     for ln in (open(os.path.join(d, "state", "escalations.jsonl")) if os.path.isfile(os.path.join(d, "state", "escalations.jsonl")) else []):
@@ -362,7 +362,7 @@ def chain_plan(a):
 
 
 def brief(a):
-    d, sp, ls = paths(a.target)
+    d, sp, ls = paths(a.target, getattr(a, "base", None))
     st = load(sp)
     statuses = {}
     if os.path.isfile(ls):

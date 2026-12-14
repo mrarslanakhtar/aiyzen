@@ -133,6 +133,13 @@ def main():
     pg = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "project_guard.py")], capture_output=True, text=True)
     if pg.returncode != 0:
         d.append("project mixing: " + " ; ".join(x.strip()[2:] for x in pg.stdout.splitlines() if x.strip().startswith("- ")))
+    miss_mods = []
+    for mod in ("kuzu", "duckdb", "networkx", "pyvis", "neo4j"):
+        r = subprocess.run([sys.executable, "-c", f"import {mod}"], capture_output=True)
+        if r.returncode != 0:
+            miss_mods.append(mod)
+    if miss_mods:
+        d.append("python modules missing: %s (pip3 install %s)" % (", ".join(miss_mods), " ".join(miss_mods)))
     # cron
     if os.environ.get("AIYZEN_NO_CRON"):
         print("note: AIYZEN_NO_CRON set, cron checks skipped")

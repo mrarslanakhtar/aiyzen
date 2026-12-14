@@ -59,7 +59,7 @@ recon -> rank -> surface -> hunt -> validate -> chain -> audit
 Initialize:
 
 ```bash
-python3 ~/.aiyzen/scripts/campaign_loop.py init \
+python3 ~/.aiyzen/scripts/campaign_loop.py (legacy backend of `aiyzen run`; agent-facing loop is `category_loop.py`) init \
   --scope ~/recon/example/state/scope.json --target example --max-rounds 6
 ```
 

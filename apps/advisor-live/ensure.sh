@@ -54,13 +54,15 @@ for row in cfg.get("targets", []):
     try:
         old = open(pidd).read().strip()
         if old and os.path.isdir(f"/proc/{old}") and open(verfile).read().strip() != V:
-            os.kill(int(old), 15); import time as _t; _t.sleep(1)
-            if os.path.isdir(f"/proc/{old}"):
-                os.kill(int(old), 9)
+            cmd = open(f"/proc/{old}/cmdline", "rb").read().decode("utf-8", "replace")
+            if "advisor-live/daemon.py" in cmd and target in cmd:
+                os.kill(int(old), 15); import time as _t; _t.sleep(1)
+                if os.path.isdir(f"/proc/{old}"):
+                    os.kill(int(old), 9)
     except Exception:
         pass
     cmd = [sys.executable, daemon, "--target", target,
-           "--base", str(row.get("base") or os.path.expanduser("~")),
+           "--base", str(row.get("base") or cfg.get("base") or os.path.expanduser("~")),
            "--ensure",
            "--interval", str(row.get("interval") or cfg.get("interval") or 300)]
     if row.get("model") or cfg.get("model"):
@@ -73,6 +75,10 @@ for row in cfg.get("targets", []):
     line = (r.stdout or r.stderr or "").strip().splitlines()
     if line:
         print(line[-1])
+try:
+    open(verfile, "w").write(V)
+except OSError:
+    pass
 try:
     open(verfile, "w").write(V)
 except OSError:

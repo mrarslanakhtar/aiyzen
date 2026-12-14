@@ -10,7 +10,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 # Options:
 #   --home DIR      install root (default ~/.aiyzen)
 #   --bin DIR       binary directory (default ~/.local/bin)
-#   --vault DIR     Obsidian vault (default ~/Documents/Obsidian/Main)
+#   --vault DIR     Obsidian vault (default ~/.aiyzen/aiyzen-vault)
 #   --no-skills     do not link skills into harness roots
 #   --no-deps       skip automatic system dependency installation
 #   --no-obsidian   skip Obsidian vault and MCP configuration
@@ -79,6 +79,11 @@ install_deps() {
   ensure_cmd openssl openssl
   ensure_cmd node nodejs
   ensure_cmd npm npm
+  if [ "$DO_DEPS" = "1" ] && command -v pip3 >/dev/null 2>&1; then
+    python3 -c "import kuzu, duckdb, networkx, pyvis, neo4j" >/dev/null 2>&1 || \
+      pip3 install --quiet --break-system-packages kuzu duckdb networkx pyvis python-louvain graphviz neo4j >/dev/null 2>&1 || \
+      pip3 install --quiet kuzu duckdb networkx pyvis python-louvain graphviz neo4j >/dev/null 2>&1 || true
+  fi
   if ! command -v obsidian-mcp >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 && [ "$DO_DEPS" = "1" ]; then
     echo "installing Obsidian MCP"
     npm install -g obsidian-mcp >/dev/null 2>&1 || true
@@ -171,19 +176,33 @@ PYVAULT
 
 if [ "$UNINSTALL" = "1" ]; then
   # stop agents
-  for p in $(ps -eo pid,args | awk '/apps\/advisor-live\/daemon\.py --target|hub_feeder\.py --target/ && !/awk/ {print $1}'); do kill "$p" 2>/dev/null || true; done
+  for p in $(ps -eo pid,args | awk -v root="$HOME_DIR" '/apps\/advisor-live\/daemon\.py --target|hub_feeder\.py --target/ && !/awk/ && index($0, root) {print $1}'); do kill "$p" 2>/dev/null || true; done
   # managed cron block + known AIYZEN lines, keep user jobs
   if command -v crontab >/dev/null 2>&1; then
     crontab -l 2>/dev/null | awk '
       /# BEGIN AIYZEN \(managed\)/ {skip=1; next}
       /# END AIYZEN \(managed\)/ {skip=0; next}
       skip {next}
-      /advisor_ensure\.sh|hub_feeder\.py|skill_sync\.py --auto|doctrine_guard\.py|mcp_guard_ensure\.sh|caido_start\.sh|opencode-snapshot-health\.sh|aiyzen-sync/ {next}
+      /advisor_ensure\.sh|hub_feeder\.py|skill_sync\.py --auto|doctrine_guard\.py|mcp_guard_ensure\.sh|caido_start\.sh|opencode-snapshot-health\.sh|aiyzen-sync|advisor_daemon\.py/ {next}
       {print}' | crontab - 2>/dev/null || true
   fi
   # installed plugins / keepers
   rm -f "$HOME/.config/opencode/plugins/vault-autosync.ts" "$HOME/.config/opencode/plugins/advisor-feed.ts"
   for f in advisor_ensure.sh mcp_guard_ensure.sh mcp_guard.py caido_start.sh caido_login.sh sync-harnesses.sh aiyzen-root no-skills advisor-targets.json; do rm -f "$HOME/.config/opencode/$f"; done
+  if [ -f "$HOME/.config/opencode/opencode.json" ]; then
+    python3 - "$HOME/.config/opencode/opencode.json" <<'PYU'
+import json, sys
+p = sys.argv[1]
+try:
+    d = json.load(open(p)); m = d.get("mcp", {})
+    for k in ("obsidian", "silverbullet", "silverbullet-desktop"):
+        m.pop(k, None)
+    d["instructions"] = [x for x in d.get("instructions", []) if "RULES.md" not in x and "AGENTS.md" not in x]
+    json.dump(d, open(p, "w"), indent=2)
+except Exception:
+    pass
+PYU
+  fi
   rm -f "$BIN_DIR/aiyzen" "$BIN_DIR/aiyzen-hub" "$BIN_DIR/aiyzen-sync" "$BIN_DIR/opencode-snapshot-health.sh"
   remove_links
   echo "removed AIYZEN automation, launcher, keepers and skill links"
@@ -256,6 +275,8 @@ if [ -f "$HOME_DIR/scripts/install_automations.py" ]; then
   else
     AIYZEN_ROOT="$HOME_DIR" python3 "$HOME_DIR/scripts/install_automations.py" --root "$HOME_DIR" --no-skills >/dev/null 2>&1 || true
   fi
+  bash "$HOME_DIR/apps/advisor-live/ensure.sh" >/dev/null 2>&1 || true
+  sleep 1
   if ! python3 "$HOME_DIR/scripts/ready.py"; then
     echo "install finished but AIYZEN is NOT ready - fix the defects above and run:"
     echo "  python3 $HOME_DIR/scripts/ready.py --fix"

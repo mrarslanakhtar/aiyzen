@@ -219,13 +219,21 @@ def advise(campaign, target, model, timeout, pre_sync):
     return txt.strip(), r.returncode
 
 
+def normalize_advice(advice):
+    """Single normalizer: parse event wrappers; never return raw JSON."""
+    s = (advice or "").strip()
+    if s.startswith(("{", "[")) or '"type":"step_start"' in s:
+        parsed = _parse(s)
+        if parsed.strip():
+            return parsed.strip()
+        return "(advisor output unparsed)"
+    return s
+
+
 def record(campaign, target, model, advice):
     p = paths(campaign)
     os.makedirs(p["state"], exist_ok=True)
-    if '"type":"step_start"' in advice or advice.lstrip().startswith(("{", "[")):
-        parsed = _parse(advice)
-        if parsed.strip():
-            advice = parsed.strip()
+    advice = normalize_advice(advice)
     with open(p["feed"], "a", encoding="utf-8") as fh:
         fh.write(json.dumps({"ts": now(), "target": target, "model": model, "advice": advice}) + "\n")
     if '"type":"step_start"' in advice or advice.lstrip().startswith("{"):
@@ -450,13 +458,17 @@ def _parse(stdout):
             arr = None
         if isinstance(arr, list):
             for it in arr:
-                if isinstance(it, dict):
-                    if isinstance(it.get("text"), str):
-                        out += it["text"]
-                    elif isinstance(it.get("content"), str):
-                        out += it["content"]
-            if out:
-                return out
+                if not isinstance(it, dict):
+                    continue
+                if isinstance(it.get("text"), str):
+                    out += it["text"]
+                elif isinstance(it.get("content"), str):
+                    out += it["content"]
+                elif isinstance(it.get("content"), list):
+                    for c in it["content"]:
+                        if isinstance(c, dict) and isinstance(c.get("text"), str):
+                            out += c["text"]
+            return out
     for line in (stdout or "").splitlines():
         line = line.strip()
         if not line:

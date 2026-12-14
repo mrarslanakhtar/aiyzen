@@ -28,8 +28,8 @@ def main():
     st = os.path.join(os.path.expanduser(a.base), a.target, "state")
     fp = os.path.join(st, "findings.jsonl")
     if not os.path.isfile(fp):
-        print("report_gate: no findings.jsonl (nothing to gate)")
-        return 0
+        print("report_gate: no findings.jsonl for this target - refusing promotion (rc 2)")
+        return 2
     led = {}
     lp = os.path.join(st, "escalations.jsonl")
     if os.path.isfile(lp):

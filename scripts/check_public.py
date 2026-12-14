@@ -129,6 +129,14 @@ def main():
             if domain not in PLACEHOLDER_EMAIL_DOMAINS:
                 errors.append(f"{name}: unexpected email domain `{domain}`")
 
+    try:
+        reporoot = pathlib.Path(__file__).resolve().parents[1]
+        blob = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in reporoot.rglob("*.py") if p.is_file() and ".git" not in str(p))
+        hits = [w for w in ENV_STRINGS if w in blob]
+        if hits:
+            print("env-default strings present (ok):", ", ".join(hits))
+    except Exception:
+        pass
     if errors:
         for err in sorted(set(errors)):
             print("FAIL", err)
