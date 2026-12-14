@@ -124,7 +124,7 @@ The Go Plus plan meters every paid model separately, and all of them draw on the
 ONE on-demand advisor, never a daemon:
 - `aiyzen advisor --project <dir>` (or `python3 <aiyzen root>/scripts/subq_advisor.py --project <dir>`), model `opencode-go/subq-savant-1.4-free` (4M context, long-context lane fallback).
 - Launch ONLY when the operator asks ("launch advisor", "advisor launch", "run advisor"). Never auto-start it for a project, never run it in the background, never keep a daemon alive.
-- GLOBAL scope: it works for the current task and for ANY future task/project, not only AIYZEN. It studies the whole project directory (scope, resources, targets, surface, findings, leads, logs/tests, vault, graphs), extracts and maps leads, writes `<PROJECT>_SUBQ_ADVISOR_ROUND_<n>.md` + `.json` (auto-increment, .json canonical) and exits.
+- GLOBAL scope: it works for the current task and for ANY future task/project, not only AIYZEN. It studies the whole project directory (scope, resources, targets, surface, findings, leads, logs/tests, vault, graphs), extracts and maps leads, writes `<PROJECT>_SUBQ_ADVISOR_ROUND_<n>.json` (auto-increment, JSON only, the sole artifact) and exits.
 - After a round: consume the .json `actionable_leads` and run the relevant skills/automations on them.
 
 ## Final fallback

@@ -54,7 +54,7 @@ rounds, so the hub is always current and every next skill reads it as an input.
 - `hub_all.py` ensures it at feed start and refreshes the brain as a step.
 
 ## Advisor (one-shot, operator-invoked)
-- `aiyzen advisor --project <dir>` runs ONE round on `opencode-go/subq-savant-1.4-free` (4M): it studies the whole task directory and writes `<PROJECT>_SUBQ_ADVISOR_ROUND_<n>.md` + `.json` (auto-increment, .json canonical), then exits. No daemon, no per-project auto-start.
+- `aiyzen advisor --project <dir>` runs ONE round on `opencode-go/subq-savant-1.4-free` (4M): it studies the whole task directory and writes `<PROJECT>_SUBQ_ADVISOR_ROUND_<n>.json` (auto-increment, JSON only), then exits. No daemon, no per-project auto-start.
 - Launch only when the operator asks; afterwards the main agent consumes the `.json` `actionable_leads`. See `docs/ADVISOR.md`.
 
 ## ARTEX (optional MCP bridge)

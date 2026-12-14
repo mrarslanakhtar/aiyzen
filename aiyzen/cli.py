@@ -143,8 +143,6 @@ def cmd_advisor(args):
         cmd += ["--model", args.model]
     if args.timeout:
         cmd += ["--timeout", str(args.timeout)]
-    if args.no_model:
-        cmd += ["--no-model"]
     return subprocess.run(cmd).returncode
 
 
@@ -335,7 +333,6 @@ def build_parser():
     p.add_argument("--project", default=".", help="task/project directory to study (default: cwd)")
     p.add_argument("--model")
     p.add_argument("--timeout", type=int)
-    p.add_argument("--no-model", action="store_true", help="deterministic inventory only, no model call")
     p.set_defaults(func=cmd_advisor)
 
     p = sub.add_parser("fetch-scope", help="fetch Bugcrowd scope + brief via the Hacker API (needs BUGCROWD_API_TOKEN)")

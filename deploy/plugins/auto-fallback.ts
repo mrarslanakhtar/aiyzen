@@ -52,6 +52,11 @@ const nextFor = (model: Ref): Ref | undefined => {
 export default Plugin.define({
   id: "auto-fallback",
   async setup(ctx: any) {
+    // The advisor forces its model: a fallback would silently change which model answered.
+    if (process.env.AIYZEN_NO_FALLBACK || process.env.ADVISOR_NO_FALLBACK) {
+      console.log("[auto-fallback] disabled by AIYZEN_NO_FALLBACK")
+      return
+    }
     type Entry = {
       attempts: number
       next?: Ref

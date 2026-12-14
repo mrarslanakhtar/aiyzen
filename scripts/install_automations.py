@@ -85,6 +85,15 @@ def main():
         m.setdefault("silverbullet-desktop", {"type": "http", "url": "http://127.0.0.1:3001/.mcp", "enabled": True})
         if shutil.which("obsidian-mcp") or "obsidian" in m:
             m.setdefault("obsidian", {"type": "local", "command": ["obsidian-mcp", "serve"], "enabled": True})
+        # one-shot advisor agent: inline context only, every filesystem/tool permission denied
+        d2.setdefault("agent", {}).setdefault("subq-advisor", {
+            "description": "One-shot advisor: inline context only, no tools",
+            "mode": "primary",
+            "model": "opencode-go/subq-savant-1.4-free",
+            "tools": {"read": False, "grep": False, "glob": False, "list": False, "bash": False,
+                      "edit": False, "write": False, "patch": False, "webfetch": False, "task": False,
+                      "todowrite": False, "todoread": False},
+        })
         json.dump(d2, open(cfgp, "w"), indent=2)
     except Exception as e:
         print("  mcp entries warn:", str(e)[:80])

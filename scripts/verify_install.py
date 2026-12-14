@@ -70,6 +70,8 @@ def main():
     for m in REQUIRED_MCP:
         if m not in (cfg.get("mcp") or {}):
             d.append(f"mcp entry missing: {m}")
+    if "subq-advisor" not in (cfg.get("agent") or {}):
+        d.append("advisor agent missing from opencode.json (run install_automations.py)")
     # functional checks: things that were green-by-construction before
     nh = open(os.path.join(REPO, "scripts", "normalize_handoff.py"), encoding="utf-8", errors="replace").read()
     if "${AIYZEN_ROOT:-" not in nh:

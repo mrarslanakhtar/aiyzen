@@ -37,6 +37,7 @@ FIXES = [
     ("project mixing", f"python3 {os.path.join(S, 'project_guard.py')} (inspect the crossing, else re-register the vault)"),
     ("opencode.json", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("advisor rule missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("advisor agent missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("handoff root default", "python3 %s --apply && git -C %s commit -am 'handoff' (or git pull)" % (os.path.join(S, 'normalize_handoff.py'), REPO)),
     ("cron line missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("silverbullet", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),

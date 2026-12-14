@@ -313,7 +313,7 @@ Neo4j browser is `http://127.0.0.1:7474`; embedded brain DB is `state/hub.kuzu` 
 ONE on-demand advisor, never a daemon:
 - Command: `aiyzen advisor --project <dir>` (or `python3 <aiyzen root>/scripts/subq_advisor.py --project <dir>`). It is GLOBAL: it works for the current task and for ANY future task/project, not only AIYZEN campaigns.
 - Launch it ONLY when the operator asks ("launch advisor", "advisor launch", "run advisor", ...). Never launch it on your own, never in the background, never per project automatically, and never keep it alive after it finishes.
-- It studies the whole task/project directory (scope, resources, targets, attack surface, findings, leads, logs/test reports, vault, graphs), extracts and maps leads, and writes `<PROJECT>_SUBQ_ADVISOR_ROUND_<n>.md` + `.json` (auto-increment; the .json is canonical) in that directory, then exits. No process is left behind.
+- It studies the whole task/project directory (scope, resources, targets, attack surface, findings, leads, logs/test reports, vault, graphs), extracts and maps leads, and writes `<PROJECT>_SUBQ_ADVISOR_ROUND_<n>.json` (auto-increment; JSON only, the sole artifact) in that directory, then exits. No process is left behind.
 - After a round: consume the .json `actionable_leads` and run the relevant skills/automations on them (escalate, chain, re-test), then continue the campaign.
 
 ## 26. TOP priority layer (nothing important sinks)

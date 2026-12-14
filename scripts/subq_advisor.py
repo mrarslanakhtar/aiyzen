@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""subq_advisor.py - ONE on-demand advisor round for any project. Operator-invoked only.
+"""subq_advisor.py - ONE on-demand advisor round for one project. Operator-invoked only.
 
-This is not a daemon and never runs in the background: it reads the project, asks the
-model once (optionally with tools, so it can read the task directory deeply), writes the
-round files and exits. It works for any task/project, not only AIYZEN campaigns.
+Not a daemon: it reads one project, asks the model once, writes one JSON round and exits.
+It is global (any task/project), but one launch is strictly scoped to ONE project:
+every read and write is jailed to the project directory, and the model runs with no
+filesystem tools, so it can only see what this runner collected from that project.
 
     aiyzen advisor --project <dir>
     python3 subq_advisor.py --project ~/kraken
-    python3 subq_advisor.py --project ~/task --no-model     # deterministic inventory only
 
-Output, in the project directory, auto-incrementing the round:
-    <PROJECT>_SUBQ_ADVISOR_ROUND_<n>.json   canonical machine-readable round
-    <PROJECT>_SUBQ_ADVISOR_ROUND_<n>.md     the same round, human readable
+Output (project root, auto-increment, JSON is canonical and the only artifact):
+    <project_name>_SUBQ_ADVISOR_ROUND_<n>.json
 
-After a round the main agent consumes the .json `actionable_leads` and runs the relevant
-skills/automations on them. No advisor process is left behind.
+Model: forced to opencode-go/subq-savant-1.4-free. Each attempt uses a unique
+x-opencode-session header (provider headers via OPENCODE_CONFIG_CONTENT) and a matching
+`--session` id; the model recorded for the session is checked after the run. On failure
+it retries once with a fresh session, then fails loudly and writes NO round file.
 """
 import argparse
 import json
@@ -24,17 +25,22 @@ import shlex
 import shutil
 import subprocess
 import sys
+import uuid
 from datetime import datetime, timezone
 
 HOME = os.path.expanduser("~")
-DEFAULT_MODEL = os.environ.get("ADVISOR_MODEL", "opencode-go/subq-savant-1.4-free")
+FORCED_MODEL = "opencode-go/subq-savant-1.4-free"
+FORCED_PROVIDER = "opencode-go"
+FORCED_AGENT = "subq-advisor"
+SESSION_HEADER = "x-opencode-session"
 DEFAULT_TIMEOUT = int(os.environ.get("ADVISOR_TIMEOUT", "600"))
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build",
              ".pytest_cache", ".mypy_cache", ".ruff_cache", ".idea", ".stale"}
 CLOSED_MARKERS = ("closed", "negative", "resolved", "duplicate", "false", "n/a", "not-applicable", "exhausted")
 MAX_FILES = 4000
 MAX_BYTES = 25 * 1024 * 1024
-MAX_PROMPT_FILES = 400
+CONTEXT_BUDGET = 120000
+PER_FILE = 8000
 
 
 def now():
@@ -44,6 +50,16 @@ def now():
 def project_name(project):
     name = os.path.basename(os.path.normpath(project)) or "project"
     return (re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("_") or "project").lower()
+
+
+def inside(root, path):
+    """Hard path jail: the resolved path must stay inside the project."""
+    root = os.path.realpath(root)
+    rp = os.path.realpath(path)
+    try:
+        return os.path.commonpath([root, rp]) == root
+    except ValueError:
+        return False
 
 
 def next_round(project, prefix):
@@ -68,43 +84,53 @@ def write_atomic(path, text):
     os.replace(tmp, path)
 
 
-def read_json(p):
+def read_bytes(project, path, limit):
+    if not inside(project, path) or not os.path.isfile(path):
+        return b""
     try:
-        with open(p, encoding="utf-8") as fh:
-            return json.load(fh)
-    except (OSError, ValueError):
+        with open(path, "rb") as fh:
+            return fh.read(limit)
+    except OSError:
+        return b""
+
+
+def read_json(project, path):
+    b = read_bytes(project, path, 20 * 1024 * 1024)
+    try:
+        return json.loads(b.decode("utf-8", "replace"))
+    except (ValueError, UnicodeError):
         return None
 
 
-def read_jsonl(p, limit=200000):
+def read_jsonl(project, path, limit=200000):
     rows = []
-    try:
-        with open(p, encoding="utf-8", errors="replace") as fh:
-            for i, ln in enumerate(fh, 1):
-                ln = ln.strip()
-                if not ln:
-                    continue
-                try:
-                    r = json.loads(ln)
-                except ValueError:
-                    continue
-                if isinstance(r, dict):
-                    rows.append((i, r))
-                if len(rows) >= limit:
-                    break
-    except OSError:
-        pass
+    b = read_bytes(project, path, 200 * 1024 * 1024)
+    if not b:
+        return rows
+    for i, ln in enumerate(b.decode("utf-8", "replace").splitlines(), 1):
+        ln = ln.strip()
+        if not ln:
+            continue
+        try:
+            r = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(r, dict):
+            rows.append((i, r))
+        if len(rows) >= limit:
+            break
     return rows
 
 
 def walk_project(project):
     files, total = [], 0
     for root, dirs, names in os.walk(project):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith(".git"))
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith(".git")
+                         and inside(project, os.path.join(root, d)))
         for n in sorted(names):
             p = os.path.join(root, n)
             rel = os.path.relpath(p, project)
-            if rel.startswith(".."):
+            if rel.startswith("..") or not inside(project, p):
                 continue
             try:
                 sz = os.path.getsize(p)
@@ -120,6 +146,8 @@ def walk_project(project):
 def category_of(rel):
     low = rel.lower()
     base = os.path.basename(low)
+    if base.startswith("_subq_advisor_round_") or "_subq_advisor_round_" in base:
+        return "advisor_rounds"
     if "03_vaults" in low or base.endswith("_obsidian_vault") or "/targets/" in low or low.startswith("targets/"):
         return "vault"
     if "10_reports" in low:
@@ -136,7 +164,7 @@ def category_of(rel):
         return "brain"
     if base.endswith((".graph.json",)) or "graph" in base or "neo4j" in low:
         return "graph"
-    if base.endswith((".log",)) or "log" in base.split(".")[0][-3:]:
+    if base.endswith((".log",)):
         return "logs"
     return "other"
 
@@ -167,8 +195,19 @@ def skill_like(values):
     return out
 
 
+def clean_refs(refs):
+    """Model-provided evidence refs must stay project-relative (no absolute/.. paths)."""
+    out = []
+    for r in refs or []:
+        s = str(r).strip()
+        if not s or s.startswith(("/", "~")) or ".." in s.split("/"):
+            continue
+        out.append(s[:300])
+    return out[:50]
+
+
 def analyse(project):
-    """Deterministic inventory: works with no model and on any project layout."""
+    """Deterministic inventory. Reads ONLY inside the project."""
     name = project_name(project)
     files = walk_project(project)
     by_cat = {}
@@ -178,16 +217,15 @@ def analyse(project):
     def p(*parts):
         return os.path.join(project, *parts)
 
-    scope = read_json(p("state", "scope.json")) or {}
-    campaign = read_json(p("state", "campaign.json")) or read_json(p("state", "aiyzen.json")) or {}
-    lead_rows = read_jsonl(p("state", "leads.jsonl"))
-    status_rows = read_jsonl(p("state", "lead_status.jsonl"))
-    finding_rows = read_jsonl(p("state", "findings.jsonl"))
-    esc_rows = read_jsonl(p("state", "escalations.jsonl"))
-    chain_rows = read_jsonl(p("state", "chains.jsonl"))
-    graph = read_json(p("state", "lead_graph.json")) or {}
+    scope = read_json(project, p("state", "scope.json")) or {}
+    campaign = read_json(project, p("state", "campaign.json")) or read_json(project, p("state", "aiyzen.json")) or {}
+    lead_rows = read_jsonl(project, p("state", "leads.jsonl"))
+    status_rows = read_jsonl(project, p("state", "lead_status.jsonl"))
+    finding_rows = read_jsonl(project, p("state", "findings.jsonl"))
+    esc_rows = read_jsonl(project, p("state", "escalations.jsonl"))
+    chain_rows = read_jsonl(project, p("state", "chains.jsonl"))
+    graph = read_json(project, p("state", "lead_graph.json")) or {}
 
-    # last status row per lead id
     last = {}
     for _ln, r in status_rows:
         lid = str(r.get("lead") or r.get("id") or "")
@@ -243,21 +281,20 @@ def analyse(project):
             "actionable": actionable,
             "next_action": (f"run {expand[0]} on {value}" if expand
                             else f"triage {value}: no skill mapped yet, open the evidence"),
-            "evidence_refs": [f"state/leads.jsonl:{ln}"] + ([f"state/lead_status.jsonl"] if sr else []),
+            "evidence_refs": [f"state/leads.jsonl:{ln}"] + (["state/lead_status.jsonl"] if sr else []),
         }
-    # status entries for leads that only exist in lead_status.jsonl
     for lid, r in last.items():
         if lid not in leads:
             leads[lid] = {
                 "id": lid, "origin": "lead_status.jsonl", "status": lead_status(r),
                 "potential_target": str(r.get("lead") or lid), "chain_with_findings": [],
-                "expand_via": skill_like([r.get("next_skill"), r.get("skill")]), "skills": skill_like([r.get("skill")]),
+                "expand_via": skill_like([r.get("next_skill"), r.get("skill")]),
+                "skills": skill_like([r.get("skill")]),
                 "actionable": lead_status(r) not in ("CLOSED", "EXHAUSTED"),
                 "next_action": f"run {r.get('next_skill') or 'triage'} on {r.get('lead') or lid}",
                 "evidence_refs": ["state/lead_status.jsonl"],
             }
 
-    # targets: the campaign itself plus one bucket per lead origin/category (bounded)
     in_scope = scope.get("in_scope") or scope.get("in") or []
     target_name = str(campaign.get("target") or name)
     buckets = {}
@@ -315,26 +352,26 @@ def analyse(project):
     }
     data = {
         "round": 0,
-        "project": name,
-        "project_dir": project,
+        "project": project,
+        "project_name": name,
+        "task_id": name,
         "generated_at": now(),
         "targets": targets,
         "leads": [leads[k] for k in sorted(leads)],
         "counts": {},
         "questions_answers": qa,
         "actionable_leads": actionable,
-        "model_status": "skipped (--no-model)",
-        "model": "",
+        "model": FORCED_MODEL,
+        "model_provider": FORCED_PROVIDER,
         "inventory": {
             "files": len(files),
             "by_category": {k: len(v) for k, v in sorted(by_cat.items())},
-            "top_files": [r for r, _s in files[:MAX_PROMPT_FILES]],
             "findings": findings[:100],
             "chains": chains[:100],
         },
     }
     data["counts"] = counts_of(data)
-    return data
+    return data, files
 
 
 def counts_of(d):
@@ -353,40 +390,63 @@ def counts_of(d):
     }
 
 
-def prompt_for(data, max_chars=60000):
-    inv = dict(data["inventory"])
-    inv["top_files"] = inv["top_files"][:MAX_PROMPT_FILES]
+def read_context(project, files):
+    """Bounded file contents, project-only, prioritised. This is the model's whole view."""
+    prio = {"scope": 0, "findings": 1, "leads": 2, "tests": 3, "brain": 4, "graph": 5, "vault": 6, "reports": 7}
+    rows = []
+    for rel, sz in files:
+        if category_of(rel) == "advisor_rounds":
+            continue
+        if sz > 2 * 1024 * 1024:
+            continue
+        rows.append((prio.get(category_of(rel), 8), sz, rel))
+    rows.sort()
+    out, budget = [], CONTEXT_BUDGET
+    for _pr, _sz, rel in rows:
+        if budget <= 0:
+            break
+        b = read_bytes(project, os.path.join(project, rel), PER_FILE)
+        if not b or b"\0" in b:
+            continue
+        t = b.decode("utf-8", "replace")
+        chunk = f"--- FILE {rel} ---\n{t}\n"
+        out.append(chunk)
+        budget -= len(chunk)
+    return "".join(out)
+
+
+def prompt_for(data, context):
     skeleton = {"targets": data["targets"], "leads": data["leads"][:80],
                 "questions_answers": data["questions_answers"], "counts": data["counts"]}
     return (
-        "You are the SubQ advisor doing ONE operator-invoked round for a project directory.\n"
-        f"Project: {data['project']} ({data['project_dir']})\n"
-        "You may use tools to read files under this project directory (and nothing outside it). "
-        "Study the WHOLE project deeply: scope, resources, targets, attack surface, findings, leads, "
+        "You are the SubQ advisor doing ONE operator-invoked round for ONE project.\n"
+        f"Project: {data['project_name']} ({data['project']})\n"
+        "You have NO tools: the project files below are everything you may use. Never mention "
+        "or invent anything outside this project.\n\n"
+        "Study the WHOLE project: scope, resources, targets, attack surface, findings, leads, "
         "logs/test reports, vault, graphs.\n\n"
-        "Answer, and go beyond, these questions: which targets are fully exhausted (with every applicable "
-        "skill marked); which need more work (with skills); how many leads and their status (OPEN/CLOSED/"
-        "PARTIAL/CHAINABLE/EXPANDABLE/EXHAUSTED) with skills; where each lead comes from; what target each "
-        "lead points to; which lead chains with which finding(s); how to chain and expand; what the vault and "
-        "graph nodes say about their connections.\n\n"
-        "Deterministic inventory and skeleton (canonical counts stay authoritative):\n"
-        + json.dumps({"inventory": inv, "skeleton": skeleton}, indent=1)[:max_chars] +
-        "\n\nReply with ONE JSON object only (no prose, no code fence needed), same keys as the skeleton:\n"
+        "Answer, and go beyond, these questions: which targets are fully exhausted (with every "
+        "applicable skill marked); which need more work (with skills); how many leads and their "
+        "status (OPEN/CLOSED/PARTIAL/CHAINABLE/EXPANDABLE/EXHAUSTED) with skills; where each lead "
+        "comes from; what target each lead points to; which lead chains with which finding(s); how "
+        "to chain and expand; what the vault and graph nodes say about their connections.\n\n"
+        "Deterministic skeleton (counts stay canonical):\n" + json.dumps(skeleton, indent=1)[:40000] +
+        "\n\nProject files (bounded):\n" + context +
+        "\n\nReply with ONE JSON object only (no prose, no code fence), same keys as the skeleton:\n"
         '{"targets":[{"target":"...","state":"exhausted|needs_more","skills":["..."]}],'
         '"leads":[{"id":"...","origin":"...","status":"OPEN|CLOSED|PARTIAL|CHAINABLE|EXPANDABLE|EXHAUSTED",'
         '"potential_target":"...","chain_with_findings":["..."],"expand_via":["..."],"skills":["..."],'
-        '"actionable":true,"next_action":"...","evidence_refs":["..."]}],'
+        '"actionable":true,"next_action":"...","evidence_refs":["relative/path"]}],'
         '"questions_answers":{"1_fully_exhausted_targets":[],"2_targets_needing_more_work":[],'
         '"3_leads_and_status":{},"4_lead_origins":{},"5_potential_targets":{},"6_chainable_leads":{},'
-        '"7_how_to_chain_and_expand":[],"8_graph_connections":{}},'
-        '"actionable_leads":["..."]}\n'
-        "Keep every concrete lead you can justify; mark skills for each; be specific in next_action."
+        '"7_how_to_chain_and_expand":[],"8_graph_connections":{}}}\n'
+        "evidence_refs must be project-relative paths. Keep every concrete lead you can justify."
     )
 
 
 def _parse_events(stdout):
-    """opencode --format json event stream -> the text it carries."""
-    out = ""
+    """opencode --format json event stream -> (text, model ids seen, tokens, error message)."""
+    out, models, tokens, err = "", [], {}, ""
     raw = (stdout or "").strip()
     if raw.startswith("["):
         try:
@@ -405,7 +465,7 @@ def _parse_events(stdout):
                     for c in it["content"]:
                         if isinstance(c, dict) and isinstance(c.get("text"), str):
                             out += c["text"]
-            return out
+            return out, models, tokens, err
     for line in (stdout or "").splitlines():
         line = line.strip()
         if not line:
@@ -417,11 +477,28 @@ def _parse_events(stdout):
         if not isinstance(obj, dict):
             continue
         part = obj.get("part") if isinstance(obj.get("part"), dict) else {}
+        if obj.get("type") == "error":
+            e = obj.get("error") or {}
+            err = str(e.get("message") or e)[:400]
+            continue
+        mid = obj.get("modelID") or part.get("modelID")
+        pid = obj.get("providerID") or part.get("providerID")
+        if mid and pid:
+            mid = str(mid)
+            models.append(mid if mid.startswith(str(pid) + "/") else f"{pid}/{mid}")
+        if isinstance(part.get("tokens"), dict):
+            tk = part["tokens"]
+            tokens["input"] = tokens.get("input", 0) + int(tk.get("input") or 0)
+            tokens["output"] = tokens.get("output", 0) + int(tk.get("output") or 0)
+            if tk.get("cost") is not None:
+                tokens["cost"] = tokens.get("cost", 0) + float(tk.get("cost") or 0)
+        if part.get("cost") is not None:
+            tokens["cost"] = tokens.get("cost", 0) + float(part.get("cost") or 0)
         if obj.get("type") == "text" and isinstance(part.get("text"), str):
             out += part["text"]
         elif isinstance(obj.get("text"), str):
             out += obj["text"]
-    return out
+    return out, models, tokens, err
 
 
 def extract_json(text):
@@ -441,35 +518,97 @@ def extract_json(text):
     return obj if isinstance(obj, dict) else None
 
 
-def model_command(args):
+def opencode_bin():
+    return (os.environ.get("ADVISOR_OPENCODE") or shutil.which("opencode")
+            or os.path.join(HOME, ".opencode/bin/opencode"))
+
+
+def new_session_id():
+    return "ses_advisor" + uuid.uuid4().hex
+
+
+def session_env(sid):
+    """Per-run provider headers: the OpenCode Go endpoint sometimes needs x-opencode-session."""
+    cfg = {"provider": {FORCED_PROVIDER: {"options": {"headers": {SESSION_HEADER: sid}}}}}
+    return json.dumps(cfg)
+
+
+def run_env(sid):
+    e = dict(os.environ)
+    e["OPENCODE_CONFIG_CONTENT"] = session_env(sid)
+    e["AIYZEN_NO_FALLBACK"] = "1"       # never let the auto-fallback plugin switch the advisor model
+    e["OPENCODE_ADVISOR_SESSION"] = sid
+    return e
+
+
+def model_command(args, sid):
     raw = (os.environ.get("AIYZEN_ADVISOR_CMD") or "").strip()
     if raw:
         return shlex.split(raw)
-    oc = (os.environ.get("ADVISOR_OPENCODE") or shutil.which("opencode")
-          or os.path.join(HOME, ".opencode/bin/opencode"))
-    model = args.model or os.environ.get("ADVISOR_MODEL") or DEFAULT_MODEL
-    return [oc, "run", "-m", model, "--format", "json"]
+    return [opencode_bin(), "run", "--standalone", "-m", FORCED_MODEL, "--format", "json",
+            "--archived", "--agent", FORCED_AGENT, "--session", sid]
 
 
-def run_model(args, data):
-    cmd = model_command(args)
-    model = args.model or os.environ.get("ADVISOR_MODEL") or DEFAULT_MODEL
+def verify_session_header(project, sid):
+    """Prove the per-run x-opencode-session header reaches the provider config."""
+    if (os.environ.get("AIYZEN_ADVISOR_CMD") or "").strip():
+        return {"header": SESSION_HEADER, "session": sid, "verified": True,
+                "how": "OPENCODE_CONFIG_CONTENT handed to the agent command"}
     try:
-        r = subprocess.run(cmd + [prompt_for(data)], capture_output=True, text=True,
-                           timeout=args.timeout, cwd=data["project_dir"])
+        r = subprocess.run([opencode_bin(), "debug", "config", "--standalone"],
+                           capture_output=True, text=True, timeout=90, cwd=project, env=run_env(sid))
+        for src in json.loads(r.stdout):
+            prov = ((src.get("info") or {}).get("providers") or {}).get(FORCED_PROVIDER) or {}
+            heads = ((prov.get("options") or {}).get("headers") or prov.get("headers") or {})
+            if SESSION_HEADER in heads:
+                return {"header": SESSION_HEADER, "session": sid, "verified": True,
+                        "how": "opencode debug config --standalone shows the merged provider header"}
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    return {"header": SESSION_HEADER, "session": sid, "verified": False,
+            "how": "opencode debug config --standalone did not show the provider header"}
+
+
+def verify_session_model(project, sid):
+    """Ask the CLI which model the session actually used (its own record)."""
+    if (os.environ.get("AIYZEN_ADVISOR_CMD") or "").strip():
+        return None
+    try:
+        r = subprocess.run([opencode_bin(), "session", "export", sid, "--standalone"],
+                           capture_output=True, text=True, timeout=90, cwd=project, env=run_env(sid))
+        info = (json.loads(r.stdout) or {}).get("info") or {}
+        m = info.get("model") or {}
+        if m.get("id"):
+            return f"{m.get('providerID')}/{m.get('id')}"
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
+def call_model(args, data, sid):
+    prompt = prompt_for(data, read_context(data["project"], data["_files"]))
+    cmd = model_command(args, sid)
+    try:
+        r = subprocess.run(cmd + [prompt], capture_output=True, text=True,
+                           timeout=args.timeout, cwd=data["project"], env=run_env(sid))
     except subprocess.TimeoutExpired:
-        return None, model, "unavailable: model timed out"
+        return None, {}, f"timed out after {args.timeout}s"
     except FileNotFoundError:
-        return None, model, f"unavailable: agent command not found ({cmd[0]})"
+        return None, {}, f"agent command not found ({cmd[0]})"
     except OSError as exc:
-        return None, model, f"unavailable: {exc}"
-    text = _parse_events(r.stdout)
-    obj = extract_json(text)
+        return None, {}, str(exc)
+    text, models, tokens, err = _parse_events(r.stdout)
+    meta = {"observed_models": sorted(set(models)), "tokens": tokens}
+    wrong = [m for m in set(models) if m != FORCED_MODEL]
+    if wrong:
+        return None, meta, f"WRONG MODEL executed: {', '.join(sorted(wrong))} (forced {FORCED_MODEL})"
     if r.returncode != 0:
-        return obj, model, f"model exit {r.returncode} (kept deterministic inventory)"
-    if obj is None:
-        return None, model, "unavailable: model reply had no parseable JSON"
-    return obj, model, "ok"
+        return None, meta, f"model exit {r.returncode}: {(err or r.stderr or '').strip()[:300]}"
+    if err:
+        return None, meta, f"provider error: {err}"
+    if not text.strip():
+        return None, meta, "empty model reply"
+    return text, meta, None
 
 
 def merge(data, model_obj):
@@ -490,100 +629,88 @@ def merge(data, model_obj):
                 "actionable": True, "next_action": "", "evidence_refs": []}))
             base.update({k: v for k, v in l.items() if v not in (None, "")})
             base["id"] = lid
+            base["evidence_refs"] = clean_refs(base.get("evidence_refs"))
             merged.append(base)
+        have = {m["id"] for m in merged}
         for lid, l in det.items():
-            if lid not in {m["id"] for m in merged}:
+            if lid not in have:
                 merged.append(l)
         data["leads"] = merged
     if isinstance(model_obj.get("questions_answers"), dict):
         qa = dict(data["questions_answers"])
         qa.update(model_obj["questions_answers"])
         data["questions_answers"] = qa
-    if isinstance(model_obj.get("actionable_leads"), list):
-        data["actionable_leads"] = [str(x) for x in model_obj["actionable_leads"]]
     return data
 
 
-def render_md(d):
-    L = []
-    L.append(f"# {d['project']} SubQ Advisor - Round {d['round']}")
-    L.append("")
-    L.append(f"- project: `{d['project_dir']}`")
-    L.append(f"- generated: {d['generated_at']}")
-    L.append(f"- model: {d['model'] or '-'} ({d['model_status']})")
-    c = d["counts"]
-    L.append(f"- counts: {c['leads']} leads ({c['actionable']} actionable), {c['targets']} targets, "
-             f"{c['findings']} findings, {c['chains']} chains")
-    L.append("")
-    L.append("## Targets")
-    L.append("")
-    L.append("| target | state | applicable skills |")
-    L.append("|---|---|---|")
-    for t in d["targets"]:
-        L.append(f"| {t.get('target','')} | {t.get('state','')} | {', '.join(t.get('skills') or []) or '-'} |")
-    L.append("")
-    L.append(f"## Leads ({len(d['leads'])})")
-    L.append("")
-    for l in d["leads"]:
-        L.append(f"### {l.get('id')} - {l.get('status')}{' (actionable)' if l.get('actionable') else ''}")
-        L.append(f"- origin: {l.get('origin') or '-'}")
-        L.append(f"- potential target: {l.get('potential_target') or '-'}")
-        L.append(f"- skills: {', '.join(l.get('skills') or []) or '-'}")
-        L.append(f"- chains with findings: {', '.join(l.get('chain_with_findings') or []) or '-'}")
-        L.append(f"- expand via: {', '.join(l.get('expand_via') or []) or '-'}")
-        L.append(f"- next action: {l.get('next_action') or '-'}")
-        L.append(f"- evidence: {', '.join(l.get('evidence_refs') or []) or '-'}")
-        L.append("")
-    L.append("## Questions")
-    L.append("")
-    for k, v in d["questions_answers"].items():
-        L.append(f"### {k}")
-        L.append("")
-        if isinstance(v, str):
-            L.append(v)
-        else:
-            L.append("```json")
-            L.append(json.dumps(v, indent=2)[:12000])
-            L.append("```")
-        L.append("")
-    L.append("## Main agent: next steps")
-    L.append("")
-    L.append(f"Consume `{os.path.basename(d['_json_path'])}` -> `actionable_leads` "
-             f"({len(d['actionable_leads'])}): run the mapped skills on each lead, log escalation premises, "
-             "chain with the listed findings, then re-run the advisor when the operator asks.")
-    return "\n".join(L) + "\n"
-
-
 def main():
-    ap = argparse.ArgumentParser(description="one on-demand advisor round for a project (operator-invoked only)")
+    ap = argparse.ArgumentParser(description="one on-demand advisor round for one project (operator-invoked only)")
     ap.add_argument("--project", default=os.getcwd(), help="task/project directory to study (default: cwd)")
-    ap.add_argument("--model", default=None)
+    ap.add_argument("--model", default=None, help=f"optional; must be {FORCED_MODEL}")
     ap.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
-    ap.add_argument("--no-model", action="store_true", help="deterministic inventory only, no model call")
     a = ap.parse_args()
-    project = os.path.abspath(os.path.expanduser(a.project))
+    project = os.path.realpath(os.path.abspath(os.path.expanduser(a.project)))
     if not os.path.isdir(project):
         print(f"subq_advisor: not a directory: {project}", file=sys.stderr)
         return 2
-    data = analyse(project)
-    if not a.no_model:
-        obj, model, status = run_model(a, data)
-        data["model"], data["model_status"] = model, status
-        data = merge(data, obj)
-    # canonical: round, counts and actionable ids are always recomputed
-    prefix = project_name(project)
+    if a.model and a.model.strip() != FORCED_MODEL:
+        print(f"subq_advisor: REFUSED model {a.model!r} - the advisor only runs {FORCED_MODEL} "
+              "(no fallback, no other model)", file=sys.stderr)
+        return 2
+    name = project_name(project)
+    data, files = analyse(project)
+    data["_files"] = files
+
+    attempts, text, meta, err, sid = [], None, {}, None, None
+    for i in (1, 2):
+        sid = new_session_id()
+        hdr = verify_session_header(project, sid)
+        if not hdr["verified"]:
+            print(f"subq_advisor: cannot prove {SESSION_HEADER} reaches the provider "
+                  f"({hdr['how']}); refusing to run", file=sys.stderr)
+            return 1
+        text, meta, err = call_model(a, data, sid)
+        used = verify_session_model(project, sid) if text else None
+        if used and used != FORCED_MODEL:
+            text, err = None, f"WRONG MODEL in session record: {used} (forced {FORCED_MODEL})"
+        attempts.append({"attempt": i, "session": sid, "header_verified": hdr["verified"],
+                         "observed_models": meta.get("observed_models", []),
+                         "session_model": used, "error": err})
+        if text:
+            break
+        print(f"subq_advisor: attempt {i} failed: {err}", file=sys.stderr)
+    if not text:
+        print(f"subq_advisor: FAILED - {FORCED_MODEL} could not be used; no round file written", file=sys.stderr)
+        return 1
+
+    obj = extract_json(text)
+    if obj is None:
+        print("subq_advisor: FAILED - model reply was not the required JSON object; no round file written",
+              file=sys.stderr)
+        return 1
+    data = merge(data, obj)
+
+    prefix = name
     data["round"] = next_round(project, prefix)
     data["counts"] = counts_of(data)
     data["actionable_leads"] = sorted({str(l.get("id")) for l in data["leads"] if l.get("actionable")})
-    data["next_round_hint"] = f"operator-invoked only: re-run aiyzen advisor --project {project}"
+    data["session"] = sid
+    data["session_header"] = SESSION_HEADER
+    data["model_enforced"] = "opencode run -m with AIYZEN_NO_FALLBACK=1"
+    data["model_verified"] = ("session-record" if attempts[-1].get("session_model")
+                              else "event-stream" if attempts[-1].get("observed_models")
+                              else "requested (CLI -m, no model id in the event stream)")
+    data["tokens"] = meta.get("tokens") or {}
+    data["attempts"] = attempts
+    data.pop("_files", None)
     json_path = os.path.join(project, f"{prefix}_SUBQ_ADVISOR_ROUND_{data['round']}.json")
-    md_path = os.path.join(project, f"{prefix}_SUBQ_ADVISOR_ROUND_{data['round']}.md")
-    data["_json_path"] = json_path
-    write_atomic(json_path, json.dumps(data, indent=2) + "\n")
-    write_atomic(md_path, render_md(data))
-    print(f"subq advisor round {data['round']} [{data['model_status']}]")
+    if not inside(project, json_path):
+        print(f"subq_advisor: REFUSED output outside the project: {json_path}", file=sys.stderr)
+        return 1
+    write_atomic(json_path, json.dumps(data, indent=2, default=str) + "\n")
+    print(f"subq advisor round {data['round']} [{FORCED_MODEL}]")
     print(f"  json: {json_path}")
-    print(f"  md:   {md_path}")
+    print(f"  session: {sid} ({SESSION_HEADER} sent, model_verified={data['model_verified']})")
     print(f"  actionable leads: {len(data['actionable_leads'])} - consume them and run the mapped skills")
     return 0
 
