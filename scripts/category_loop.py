@@ -104,6 +104,8 @@ def next_action(a):
     focus = top_focus(d)
     if focus:
         print(f"TOP focus: " + " | ".join(f"{f['title']} -> {f['skill']}" for f in focus[:3]), file=sys.stderr)
+        open_items = [f for f in focus if "TOTAL-KILL PENDING" in str(f.get("title", "")) or True]
+        print("ESCALATION GATE: no finding closes below Critical/P1 (total-kill); Medium/Low are unfinished.", file=sys.stderr)
     if ph == "recon_chain":
         if st["skill_idx"] < len(RECON):
             r = st["round"]
@@ -165,6 +167,8 @@ def advance(a):
     focus = top_focus(d)
     if focus:
         print(f"TOP focus: " + " | ".join(f"{f['title']} -> {f['skill']}" for f in focus[:3]), file=sys.stderr)
+        open_items = [f for f in focus if "TOTAL-KILL PENDING" in str(f.get("title", "")) or True]
+        print("ESCALATION GATE: no finding closes below Critical/P1 (total-kill); Medium/Low are unfinished.", file=sys.stderr)
     if ph == "recon_chain":
         st["skill_idx"] += 1
         if st["skill_idx"] >= len(RECON):

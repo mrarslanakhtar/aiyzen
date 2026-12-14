@@ -235,9 +235,10 @@ def _build_locked(target, st, vault, bdir, lp, cap):
         missing = [l for l in ("iterate", "escalate", "chain") if l not in tried]
         v = values.get(f["fid"], {})
         val = v.get("value")
-        if missing or (val is not None and val < bar):
-            note = ",".join(missing) if missing else f"value {val} < bar {bar}"
-            esc.append((f["fid"], f["severity"], f["class"], note))
+        done = bool(f.get("total_kill")) or str(f.get("severity", "")).lower() in ("critical", "p1")
+        if not done or missing or (val is not None and val < bar):
+            note = ",".join(missing) if missing else (f"below P1 (severity {f.get('severity')})" if not done else f"value {val} < bar {bar}")
+            esc.append((f["fid"], f["severity"], f["class"], "total-kill pending: " + note))
     adj = {}
     for e in asset_graph.get("edges", []):
         adj.setdefault(str(e.get("from")), set()).add(str(e.get("to")))
@@ -484,19 +485,25 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
     items = []
     esc_ids = {a for a, _, _, _ in esc}
     for f in findings:
-        score = SEV.get(str(f.get("severity", "")).lower(), 40)
+        sev = str(f.get("severity", "")).lower()
+        done = bool(f.get("total_kill")) or sev in ("critical", "p1")
+        # doctrine: anything not proven Critical/P1 outranks everything else
+        score = 30 if done else 95
+        if not done:
+            score += SEV.get(sev, 40) // 5
         if f["fid"] in esc_ids:
-            score += 20
+            score += 10
         if not f.get("host"):
             score += 5
         val = int(f.get("value", 0) or 0)
         if val and val < 15:
             score += 10
+        why = f"host={f.get('host','') or '-'} value={val or 'unscored'}"
+        why += " | TOTAL-KILL PENDING: push to P1/Critical before closing" if not done else " | total-kill proven"
         items.append({"kind": "finding", "score": score,
                       "title": f"{f['fid']} [{f.get('severity')}/{f.get('class')}] {f.get('title','')}",
-                      "why": f"host={f.get('host','') or '-'} value={val or 'unscored'}"
-                             + (" | escalation pending" if f["fid"] in esc_ids else ""),
-                      "next": "deep-dive -> escalation-on-landing -> chain-hunt"})
+                      "why": why,
+                      "next": "escalation-on-landing -> total-kill -> chain-hunt" if not done else "report (Critical/High only)"})
     for a, sev, cls, why in esc:
         items.append({"kind": "escalation_gap", "score": 55,
                       "title": f"{a} unfinished: {why}", "why": f"{sev}/{cls}", "next": "escalation-on-landing"})
@@ -576,6 +583,7 @@ def write_brief(st, target, findings, esc, chains, missed, gaps, blast):
     brief = {
         "target": target,
         "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "doctrine": "No finding closes below Critical/P1 unless 2 different-premise loops + named hard gate (total-kill). Medium/Low are unfinished, not reportable.",
         "escalate": [{"finding": a, "severity": b, "class": c, "why": d} for a, b, c, d in esc][:50],
         "chains": [{"a": a, "b": b, "link": l} for a, b, l in chains][:50],
         "miss": [{"kind": k, "subject": s, "count": n, "note": note} for k, s, n, note in

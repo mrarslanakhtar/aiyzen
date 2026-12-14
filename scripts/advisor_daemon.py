@@ -110,12 +110,13 @@ def advise(campaign, target, timeout=420):
     except OSError:
         pass
     prompt = (
-        "You are AIYZEN's standing security advisor embedded in the engine. "
+        "You advise AIYZEN. Doctrine: escalation never stops below Critical/P1 (total-kill standard); "
+        "Medium/Low findings are unfinished, not reportable; only Critical/High are reported. "
         "Below is the live brain state for this bug-bounty campaign. Be terse and operational.\n\n"
         f"{json.dumps(ctx, indent=2)[:6000]}\n\n"
         + (f"PREVIOUS ADVICE (do not repeat what still holds):\n{prev}\n\n" if prev else "")
         + "If nothing material changed, reply exactly: UNCHANGED. Otherwise answer with exactly three sections, max 200 words total:\n"
-        "1. NEXT 3 ACTIONS (ordered, concrete)\n"
+        "1. NEXT 3 ACTIONS (ordered, concrete; escalate any finding below P1 first)\n"
         "2. WHAT IS MISSING / WEAK (coverage or reasoning gaps)\n"
         "3. BIGGEST RISK RIGHT NOW (one line)\n"
         "No preamble, no restating the data."
