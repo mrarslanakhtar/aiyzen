@@ -65,7 +65,7 @@ def collect_findings(st, vault, target):
         for fn in sorted(os.listdir(fdir)):
             if not fn.endswith(".md"):
                 continue
-            m = re.match(r"^([A-Za-z]+-[A-Za-z0-9]+-\d+)-(.+)$", fn[:-3])
+            m = re.match(r"^([A-Za-z]+-[A-Za-z0-9]+-\d+)[-\s]+(.+)$", fn[:-3])
             fid = m.group(1) if m else fn[:-3]
             txt = open(os.path.join(fdir, fn), encoding="utf-8", errors="replace").read()[:4000]
             sev = re.search(r"^severity:\s*(\S+)", txt, re.M)

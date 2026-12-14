@@ -48,6 +48,10 @@ rounds, so the hub is always current and every next skill reads it as an input.
 - Query: `--stats`, `--sql`, `--cypher`, `--sq` (SQLite dashboard). Neo4j (:7474) stays the server graph.
 - Hub app serves on :8789 (8789 is ARTEX).
 
+## Brain feeder (background)
+- `hub_feeder.py --target <t> --ensure` runs a per-project daemon that watches state and rebuilds the vault Brain DB debounced (Kuzu + DuckDB + SQLite). `--once`, `--stop`, `--auto`.
+- `hub_all.py` ensures it at feed start and refreshes the brain as a step.
+
 ## Live advisor (background)
 - `advisor_daemon.py --target <t> --ensure` runs a persistent advisor (model `opencode-go/subq-savant-1.4-free`, 4M) that reads the brain and appends advice to `00_memory/ADVISOR_LIVE.md`, `state/advisor_feed.jsonl`, `state/advisor_feed.latest`.
 - The main agent reads `state/advisor_feed.latest` first each round; the plugin ensures the daemon every cycle. `--once`, `--stop`, `--auto` supported.

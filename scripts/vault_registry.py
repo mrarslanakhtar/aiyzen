@@ -167,6 +167,9 @@ def register(vaults, opencode_path=OPENCODE, obsidian_path=OBSIDIAN_APP):
             log(f"  MCP ~ {vid} -> {path}")
     if changed:
         oc.setdefault("mcp", {}).setdefault("obsidian", {})["command"] = cmd
+        oc.setdefault("mcp", {})
+        oc["mcp"].setdefault("silverbullet", {"type": "http", "url": "http://127.0.0.1:3001/.mcp", "enabled": True})
+        oc["mcp"].setdefault("silverbullet-web", {"type": "http", "url": "http://127.0.0.1:3000/.mcp", "enabled": True})
         write_json(opencode_path, oc)
     # Obsidian app registry
     ob = read_json(obsidian_path)

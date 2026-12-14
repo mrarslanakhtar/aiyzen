@@ -216,7 +216,7 @@ def write_overview(vault, target, state, d, hosts, findings, identities, reports
 def finding_link(target, f):
     fid = f.get("fid") or f.get("id") or "F-?"
     title = f.get("title") or f.get("class") or "finding"
-    name = os.path.basename(f["_path"])[:-3] if f.get("_path") else slug(fid + " " + title)
+    name = os.path.basename(f["_path"])[:-3] if f.get("_path") else f"{slug(fid)}-{slug(title, 40).replace(' ', '-')}"
     return f"[[Targets/{target}/Findings/{name}|{fid} {title}]]"
 
 
@@ -231,7 +231,7 @@ def write_findings(vault, target, d, findings):
     for f in findings:
         fid = f.get("fid") or f.get("id") or "F-?"
         title = f.get("title") or f.get("class") or "finding"
-        path = f.get("_path") or os.path.join(vault, "Targets", target, "Findings", slug(f"{fid} {title}") + ".md")
+        path = f.get("_path") or os.path.join(vault, "Targets", target, "Findings", f"{slug(fid)}-{slug(title, 40).replace(' ', '-')}.md")
         ev = f.get("evidence") or ""
         val = values.get(fid, {})
         value = val.get("value")
@@ -761,7 +761,7 @@ def main():
         for _fn in sorted(os.listdir(_fdir)):
             if not _fn.endswith(".md"):
                 continue
-            _m = re.match(r"^([A-Za-z]+-[A-Za-z0-9]+-\d+)-(.+)$", _fn[:-3])
+            _m = re.match(r"^([A-Za-z]+-[A-Za-z0-9]+-\d+)[-\s]+(.+)$", _fn[:-3])
             _fid = _m.group(1) if _m else _fn[:-3]
             if _fid in _have:
                 continue

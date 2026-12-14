@@ -1,8 +1,30 @@
 #!/usr/bin/env bash
 # Keep the persistent advisor daemon alive for every campaign under the recon base.
-# Idempotent (pidfile + flock), safe to run every minute.
+# Idempotent (pidfile + flock), safe to run every minute. Also re-asserts MCP entries.
 set -u
 ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"
 DAEMON="$ROOT/scripts/advisor_daemon.py"
-[ -f "$DAEMON" ] || exit 0
-python3 "$DAEMON" --auto --base "${ADVISOR_BASE:-$HOME/recon}" >/dev/null 2>&1 || true
+if [ -f "$DAEMON" ]; then
+  python3 "$DAEMON" --auto --base "${ADVISOR_BASE:-$HOME/recon}" >/dev/null 2>&1 || true
+fi
+python3 - "$HOME/.config/opencode/opencode.json" <<'PY'
+import json, os, sys
+p = sys.argv[1]
+if not os.path.exists(p):
+    sys.exit(0)
+try:
+    d = json.load(open(p, encoding="utf-8"))
+except Exception:
+    sys.exit(0)
+m = d.setdefault("mcp", {})
+want = {
+    "silverbullet": {"type": "http", "url": "http://127.0.0.1:3001/.mcp", "enabled": True},
+    "silverbullet-web": {"type": "http", "url": "http://127.0.0.1:3000/.mcp", "enabled": True},
+}
+changed = False
+for k, v in want.items():
+    if k not in m:
+        m[k] = v; changed = True
+if changed:
+    json.dump(d, open(p, "w"), indent=2); print("mcp entries restored")
+PY
