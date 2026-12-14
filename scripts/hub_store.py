@@ -41,6 +41,7 @@ def find_vault(campaign, target=None):
     proj = os.path.dirname(real)
     t = target or os.path.basename(real)
     for v in (os.path.join(proj, "03_vaults", t + "_obsidian_vault"),
+              os.path.join(real, "03_vaults", t + "_obsidian_vault"),
               os.path.join(real, t + "_obsidian_vault"),
               os.path.join(real, "vault")):
         if os.path.isdir(v):
@@ -151,10 +152,18 @@ def _build_locked(target, st, vault, bdir, lp, cap):
             continue
         seen.add(i)
         c = cats.get(i, {})
-        rows.append((str(i), str(l.get("value", ""))[:500], str(l.get("kind", "")),
-                     int(l.get("priority", 0) or 0), str(c.get("category", "other")),
-                     str((dirs.get(i) or {}).get("direction", c.get("direction", ""))),
-                     str(l.get("owner", ""))))
+        def _int(v):
+            try:
+                return int(v)
+            except Exception:
+                return 0
+        def _clean(v, dflt):
+            s = str(v or "").replace("\n", " ").replace("\r", " ").strip()
+            return s or dflt
+        rows.append((str(i), _clean(l.get("value", ""), "(empty)")[:500], _clean(l.get("kind", ""), "asset"),
+                     _int(l.get("priority", 0)), _clean(c.get("category", "other"), "other"),
+                     _clean((dirs.get(i) or {}).get("direction", c.get("direction", "")), "triage"),
+                     _clean(l.get("owner", ""), "unowned")))
 
     # ---- brain analysis ----
     lenses = {}
@@ -196,8 +205,8 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     by_cat = {}
     for r in rows:
         by_cat[r[4]] = by_cat.get(r[4], 0) + 1
-    tested = {f.get("host", "").lower() for f in findings if f.get("host")}
-    missed = [("category", c, n, "no confirmed test/finding" if c not in tested else "partial")
+    tested_classes = {str(f.get("class", "")).lower() for f in findings}
+    missed = [("category", c, n, "confirmed" if c.lower() in tested_classes else "no confirmed test/finding")
               for c, n in sorted(by_cat.items(), key=lambda x: -x[1])
               if c in ("auth", "idor", "sqli", "ssrf", "api", "cloud", "injection", "ai", "mobile", "file", "secrets")]
     missed += [("endpoint", g.get("asset", ""), 1, g.get("closure", "")) for g in gaps[:200]]
@@ -343,9 +352,8 @@ def _build_locked(target, st, vault, bdir, lp, cap):
                 con.execute(f"COPY {tbl} FROM '{p}' (HEADER=true)")
         del con
         shutil.rmtree(kp, ignore_errors=True)
-        n = 0
-        while os.path.exists(kp) and n < 20:
-            time.sleep(0.5); shutil.rmtree(kp, ignore_errors=True); n += 1
+        if os.path.exists(kp):
+            shutil.rmtree(kp, ignore_errors=True)
         os.replace(tmpk, kp)
         res["kuzu"] = len(rows)
     except Exception as e:
@@ -362,10 +370,12 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     shutil.rmtree(td, ignore_errors=True)
 
     render_notes(bdir, target, findings, esc, blast, chains, gaps, missed)
+    if res["kuzu"] == 0:
+        print(f"brain[{target}] WARNING: kuzu=0 (graph empty) - check leads category/direction fields")
     print(f"brain[{target}] -> {bdir}: leads={res['leads']} findings={res['findings']} "
           f"esc_gaps={res['esc']} blast={res['blast']} chains={res['chains']} coverage={res['gaps']} "
           f"duckdb={res['duckdb']} kuzu={res['kuzu']} sqlite={res['sqlite']}")
-    return 0
+    return 0 if res["kuzu"] else 3
 
 
 def render_notes(bdir, target, findings, esc, blast, chains, gaps, missed):
