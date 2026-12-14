@@ -90,7 +90,10 @@ def build_once(campaign, target, base):
     r = subprocess.run([sys.executable, os.path.join(S, "hub_store.py"), "--target", target, "--base", base],
                        capture_output=True, text=True)
     out = ((r.stdout or "") + "\n" + (r.stderr or "")).strip().splitlines()
-    log(campaign, f"build rc={r.returncode} {round(time.time()-t0,1)}s :: {out[-1] if out else ''}")
+    tail = out[-1] if out else ""
+    log(campaign, f"build rc={r.returncode} {round(time.time()-t0,1)}s :: {tail}")
+    if tail:
+        print(tail)
     return r.returncode
 
 

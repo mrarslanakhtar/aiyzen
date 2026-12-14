@@ -113,8 +113,14 @@ export default Plugin.define({
         log("advisor:", a.out.trim())
         const f = detach("hub_feeder.py", ["--auto", "--ensure"])
         log("hub-feeder:", f.out.trim())
-        const h = detach("hub_all.py", ["--auto"])
-        log("hub-all:", h.out.trim())
+        const m = b.out.match(/(\d+)/)
+        const round = m ? parseInt(m[1], 10) : 0
+        if (round === 0 || round % 5 === 0) {
+          const h = detach("hub_all.py", ["--auto"])
+          log("hub-all (round " + round + "):", h.out.trim())
+        } else {
+          log("hub-all: skipped (round " + round + ", next at 5)")
+        }
       } finally {
         cycling = false
       }
@@ -136,20 +142,8 @@ export default Plugin.define({
       log("hook execute.after failed:", String(e))
     }
 
-    const controller = new AbortController()
-    void (async () => {
-      try {
-        for await (const event of ctx.event.subscribe({ signal: controller.signal, types: ["session.idle"] })) {
-          const sid = String((event as any)?.properties?.sessionID ?? (event as any)?.sessionID ?? "?")
-          log("event: session.idle", sid)
-          cycle(sid)
-        }
-      } catch (e) {
-        if (!controller.signal.aborted) log("event stream error:", String(e))
-      }
-    })()
 
-    log("ready: cycle on session.idle, guard on tool execute.before")
-    return () => controller.abort()
+    log("ready: cycle on debounced execute.after, guard on tool execute.before")
+    return
   },
 })

@@ -1,19 +1,9 @@
 #!/usr/bin/env python3
-"""hub_all.py - synchronize ALL hub backends in one call.
+"""hub_all.py - synchronized hub feed for one campaign.
 
-Every skill handoff and the 5-round loop call this so Obsidian, the custom hub app,
-HackMap and Neo4j are all updated together, never drifting apart.
-
-Backends, in order:
-  1. Obsidian vault mirror            (skill_sync)
-  2. lead graph + Leads Hub + clusters (hub_leads --graph)
-  3. custom browser hub app           (hub_graph_app -> lead_hub.html)
-  4. HackMap offensive workspace      (hackmap_export)
-  5. Neo4j ingest + attack paths      (neo4j_ingest / neo4j_paths; docker auto-start)
-  6. Obsidian re-sync so lead nodes are mirrored
-
-    python3 hub_all.py --target kraken
-    python3 hub_all.py --auto            # every discovered campaign, only when due(5)
+Steps: feeder ensure -> obsidian -> lead graph -> ai map/merge -> hub app -> hackmap
+-> brain DB (feeder --once) -> neo4j ingest/paths (assets) -> silverbullet -> obsidian resync.
+Idempotent; flock-guarded; safe with or without docker.
 """
 import argparse
 import os

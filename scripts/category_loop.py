@@ -91,15 +91,15 @@ def next_action(a):
                 if r == 2: return MODELS["recon_r2"]
                 return R3_FREE[((i // 2) + st.get("round", 3)) % len(R3_FREE)]
             batches = []
-            for j in range(3):  # 3 parallel subagents
+            for j in range(5):  # 5 parallel subagents (hard cap)
                 i = st["skill_idx"] + j * 2
                 grp = RECON[i:i + 2]
                 if not grp:
                     break
                 batches.append({"skills": grp, "model": model_at(i)})
-            print(json.dumps({"action": "launch_parallel", "cap": 3, "phase": "recon", "round": st["round"],
+            print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "recon", "round": st["round"],
                               "batches": batches, "target": a.target,
-                              "note": "3 parallel subagents, max 2 skills each; each landing: aiyzen-hub feed + skill_sync"}))
+                              "note": "up to 5 parallel subagents (hard cap), max 2 skills each; each landing: aiyzen-hub feed + skill_sync"}))
             return 0
         if st["round"] < 4:
             st.update({"round": st["round"] + 1, "skill_idx": 0}); save(sp, st)
@@ -111,15 +111,15 @@ def next_action(a):
         print(json.dumps({"action": "brief", "phase": "recon_brief", "target": a.target,
                           "note": "operator brief, then bucket leads by class"})); return 0
     if ph == "test_buckets":
-        print(json.dumps({"action": "launch_parallel", "cap": 2, "phase": "test_round1",
+        print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "test_round1",
                           "model": MODELS["test_r1"], "target": a.target,
                           "note": "one subagent per lead class bucket (owner skill), max 5 in parallel"})); return 0
     if ph == "test_round1":
-        print(json.dumps({"action": "launch", "phase": "findings_round", "concurrency": 3, "target": a.target,
+        print(json.dumps({"action": "launch", "phase": "findings_round", "concurrency": 5, "target": a.target,
                           "skills": ["verification-gate", "chain-hunt", "escalation-on-landing", "what-did-imiss"],
                           "model": MODELS["test_r2"], "note": "findings + closed-retest(2) with 3rd model"})); return 0
     if ph == "retest_closed":
-        print(json.dumps({"action": "launch", "phase": "retest_closed", "concurrency": 2,
+        print(json.dumps({"action": "launch", "phase": "retest_closed", "concurrency": 5,
                           "model": MODELS["test_r3"], "target": a.target,
                           "note": "re-test closed leads; 3-try marker then close"})); return 0
     if ph == "operator_gate":

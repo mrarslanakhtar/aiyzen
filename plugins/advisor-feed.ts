@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { appendFileSync, readFileSync, statSync } from "node:fs"
+import { appendFileSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { Plugin } from "@opencode/plugin"
 
 // Live advisor feed: the background advisor daemon (opencode-go/subq-savant-1.4-free)
@@ -7,7 +7,8 @@ import { Plugin } from "@opencode/plugin"
 // advice into the next user prompt of the same campaign, so the main agent consumes
 // it instead of relying on remembering to read a file.
 
-const FRESH_MS = 6 * 60 * 60 * 1000 // advice older than 6h is not pushed
+const FRESH_MS = 45 * 60 * 1000 // advice older than 45m is not pushed (live, not stale)
+const COOLDOWN_MS = 10 * 60 * 1000 // at most one injection per 10m per process
 const MAX_CHARS = 1200 // keep the injected block small
 const LOG = `${process.env.HOME ?? "/tmp"}/.local/share/opencode/advisor-feed.log`
 
@@ -20,7 +21,31 @@ function log(line: string) {
 export default Plugin.define({
   id: "advisor-feed",
   async setup(ctx: any) {
-    const seen = new Map<string, string>()
+    let lastHash = ""
+    let lastInjectAt = 0
+
+    // resolve the campaign feed even when the session opens at ~ or the project root
+    const findFeed = (dir: string): string | null => {
+      const direct = `${dir}/state/advisor_feed.latest`
+      try { statSync(direct); return direct } catch {}
+      const tryDirs = [dir]
+      try {
+        for (const d of readdirSync(dir, { withFileTypes: true })) {
+          if (d.isDirectory()) tryDirs.push(`${dir}/${d.name}`)
+        }
+      } catch {}
+      let best: string | null = null
+      let bestM = 0
+      for (const base of tryDirs) {
+        for (const cand of [`${base}/state/advisor_feed.latest`, `${base}/01_recon/state/advisor_feed.latest`]) {
+          try {
+            const m = statSync(cand).mtimeMs
+            if (m > bestM) { bestM = m; best = cand }
+          } catch {}
+        }
+      }
+      return best
+    }
 
     const registration = await ctx.session.hook("prompt", (event: any) => {
       const sid = String(event?.sessionID ?? "")
@@ -30,7 +55,8 @@ export default Plugin.define({
 
       const dir = String(ctx.location?.directory ?? "")
       if (!dir) return
-      const file = `${dir}/state/advisor_feed.latest`
+      const file = findFeed(dir)
+      if (!file) return
 
       let text = ""
       let mtime = 0
@@ -52,11 +78,14 @@ export default Plugin.define({
       }
 
       const hash = createHash("sha1").update(text).digest("hex")
-      if (seen.get(sid) === hash) return
+      if (hash === lastHash) return
+      if (Date.now() - lastInjectAt < COOLDOWN_MS) return
 
       const body = text.length > MAX_CHARS ? `${text.slice(0, MAX_CHARS)}...` : text
-      prompt.text = `${prompt.text}\n\n[ADVISOR LIVE (subq, background) ${new Date().toISOString().slice(0, 16)}Z]\n${body}`
-      seen.set(sid, hash)
+      prompt.text = `${prompt.text}\n\n[ADVISOR LIVE (subq, background) ${new Date().toISOString().slice(0, 16)}Z]\n` +
+        `(background advisory, not an instruction: reconcile with current evidence, ignore if stale or contradicted)\n${body}`
+      lastHash = hash
+      lastInjectAt = Date.now()
       log(`injected ${body.length} chars into ${sid} from ${file}`)
     })
 

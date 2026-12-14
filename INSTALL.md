@@ -27,7 +27,7 @@ bash bootstrap.sh --no-docker
 ```
 aiyzen-hub up | down            # graph DB stack
 aiyzen-hub feed <target>        # aggregate leads + sync ALL backends + feed next skills
-aiyzen-hub serve <target>       # http://127.0.0.1:8788/lead_hub.html
+aiyzen-hub serve <target>       # http://127.0.0.1:8789/lead_hub.html
 aiyzen-hub paths <target>       # attack-path / hub queries
 aiyzen-hub gate <target>        # stale-vault guard
 ```
@@ -46,7 +46,7 @@ rounds, so the hub is always current and every next skill reads it as an input.
 - `hub_store.py --target <t>` builds `<vault>/Brain/hub.kuzu` (property graph) + `<vault>/Brain/hub.duckdb` (tables), symlinked into `state/`. Each project keeps its own DB. Runs inside every hub feed and every handoff.
 - Tables: leads, edges, **findings**, escalation_gaps, blast_radius, chain_candidates, coverage_gaps, what_did_i_miss. Notes render into `<vault>/Brain/*.md`.
 - Query: `--stats`, `--sql`, `--cypher`, `--sq` (SQLite dashboard). Neo4j (:7474) stays the server graph.
-- Hub app serves on :8789 (8788 is ARTEX).
+- Hub app serves on :8789 (8789 is ARTEX).
 
 ## Live advisor (background)
 - `advisor_daemon.py --target <t> --ensure` runs a persistent advisor (model `opencode-go/subq-savant-1.4-free`, 4M) that reads the brain and appends advice to `00_memory/ADVISOR_LIVE.md`, `state/advisor_feed.jsonl`, `state/advisor_feed.latest`.

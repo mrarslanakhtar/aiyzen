@@ -10,6 +10,7 @@ A root landing page links every target.
 import argparse
 import os
 import subprocess
+import shutil
 import sys
 
 S = os.path.dirname(os.path.abspath(__file__))
@@ -48,15 +49,25 @@ def main():
         print(f"rsync failed: {r.stderr[:200]}", file=sys.stderr)
         return 3
     # root landing: one line per target, idempotent
-    idx = os.path.join(a.space, "index.md")
-    lines = ["# AIYZEN-HUB", ""]
-    for name in sorted(x for x in os.listdir(a.space) if os.path.isdir(os.path.join(a.space, x))):
-        lines.append(f"- [[{name}/vault|{name}]]")
-    open(idx, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     target_idx = os.path.join(dest, "vault.md")
     if not os.path.exists(target_idx):
         open(target_idx, "w", encoding="utf-8").write(
             f"# AIYZEN-HUB {a.target}\n\n[[Work Hub]] · [[Targets/{a.target}/Leads Hub]] · [[Targets/{a.target}/Overview]] · [[Targets/{a.target}/Leads/Leads Index]]\n")
+    # drop stale whole-vault trees from the old single-space sync (targets now live in subdirs)
+    for stale in ("Parts", "Skills", "Targets", "Assets"):
+        d = os.path.join(a.space, stale)
+        if os.path.isdir(d) and not os.path.exists(os.path.join(d, "vault.md")):
+            shutil.rmtree(d, ignore_errors=True)
+    idx = os.path.join(a.space, "index.md")
+    lines = ["# AIYZEN-HUB", ""]
+    for name in sorted(os.listdir(a.space)):
+        d = os.path.join(a.space, name)
+        if name.startswith(".") or not os.path.isdir(d):
+            continue
+        if not os.path.exists(os.path.join(d, "vault.md")):
+            continue
+        lines.append(f"- [[{name}/vault|{name}]]")
+    open(idx, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     n = sum(len(fs) for _, _, fs in os.walk(dest))
     print(f"silverbullet: mirrored {n} files into {dest} (view /notes/{a.target}/vault)")
     return 0

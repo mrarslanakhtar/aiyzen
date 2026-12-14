@@ -23,7 +23,7 @@ NODE_TYPES = {"hub", "target", "finding", "report", "root-cause", "chain",
               "evidence", "identity", "session", "part", "skill", "thinking", "external",
               "index", "analysis", "moc", "setup", "part-index",
               # lead-graph nodes (hub_leads.py lead_graph / vault Leads notes)
-              "lead",
+              "lead", "brain", "health",
               # asset-surface nodes (asset_graph.py -> obsidian_sync.py write_assets)
               "asset", "host", "service", "endpoint", "tech", "auth-surface",
               "data-class", "app", "api", "cloud"}
