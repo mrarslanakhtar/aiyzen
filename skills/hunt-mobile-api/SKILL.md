@@ -1,0 +1,67 @@
+---
+name: hunt-mobile-api
+part: test
+description: "Hunt the mobile-only API surface (iapi /api/internal, MFA families, session/transfer, device binding, step-up, app-attest) for BOLA, auth-ordering, MFA bypass and token exchange. Use after recon-binary-apps surfaces mobile API paths; distinct from web hunt-* by mobile auth model."
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# hunt-mobile-api: the API the web never calls
+
+## MISSION
+Mobile apps call a separate API with a separate auth model (device binding, app-attest, child session,
+step-up). Test it directly: cross-user, cross-device, token exchange, MFA enforcement drift.
+
+## IRON RULES
+1. Test every recovered mobile path with a real mobile session (child/device token).
+2. Cross-user + cross-device on ids (account_id, device, transfer).
+3. App-attest/proof-challenge: replay, skip, downgrade.
+4. MFA families: check enforcement on each (mfa vs mfa_auth vs passkeys).
+5. Session/transfer redeem: swap start/redeem token, cross-account.
+6. Evidence to disk + hub.
+
+## DEPTH CONTRACT
+- L1 paths -> L2 auth model -> L3 BOLA -> L4 MFA/attest bypass -> L5 transfer/token exchange -> L6 route/feed.
+- Exhaustion: every path tested with 2 identities; MFA families checked; two passes no new.
+
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | path 401 | get mobile token, retry |
+| B | id cross-user 200 | BOLA -> hunt-idor |
+| C | attest skipped | auth weaken |
+| D | mfa family missing enforcement | hunt-mfa-bypass |
+| E | transfer redeem cross-acct | chain money |
+
+## ROUTING AND BOUNDARY
+| If you need | Load |
+|---|---|
+| object authz | `hunt-idor` |
+| MFA | `hunt-mfa-bypass` |
+| token/JWT | `hunt-jwt-crypto`, `hunt-ato` |
+| app entry | `hunt-binary-apps` |
+| confirm | `escalation-on-landing` |
+| a C1 path from these assets | `total-kill` |
+
+**Planner output:** `state/tests/hunt-mobile-api/results.jsonl`, rows `surface,test,result,confidence,next_skill`.
+
+## INPUTS
+| Source | Take | Why |
+|---|---|---|
+| recon-binary-apps | iapi paths | targets |
+| mobile session | token | auth |
+
+## OUTPUT
+```
+state/tests/hunt-mobile-api/{report.md,report.json,results.jsonl,raw/}
+```
+
+## FILING RULE (hard)
+- The agent drafts. The operator files. Never submit or share. Stop at READY_FOR_OPERATOR_REVIEW.
+
+## HANDOFF (mandatory)
+
+1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
+2. **AIYZEN-HUB (auto: full VAULT-TREE feed, ALL backends)** - before yielding run `aiyzen-hub feed <t>` (fallback `python3 "$AIYZEN_ROOT"/scripts/hub_all.py --target <t>`). It aggregates this skill's output into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and mirrors the FULL vault TREE (dirs + every note) to EVERY hub: PRIMARY = Obsidian vault + SilverBullet desktop (space = same vault, zero-copy) + SilverBullet web mirror; MIRRORS = SiYuan doc tree, Trilium tree; plus Neo4j ingest+paths, hub app, HackMap - so each one can build its own nodes and interconnect. The feed is IDEMPOTENT: it reuses the existing notebook/parent/note set and rebuilds children, never appends duplicates. Every 5 test rounds the loop re-runs it. No lead stays only in chat.
+3. **Next owner** - `escalation-on-landing` has FULL read access to the whole campaign directory (`state/`, `urls/`, `mine/`, `recon/`, `findings/`, `audit/`, evidence) AND the AIYZEN-HUB state (`state/leads.jsonl`, `state/lead_graph.json`, `state/neo4j_paths.json`, [[Targets/<target>/Leads Hub]]) before it starts - never a slice. Fallback owner is `campaign-autopilot` if the primary cannot run; route on the typed row (`next_skill`).

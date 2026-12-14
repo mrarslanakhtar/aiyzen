@@ -1,0 +1,68 @@
+---
+name: hunt-ai-surface
+part: test
+description: "Exploit the AI integration surface found by recon-ai-llm: provider key abuse/quota, model endpoint open access, RAG/vector tenant IDOR, tool/function-call injection, SSE stream leaks, and MCP tool abuse. Complements hunt-llm-ai (prompt taxonomy) by focusing on integration/key/API abuse and cross-tenant data."
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# hunt-ai-surface: exploit the integration, not only the prompt
+
+## MISSION
+AI features expose keys, endpoints, tools and stores. Test what the integration allows: a leaked key's
+quota, an open model endpoint, a vector store without tenant scoping, a tool call the agent will make
+on attacker input. hunt-llm-ai owns prompt-injection taxonomy; this owns API/key/data abuse.
+
+## IRON RULES
+1. A client key: test quota/scope (models list, one cheap call) or mark UNVERIFIED.
+2. Open model/chat endpoint: enumerate models, try system/stream, check rate/cost exposure.
+3. RAG/vector: query without tenant filter -> cross-tenant docs = IDOR.
+4. Tool/function-call: attacker input that reaches a tool with side effect (fetch/exec/sql) = confused deputy.
+5. SSE/stream: partial errors, model names, system prompt leak.
+6. Evidence to disk + hub with cat/ai.
+
+## DEPTH CONTRACT
+- L1 key/endpoint -> L2 quota/scope -> L3 model list/stream -> L4 tool injection -> L5 vector IDOR -> L6 route/feed.
+- Exhaustion: every key verified; tools tested; vector scoping checked; two passes no new.
+
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | key works | quota + models, escalate |
+| B | endpoint open | stream/system probe |
+| C | tool callable from input | confused deputy |
+| D | vector cross-tenant | hunt-rag-vector |
+| E | system prompt leak | hunt-llm-ai |
+
+## ROUTING AND BOUNDARY
+| If you need | Load |
+|---|---|
+| prompt injection | `hunt-llm-ai` |
+| MCP tools | `hunt-mcp-security` |
+| vector/RAG | `hunt-rag-vector` |
+| key escalate | `hunt-secrets-config`, `cloud-iam-deep` |
+| confirm | `escalation-on-landing` |
+| a C1 path from these assets | `total-kill` |
+
+**Planner output:** `state/tests/hunt-ai-surface/results.jsonl`, rows `surface,test,result,confidence,next_skill`.
+
+## INPUTS
+| Source | Take | Why |
+|---|---|---|
+| recon-ai-llm | endpoints/keys/tools | targets |
+| JS/config | model base | probe |
+
+## OUTPUT
+```
+state/tests/hunt-ai-surface/{report.md,report.json,results.jsonl,raw/}
+```
+
+## FILING RULE (hard)
+- The agent drafts. The operator files. Never submit or share. Stop at READY_FOR_OPERATOR_REVIEW.
+
+## HANDOFF (mandatory)
+
+1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
+2. **AIYZEN-HUB (auto: full VAULT-TREE feed, ALL backends)** - before yielding run `aiyzen-hub feed <t>` (fallback `python3 "$AIYZEN_ROOT"/scripts/hub_all.py --target <t>`). It aggregates this skill's output into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and mirrors the FULL vault TREE (dirs + every note) to EVERY hub: PRIMARY = Obsidian vault + SilverBullet desktop (space = same vault, zero-copy) + SilverBullet web mirror; MIRRORS = SiYuan doc tree, Trilium tree; plus Neo4j ingest+paths, hub app, HackMap - so each one can build its own nodes and interconnect. The feed is IDEMPOTENT: it reuses the existing notebook/parent/note set and rebuilds children, never appends duplicates. Every 5 test rounds the loop re-runs it. No lead stays only in chat.
+3. **Next owner** - `escalation-on-landing` has FULL read access to the whole campaign directory (`state/`, `urls/`, `mine/`, `recon/`, `findings/`, `audit/`, evidence) AND the AIYZEN-HUB state (`state/leads.jsonl`, `state/lead_graph.json`, `state/neo4j_paths.json`, [[Targets/<target>/Leads Hub]]) before it starts - never a slice. Fallback owner is `campaign-autopilot` if the primary cannot run; route on the typed row (`next_skill`).
