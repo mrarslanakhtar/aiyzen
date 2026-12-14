@@ -59,7 +59,7 @@ def fingerprint(note):
 
 
 REDACT = [
-    (re.compile(r"(?i)(cookie|authorization|token|bearer|apikey|api_key)\s*[:=]\s*\S+"), r"\1: <redacted>"),
+    (re.compile(r"(?i)(cookie|authorization|token|bearer|apikey|api_key)\s*[:=]\s*(?:bearer\s+)?\S+"), r"\1: <redacted>"),
     (re.compile(r"eyJ[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"), "<jwt>"),
 ]
 
