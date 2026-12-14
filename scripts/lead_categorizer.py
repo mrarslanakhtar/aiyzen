@@ -43,7 +43,7 @@ DIRECTION = {
  "mobile": "iapi host gate; proof actions only 4; deeplink cold-start; apps CF-gated",
  "injection": "per-class queues; unauth no signal; re-test with session/headers",
  "xss": "reflection check; CSP; DOM sinks",
- "other": "triage; map to a class or park with reason",
+ "other": "triage by stack: login->auth, param->injection, upload->file, bucket->cloud, hostname->takeover; then route",
 }
 
 
