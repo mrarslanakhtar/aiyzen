@@ -211,7 +211,7 @@ except Exception:
     pass
 PYU
   fi
-  rm -f "$BIN_DIR/aiyzen" "$BIN_DIR/aiyzen-hub" "$BIN_DIR/aiyzen-sync" "$BIN_DIR/opencode-snapshot-health.sh"
+  rm -f "$BIN_DIR/aiyzen" "$BIN_DIR/aiyzen-hub" "$BIN_DIR/aiyzen-sync" "$BIN_DIR/opencode-snapshot-health.sh" "$BIN_DIR/community"
   # prune the backups our installer created (never user files)
   for n in RULES.md AGENTS.md advisor_ensure.sh mcp_guard_ensure.sh caido_start.sh caido_login.sh \
            advisor-feed.ts vault-autosync.ts auto-fallback.ts aiyzen-sync aiyzen-hub \
@@ -314,7 +314,8 @@ if ! printf '%s' ":$PATH:" | grep -q ":$BIN_DIR:"; then
   done
   if [ "$wrote" = "0" ]; then
     printf '# aiyzen PATH marker\nexport PATH="%s:$PATH"\n' "$BIN_DIR" > "$HOME/.profile"
-    echo "note: created $HOME/.profile adding $BIN_DIR to PATH (open a new shell, or: export PATH=\"$BIN_DIR:\$PATH\")"
+    printf '# aiyzen PATH marker\nexport PATH="%s:$PATH"\n' "$BIN_DIR" > "$HOME/.bashrc"
+    echo "note: created $HOME/.profile and $HOME/.bashrc adding $BIN_DIR to PATH (open a new shell, or: export PATH=\"$BIN_DIR:\$PATH\")"
   else
     echo "note: added $BIN_DIR to PATH in your shell rc (open a new shell, or: export PATH=\"$BIN_DIR:\$PATH\")"
   fi

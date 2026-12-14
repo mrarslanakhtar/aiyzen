@@ -425,6 +425,9 @@ def system_probe(campaign, target):
 def live_watch(campaign, target, model, timeout, last=None):
     """Continuous watcher: heartbeat every call; alert on anomalies; code-change scan."""
     st = paths(campaign)["state"]
+    if not os.path.isdir(st):
+        print(f"no campaign state at {st} (pass --base/--target for the right campaign)")
+        return "NO_CAMPAIGN"
     hb = os.path.join(st, "advisor_heartbeat.json")
     try:
         prev = json.load(open(hb, encoding="utf-8"))

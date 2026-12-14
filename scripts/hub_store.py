@@ -608,7 +608,7 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
 
 
 def render_health(bdir, target, res, sig):
-    ok = all(res.get(k) for k in ("duckdb", "kuzu", "sqlite"))
+    ok = all(os.path.exists(os.path.join(bdir, f)) for f in ("hub.duckdb", "hub.kuzu", "hub.sqlite"))
     lines = ["---", f"target: {target}", "type: brain", "section: Health", "tags: [brain, health]", "---", "",
              f"# Brain health ({'OK' if ok else 'DEGRADED'})", "",
              f"| backend | rows |", "|---|---|",
