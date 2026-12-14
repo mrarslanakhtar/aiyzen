@@ -491,6 +491,31 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
         if note == "no test run" and k == "category":
             items.append({"kind": "coverage", "score": 25 + min(int(n) // 2000, 15),
                           "title": f"{s} untested ({n} leads)", "why": "no test run", "next": "launch category batch"})
+    # urgent leads (category-level urgency from lead_categorizer)
+    try:
+        urg_rows = []
+        for ln in open(os.path.join(st, "lead_categories.jsonl"), encoding="utf-8", errors="replace"):
+            if '"urgent": true' in ln:
+                try:
+                    r = json.loads(ln)
+                except Exception:
+                    continue
+                urg_rows.append(r)
+                if len(urg_rows) >= 2000:
+                    break
+        _su = {}
+        for r in urg_rows:
+            k = re.sub(r"\s*\[[^\]]*\]", "", str(r.get("value", ""))).strip().lower()
+            k = re.sub(r":\d+$", "", k).split("/")[0]
+            if k not in _su or (r.get("urgency") or 0) > (_su[k].get("urgency") or 0):
+                _su[k] = r
+        urg_rows = sorted(_su.values(), key=lambda r: (-(r.get("urgency") or 0), -(r.get("priority") or 0)))
+        for r in urg_rows[:10]:
+            items.append({"kind": "urgent_lead", "score": 30 + int((r.get("urgency") or 0) / 4),
+                          "title": f"URGENT [{r.get('category')}] {str(r.get('value',''))[:70]}",
+                          "why": r.get("urgent_why", ""), "next": "open before class buckets"})
+    except Exception:
+        pass
     # advisor risk line
     adv = ""
     try:
@@ -512,7 +537,7 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
              f"Brain for [[Targets/{target}/Overview|Overview]] | [[Brain/Brain Index|Index]]", ""]
     if risk:
         lines += [f"> **BIGGEST RISK:** {risk}", ""]
-    num = {"finding": "FINDING", "escalation_gap": "ESCALATE", "chain": "CHAIN", "coverage": "COVERAGE"}
+    num = {"finding": "FINDING", "escalation_gap": "ESCALATE", "chain": "CHAIN", "coverage": "COVERAGE", "urgent_lead": "URGENT"}
     for i, it in enumerate(items[:25], 1):
         lines.append(f"{i}. {num.get(it['kind'],'')} [score {it['score']}] **{it['title']}**  ")
         lines.append(f"   {it['why']} -> `{it['next']}`")

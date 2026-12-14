@@ -29,6 +29,29 @@ RULES = [
     ("api", r"/api/|/graphql|/rest|/v[0-9]+/|/ws|/rpc"),
 ]
 COMPILED = [(c, re.compile(p, re.I)) for c, p in RULES] if (re := __import__("re")) else []
+import re as _re
+# urgency = what a tester should open FIRST regardless of category
+URGENT_RULES = [
+    (_re.compile(r"oauth|authorize|consent|client_id|redirect_uri", _re.I), 40, "oauth/dcr chain"),
+    (_re.compile(r"admin|internal|/api/internal|actuator|debug|swagger|openapi", _re.I), 30, "privileged/internal surface"),
+    (_re.compile(r"graphql|/mcp|rpc|ws://|wss://", _re.I), 25, "rich API surface"),
+    (_re.compile(r"upload|export|download|attachment|import", _re.I), 20, "file sink"),
+    (_re.compile(r"token|jwt|session|refresh|otp|mfa|password|reset", _re.I), 20, "identity primitive"),
+    (_re.compile(r"s3|bucket|firebase|supabase|storage|backup|dump|\.env|\.git", _re.I), 20, "storage/secret surface"),
+    (_re.compile(r"redirect|callback|webhook|url=|uri=|next=", _re.I), 15, "redirect/ssrf primitive"),
+    (_re.compile(r"pay|fund|withdraw|transfer|deposit|balance|wallet|order|invoice", _re.I), 15, "money path"),
+    (_re.compile(r"uat|staging|dev\.|sandbox|test\.", _re.I), 10, "lower-trust environment"),
+]
+
+
+def urgency(v, kind=""):
+    text = f"{v} {kind}"
+    score, why = 0, []
+    for rx, pts, label in URGENT_RULES:
+        if rx.search(text):
+            score += pts
+            why.append(label)
+    return score, "; ".join(why)
 DIRECTION = {
  "idor": "gate x-korigin then No session before object; test cross-user with 2 identities; funding account_id pre-auth oracle",
  "sqli": "unauth no signal (enum-validation FPs); re-test only with a session; api/futures params",
@@ -97,8 +120,10 @@ def run(a):
         except Exception: continue
         if l.get("id") in seen: continue
         cat = classify(str(l.get("value", "")) + " " + str(l.get("kind", "")))
+        us, uw = urgency(str(l.get("value", "")), str(l.get("kind", "")))
         row = {"id": l.get("id"), "value": l.get("value"), "kind": l.get("kind"),
                "category": cat, "owner": l.get("owner"), "priority": l.get("priority", 0),
+               "urgency": us, "urgent": us >= 60, "urgent_why": uw,
                "marker": f"cat/{cat}", "direction": DIRECTION.get(cat, DIRECTION["other"]),
                "ts": datetime.now(timezone.utc).isoformat()}
         fh.write(json.dumps(row) + "\n"); seen.add(l.get("id")); n += 1
@@ -106,6 +131,32 @@ def run(a):
             ldf.write(json.dumps({"id": row["id"], "category": cat, "direction": row["direction"]}) + "\n")
         groups.setdefault(cat, []).append(row)
     fh.close()
+    # backfill urgency into the state file once (atomic rewrite)
+    _cf0 = os.path.join(d, "state", "lead_categories.jsonl")
+    if os.path.isfile(_cf0):
+        need = False
+        with open(_cf0, encoding="utf-8", errors="replace") as _f:
+            for _i, _ln in enumerate(_f):
+                if _i > 50:
+                    break
+                if '"urgency"' not in _ln:
+                    need = True
+                    break
+        if need:
+            _tmpf = _cf0 + ".tmp"
+            done = 0
+            with open(_cf0, encoding="utf-8", errors="replace") as _src, open(_tmpf, "w", encoding="utf-8") as _dst:
+                for _ln in _src:
+                    try:
+                        _r = json.loads(_ln)
+                    except Exception:
+                        continue
+                    us, uw = urgency(str(_r.get("value", "")), str(_r.get("kind", "")))
+                    _r["urgency"], _r["urgent"], _r["urgent_why"] = us, us >= 60, uw
+                    _dst.write(json.dumps(_r) + "\n")
+                    done += 1
+            os.replace(_tmpf, _cf0)
+            print(f"urgency backfilled: {done} rows")
     # vault marker note (grouped, pointer to disk)
     _real = os.path.realpath(d)
     _proj = os.path.dirname(_real)
@@ -124,14 +175,35 @@ def run(a):
                 except Exception:
                     continue
                 full.setdefault(_r.get("category", "other"), []).append(_r)
-        lines = ["---", f"target: {a.target}", "type: index", "tags: [leads, categories, testing]", "---", "",
+        allrows = [r for v in full.values() for r in v]
+        for r in allrows:
+            if "urgency" not in r:
+                us, uw = urgency(str(r.get("value", "")), str(r.get("kind", "")))
+                r["urgency"], r["urgent"], r["urgent_why"] = us, us >= 60, uw
+        _seen_u = {}
+        for r in allrows:
+            if not r.get("urgent"):
+                continue
+            k = _re.sub(r"\s*\[[^\]]*\]", "", str(r.get("value", ""))).strip().lower()
+            k = _re.sub(r":\d+$", "", k).split("/")[0]
+            if k not in _seen_u or (r.get("urgency") or 0) > (_seen_u[k].get("urgency") or 0):
+                _seen_u[k] = r
+        urg = sorted(_seen_u.values(), key=lambda x: (-(x.get("urgency") or 0), -(x.get("priority") or 0)))
+        lines = ["---", f"target: {a.target}", "type: index", "tags: [leads, categories, testing, urgent]", "---", "",
                  f"# {a.target} lead categories (testing order)", "",
-                 f"Source: `state/lead_categories.jsonl` · total {sum(len(v) for v in full.values())} · new this pass: {n}", ""]
+                 f"Source: `state/lead_categories.jsonl` · total {len(allrows)} · urgent {len(urg)} · new this pass: {n}", ""]
+        if urg:
+            lines.append(f"## URGENT FIRST ({len(urg)})")
+            lines.append("_Open these before the class buckets._")
+            for r in urg[:100]:
+                lines.append(f"- **U{r.get('urgency')}** [P{r.get('priority',0)}] `{str(r.get('value',''))[:90]}` -> {r.get('owner','')}  <!-- cat/{r.get('category','other')} --> `{r.get('urgent_why','')}`")
+            lines.append("")
         for cat in sorted(full, key=lambda c: -len(full[c])):
             lines.append(f"## {cat} ({len(full[cat])})")
             lines.append(f"_Direction: {DIRECTION.get(cat, DIRECTION['other'])}_")
-            for r in sorted(full[cat], key=lambda x: -(x.get("priority", 0) or 0))[:80]:
-                lines.append(f"- [P{r.get('priority', 0)}] `{str(r.get('value',''))[:80]}` -> {r.get('owner','')}  <!-- cat/{cat} -->")
+            for r in sorted(full[cat], key=lambda x: (-(1 if x.get("urgent") else 0), -(x.get("urgency") or 0), -(x.get("priority", 0) or 0)))[:80]:
+                tag = f"U{r.get('urgency')} " if r.get("urgent") else ""
+                lines.append(f"- {tag}[P{r.get('priority', 0)}] `{str(r.get('value',''))[:80]}` -> {r.get('owner','')}  <!-- cat/{cat} -->")
             lines.append("")
         open(os.path.join(tdir, "Leads Categories.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print(f"lead_categorizer: +{n} categorized; groups={ {k: len(v) for k,v in groups.items()} }")
