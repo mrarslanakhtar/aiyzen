@@ -304,11 +304,20 @@ fi
 
 # make ~/.local/bin reachable (idempotent, marker-guarded)
 if ! printf '%s' ":$PATH:" | grep -q ":$BIN_DIR:"; then
+  wrote=0
   for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile"; do
     [ -f "$rc" ] || continue
-    grep -q "aiyzen PATH marker" "$rc" 2>/dev/null || printf '\n# aiyzen PATH marker\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >> "$rc"
+    if ! grep -q "aiyzen PATH marker" "$rc" 2>/dev/null; then
+      printf '\n# aiyzen PATH marker\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >> "$rc"
+    fi
+    wrote=1
   done
-  echo "note: added $BIN_DIR to PATH in your shell rc (open a new shell, or: export PATH=\"$BIN_DIR:\$PATH\")"
+  if [ "$wrote" = "0" ]; then
+    printf '# aiyzen PATH marker\nexport PATH="%s:$PATH"\n' "$BIN_DIR" > "$HOME/.profile"
+    echo "note: created $HOME/.profile adding $BIN_DIR to PATH (open a new shell, or: export PATH=\"$BIN_DIR:\$PATH\")"
+  else
+    echo "note: added $BIN_DIR to PATH in your shell rc (open a new shell, or: export PATH=\"$BIN_DIR:\$PATH\")"
+  fi
 fi
 echo "AIYZEN installed"
 echo "  home: $HOME_DIR"

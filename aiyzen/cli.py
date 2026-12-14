@@ -340,6 +340,11 @@ def build_parser():
 
 
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--base" in argv and argv.index("--base") > 0:
+        i = argv.index("--base")
+        if i + 1 < len(argv):
+            argv = ["--base", argv[i + 1]] + argv[:i] + argv[i + 2:]
     ap = build_parser()
     args = ap.parse_args(argv)
     try:

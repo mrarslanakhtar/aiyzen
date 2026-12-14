@@ -167,6 +167,14 @@ def main():
         new = "\n".join(all_lines) + "\n"
         subprocess.run(["crontab", "-"], input=new, text=True)
         print(f"  cron installed ({len(lines)} lines)")
+    # no backup litter after a successful install
+    import glob as _glob
+    for pat in (os.path.join(CFG, "*.bak-*"), os.path.join(CFG, "plugins", "*.bak-*")):
+        for f in _glob.glob(pat):
+            try:
+                os.remove(f)
+            except OSError:
+                pass
     if a.verify:
         return subprocess.run([sys.executable, os.path.join(root, "scripts", "verify_install.py")]).returncode
     print("done")

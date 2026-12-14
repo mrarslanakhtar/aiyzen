@@ -60,6 +60,9 @@ def check():
 
 
 def main():
+    if not os.path.isfile(os.path.join(S, "hub_store.py")):
+        print(f"AIYZEN IS NOT INSTALLED here ({S} has no engine scripts); run install.sh")
+        return 2
     if "--explain" in sys.argv:
         print("defect -> fix")
         for needle, cmd in FIXES:
