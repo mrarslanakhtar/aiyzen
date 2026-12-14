@@ -111,6 +111,11 @@ Each candidate -> typed row -> `aiyzen-hub feed`; re-read leads before the next 
 ## AGGRESSION
 Do not stop at one candidate: sweep every sibling (names, payloads, states), push confirms to `escalation-on-landing`, and record bounds only after two full sweeps add nothing.
 
+
+## CONFIRMATION (hard)
+
+A finding is `confirmed` only when all three exist in the same step: the request and response in `raw/`, the `evidence:` path, and a dedup verdict (`distinct | same-root-cause | duplicate`). Otherwise it stays a lead.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.

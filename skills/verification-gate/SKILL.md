@@ -144,6 +144,11 @@ Do not stop at one result: sweep siblings, push confirms to `escalation-on-landi
 | the gate passed, write the report | `report-director` |
 
 **Planner output:** `state/verification/<finding>.json` with the nine gate answers and `verdict`, plus `next_skill` when it fails.
+
+## GATE VOCABULARY (single source)
+
+Emit exactly one: `PASS | FAIL-defect | DUPLICATE | OUT-OF-SCOPE | NEEDS-EVIDENCE`, with `{verdict, owner_skill, reopen}`. No other wording; a Medium that cannot escalate routes to parking, not PASS.
+
 ## HANDOFF
 
 - Fix mechanism or reachability -> the matching `hunt-*` skill.

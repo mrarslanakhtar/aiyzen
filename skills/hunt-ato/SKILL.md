@@ -276,6 +276,11 @@ A cross-user read is a waypoint. Push to write, then cross-tenant, then admin. A
 
 Owns the outcome: a path that ends in another principal's session (reset, email change, OAuth link, MFA). `hunt-auth-bypass` owns the entry primitive and `hunt-mfa-bypass` owns the factor. Start here when the goal is a session; start at auth-bypass when the goal is the door.
 
+
+## CONFIRMATION (hard)
+
+A finding is `confirmed` only when all three exist in the same step: the request and response in `raw/`, the `evidence:` path, and a dedup verdict (`distinct | same-root-cause | duplicate`). Otherwise it stays a lead.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.

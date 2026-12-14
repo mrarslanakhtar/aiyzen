@@ -98,6 +98,11 @@ If a row is empty, that is the finding: write the gap in the ledger and route it
 
 **Planner output:** `state/tests/hunt-xs-leak/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
 
+
+## CONFIRMATION (hard)
+
+A finding is `confirmed` only when all three exist in the same step: the request and response in `raw/`, the `evidence:` path, and a dedup verdict (`distinct | same-root-cause | duplicate`). Otherwise it stays a lead.
+
 ## HANDOFF
 Cache -> `hunt-cache-deception`; frame policy -> `hunt-clickjacking`; report -> `report-director`.
 ## FILING RULE (hard)

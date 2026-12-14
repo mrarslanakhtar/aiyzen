@@ -361,6 +361,13 @@ Escalation never stops at Medium or Low. Every finding is pushed until it reache
 - A finding without a `total_kill: true` flag in `state/findings.jsonl` stays on top of `Brain/TOP.md` and `category_loop next`.
 - A close needs: two independent premises falsified, a named gate, and a recorded negative.
 
+
+## FORCED PREMISE LADDER (one premise per loop)
+
+`identity -> tenant -> endpoint -> method -> timing -> parameter -> state -> chain`
+
+Each loop changes exactly one premise and names the success oracle BEFORE the test. A premise may not repeat unless new evidence reopens it. Every attempt is a row via `escalation_log.py`; without the row the loop did not happen.
+
 ## HANDOFF
 
 Every handoff uses the dispatch brief above and names the skill from the router. The common routes:

@@ -80,12 +80,12 @@ def main():
              "unconfirmed chain edge", "chains.jsonl", "chain")
         return
 
-    tries = [r for r in load_jsonl(os.path.join(root, "state/escalation_attempts.jsonl"))
-             if r.get("next_skill")]
+    tries = [r for r in load_jsonl(os.path.join(root, "state/escalations.jsonl"))
+             if (r.get("end_state") or "open") == "open"]
     if tries:
         r = tries[-1]
-        emit(r["next_skill"], r.get("next_test"), r.get("success"),
-             "escalation attempt left open", "escalation_attempts.jsonl", "escalate")
+        emit("escalation-on-landing", r.get("next_test"), r.get("evidence"),
+             "escalation attempt left open", "escalations.jsonl", "escalate")
         return
 
     tests_dir = os.path.join(root, "state/tests")

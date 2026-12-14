@@ -108,6 +108,11 @@ A poisoned response is a waypoint. Push until a second, clean client receives it
 
 **Planner output:** `state/tests/hunt-webhook/results.jsonl`, one row per test with `surface`, `test`, `result`, `confidence`, `next_skill`.
 
+
+## CONFIRMATION (hard)
+
+A finding is `confirmed` only when all three exist in the same step: the request and response in `raw/`, the `evidence:` path, and a dedup verdict (`distinct | same-root-cause | duplicate`). Otherwise it stays a lead.
+
 ## HANDOFF
 SSRF -> `hunt-ssrf`; signature crypto -> `hunt-jwt-crypto` only if JWT; race -> `hunt-race-condition`; report -> `report-director`.
 ## FILING RULE (hard)

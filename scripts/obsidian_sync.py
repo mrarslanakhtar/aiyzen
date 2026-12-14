@@ -412,8 +412,16 @@ def write_assets(vault, target, d, findings):
     anchor_by_node = {}
     for a in anchors:
         anchor_by_node.setdefault(a.get("node"), []).append(a.get("finding"))
+    CAP = 25000
+    order = {"host": 0, "app": 1, "api": 2, "auth-surface": 3, "service": 4,
+             "tech": 5, "endpoint": 6, "data-class": 7, "asset": 8, "cloud": 9}
+    nodes = sorted(nodes, key=lambda n: (0 if anchor_by_node.get(n.get("id")) else 1,
+                                         order.get(vtype.get(n.get("type"), ""), 9)))
     out = []
+    seen_names = set()
     for n in nodes:
+        if len(out) >= CAP and not anchor_by_node.get(n.get("id")):
+            continue
         vt = vtype.get(n.get("type"))
         if not vt:
             continue
@@ -440,7 +448,17 @@ def write_assets(vault, target, d, findings):
             "\n".join(olinks) if olinks else "No finding anchored yet.",
         ]
         write(os.path.join(vault, "Targets", target, "Assets", fname + ".md"), "\n".join(body) + "\n")
+        seen_names.add(fname + ".md")
         out.append((vt, value, fname))
+    # prune stale asset notes (regenerable mirror)
+    adir = os.path.join(vault, "Targets", target, "Assets")
+    if os.path.isdir(adir):
+        for fn in os.listdir(adir):
+            if fn.endswith(".md") and fn not in seen_names and fn != "Assets Index.md":
+                try:
+                    os.remove(os.path.join(adir, fn))
+                except OSError:
+                    pass
     # assets index
     idx = ["---", f"target: {target}", "type: index", "tags: [asset, index, moc]", "---", "",
            f"# {target} assets", "",

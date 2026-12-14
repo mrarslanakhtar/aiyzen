@@ -287,6 +287,11 @@ Load **`references/DEEP-SHADOW-API.md`** for the deep hidden-API pass: spec arch
 route brute (kr/ffuf), method/verb drift, version+authz drift, GraphQL introspection, gRPC reflection,
 param archaeology, and the exact kraken R1 examples. The extension points back to THIS file.
 
+
+## CONFIRMATION (hard)
+
+A finding is `confirmed` only when all three exist in the same step: the request and response in `raw/`, the `evidence:` path, and a dedup verdict (`distinct | same-root-cause | duplicate`). Otherwise it stays a lead.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.

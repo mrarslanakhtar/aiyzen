@@ -145,6 +145,11 @@ An audit that finds nothing is itself a claim requiring evidence. Name what was 
 
 **Planner output:** `state/audit/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
 
+
+## GATE VOCABULARY (single source)
+
+Emit exactly one: `PASS | FAIL-defect | DUPLICATE | OUT-OF-SCOPE | NEEDS-EVIDENCE`, with `{verdict, owner_skill, reopen}`. No other wording; a Medium that cannot escalate routes to parking, not PASS.
+
 ## HANDOFF
 
 - Report -> `report-director`.

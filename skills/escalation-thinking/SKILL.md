@@ -132,6 +132,13 @@ Do not stop at one result: sweep siblings, push confirms to `escalation-on-landi
 
 **Planner output:** `state/thinking/<finding>.md` per finding per lens, with `lens`, `hypothesis`, `result`, `next_skill`.
 
+
+## FORCED PREMISE LADDER (one premise per loop)
+
+`identity -> tenant -> endpoint -> method -> timing -> parameter -> state -> chain`
+
+Each loop changes exactly one premise and names the success oracle BEFORE the test. A premise may not repeat unless new evidence reopens it. Every attempt is a row via `escalation_log.py`; without the row the loop did not happen.
+
 ## HANDOFF
 
 - A lift found -> `verification-gate` to prove it, then re-score with `finding_value.py`.

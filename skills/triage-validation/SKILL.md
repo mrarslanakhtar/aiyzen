@@ -560,6 +560,11 @@ A gate that passes on an inference is worse than no gate. Prove the mechanism, t
 
 **Planner output:** `state/verify/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
 
+
+## GATE VOCABULARY (single source)
+
+Emit exactly one: `PASS | FAIL-defect | DUPLICATE | OUT-OF-SCOPE | NEEDS-EVIDENCE`, with `{verdict, owner_skill, reopen}`. No other wording; a Medium that cannot escalate routes to parking, not PASS.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
