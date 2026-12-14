@@ -347,3 +347,16 @@ Neo4j browser is `http://127.0.0.1:7474`; embedded brain DB is `state/hub.kuzu` 
 
 - The DB keeps every lead; the vault/graph surfaces pass through `hub_filter.py`: findings, urgent leads and security categories are never dropped, the rest is per-category/per-host capped and path-deduped.
 - Filter is advisory not strict; raise `PER_CAT`/`per_host` if a category needs more surface.
+
+## DeepSeek 1017 vs 1214 lane policy (reviewed 2026-12-14)
+
+- 1214 (`refuseless/deepseek-v4.1-flash-abliterated`) officially supersedes 1017 on DeepSeek's API and is much stronger on agentic/terminal benchmarks (Terminal-Bench 39.2 -> 61.1, TB Science 11.3 -> 46.5). Same price, 1M context.
+- Caveat: Refuseless may still label/serve the 1017 checkpoint; confirm before relying on the paid lane's gain.
+- Lanes:
+  - broad recon first pass: `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free` (shallow, high volume, $0)
+  - heavy class testing: `refuseless/deepseek-v4.1-flash-abliterated`
+  - escalation / total-kill: `refuseless/deepseek-v4.1-flash-abliterated` (max effort)
+  - chain-hunt: `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s, same price)
+  - report draft: 1017-free; gate: `opencode-go/subq-savant-1.4-free`
+  - advisor/defect scanner: subq stays; background loops stay free; 1214 only for the closing audit
+- Switch rule: escalate to 1214 when a finding reaches High, a primitive is live, or two premises have failed. Never sweep 200k leads on it (~$75-117 per full sweep).

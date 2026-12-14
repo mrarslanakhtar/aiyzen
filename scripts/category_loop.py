@@ -32,7 +32,7 @@ MODELS = {
     "recon_r1": "opencode/big-pickle",
     "recon_r2": "opencode-go/subq-savant-1.4-free",
     "test_r1": "opencode/big-pickle",
-    "test_r2": "refuseless/qwen4-35b-abliterated",
+    "test_r2": "refuseless/deepseek-v4.1-flash-abliterated",
     "test_r3": "opencode-go/deepseek-v4.1-flash",
 }
 # Round 3 = ALL free models, rotated per pair (opencode free group, TokenRouter free, CrowLLM free)
