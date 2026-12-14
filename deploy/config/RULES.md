@@ -1,0 +1,338 @@
+# RULES — Global OpenCode Directives
+
+These rules apply to every OpenCode session, every project, every agent, and every subagent on this machine. They are loaded through `instructions` in the global config, so do not assume a project may override them.
+
+## 1. Default models
+
+- Global default: `opencode/big-pickle` (free, verified)
+- `small_model`: `opencode/big-pickle` (free, verified)
+- `agents.explore`: `opencode/big-pickle` (free, verified)
+- `agents.general`: `opencode/big-pickle` (free, verified)
+
+Never switch the default to a paid model without explicit operator consent. Free tiers come first; Go Plus paid lanes are budgeted in section 5.
+
+## 2. Verified free model catalog
+
+### CrowLLM (free, rate-limited)
+Free frontier and uncensored:
+- `crowllm/nemotron-3-ultra-550b-a55b-uncensored:free`
+- `crowllm/k2-horizon-375b-a23b-uncensored:free`
+- `crowllm/gemma-4-31b-uncensored:free`
+- `crowllm/particle-1-uncensored:free`
+- `crowllm/nemotron-3.5-lightning-30b-a3b-uncensored:free`
+
+Free frontier, non-uncensored:
+- `crowllm/nemotron-3-ultra-550b-a55b:free`
+- `crowllm/mistral-large-4-1t-a52b:free`
+- `crowllm/muse-ember-1-1:free`
+- `crowllm/step-5-preview:free`
+- `crowllm/minimax-m3.1-flash:free`
+- `crowllm/glm-4.7-flash:free`
+- `crowllm/ernie-5.5-flash-preview:free`
+
+CrowLLM returns 429 or "lane busy" under load: retry once, then move to the next model. Do not loop.
+
+### OpenRouter (free listings, currently unusable)
+The stored key is rejected by OpenRouter ("not an OpenRouter API key"), so every model below fails until a valid `sk-or-` key is added. Do not route here by default.
+- `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free`
+- `openrouter/nvidia/nemotron-3.5-super-vl:free`
+- `openrouter/nvidia/nemotron-3.5-lightning:free`
+- `openrouter/google/gemma-4-31b-it:free`
+- `openrouter/meta/muse-ember-1.1:free`
+- `openrouter/recursive/flint-v1.1:free`
+- `openrouter/scaledown/toolcall:free`
+
+### OpenCode (Go Plus subscription, verified 2026-12-14)
+
+Free and working on the Go Plus plan:
+- `opencode-go/subq-savant-1.4-free` (4M context)
+- `opencode/go` group free chat: `opencode/big-pickle`, `opencode/deepseek-v4.1-flash-free`, `opencode/flint-v1.1-free`, `opencode/hy4-flash-free`, `opencode/iceman-free`, `opencode/mimo-v2.6-flash-free`, `opencode/muse-ember-1.1-free`, `opencode/nemotron-3.5-lightning-free`, `opencode/nemotron-3.5-super-vl-free`, `opencode/subq-savant-1.4-free`, `opencode/seaglass-alpha-free`
+- Decision models: `opencode-go/gpt-6-luna-decision`, `opencode-go/gemini-decision-1`, `opencode/jev-1.13-free`
+
+Blocked states found by live test:
+- `opencode-ai/*` and non-free `opencode/*` models: "billed from your balance, not your Go subscription", balance empty.
+- `opencode/tidepool-alpha-free`: "Model is unavailable".
+- `runcomputer/deepseek-v4.1-flash-1017`, `runcomputer/subq-savant-1.4-free`: insufficient balance.
+- `malibu/glm-5.3-flash-uncensored`: timed out on two attempts.
+- `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor`: every provider trains on request data until the settings toggle is accepted.
+- `opencode-go/muse-ember-1.1-free`: region error.
+- Go group exposes no image or video models; those live on the API group and need balance.
+
+Use the `opencode-go/*` group for subscription work. Using an API-group model fails even at listed cost 0.
+
+### TokenRouter (free)
+- `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`
+
+### RunComputer (free)
+- `runcomputer/deepseek-v4.1-flash-1017`
+- `runcomputer/subq-savant-1.4-free` (4M context, long-corpus work)
+
+### Pollinations (free, no key)
+- `pollinations/openai-fast` (GPT-6 Luna, anonymous). 16,000-character prompt cap, so it cannot take a full agent system prompt. Use only for short direct calls.
+
+### ExperientialLabs / explabs
+- Free promos are blocked for this org until card verification: 403 `model_not_granted`.
+- Paid `explabs/ergo-1.0` exists but the org balance is negative; do not rely on it.
+
+## 3. Fallback chains
+
+General and ordinary work (free first):
+1. `opencode/big-pickle`
+2. `opencode/deepseek-v4.1-flash-free`
+3. `opencode/flint-v1.1-free`
+4. `opencode/hy4-flash-free`
+5. `opencode/iceman-free`
+6. `opencode/mimo-v2.6-flash-free`
+7. `opencode/muse-ember-1.1-free`
+8. `opencode/nemotron-3.5-lightning-free`
+9. `opencode/nemotron-3.5-super-vl-free`
+10. `opencode/subq-savant-1.4-free`
+11. `opencode-go/subq-savant-1.4-free`
+12. `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`
+13. `crowllm/nemotron-3-ultra-550b-a55b:free`
+14. `crowllm/nemotron-3.5-lightning-30b-a3b:free`
+
+Removed from the general ladder: `tokenrouter/deepseek/deepseek-v4.1-flash` (403), `opencode-ai/*` and non-free `opencode/*` (balance), OpenRouter (key rejected), `opencode/tidepool-alpha-free` (unavailable), `runcomputer/*` (balance), `malibu/glm-5.3-flash-uncensored` (timeouts).
+
+Long context and large corpus:
+1. `opencode-go/subq-savant-1.4-free` (4M)
+2. `opencode/subq-savant-1.4-free`
+3. `crowllm/nemotron-3-ultra-550b-a55b:free` (1M)
+
+Uncensored, aggressive, offensive, or sensitive precision work:
+1. `refuseless/qwen4-35b-abliterated` (operator-approved paid primary)
+2. `crowllm/nemotron-3-ultra-550b-a55b-uncensored:free`
+3. `crowllm/k2-horizon-375b-a23b-uncensored:free`
+4. `crowllm/gemma-4-31b-uncensored:free`
+5. `crowllm/particle-1-uncensored:free`
+6. `crowllm/nemotron-3.5-lightning-30b-a3b-uncensored:free`
+7. `refuseless/deepseek-v4.1-flash-abliterated-fast`
+8. `refuseless/deepseek-v4.1-flash-abliterated`
+9. `refuseless/glm-5.3-abliterated`
+
+Removed after live test: `malibu/glm-5.3-flash-uncensored` (timeouts on two attempts).
+
+Decision (`classify` tool, pass `model`): `opencode-go/gpt-6-luna-decision` then `opencode-go/gemini-decision-1` then `opencode/jev-1.13-free`.
+
+Images: `opencode/grok-imagine-image-2.0`, then `opencode/seedream-5.5`, then `opencode/gemini-nano-banana-3`. Video: `opencode/grok-imagine-video-1.5-lite`, then `opencode/seedance-2.5-flash`, then `opencode/veo-3.1-fast`. Both media lanes need OpenCode API balance or a valid OpenRouter key; the Go group has no media models.
+
+On 429, rate-limit, lane busy, 401/403 auth rejection, region block, or "billing" rejection: retry once, then go to the next number. Do not burn a premium meter when a free lane remains, and do not loop on one model.
+
+## 4. Subagent launch policy
+
+Every subagent launch follows this preference order:
+
+1. Free lanes first, in section 3 order: `opencode/*` free chat, `opencode-go/*-free`, TokenRouter `-1017-free`, CrowLLM free
+2. Cheap paid lane only when free is exhausted: `opencode-go/deepseek-v4.1-flash`, `opencode-go/hy4-flash`, `opencode-go/mimo-v2.6-flash`
+3. Uncensored lane for offensive work: `refuseless/qwen4-35b-abliterated` first, then free uncensored, then refuseless deepseek abliterated
+4. Premium lane for a single high-value decision: `opencode-go/kimi-k3`, `opencode-go/qwen3.8-max`, `opencode-go/grok-4.7`, `opencode-go/glm-5.4`, `opencode-go/kimi-k3.1-pro`, `opencode-go/qwen4-max`, `opencode-go/glm-5.3`, `opencode-go/step-5`
+
+Parallelism: never more than 5 subagents at once, each with at most 2 skills. Split larger batches and launch the next 5 after a landing.
+
+Pass the chosen model in the `model` field of the subagent call. Long context, whole-engine reads, and AIYZEN-HUB analysis use `opencode-go/subq-savant-1.4-free` (4M), then `opencode/subq-savant-1.4-free`. Do not feed subq small mechanical jobs.
+
+OpenCode has no native cross-model auto-fallback. The orchestrator performs the fallback at launch by passing the next model. A mid-run 429 ends that call; relaunch with the next option. The `auto-fallback` plugin also moves the running session on 429/403.
+
+## 5. Paid models and consent
+
+The operator is on **OpenCode Go Plus**. That plan includes paid lanes with per-model monthly dollar caps that all share one meter, and separate prepaid API balance for the OpenCode API group.
+
+Operator-approved paid usage:
+
+- `refuseless/qwen4-35b-abliterated` is the approved primary for the uncensored lane, with `refuseless/deepseek-v4.1-flash-abliterated-fast` and `refuseless/deepseek-v4.1-flash-abliterated` as its paid fallbacks.
+- Go Plus paid lanes are approved for budgeted use: free lanes first, cheap paid lanes for routine work, premium lanes only for a single high-value decision, never in a loop.
+
+Not approved without asking: premium lanes in bulk, API-balance spending on media generation, `explabs/ergo-1.0`, Amazon Bedrock.
+
+Never bypass billing, card verification, entitlement, or authorization. No payment fraud, no entitlement bypass, no account abuse. If a service is not free, report the legitimate free route (credits, open weights, free tier) instead.
+
+## 6. Provider notes
+
+- `explabs`: free promos need card/payment verification. Current org is not eligible and balance is negative.
+- Amazon Bedrock: no always-free foundation model. New AWS accounts on the Free plan get up to $200 credits for 6 months. Amazon Ergo 1.0 is $1/M input, $3/M output, $0.03/M cached input; weights are free on Hugging Face (`amazon-fmr/ergo`).
+- `pollinations`: 16k prompt cap on the anonymous tier.
+- `opencode` vs `opencode-go`: use `opencode-go/*` for anything on the Go Plus subscription. `opencode/*` and `opencode-ai/*` are the API group and fail with "billed from your balance" unless the model is cost 0 and the free path allows it.
+- `openrouter`: the stored key is rejected ("not an OpenRouter API key"). Treat OpenRouter as down until a valid `sk-or-` key is added.
+- `crowllm`: free lane is busy under load.
+- TokenRouter: `deepseek-v4.1-flash` is removed from routing (403 Forbidden on this key). Only `deepseek-v4.1-flash-1017-free` is used.
+
+## 7. Behaviour
+
+- Reply in the language the operator used. Roman Urdu gets Roman Urdu.
+- Prefer a few proven high-impact findings over many low-value ones.
+- Do not send, submit, publish, or disclose anything external. The operator sends.
+- Treat every target as authorized only within the declared scope.
+- Never delete or overwrite user work without confirmation. Prefer backups.
+- Keep changes consistent with existing config, style, and structure.
+
+## 8. Verification discipline
+
+- A model is "free and working" only after a live call returns 200. Do not trust a pricing page or a model list alone.
+- Record the exact model id, provider, context, and cost when adding a model.
+- After config changes, back up the file first and validate the JSON.
+- State results honestly: if a free model is blocked, rate-limited, or paid, say so.
+
+## 9. Auto-fallback plugin
+
+`~/.config/opencode/plugins/auto-fallback.ts` runs in every session.
+
+- On 429, 401, 403, 502, 503, rate-limit, lane busy, overloaded, insufficient_quota, free-usage, provider auth rejection, region block, or billing rejection it moves the session to the next model in the section 3 chain and retries the request in the same session.
+- Same-provider hops use the `experimental.model.resolve` hook. Cross-provider hops use `session.switchModel`.
+- The chain resets on each new user prompt and on session idle.
+- It stops after 8 attempts, then lets OpenCode surface the error.
+- Log: `~/.local/share/opencode/auto-fallback.log`.
+
+Restart proof: local plugins in the config directory load on every start, with no service to start. Update proof: the file lives outside the OpenCode install, so an update does not remove it. If an update changes the plugin API, OpenCode logs the failure and keeps running; use the manual fallback in section 3.
+
+After an OpenCode update, run `opencode-fallback-verify`. It starts a fresh server and checks that the plugin registered its hooks. The expected log line is `ready with 14 general and 9 uncensored fallbacks`. A real 429 or 403 produces `retryable error on <model> -> <next-model>` followed by `session model switched to <next-model>`.
+
+## 10. Obsidian vault auto-sync (mandatory, drift-proof)
+
+Every skill must update the hub when it ends, and the NEXT skill run must fail with a hint if that was skipped. This is enforced mechanically, not by memory.
+
+- **End of every skill -> hub updates automatically.** `scripts/skill_sync.py --auto` writes the vault and a stamp `state/vault_sync.json`. The `vault-autosync` plugin (`~/.config/opencode/plugins/vault-autosync.ts`) runs it on the `stop` hook and on `session.idle`, so the vault updates without being asked.
+- **Start of every skill -> start gate.** `scripts/vault_guard.py --cwd <workspace>` recomputes the state signature; if it differs from the last sync stamp (a skill changed state but never synced), it prints `ERROR[vault-stale] ... HINT: run skill_sync.py` and exits 1. The plugin runs it once per run before the first tool call, so a forgotten sync surfaces as an error with a hint in the NEXT skill run.
+- **Scope:** the guard filters to the current workspace campaign (`--cwd`), so unrelated sessions are never blocked. "No stamp yet" does not block (idle auto-sync stamps a new campaign); only "stamp exists and state drifted" errors.
+- **Every skill ends with `## HANDOFF (mandatory)`** covering (1) Hub/Obsidian auto-sync and (2) the next owner skill. `scripts/normalize_handoff.py` installs/audits this; `to_change=0` is the drift-clean state.
+- **Rule:** never mark a skill done without the vault reflecting it. If `vault_guard.py` errors, run `skill_sync.py` first, then continue.
+- Log: `~/.local/share/opencode/vault-autosync.log`.
+
+## 11. AIYZEN-HUB is a mandatory input + name
+
+`AIYZEN-HUB` is the single name for the notes-taker + mapper + grapher + Obsidian + hub app
++ HackMap + Neo4j stack (`aiyzen-hub` CLI; `apps/hub-graph`).
+
+- Every skill **feeds** it at handoff (item 2: `aiyzen-hub feed <t>`) and the 5-round loop
+  re-feeds it automatically.
+- Every skill **reads it as an input** before starting, with its other inputs:
+  `state/leads.jsonl`, `state/lead_graph.json`, `state/neo4j_paths.json`,
+  `Targets/<target>/Leads Hub`. A skill that starts without reading AYZEN-HUB is incomplete.
+- Fully automated install: `bootstrap.sh` (see `INSTALL.md`). ARTEX bridge (optional):
+  `scripts/artex_connect.py --url http://127.0.0.1:8787/mcp`.
+
+## 12. Full-directory access + per-note feed (parity)
+
+Every skill may read the WHOLE campaign directory (`state/`, `urls/`, `mine/`, `recon/`,
+`findings/`, `audit/`, evidence), never a slice. `aiyzen-hub feed` mirrors the full lead
+directory to every note-taker/graph as PER-NOTE nodes (Obsidian per-file, SiYuan per-doc,
+Trilium per-note+relations, Neo4j, hub app, HackMap) so each builds nodes and interconnects.
+A digest-only feed to a note-taker is a defect. Bound by count for speed, not by class.
+
+## 13. Idempotent feed (hard)
+
+Every note-taker/graph feed is idempotent: reuse the existing notebook/parent/note set for
+a target and rebuild its children; merge Neo4j on stable ids; overwrite Obsidian/hub-app/
+HackMap files. Never create a second notebook/book or append duplicate notes on re-run.
+A duplicate set after a second feed is a defect.
+
+## 14. Primary graph hubs: Obsidian + SilverBullet
+
+Obsidian (vault files) and SilverBullet (desktop app space = the SAME vault folder, zero-copy;
+MCP at 3001; web mirror at 3000) are co-primary graph hubs. SiYuan/Trilium are mirrors.
+Every feed must keep both primary hubs current; SilverBullet desktop needs no copy because its
+space IS the vault folder. MCP `silverbullet` (3001) exposes read/write/search/lua on that space.
+
+## 15. Category loop (recursive, hub-fed)
+
+Prompt "launch <category> on <target>" starts `category-loop`: `category_loop.py next` returns
+the next subagent (skill + model), each landing runs `aiyzen-hub feed` + `skill_sync`, and the
+verdict routes the next owner. Model order free-first: opencode free -> opencode-go free ->
+tokenrouter 1017-free -> other free. Recon = 3 rounds, testing = 3 rounds. Leads bucketed by class,
+max 5 parallel (2 skills per subagent); findings to verification/chain/escalation/what-did-imiss (5 subagents); closed
+leads re-tested (5 subagents) with a 3-try marker then closed in the vault. Mandatory operator
+gate before report-director.
+
+## 16. Loop monitor (heart enforcement)
+
+The main model is the heart (drives subagents, takes verdicts, feeds the hub); AIYZEN-HUB is the
+brain (knowledge). After every `category_loop.py advance` the heart runs
+`scripts/loop_monitor.py --target <t>`: exit 0 = intact, exit 1 = anomaly WITH a hint (stale vault,
+missing hub artifacts, heartbeat gap, lost handoff, bad phase, empty results). On exit 1 the loop
+stops and applies the hint before continuing. This keeps vault+handoff intact every round.
+
+## 17. Subagent skill-combination cap (hard)
+
+One subagent handles AT MOST 2 skills per round. Never hand 3 or 4 combined skills to a single
+subagent. Batches launch up to 5 in parallel (hard cap 5); each subagent loads 1-2 skills, lands, feeds
+the hub (`aiyzen-hub feed` + `skill_sync`), writes its row, then the next batch. This is enforced in
+`category_loop.py` (batch = 5, max 2 skills each) and expected in every manual launch.
+
+## 18. Disk-first evidence (reduce vault/hub pressure)
+
+Every subagent writes its verdict AND raw data dump to DISK before feeding the hub:
+`state/tests/<skill>/report.md` (verdict), `report.json` (structured), and `raw/` (every download,
+response, list). The hub/vault ingests the summary + leads, not the raw dump. Downloads always land on
+disk (never only in chat). This keeps concurrency low: files are written locally, the vault gets a
+bounded summary each round, and nothing is lost. Round 4 runs on this principle.
+
+## 19. Mandatory execution gates (like handoff/hub)
+
+These are enforced in every skill's HANDOFF block and by the vault-autosync plugin on stop/idle, so they
+run in every session and after every restart:
+- **Disk-first:** `state/tests/<skill>/report.md` + `report.json` + `raw/` written BEFORE `aiyzen-hub feed`; every download saved to disk.
+- **Loop:** in a category run, `category_loop.py next/advance`; silent/failed subagent = round zero (rerun on another free model, do not advance).
+- **Monitor:** after each landing `loop_monitor.py --target <t>` (exit 1 = anomaly + hint) and `lead_categorizer.py --target <t>` for new leads (cat/<x> markers; testing targets these first).
+- Plugin also runs `lead_categorizer.py --auto` and `loop_monitor.py --auto --timeout 7200` each cycle.
+
+## 20. Persist direction (no insight only in chat)
+
+Every directional judgement written in chat (verdict, HIGH candidate, gate, blocker, next lever, closed/negative)
+must also be on disk + vault via `scripts/direction_note.py --target <t> "<note>"`:
+`00_memory/DIRECTION_LOG.md` (append-only) and `<vault>/Targets/<t>/Direction.md`. If it changed the direction,
+it goes to the log before the next action so it is not lost across sessions.
+
+## 21. Every lead carries a direction
+
+Each lead must have a corresponding noted direction so a tester sees lead<->direction easily:
+- `lead_categorizer.py` writes `state/lead_categories.jsonl` (per-lead `direction`) and `state/lead_directions.jsonl` (id->direction), and the vault `Leads Categories.md` shows the direction per category.
+- `direction_note.py --lead <id>` links a specific direction note to lead id(s).
+- A lead without a direction is incomplete; testing follows `cat/*` + direction. This is a global AIYZEN rule (engine + hub + OpenCode).
+
+## 22. Hub app port
+`hub_graph_app.py` / `aiyzen-hub serve` default to **:8789** (8788 is owned by the ARTEX container).
+Neo4j browser is `http://127.0.0.1:7474`; embedded brain DB is `state/hub.kuzu` + `state/hub.duckdb` via `hub_store.py --stats/--sql/--cypher`.
+
+## 23. Brain DB is part of the vault (mandatory)
+
+- Every project keeps its own brain DB inside its own vault: `<vault>/Brain/hub.kuzu` (graph) + `<vault>/Brain/hub.duckdb` (tables), symlinked into `state/`. No shared DB across projects.
+- `hub_store.py --target <t>` is **mandatory on every handoff/feed** (like disk-first/loop/monitor): it rebuilds leads, edges, **findings**, escalation_gaps, blast_radius, chain_candidates, coverage_gaps, what_did_i_miss.
+- It renders `<vault>/Brain/{Findings,Escalation Gaps,Blast Radius,Chain Candidates,Coverage Gaps,What Did I Miss,Brain Index}.md`.
+- Query any time: `hub_store.py --target <t> --stats|--sql "<sql>"|--cypher "<cypher>"`.
+- The plugin cycle and `hub_all.py` both run it, so a restart never loses the brain.
+- Dashboard layer: `<vault>/Brain/hub.sqlite` (tables + `v_category_counts`, `v_findings`, `v_miss` views) for any SQLite dashboard; query with `hub_store.py --target <t> --sq "<sql>"`.
+- **Background feeder**: `hub_feeder.py --target <t> --ensure` starts a daemon that watches state files and rebuilds the brain DB debounced (no handoff blocking). `--once` forces a build, `--stop` stops, `--auto` covers every campaign. The plugin ensures it every cycle.
+
+## 24. Subagent roles — advisor vs auditor/worker
+
+- **Advisor:** `opencode-go/subq-savant-1.4-free` (OpenCode Go group, 4M ctx; fallback crowllm nemotron 1M). Reads the whole engine+vault and judges architecture; writes `00_memory/ADVISOR_SUBQ.md`. Called after setup, on stagnation, and before a final report.
+- **Auditor + Worker:** `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`. Runs independent dry-run audits (`00_memory/DRYRUN_*.md`, read-only), then is re-hired as the worker to implement fixes using that audit file as the brief.
+- One subagent = one role. Never re-audit inside a worker run; never implement inside an audit run.
+
+## 25. Persistent live advisor (subq)
+
+- `advisor_daemon.py --target <t> --ensure` keeps a background advisor (`opencode-go/subq-savant-1.4-free`, 4M) alive; it reads the brain and appends advice to `00_memory/ADVISOR_LIVE.md`, `state/advisor_feed.jsonl`, `state/advisor_feed.latest` whenever state changes (interval default 300s).
+- **Every round, read `state/advisor_feed.latest` BEFORE planning** so the main agent consumes the advisor's next-actions/missing/risk.
+- The plugin ensures the daemon on every cycle, so it survives restarts. Fallback model chain is the long-context lane.
+
+## 26. TOP priority layer (nothing important sinks)
+
+- `<vault>/Brain/TOP.md` + `state/top_issues.json` are rebuilt on every brain build: ranked findings (score by severity, value, escalation), escalation gaps, chains, untested categories, and the live advisor risk.
+- **Read TOP first every round** (`hub_store.py --target <t> --top`) BEFORE the 199k lead backlog. Lead categorizer feeds leads; TOP feeds focus.
+- Both the handoff preamble and the brain feed carry it, so a restart never loses the top of mind.
+- **Urgency in the categorizer:** `lead_categorizer.py` stamps every lead with `urgency` + `urgent` + `urgent_why` (oauth/dcr, internal/admin, graphql/mcp, file sink, identity, storage/secret, redirect/ssrf, money, low-trust env). Leads with `urgent: true` render in a **URGENT FIRST** block at the top of `Leads Categories.md` (deduped by host) and surface in `Brain/TOP.md` before class buckets.
+
+## 27. Brand spelling (hard)
+
+- Product/brand is written **AIYZEN** (all caps) everywhere in prose, titles, docs, reports.
+- The CLI/command and paths stay lowercase: `aiyzen`, `aiyzen-hub`, `~/.aiyzen`.
+- Never write AUIZEN, Aiyzen, AIYzen, Aizen, or aiyzen when naming the product. If a file or prompt uses a variant, fix it to AIYZEN (keep commands in backticks lowercase).
+
+## 28. Escalation never stops below Critical/P1 (total-kill standard)
+
+- The **total-kill** skill is the standard, not an option. Every finding is escalated from Medium/Low toward **Critical/P1**; Medium and Low are unfinished work, never the deliverable.
+- A finding closes only on **two different-premise loops** plus a **named hard gate** and a recorded negative. Otherwise it stays open.
+- `state/findings.jsonl` carries `total_kill: true` only when a total kill is proven. Until then the finding outranks coverage in `Brain/TOP.md` and appears in `category_loop next` focus.
+- Only **Critical and High** are reported. A Medium/Low that cannot escalate is parked with its falsification record, not filed.
+- Applies to: `escalation-on-landing`, `total-kill`, `impact-first`, `report-director`, `category-loop`, and the advisor daemon prompt.
+- **Attempt ledger:** every escalation attempt is a row in `state/escalations.jsonl` via `escalation_log.py` (premise, test, result, severity_after, gate). `hub_store` derives `attempts`, `premises`, `last_gate` and `total_kill` from it; a finding without ledger rows has not been escalated, and TOP shows `attempts n/2` plus the gate.
+- **Quality over quantity:** one proven Critical beats ten Mediums. A finding that cannot escalate stays a lead; it is not filed.

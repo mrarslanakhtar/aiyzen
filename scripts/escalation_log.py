@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""escalation_log.py - one row per escalation attempt, per finding.
+"""escalation_log.py - append-only per-finding escalation ledger with enforced rules.
 
-The total-kill doctrine needs a record, not a claim. Every attempt logs the premise
-that changed, the test, the result and the gate. `hub_store` reads this ledger to
-decide whether a finding is total-killed (Critical/P1 proven) or still unfinished.
+Doctrine: never stop below Critical/P1, but never loop silently. Each attempt is a row;
+the writer enforces the rules so no model can talk past them:
 
-    python3 escalation_log.py --target kraken --finding AI-R1-1 \
-        --premise identity --test "replay code as account B" --result negative \
-        --severity-after high --gate consent-account-required
+  - premise must be NEW for that finding unless --reopen
+  - proven_p1   requires --severity-after critical|p1 AND --evidence AND --verify-artifact
+  - closed_negative requires 2 distinct-premise negatives AND --evidence AND --reopen
+  - blocked     requires --gate AND --gate-owner (terminal hard_gate, reopen condition)
+  - otherwise the row stays open, with --owner and --next-test
 
-A close needs two different premises plus a named gate; a total kill needs
---result total_kill or --severity-after critical|p1.
+Derived, never typed: attempts, distinct premises, end_state, total_kill.
 """
 import argparse
 import json
@@ -21,52 +21,111 @@ from datetime import datetime, timezone
 HOME = os.path.expanduser("~")
 
 
+def rows(p):
+    out = []
+    if os.path.isfile(p):
+        for ln in open(p, encoding="utf-8", errors="replace"):
+            try:
+                out.append(json.loads(ln))
+            except Exception:
+                pass
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
     ap.add_argument("--base", default=os.path.join(HOME, "recon"))
     ap.add_argument("--finding", required=True)
     ap.add_argument("--premise", required=True, help="identity|tenant|endpoint|method|timing|parameter|state|chain")
-    ap.add_argument("--test", required=True, help="what was actually executed")
+    ap.add_argument("--test", required=True)
     ap.add_argument("--result", required=True, help="positive|negative|blocked|total_kill")
-    ap.add_argument("--severity-after", default="", help="critical|high|medium|low|p1")
-    ap.add_argument("--gate", default="", help="named hard gate if blocked/closed")
-    ap.add_argument("--note", default="")
+    ap.add_argument("--severity-before", default="")
+    ap.add_argument("--severity-after", default="")
+    ap.add_argument("--evidence", default="")
+    ap.add_argument("--verify-artifact", default="")
+    ap.add_argument("--gate", default="")
+    ap.add_argument("--gate-owner", default="")
+    ap.add_argument("--owner", default="")
+    ap.add_argument("--next-test", default="")
+    ap.add_argument("--reopen", default="", help="what new evidence reopens a closed/parked finding")
+    ap.add_argument("--kill-id", default="")
+    ap.add_argument("--loop", default="")
     a = ap.parse_args()
-    d = os.path.join(os.path.expanduser(a.base), a.target)
+
+    d = os.path.join(os.path.expanduser(a.base), a.target, "state")
     if not os.path.isdir(d):
-        print(f"no campaign: {d}"); return 2
-    row = {"id": a.finding, "premise": a.premise, "test": a.test, "result": a.result,
-           "severity_after": a.severity_after.lower(), "gate": a.gate, "note": a.note,
+        print(f"no state dir: {d}"); return 2
+    p = os.path.join(d, "escalations.jsonl")
+    prior = [r for r in rows(p) if r.get("id") == a.finding]
+    premises = {r.get("premise") for r in prior}
+    neg_premises = {r.get("premise") for r in prior if r.get("result") == "negative"}
+    terminal = any(r.get("end_state") in ("proven_p1", "closed_negative", "hard_gate") for r in prior)
+    if a.premise in premises and not a.reopen:
+        print(f"REFUSED: premise '{a.premise}' already tried for {a.finding} (prior: {sorted(premises)}). Use another premise or --reopen.")
+        return 3
+
+    sev_after = a.severity_after.lower()
+    end_state = "open"
+    if a.result == "total_kill" or sev_after in ("critical", "p1"):
+        if not a.evidence:
+            print("REFUSED: proven_p1 needs --evidence"); return 3
+        if not a.verify_artifact:
+            print("REFUSED: proven_p1 needs --verify-artifact (verification-gate output)"); return 3
+        end_state = "proven_p1"
+    elif a.result == "blocked":
+        if not a.gate or not a.gate_owner:
+            print("REFUSED: blocked needs --gate and --gate-owner"); return 3
+        if not a.reopen:
+            print("REFUSED: blocked needs a --reopen condition"); return 3
+        end_state = "hard_gate"
+    elif a.result == "negative":
+        if len(neg_premises | {a.premise}) >= 2 and a.evidence and a.reopen:
+            end_state = "closed_negative"
+        elif not (a.owner and a.next_test):
+            pass  # allowed, stays open
+    if end_state == "open" and not (a.owner and a.next_test):
+        print("note: row stays open; add --owner and --next-test for the next worker")
+
+    row = {"id": a.finding, "loop": a.loop, "premise": a.premise, "test": a.test, "result": a.result,
+           "severity_before": a.severity_before.lower(), "severity_after": sev_after,
+           "end_state": end_state, "gate": a.gate, "gate_owner": a.gate_owner, "reopen": a.reopen,
+           "evidence": a.evidence, "owner": a.owner, "next_test": a.next_test, "kill_id": a.kill_id,
            "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    p = os.path.join(d, "state", "escalations.jsonl")
     with open(p, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(row) + "\n")
-    # reflect total_kill back into findings.jsonl when proven
-    if a.result == "total_kill" or a.severity_after.lower() in ("critical", "p1"):
-        fp = os.path.join(d, "state", "findings.jsonl")
-        if os.path.isfile(fp):
-            rows = []
-            seen = False
-            for ln in open(fp, encoding="utf-8", errors="replace"):
-                try:
-                    r = json.loads(ln)
-                except Exception:
-                    continue
-                if r.get("fid") == a.finding:
-                    r["total_kill"] = True
-                    if a.severity_after.lower() in ("critical", "p1"):
-                        r["severity"] = "Critical"
-                    seen = True
-                rows.append(r)
-            if seen:
-                tmp = fp + ".tmp"
-                with open(tmp, "w", encoding="utf-8") as fh:
-                    for r in rows:
-                        fh.write(json.dumps(r) + "\n")
-                os.replace(tmp, fp)
-    print(f"escalation logged: {a.finding} premise={a.premise} result={a.result}"
-          + (f" gate={a.gate}" if a.gate else ""))
+
+    # reflect derived state into findings.jsonl
+    fp = os.path.join(d, "findings.jsonl")
+    if os.path.isfile(fp):
+        out, seen = [], False
+        for ln in open(fp, encoding="utf-8", errors="replace"):
+            try:
+                r = json.loads(ln)
+            except Exception:
+                continue
+            if r.get("fid") == a.finding:
+                r["end_state"] = end_state
+                r["total_kill"] = end_state == "proven_p1"
+                r["attempts"] = len(prior) + 1
+                if end_state == "proven_p1":
+                    r["severity"] = "Critical"
+                    r["status"] = "proven"
+                elif end_state == "closed_negative":
+                    r["status"] = "closed_negative"
+                elif end_state == "hard_gate":
+                    r["status"] = "hard_gate"
+                seen = True
+            out.append(r)
+        if seen:
+            tmp = fp + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                for r in out:
+                    fh.write(json.dumps(r) + "\n")
+            os.replace(tmp, fp)
+
+    print(f"logged {a.finding} premise={a.premise} result={a.result} -> end_state={end_state}"
+          + (f" attempts={len(prior)+1}" if prior else " attempt=1"))
     return 0
 
 

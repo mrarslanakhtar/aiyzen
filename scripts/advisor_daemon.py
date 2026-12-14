@@ -99,7 +99,18 @@ def context(campaign, target):
             counts[tb] = (r.stdout or "").strip().splitlines()[-1] if r.stdout.strip() else "?"
         except Exception:
             counts[tb] = "?"
-    return {"counts": counts, "brief": brief}
+    opened = []
+    try:
+        for ln in open(os.path.join(st, "findings.jsonl"), encoding="utf-8", errors="replace"):
+            try:
+                r = json.loads(ln)
+            except Exception:
+                continue
+            if (r.get("end_state") or "open") not in ("proven_p1", "closed_negative", "hard_gate"):
+                opened.append({"id": r.get("fid"), "severity": r.get("severity"), "attempts": r.get("attempts", 0)})
+    except OSError:
+        pass
+    return {"counts": counts, "brief": brief, "open_findings": opened}
 
 
 def advise(campaign, target, timeout=420):
@@ -115,7 +126,8 @@ def advise(campaign, target, timeout=420):
         "Below is the live brain state for this bug-bounty campaign. Be terse and operational.\n\n"
         f"{json.dumps(ctx, indent=2)[:6000]}\n\n"
         + (f"PREVIOUS ADVICE (do not repeat what still holds):\n{prev}\n\n" if prev else "")
-        + "If nothing material changed, reply exactly: UNCHANGED. Otherwise answer with exactly three sections, max 200 words total:\n"
+        + (f"OPEN findings (UNCHANGED is forbidden while these exist): {json.dumps(ctx.get('open_findings'))}\n\n" if ctx.get("open_findings") else "")
+        + "If nothing material changed and no finding is open, reply exactly: UNCHANGED. Otherwise answer with exactly three sections, max 200 words total:\n"
         "1. NEXT 3 ACTIONS (ordered, concrete; escalate any finding below P1 first)\n"
         "2. WHAT IS MISSING / WEAK (coverage or reasoning gaps)\n"
         "3. BIGGEST RISK RIGHT NOW (one line)\n"
@@ -161,7 +173,10 @@ def record(campaign, target, advice_text):
     os.makedirs(p["state"], exist_ok=True)
     with open(p["feed"], "a", encoding="utf-8") as fh:
         fh.write(json.dumps({"ts": ts, "target": target, "model": MODEL, "advice": advice_text}) + "\n")
-    open(p["latest"], "w", encoding="utf-8").write(advice_text + "\n")
+    # Keep the last substantive advice in `latest`; an UNCHANGED cycle must not
+    # wipe it, because the plugin injects this file into the next prompt.
+    if advice_text.strip() != "UNCHANGED":
+        open(p["latest"], "w", encoding="utf-8").write(advice_text + "\n")
     os.makedirs(os.path.dirname(p["mem"]), exist_ok=True)
     if not os.path.exists(p["mem"]):
         open(p["mem"], "w", encoding="utf-8").write("# Live advisor (subq)\n\nBackground advisor feed. Read the newest block first.\n\n")

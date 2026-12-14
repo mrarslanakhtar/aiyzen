@@ -504,6 +504,9 @@ The report is not a summary of effort. It is the strongest true claim the eviden
 
 ## TOTAL-KILL DOCTRINE (hard, standard)
 
+**Report gate:** refuse a base report while any finding is non-terminal (`end_state` not in proven_p1/closed_negative/hard_gate). Only Critical/High with a proven kill path are authored.
+
+
 Escalation never stops at Medium or Low. Every finding is pushed until it reaches **Critical/P1** (a total kill) or it is closed negative after **two different-premise loops** plus a named hard gate. Medium/Low are unfinished work, not deliverables. The operator reports Critical and High only; the engine must keep the loop alive until each finding is either total-killed or provably dead.
 
 - Quality over quantity: one proven Critical beats ten Mediums. A finding that cannot escalate is a lead, not a deliverable.

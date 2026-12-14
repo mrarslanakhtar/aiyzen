@@ -1,0 +1,144 @@
+# Global subagent model policy
+
+Every time you launch a subagent, pick the model by task type, without being asked. This file is the routing mechanism: the orchestrator reads it, passes the chosen model in the subagent call, and falls through the listed order on rate limits, auth failures, or model unavailability.
+
+Operator plan: **OpenCode Go Plus subscription**. Bulk work runs on the free tier of that plan. Paid and limited models are shared meters (each model has its own monthly dollar cap), so they are for one-shot high-value reasoning, never for loops.
+
+## Verified routes (live tested 2026-12-14)
+
+| Model | State |
+|---|---|
+| `opencode-go/deepseek-v4.1-flash` | works |
+| `opencode-go/hy4-flash` | works, high limit |
+| `opencode-go/subq-savant-1.4-free` | works, 4M context |
+| `opencode/subq-savant-1.4-free` | works, 4M context |
+| `opencode/big-pickle` | works, free |
+| `refuseless/qwen4-35b-abliterated` | works, paid |
+| `opencode-go/gpt-6-luna-decision` | works |
+| `opencode-go/gemini-decision-1` | works |
+| `opencode/jev-1.13-free` | works, free |
+| `tokenrouter/deepseek/deepseek-v4.1-flash` | removed from routing: 403 Forbidden |
+| `opencode-ai/*` and non-free `opencode/*` models | removed from routing: billed from API balance, balance empty |
+| `opencode/tidepool-alpha-free` | removed: model unavailable |
+| `runcomputer/deepseek-v4.1-flash-1017`, `runcomputer/subq-savant-1.4-free` | removed: insufficient balance |
+| `malibu/glm-5.3-flash-uncensored` | removed: timeouts on two attempts |
+| `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor` | blocked: needs data-training consent in settings |
+| `opencode-go/muse-ember-1.1-free` | blocked: region error |
+| `openrouter/*` | blocked: stored key is rejected by OpenRouter |
+
+## Ordinary / general purpose work
+
+Free first. Order (all live-tested 2026-12-14):
+
+1. `opencode/big-pickle`
+2. `opencode/deepseek-v4.1-flash-free`
+3. `opencode/flint-v1.1-free`
+4. `opencode/hy4-flash-free`
+5. `opencode/iceman-free`
+6. `opencode/mimo-v2.6-flash-free`
+7. `opencode/muse-ember-1.1-free`
+8. `opencode/nemotron-3.5-lightning-free`
+9. `opencode/nemotron-3.5-super-vl-free`
+10. `opencode/subq-savant-1.4-free`
+11. `opencode-go/subq-savant-1.4-free`
+12. `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`
+13. `crowllm/nemotron-3-ultra-550b-a55b:free`
+14. `crowllm/nemotron-3.5-lightning-30b-a3b:free`
+
+Removed after live test: `opencode/tidepool-alpha-free` (model unavailable), `runcomputer/deepseek-v4.1-flash-1017` and `runcomputer/subq-savant-1.4-free` (insufficient balance). Paid lanes are not part of this ladder: reach them only through the paid discipline section.
+
+## Parallelism cap
+
+Maximum 5 subagents in parallel at any moment. Each subagent handles at most 2 skills. If a batch would exceed 5, split it and launch the next 5 only after a landing. Never run a sixth in the background.
+
+## Long context / large corpus
+
+Use for whole-engine reads, AIYZEN-HUB analysis, vault audits, and anything above roughly 300k tokens:
+
+1. `opencode-go/subq-savant-1.4-free` (4,194,304 tokens, free on Go Plus)
+2. `opencode/subq-savant-1.4-free`
+3. `crowllm/nemotron-3-ultra-550b-a55b:free` (1M, last resort)
+
+Do not feed small mechanical jobs to a 4M context model. Do not chunk a corpus that fits.
+
+## Uncensored / aggressive / offensive work
+
+Order. Qwen4 is the operator-approved paid primary for this lane:
+
+1. `refuseless/qwen4-35b-abliterated`
+2. `crowllm/nemotron-3-ultra-550b-a55b-uncensored:free`
+3. `crowllm/k2-horizon-375b-a23b-uncensored:free`
+4. `crowllm/gemma-4-31b-uncensored:free`
+5. `crowllm/particle-1-uncensored:free`
+6. `crowllm/nemotron-3.5-lightning-30b-a3b-uncensored:free`
+7. `refuseless/deepseek-v4.1-flash-abliterated-fast`
+8. `refuseless/deepseek-v4.1-flash-abliterated`
+9. `refuseless/glm-5.3-abliterated`
+
+Removed after live test: `malibu/glm-5.3-flash-uncensored` (two timeouts, not usable).
+
+On 429 from a CrowLLM model: retry once, then next number.
+
+## Decision work (`classify` tool)
+
+Pass the model explicitly:
+
+1. `opencode-go/gpt-6-luna-decision`
+2. `opencode-go/gemini-decision-1`
+3. `opencode/jev-1.13-free`
+
+## Images
+
+1. `opencode/grok-imagine-image-2.0`
+2. `opencode/seedream-5.5`
+3. `opencode/gemini-nano-banana-3`
+4. Any free image model from `opencode` or `openrouter` that tests with a live call
+
+Reality on 2026-12-14: the Go group exposes no image models (tested `opencode-go/grok-imagine-image-2.0` and `opencode-go/gemini-nano-banana-3`; both unavailable), the API group needs balance, and the OpenRouter key is rejected. Image generation stays blocked until balance is added at https://opencode.ai/console or a valid OpenRouter or Google key is supplied. Do not burn retries on it; tell the operator.
+
+## Video
+
+1. `opencode/grok-imagine-video-1.5-lite`
+2. `opencode/seedance-2.5-flash`
+3. `opencode/veo-3.1-fast`
+4. Any free video model from `opencode` or `openrouter` that tests with a live call
+
+Same balance constraint as images.
+
+## Embeddings
+
+Target model: `cohere-embed-v5-pro`. This build exposes no embedding model type through the models tool and no config selector, so do not invent an endpoint. When an embedding tool or provider appears, route there first.
+
+## Paid and limited discipline
+
+The Go Plus plan meters every paid model separately, and all of them draw on the same monthly pool. Rules:
+
+- Free tier first (`opencode/*`, `opencode-go/*-free`, TokenRouter free, CrowLLM free) for scanning, recon fan-out, and any loop.
+- Paid cheap/high-volume tier for routine subagent work only when free lanes are exhausted: `opencode-go/hy4-flash`, `opencode-go/mimo-v2.6-flash`, `opencode-go/deepseek-v4.1-flash`, `opencode-go/qwen3.8-flash`, `opencode-go/minimax-m3.1-flash`, `opencode-go/gpt-6-luna`, `opencode-go/mimo-v2.6-pro`, `opencode-go/claude-haiku-5-5`.
+- Premium tier for one-shot kill-shot or architecture reasoning, never in a loop: `opencode-go/kimi-k3`, `opencode-go/gemini-4-argon`, `opencode-go/qwen3.8-max`, `opencode-go/grok-4.7`, `opencode-go/glm-5.4`, `opencode-go/kimi-k3.1-pro`, `opencode-go/qwen4-max`, `opencode-go/glm-5.3`, `opencode-go/step-5`.
+- Before a premium call, ask: can a free model answer this? If yes, use free.
+- If a lane returns a quota or limit error, move down to free immediately and say so in the session. Never silently burn a premium meter.
+
+## Persistent live advisor (always on)
+
+The campaign advisor is a standing process, not a one-shot subagent:
+
+- Script: `~/.config/opencode/advisor_ensure.sh` -> `arsenal-skills/scripts/advisor_daemon.py --auto --base /home/arslan/recon`, kept alive by cron every minute and on boot.
+- Model: `opencode-go/subq-savant-1.4-free` (4M context), long-context lane fallback applies.
+- It watches the brain (`state/brain_brief.json`, findings, thinking) and on every change writes advice to `state/advisor_feed.latest` plus append-only `state/advisor_feed.jsonl` and `00_memory/ADVISOR_LIVE.md`.
+- The `advisor-feed` plugin pushes the newest advice into the next user prompt of the same campaign (fresh under 6h, deduped per session, capped at 1200 chars, marked `[ADVISOR LIVE (subq, background)]`).
+- Treat that block as advisory input and reconcile it with the current state; do not execute it blindly. If it looks stale or contradicts evidence, say so and continue with evidence.
+- Do not start a second advisor for the same campaign; the daemon pidfile and flock prevent duplicates.
+
+## Final fallback
+
+If every listed model fails, stop and ask the operator. Do not silently pick an unlisted or paid model.
+
+## Notes
+
+- OpenCode has no native cross-model fallback. The orchestrator passes the next model in the subagent call. The `auto-fallback` plugin covers mid-session 429/403 by switching lanes.
+- The `:free` suffix is part of the id. Pass it exactly.
+- `crowllm/*-uncensored:free` answers security content that base models refuse. Probe before a long run.
+- Paid lanes in the uncensored order are operator-approved for this plan; everything else paid needs consent.
+
+Working note from earlier campaigns: DeepSeek is the broad first pass, an uncensored frontier model pushes a confirmed lead to P1, and subq-savant is the advisor that reads the whole engine.

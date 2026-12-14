@@ -67,5 +67,8 @@ AIYZEN + AIYZEN-HUB ready.
 - feed the hub every run:  aiyzen-hub feed <target>
 - view:  aiyzen-hub serve <target>  |  Neo4j http://127.0.0.1:7474  |  Obsidian vault
 - ARTEX (optional):  aiyzen-hub/.. or: python3 $REPO/scripts/artex_connect.py --url http://127.0.0.1:8787/mcp
+python3 "$REPO/scripts/install_automations.py" --root "$REPO" >/dev/null 2>&1 || say "automation install issues (run scripts/install_automations.py)"
+python3 "$REPO/scripts/verify_install.py" || say "verify_install reported defects"
+
 Restart the harness once so MCP + plugin load.
 EOF

@@ -104,7 +104,7 @@ def inputs_signature(st, vault, target):
     h = hashlib.sha1()
     files = [os.path.join(st, f) for f in ("leads.jsonl", "lead_categories.jsonl", "lead_directions.jsonl",
                                            "findings.jsonl", "thinking.jsonl", "asset_graph.json",
-                                           "values.jsonl", "scope.json")]
+                                           "values.jsonl", "scope.json", "escalations.jsonl")]
     fdir = os.path.join(vault, "Targets", target, "Findings")
     if os.path.isdir(fdir):
         files += [os.path.join(fdir, x) for x in sorted(os.listdir(fdir)) if x.endswith(".md")]
@@ -178,11 +178,13 @@ def _build_locked(target, st, vault, bdir, lp, cap):
         esc_by.setdefault(str(r.get("id")), []).append(r)
     for f in findings:
         rows_f = esc_by.get(f["fid"], [])
+        f["end_state"] = "open"
         if rows_f:
             f["attempts"] = len(rows_f)
             f["premises"] = sorted({str(r.get("premise")) for r in rows_f})
             f["last_gate"] = rows_f[-1].get("gate", "")
-            if any(str(r.get("result")) == "total_kill" or str(r.get("severity_after", "")).lower() in ("critical", "p1") for r in rows_f):
+            f["end_state"] = rows_f[-1].get("end_state") or "open"
+            if f["end_state"] == "proven_p1":
                 f["total_kill"] = True
                 f["severity"] = "Critical"
     asset_graph = {}
@@ -248,7 +250,10 @@ def _build_locked(target, st, vault, bdir, lp, cap):
         missing = [l for l in ("iterate", "escalate", "chain") if l not in tried]
         v = values.get(f["fid"], {})
         val = v.get("value")
-        done = bool(f.get("total_kill")) or str(f.get("severity", "")).lower() in ("critical", "p1")
+        state_f = f.get("end_state", "open")
+        done = state_f == "proven_p1"
+        if state_f in ("closed_negative", "hard_gate"):
+            continue
         if not done or missing or (val is not None and val < bar):
             att = int(f.get("attempts", 0) or 0)
             note = ",".join(missing) if missing else (f"below P1 (severity {f.get('severity')})" if not done else f"value {val} < bar {bar}")
@@ -503,9 +508,11 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
     esc_ids = {a for a, _, _, _ in esc}
     for f in findings:
         sev = str(f.get("severity", "")).lower()
-        done = bool(f.get("total_kill")) or sev in ("critical", "p1")
+        state_f = f.get("end_state", "open")
+        done = state_f == "proven_p1"
+        parked = state_f in ("closed_negative", "hard_gate")
         # doctrine: anything not proven Critical/P1 outranks everything else
-        score = 30 if done else 95
+        score = 30 if done else (20 if parked else 95)
         if not done:
             score += SEV.get(sev, 40) // 5
         if f["fid"] in esc_ids:
@@ -516,6 +523,8 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
         if val and val < 15:
             score += 10
         why = f"host={f.get('host','') or '-'} value={val or 'unscored'}"
+        if parked:
+            why += f" | {state_f}" + (f" gate {f.get('last_gate')}" if f.get("last_gate") else "")
         why += (f" | TOTAL-KILL PENDING (attempts {f.get('attempts', 0)}/2" +
                 (f", gate {f.get('last_gate')}" if f.get("last_gate") else "") + ")") if not done else " | total-kill proven"
         items.append({"kind": "finding", "score": score,

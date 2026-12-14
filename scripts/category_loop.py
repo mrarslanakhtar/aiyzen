@@ -95,17 +95,46 @@ def top_focus(d):
     return out
 
 
+TERMINAL = ("proven_p1", "closed_negative", "hard_gate")
+
+
+def open_findings(d):
+    import json as _j
+    out = []
+    try:
+        for ln in open(os.path.join(d, "state", "findings.jsonl"), encoding="utf-8", errors="replace"):
+            try:
+                r = _j.loads(ln)
+            except Exception:
+                continue
+            if (r.get("end_state") or "open") not in TERMINAL:
+                out.append(r)
+    except OSError:
+        pass
+    return out
+
+
 def next_action(a):
     d, sp, _ = paths(a.target)
     st = load(sp)
     if not st:
         print("not initialized", file=sys.stderr); return 2
     ph = st["phase"]
+    opened = open_findings(d)
     focus = top_focus(d)
     if focus:
         print(f"TOP focus: " + " | ".join(f"{f['title']} -> {f['skill']}" for f in focus[:3]), file=sys.stderr)
         open_items = [f for f in focus if "TOTAL-KILL PENDING" in str(f.get("title", "")) or True]
         print("ESCALATION GATE: no finding closes below Critical/P1 (total-kill); Medium/Low are unfinished.", file=sys.stderr)
+    if ph in ("operator_gate", "done") and opened:
+        print(f"ESCALATION GATE: {len(opened)} finding(s) not terminal (proven_p1/closed_negative/hard_gate) - report blocked", file=sys.stderr)
+        print(json.dumps({"action": "escalate", "phase": ph, "target": a.target,
+                          "skill": "escalation-on-landing",
+                          "findings": [{"id": r.get("fid"), "severity": r.get("severity"),
+                                        "attempts": r.get("attempts", 0), "state": r.get("end_state") or "open"} for r in opened],
+                          "focus": focus,
+                          "rule": "no report below High; no park without terminal row (2 premises + gate + reopen); use escalation_log.py"}))
+        return 0
     if ph == "recon_chain":
         if st["skill_idx"] < len(RECON):
             r = st["round"]
@@ -164,11 +193,21 @@ def advance(a):
     st["last_action"] = now; st["last_result"] = a.result or ""; st["last_next_skill"] = a.next_skill or ""; st["last_skill"] = a.skill or a.next_skill or ""
     st["advances"] = int(st.get("advances", 0)) + 1
     ph = st["phase"]
+    opened = open_findings(d)
     focus = top_focus(d)
     if focus:
         print(f"TOP focus: " + " | ".join(f"{f['title']} -> {f['skill']}" for f in focus[:3]), file=sys.stderr)
         open_items = [f for f in focus if "TOTAL-KILL PENDING" in str(f.get("title", "")) or True]
         print("ESCALATION GATE: no finding closes below Critical/P1 (total-kill); Medium/Low are unfinished.", file=sys.stderr)
+    if ph in ("operator_gate", "done") and opened:
+        print(f"ESCALATION GATE: {len(opened)} finding(s) not terminal (proven_p1/closed_negative/hard_gate) - report blocked", file=sys.stderr)
+        print(json.dumps({"action": "escalate", "phase": ph, "target": a.target,
+                          "skill": "escalation-on-landing",
+                          "findings": [{"id": r.get("fid"), "severity": r.get("severity"),
+                                        "attempts": r.get("attempts", 0), "state": r.get("end_state") or "open"} for r in opened],
+                          "focus": focus,
+                          "rule": "no report below High; no park without terminal row (2 premises + gate + reopen); use escalation_log.py"}))
+        return 0
     if ph == "recon_chain":
         st["skill_idx"] += 1
         if st["skill_idx"] >= len(RECON):

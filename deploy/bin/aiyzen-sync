@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Regenerate the Obsidian hubs. Vault folders are hyphenated, no spaces.
+for pair in "rapyd:/home/arslan" "gartenhaus-2026-001:/home/arslan/zenguard_identity/work/outputs"; do
+  t="${pair%%:*}"; b="${pair#*:}"
+  [ -d "$b/$t" ] || continue
+  python3 /home/arslan/.aiyzen/scripts/obsidian_sync.py --target "$t" --base "$b" >/dev/null 2>&1 || true
+done
