@@ -2,11 +2,19 @@
 
 AIYZEN is an offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, chaining, audit, evidence and reporting, with the scope enforced before every request.
 
+```bash
+curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
+```
+
+One command installs the CLI, the rule set, the plugins, the keepers, cron, the skill catalogue and the verifier. You add model keys afterwards, nothing else.
+
 AIYZEN ships as a CLI. Install it once, then drive the whole engine with `aiyzen init`, `aiyzen run`, `aiyzen status` and `aiyzen gate`.
+
+**Doctrine:** every finding escalates to Critical/P1 (total-kill standard); Medium and Low are unfinished; only Critical and High are reported; quality over quantity. It is enforced in code (`escalation_log.py`, `report_gate.py`, `category_loop next`) not just prose. See [Doctrine](#doctrine).
 
 Hand it to some HARNESS, i.e., OpenCode, in one prompt: [`docs/START-PROMPT.md`](docs/START-PROMPT.md) has the copy-paste prompt any OpenCode user can drop in after the one-line install, and it syncs, fetches the scope, runs the autopilot and builds the Obsidian hub.
 
-The repository ships **132 skills** with one clear entry point for each part of the work:
+The repository ships **184 skills** with one clear entry point for each part of the work:
 
 - **44 engine skills** organized into seven lifecycle parts: recon, test, escalation, verification, report, triager-audit and notes. See `PARTS.md`.
 - **88 vulnerability and platform skills**, imported from [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) and [recon-skills](https://github.com/uphiago/recon-skills), and hardened for exhaustive testing. They cover 76 vulnerability classes, 11 method skills, 6 platform matrices, 1 recon skill, 2 mobile pipelines and 2 web3 audits.
@@ -339,29 +347,69 @@ Three things stay local, never in git: **API keys** (`env`, `.env`, `~/.aiyzen/e
 
 ## Install AIYZEN
 
+### One command (preferred)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
+```
+
+From a clone, the same thing:
+
 ```bash
 git clone https://github.com/mrarslanakhtar/aiyzen.git
 cd aiyzen
 ./install.sh
 ```
 
-Or:
+The installer is idempotent and ends with a verifier. It installs, in order:
+
+- the `aiyzen` CLI launcher and the engine under `~/.aiyzen` (or `--home`)
+- `RULES.md`, `AGENTS.md`, `CLAUDE.md` into the harness config (existing files are backed up)
+- the plugins (`vault-autosync`, `advisor-feed`, `auto-fallback`) and the keeper scripts (`advisor_ensure`, `mcp_guard`, `caido_start`, `sync-harnesses`, `aiyzen-sync`, `opencode-snapshot-health`)
+- the skill catalogue as symlinks into the harness roots
+- the cron keepers (`@reboot` and every minute, de-duplicated), including `hub_feeder`, `skill_sync` and `doctrine_guard`
+- the live advisor package `apps/advisor-live/` with `advisor-targets.json`
+- `~/.aiyzen/env.example`, then runs `scripts/verify_install.py`
+
+### Configure keys (the only manual step)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
+cp ~/.aiyzen/env.example ~/.aiyzen/env    # fill the model keys you have
+# or use the harness login:
+opencode auth login
 ```
 
-Then:
+Nothing else needs editing. Provider keys, campaign data and Caido binaries never enter git.
+
+### Verify, run, stop
 
 ```bash
-aiyzen doctor
+aiyzen doctor                       # environment check
 aiyzen init --scope scope.md --target acme
 aiyzen run --target acme
+aiyzen status --target acme
+python3 ~/.aiyzen/scripts/verify_install.py   # all checks, exits 1 with the defect list
 ```
 
-The installer checks the core dependencies, creates the Obsidian vault, wires the Obsidian MCP server into OpenCode when available, and links the skills into every harness root.
+The verifier proves the automations, rules, plugins, skill links, cron, MCP entries and daemons are all present. Re-run the installer or `scripts/install_automations.py` any time; both are idempotent.
 
-`install.sh` is the supported installer. It copies the deterministic `scripts/` into the install root, which the CLI resolves at runtime. A bare `pip install .` ships only the `aiyzen` command shim and not `scripts/`, so prefer `install.sh`; if you must use pip, point `AIYZEN_HOME` at a full checkout so `scripts/` is present.
+### Options
+
+```
+--home DIR      install root (default ~/.aiyzen)
+--bin DIR       binary directory (default ~/.local/bin)
+--vault DIR     Obsidian vault
+--no-skills     skip harness skill links
+--no-deps       skip system dependency installation
+--no-obsidian   skip vault and MCP configuration
+--uninstall     remove the launcher and AIYZEN-owned links (data kept)
+```
+
+### Platform
+
+Linux (bash, python3 >= 3.9, git, rsync). Docker is optional (Neo4j, SilverBullet). A WSL host works; the keepers resolve portable paths.
+
+### Installing only the skills
 
 ## Install the skills only
 
@@ -575,6 +623,13 @@ API keys improve chaos, uncover, censys, h8mail and some theHarvester sources. A
 ### Imported skill
 
 Do not hand-edit an imported SKILL.md. Improve the overlay template in `scripts/import_claude_bughunter.py`, re-run the importer, then relink. Assign each skill one category: hunt, platform, recon, mobile, web3 or method. Add the name to `EXCLUDE` in the importer if a native skill already owns the job.
+
+## Doctrine
+
+- Never stop below Critical/P1. A finding closes only with two different-premise loops, a named hard gate and a reopen condition, recorded with `escalation_log.py`.
+- A finding without ledger rows has not been escalated; `total_kill: true` requires a verify artifact.
+- `category_loop next` returns the escalation action first, `report_gate.py` blocks promotion, TOP ranks unproven findings above coverage.
+- Only Critical/High are reported; the agent drafts and the operator files.
 
 ## Safety
 
