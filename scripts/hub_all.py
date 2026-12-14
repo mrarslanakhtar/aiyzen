@@ -20,6 +20,7 @@ import os
 import subprocess
 import sys
 import time
+import fcntl
 
 S = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, S)
@@ -105,7 +106,16 @@ def main():
                 due.append(t)
         camps = {t: camps[t] for t in due}
     for t, c in camps.items():
-        sync_campaign(t, c, c["vault"])
+        lk = open(f"/tmp/aiyzen-hub-{t}.lock", "w")
+        try:
+            fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"[{t}] feed already running (lock held) - skip concurrent feed")
+            continue
+        try:
+            sync_campaign(t, c, c["vault"])
+        finally:
+            fcntl.flock(lk, fcntl.LOCK_UN); lk.close()
     return 0
 
 
