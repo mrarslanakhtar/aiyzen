@@ -112,11 +112,28 @@ export default Plugin.define({
       }
     }
 
+    // debounce: after the last tool of a stretch (~8s quiet) run the cycle
+    let debounce: any = null
+    const schedule = (sid: string) => {
+      if (debounce) clearTimeout(debounce)
+      debounce = setTimeout(() => { debounce = null; cycle(sid) }, 8000)
+    }
+    try {
+      await ctx.tool.hook("execute.after", (event: any) => {
+        const sid = String(event?.sessionID ?? event?.sessionId ?? "main")
+        schedule(sid)
+      })
+      log("hook registered: tool execute.after (debounced cycle)")
+    } catch (e) {
+      log("hook execute.after failed:", String(e))
+    }
+
     const controller = new AbortController()
     void (async () => {
       try {
         for await (const event of ctx.event.subscribe({ signal: controller.signal, types: ["session.idle"] })) {
           const sid = String((event as any)?.properties?.sessionID ?? (event as any)?.sessionID ?? "?")
+          log("event: session.idle", sid)
           cycle(sid)
         }
       } catch (e) {
