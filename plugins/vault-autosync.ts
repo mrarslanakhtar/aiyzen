@@ -1,18 +1,15 @@
-import { appendFileSync, openSync } from "node:fs"
+import { appendFileSync, existsSync, openSync } from "node:fs"
 import { execFileSync, spawn } from "node:child_process"
 import { Plugin } from "@opencode/plugin"
 
-// vault-autosync: the hub updates itself when a skill ends, and the next skill
-// run fails with a hint if the vault was ever left stale.
+// vault-autosync: the hub updates itself when a turn ends, and the next run
+// fails with a hint if the vault was ever left stale.
 //
-//  - stop hook            -> skill_sync.py --auto   (auto vault update at skill end)
-//  - tool.execute.before  -> vault_guard.py --cwd   (once per prompt: ERROR+HINT if stale)
-//  - prompt hook          -> re-arm the guard for the new skill run
-//
-// python + scripts are the source of truth; this plugin only triggers them.
+//  - session.idle event     -> sync/hub/recategorise/monitor cycle (throttled)
+//  - tool hook execute.before -> vault_guard.py --cwd (once per prompt: ERROR+HINT if stale)
+//  - session hook prompt     -> re-arm the guard for the new run
 
 const HOME = process.env.HOME ?? "/home/arslan"
-import { existsSync } from "node:fs"
 const CANDIDATES = [
   process.env.AIYZEN_ROOT ? `${process.env.AIYZEN_ROOT}/scripts` : "",
   `${HOME}/arsenal-skills/scripts`,
@@ -50,7 +47,7 @@ const run = (script: string, args: string[]) => {
   try {
     const out = execFileSync("python3", [`${SCRIPTS}/${script}`, ...args], {
       encoding: "utf8",
-      timeout: 120000,
+      timeout: 180000,
     })
     return { code: 0, out }
   } catch (e: any) {
@@ -61,28 +58,13 @@ const run = (script: string, args: string[]) => {
 export default Plugin.define({
   id: "vault-autosync",
   async setup(ctx: any) {
-    let armed = false // guard fires once per skill run
+    let armed = false // guard fires once per prompt
+    let cycling = false
+    const lastCycle = new Map<string, number>()
 
-    const register = async (name: string, hook: any) => {
-      try {
-        await ctx.session.hook(name, hook)
-        log("hook registered:", name)
-      } catch (e) {
-        log("hook registration failed:", name, String(e))
-      }
-    }
-
-    // new skill run: re-arm the guard
-    await register("prompt", () => {
-      armed = false
-      log("handler: prompt (guard armed)")
-    })
-
-    // start gate: first tool call of a run checks the vault; stale -> error + hint
-    await register("tool.execute.before", (event: any) => {
+    const guard = async () => {
       if (armed) return
       armed = true
-      log("handler: tool.execute.before (guard firing)")
       const cwd = process.cwd() || HOME
       const r = run("vault_guard.py", ["--cwd", cwd])
       if (r.code !== 0) {
@@ -90,43 +72,59 @@ export default Plugin.define({
         log("GUARD FAIL:", msg.split("\n")[0])
         throw new Error(msg)
       }
-    })
+    }
 
-    // skill end: update the hub automatically (no reminder needed) + round counter + 5-round leads loop
-    await register("stop", () => {
-      log("handler: stop (cycling)")
-      const r = run("skill_sync.py", ["--auto"])
-      log("auto-sync rc=" + r.code + ":", (r.out.trim() || "(no output)").split("\n").pop())
-      const b = run("hub_leads.py", ["--round-bump"])
-      if (b.out.trim()) log("round:", b.out.trim())
-      // every 5 rounds -> synchronize ALL hub backends + recategorise leads
-      const h = detach("hub_all.py", ["--auto"])
-      log("hub-all:", h.out.trim())
-      const c = run("lead_categorizer.py", ["--auto"])
-      if (c.out.trim()) log("lead-categorizer:", c.out.trim().split("\n").pop())
-      // monitor anomalies every cycle (fast)
-      const m = run("loop_monitor.py", ["--auto", "--timeout", "7200"])
-      log("loop-monitor rc=" + m.code + ":", (m.out.trim() || "(no output)").split("\n").pop())
-      log("handler: stop done")
-    })
+    try {
+      await ctx.session.hook("prompt", () => {
+        armed = false
+        log("handler: prompt (guard armed)")
+      })
+    } catch (e) {
+      log("hook prompt failed:", String(e))
+    }
+    try {
+      await ctx.tool.hook("execute.before", guard)
+      log("hook registered: tool execute.before")
+    } catch (e) {
+      log("hook execute.before failed:", String(e))
+    }
 
-    // safety net: also sync on idle if the stop hook did not fire
+    const cycle = (sessionID: string) => {
+      if (cycling) return
+      const now = Date.now()
+      if (now - (lastCycle.get(sessionID) ?? 0) < 30000) return
+      lastCycle.set(sessionID, now)
+      cycling = true
+      try {
+        log("cycle: idle", sessionID)
+        const r = run("skill_sync.py", ["--auto"])
+        log("auto-sync rc=" + r.code + ":", (r.out.trim() || "(no output)").split("\n").pop())
+        const b = run("hub_leads.py", ["--round-bump"])
+        if (b.out.trim()) log("round:", b.out.trim())
+        const c = run("lead_categorizer.py", ["--auto"])
+        log("lead-categorizer rc=" + c.code + ":", (c.out.trim() || "(no output)").split("\n").pop())
+        const m = run("loop_monitor.py", ["--auto", "--timeout", "7200"])
+        log("loop-monitor rc=" + m.code + ":", (m.out.trim() || "(no output)").split("\n").pop())
+        const h = detach("hub_all.py", ["--auto"])
+        log("hub-all:", h.out.trim())
+      } finally {
+        cycling = false
+      }
+    }
+
     const controller = new AbortController()
     void (async () => {
       try {
-        for await (const event of ctx.event.subscribe({ signal: controller.signal })) {
-          const type = String((event as any)?.type ?? "")
-          if (type === "session.idle") {
-            const r = run("skill_sync.py", ["--auto"])
-            if (r.out.trim()) log("idle-sync:", r.out.trim())
-          }
+        for await (const event of ctx.event.subscribe({ signal: controller.signal, types: ["session.idle"] })) {
+          const sid = String((event as any)?.properties?.sessionID ?? (event as any)?.sessionID ?? "?")
+          cycle(sid)
         }
       } catch (e) {
         if (!controller.signal.aborted) log("event stream error:", String(e))
       }
     })()
 
-    log("ready: auto vault sync on stop/idle, guard on first tool of each run")
+    log("ready: cycle on session.idle, guard on tool execute.before")
     return () => controller.abort()
   },
 })
