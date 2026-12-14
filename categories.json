@@ -54,7 +54,7 @@
       ],
       "entry": "test-matrix",
       "description": "Every vulnerability class hunt.",
-      "count": 87,
+      "count": 96,
       "skills": [
         "401-403-bypass",
         "hunt-ai-surface",
@@ -142,7 +142,16 @@
         "llm-redteam",
         "mcp-server-audit",
         "security-arsenal",
-        "web2-vuln-classes"
+        "web2-vuln-classes",
+        "agentic-app-audit",
+        "argus",
+        "bug-chaining",
+        "cicd-security",
+        "credential-attack",
+        "graphql-audit",
+        "johnwick",
+        "omni-killchain",
+        "pii-hunter"
       ]
     },
     {
