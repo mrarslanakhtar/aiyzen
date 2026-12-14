@@ -48,7 +48,7 @@ RECON = ["asset-harvest", "historical-sweep", "osint-footprint", "host-coverage"
          "js-endpoint-mining", "js-deobfuscation", "info-disclosure", "api-spec-recon", "visual-tech-recon",
          "mobile-recon", "hunt-shadow-api", "hunt-metrics-exposure", "url-normalization", "recon-ledger",
          "recon-scope-triage", "regression-hunting", "supply-chain-attack-recon", "bb-local-toolkit",
-         "scope-policy", "redteam-mindset", "hub-lead-nodes", "recon-binary-apps", "recon-secrets-config", "recon-ai-llm", "recon-injection-mapping"]
+         "scope-policy", "redteam-mindset", "hub-lead-nodes", "recon-binary-apps", "recon-secrets-config", "recon-ai-llm", "recon-injection-mapping", "recon-push-notifications", "recon-oauth-dcr"]
 
 
 def paths(target):
