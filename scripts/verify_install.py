@@ -76,9 +76,6 @@ def main():
         d.append("opencode.json unreadable")
     for m in REQUIRED_MCP:
         if m not in (cfg.get("mcp") or {}):
-            if m == "obsidian" and not shutil_which_bin("obsidian-mcp"):
-                print("note: obsidian-mcp binary not installed; obsidian MCP entry skipped (npm i -g obsidian-mcp)")
-                continue
             d.append(f"mcp entry missing: {m}")
     # functional checks: things that were green-by-construction before
     nh = open(os.path.join(REPO, "scripts", "normalize_handoff.py"), encoding="utf-8", errors="replace").read()
@@ -94,7 +91,14 @@ def main():
         if root_res in ("", "/scripts"):
             d.append("handoff root default resolves to an empty path")
         elif not os.path.isfile(os.path.join(root_res, "scripts", "skill_sync.py")):
-            if os.path.isdir(os.path.join(HOME, ".aiyzen")) or os.path.isdir(os.path.join(HOME, "arsenal-skills")):
+            hint = ""
+            try:
+                hint = open(os.path.join(CFG, "aiyzen-root"), encoding="utf-8").read().strip()
+            except OSError:
+                pass
+            if hint and os.path.isfile(os.path.join(hint, "scripts", "skill_sync.py")):
+                pass  # custom install home recorded by install_automations
+            elif os.path.isdir(os.path.join(HOME, ".aiyzen")) or os.path.isdir(os.path.join(HOME, "arsenal-skills")):
                 d.append(f"handoff root default points at {root_res} but scripts/skill_sync.py is not there")
     cl = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "category_loop.py"), "advance", "--help"],
                         capture_output=True, text=True)
@@ -114,10 +118,12 @@ def main():
     if sd.returncode != 0:
         d.append("deploy drift (run scripts/sync_deploy.py): " + " ; ".join(
             x.strip() for x in sd.stdout.splitlines() if x.startswith("drift: ")))
-    # skill parity
+    # skill parity (skipped when the user installed with --no-skills)
     repo_skills = sorted(x for x in os.listdir(os.path.join(REPO, "skills")))
     skdir = os.path.join(CFG, "skills")
-    if not os.path.isdir(skdir):
+    if os.path.exists(os.path.join(CFG, "no-skills")):
+        print("note: --no-skills install; skill link check skipped")
+    elif not os.path.isdir(skdir):
         d.append("skills dir missing")
     else:
         have = set(os.listdir(skdir))

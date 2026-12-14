@@ -77,6 +77,8 @@ install_deps() {
   ensure_cmd jq jq
   ensure_cmd dig dnsutils
   ensure_cmd openssl openssl
+  ensure_cmd node nodejs
+  ensure_cmd npm npm
   if ! command -v obsidian-mcp >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 && [ "$DO_DEPS" = "1" ]; then
     echo "installing Obsidian MCP"
     npm install -g obsidian-mcp >/dev/null 2>&1 || true
@@ -84,6 +86,43 @@ install_deps() {
   if ! command -v opencode >/dev/null 2>&1; then
     echo "warning: opencode CLI not found; set the agent command with: aiyzen config agent_cmd '...'"
   fi
+}
+
+install_obsidian() {
+  [ "$DO_OBSIDIAN" = "1" ] || return 0
+  [ "$DO_DEPS" = "1" ] || return 0
+  # MCP server is what the agent needs; the desktop app is best-effort
+  if ! command -v obsidian-mcp >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
+    echo "installing obsidian-mcp"
+    npm install -g obsidian-mcp >/dev/null 2>&1 || echo "warning: npm install -g obsidian-mcp failed (hub notes still build; rerun: npm i -g obsidian-mcp)"
+  fi
+  if command -v obsidian >/dev/null 2>&1; then return 0; fi
+  case "$(uname -s)" in
+    Linux)
+      if grep -qi microsoft /proc/version 2>/dev/null; then
+        echo "WSL detected: desktop Obsidian skipped (hub builds from markdown + obsidian-mcp)"
+        return 0
+      fi
+      if command -v snap >/dev/null 2>&1; then
+        echo "installing Obsidian (snap)"; sudo snap install obsidian --classic >/dev/null 2>&1 || true
+      elif command -v flatpak >/dev/null 2>&1; then
+        echo "installing Obsidian (flatpak)"; flatpak install -y flathub md.obsidian.Obsidian >/dev/null 2>&1 || true
+      elif command -v apt-get >/dev/null 2>&1; then
+        url="$(curl -fsSL https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest 2>/dev/null | jq -r '.assets[]|select(.name|test("amd64.deb$"))|.browser_download_url' 2>/dev/null | head -1)"
+        if [ -n "$url" ] && [ "$url" != "null" ]; then
+          echo "installing Obsidian (deb)"
+          curl -fsSL "$url" -o /tmp/obsidian.deb && (sudo dpkg -i /tmp/obsidian.deb >/dev/null 2>&1 || sudo apt-get install -f -y -qq >/dev/null 2>&1 || true)
+          rm -f /tmp/obsidian.deb
+        fi
+      fi
+      ;;
+    Darwin)
+      if command -v brew >/dev/null 2>&1; then
+        echo "installing Obsidian (brew)"; brew install --cask obsidian >/dev/null 2>&1 || true
+      fi
+      ;;
+  esac
+  command -v obsidian >/dev/null 2>&1 || echo "note: Obsidian desktop app not installed (vault + obsidian-mcp are ready; install the app from obsidian.md if you want the GUI)"
 }
 
 configure_obsidian() {
@@ -182,6 +221,7 @@ exec python3 -m aiyzen "\$@"
 EOF
 chmod +x "$BIN_DIR/aiyzen"
 
+install_obsidian
 configure_obsidian
 
 if [ "$DO_SKILLS" = "1" ] && [ -x "$HOME_DIR/scripts/link.sh" ]; then

@@ -107,6 +107,10 @@ def main():
     # skills: symlink the catalogue so every skill loads
     os.makedirs(CFG, exist_ok=True)
     open(os.path.join(CFG, "aiyzen-root"), "w").write(root + "\n")
+    if a.no_skills:
+        open(os.path.join(CFG, "no-skills"), "w").write("1\n")
+    elif os.path.exists(os.path.join(CFG, "no-skills")):
+        os.remove(os.path.join(CFG, "no-skills"))
     skdir = os.path.join(CFG, "skills")
     os.makedirs(skdir, exist_ok=True)
     n = 0
