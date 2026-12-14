@@ -39,6 +39,19 @@ CHAIN_PAIR = [
     "opencode-go/subq-savant-1.4-free",
     "refuseless/deepseek-v4.1-flash-abliterated-fast",
 ]
+# diverse family pool: long-context + aggressive uncensored + a rotating free family
+CHAIN_CORE = [
+    "opencode-go/subq-savant-1.4-free",                 # long context, synthesis
+    "refuseless/deepseek-v4.1-flash-abliterated-fast",  # aggression, proof
+    "refuseless/qwen4-35b-abliterated",                 # uncensored, second family
+]
+ROTATE_FREE = [
+    "opencode/mimo-v2.6-flash-free",
+    "opencode/nemotron-3.5-lightning-free",
+    "opencode/deepseek-v4.1-flash-free",
+    "opencode/flint-v1.1-free",
+    "opencode/big-pickle",
+]
 # Round 3 = ALL free models, rotated per pair (opencode free group, TokenRouter free, CrowLLM free)
 R3_FREE = [
     "opencode/big-pickle",
@@ -280,16 +293,33 @@ def chain_plan(a):
                 open_rows.append(r.get("id"))
         except Exception:
             pass
+    # rotate the free-family worker so the same model is not asked twice in a row
+    rotp = os.path.join(d, "state", "chain_rotation.json")
+    try:
+        rot = int(json.load(open(rotp)).get("i", 0))
+    except Exception:
+        rot = 0
+    free_model = ROTATE_FREE[rot % len(ROTATE_FREE)]
+    try:
+        json.dump({"i": rot + 1, "last": free_model}, open(rotp, "w"))
+    except OSError:
+        pass
+    lanes = [
+        {"skill": "chain-hunt", "model": CHAIN_CORE[0],
+         "brief": "long-context chain builder: cross-finding, cross-host, cross-class chains; cite evidence"},
+        {"skill": "chain-hunt", "model": CHAIN_CORE[1],
+         "brief": "fast independent aggressive chain pass; no shared notes with other workers"},
+        {"skill": "chain-hunt", "model": CHAIN_CORE[2],
+         "brief": "uncensored second-family chain pass; challenge assumptions, no shared notes"},
+        {"skill": "chain-hunt", "model": free_model,
+         "brief": "free-family independent pass; rotate so no model is asked twice for the same finding"},
+    ]
     print(json.dumps({
-        "action": "launch_parallel", "cap": 2, "phase": "chain_hunt", "target": a.target,
+        "action": "launch_parallel", "cap": 5, "phase": "chain_hunt", "target": a.target,
         "findings_open": sorted(set(open_rows)),
         "focus": top,
-        "lanes": [
-            {"skill": "chain-hunt", "model": CHAIN_PAIR[0],
-             "brief": "long-context chain builder: cross-finding, cross-host, cross-class chains; one chain per pair, cite evidence"},
-            {"skill": "chain-hunt", "model": CHAIN_PAIR[1],
-             "brief": "fast independent chain pass: same findings, no shared notes with the other model; aggressive"},
-        ],
+        "lanes": lanes,
+        "diversity": {"rule": "never ask the same model twice for the same finding; rotate free family per run", "rotated_free": free_model},
         "merge": "union both models' candidates, keep only edges with request/response evidence, then run verification-gate/chain-hunt to score and dedupe",
         "synthesis": {
             "step": 1,

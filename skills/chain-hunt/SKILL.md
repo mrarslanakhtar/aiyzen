@@ -329,9 +329,13 @@ Do not stop at one result: sweep siblings, push confirms to `escalation-on-landi
 
 ## PARALLEL CHAIN LANES (hard)
 
-Chain-hunt always runs as two independent parallel workers on the same open findings, never sharing notes:
+Chain-hunt runs up to four independent parallel workers on the same open findings, never sharing notes:
 1. `opencode-go/subq-savant-1.4-free` (4M context) - cross-finding, cross-host, cross-class chains; cite the shared root cause.
 2. `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s) - fast independent pass, aggressive.
+3. `refuseless/qwen4-35b-abliterated` - uncensored second family, challenges assumptions.
+4. A free-family model that rotates each run (`opencode/mimo-v2.6-flash-free`, `nemotron-3.5-lightning-free`, `deepseek-v4.1-flash-free`, `flint-v1.1-free`, `big-pickle`).
+
+Diversity rule: never ask the same model twice for the same finding; rotate the free family. Record each model's candidates with its model id so the brain keeps the diverse opinions.
 
 Merge: union both candidates, keep only edges with request/response evidence, then score and dedupe through chain-hunt must-tests. Launch via `category_loop.py chain --target <t>`.
 
