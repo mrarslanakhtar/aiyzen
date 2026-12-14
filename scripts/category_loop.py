@@ -100,6 +100,16 @@ TERMINAL = ("proven_p1", "closed_negative", "hard_gate")
 
 def open_findings(d):
     import json as _j
+    st = {}
+    try:
+        for ln in open(os.path.join(d, "state", "escalations.jsonl"), encoding="utf-8", errors="replace"):
+            try:
+                r = _j.loads(ln)
+                st[r.get("id")] = r.get("end_state") or "open"
+            except Exception:
+                pass
+    except OSError:
+        pass
     out = []
     try:
         for ln in open(os.path.join(d, "state", "findings.jsonl"), encoding="utf-8", errors="replace"):
@@ -107,7 +117,8 @@ def open_findings(d):
                 r = _j.loads(ln)
             except Exception:
                 continue
-            if (r.get("end_state") or "open") not in TERMINAL:
+            fid = r.get("fid") or r.get("id")
+            if (st.get(fid, "open")) not in TERMINAL:
                 out.append(r)
     except OSError:
         pass

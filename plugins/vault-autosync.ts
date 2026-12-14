@@ -43,6 +43,13 @@ const detach = (script: string, args: string[]) => {
   }
 }
 
+const failLog = (script: string, rc: number, out: string) => {
+  try {
+    appendFileSync(`${HOME}/.local/share/opencode/vault-autosync.failures.log`,
+      `${new Date().toISOString()} ${script} rc=${rc} ${out.split("\n").pop()}\n`)
+  } catch {}
+}
+
 const run = (script: string, args: string[]) => {
   try {
     const out = execFileSync("python3", [`${SCRIPTS}/${script}`, ...args], {
@@ -106,6 +113,7 @@ export default Plugin.define({
         const r = run("skill_sync.py", ["--auto"])
         log("auto-sync rc=" + r.code + ":", (r.out.trim() || "(no output)").split("\n").pop())
         const ea = run("escalation_autostart.py", ["--auto"])
+        if (ea.code !== 0) failLog("escalation_autostart.py", ea.code, ea.out)
         if (ea.out.trim()) log("escalation-autostart:", ea.out.trim())
         const c = run("lead_categorizer.py", ["--auto"])
         log("lead-categorizer rc=" + c.code + ":", (c.out.trim() || "(no output)").split("\n").pop())

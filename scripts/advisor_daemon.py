@@ -100,14 +100,25 @@ def context(campaign, target):
         except Exception:
             counts[tb] = "?"
     opened = []
+    led = {}
+    try:
+        for ln in open(os.path.join(st, "escalations.jsonl"), encoding="utf-8", errors="replace"):
+            try:
+                r = json.loads(ln)
+                led[r.get("id")] = r.get("end_state") or "open"
+            except Exception:
+                pass
+    except OSError:
+        pass
     try:
         for ln in open(os.path.join(st, "findings.jsonl"), encoding="utf-8", errors="replace"):
             try:
                 r = json.loads(ln)
             except Exception:
                 continue
-            if (r.get("end_state") or "open") not in ("proven_p1", "closed_negative", "hard_gate"):
-                opened.append({"id": r.get("fid"), "severity": r.get("severity"), "attempts": r.get("attempts", 0)})
+            fid = r.get("fid") or r.get("id")
+            if led.get(fid, "open") not in ("proven_p1", "closed_negative", "hard_gate"):
+                opened.append({"id": fid, "severity": r.get("severity"), "attempts": r.get("attempts", 0)})
     except OSError:
         pass
     return {"counts": counts, "brief": brief, "open_findings": opened}

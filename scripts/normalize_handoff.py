@@ -167,8 +167,10 @@ def main():
         nxt = derive_next(name, text, ids)
         blk = block(nxt)
         # strip any existing mandatory block (so it is always the final section)
-        body = re.sub(rf"\n*{re.escape(MARKER)}.*?(?=\n## |\Z)", "", text, flags=re.S).rstrip()
-        new = body + "\n\n" + blk
+        m = re.search(rf"\n*{re.escape(MARKER)}.*?(?=\n## |\Z)", text, flags=re.S)
+        tail = text[m.end():].rstrip() if m else ""
+        body = (text[:m.start()] if m else text).rstrip()
+        new = body + ("\n\n" + tail if tail else "") + "\n\n" + blk
         if MARKER in text and new.strip() == text.strip():
             skipped.append(name)
             continue
