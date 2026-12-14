@@ -335,6 +335,13 @@ Chain-hunt always runs as two independent parallel workers on the same open find
 
 Merge: union both candidates, keep only edges with request/response evidence, then score and dedupe through chain-hunt must-tests. Launch via `category_loop.py chain --target <t>`.
 
+
+### Synthesis (who does what)
+
+- DeepSeek 1214-fast generates aggressive, independent chain candidates.
+- subq (4M) is the second opinion and synthesis: merges both candidate sets, rejects weak edges, ranks cross-finding and cross-class chains, and names the exact evidence each edge still needs.
+- DeepSeek then runs the aggressive proof pass on the synthesised top chains (request/response or recorded negative).
+
 ## HANDOFF
 
 - Component findings -> owning `hunt-*` skill.

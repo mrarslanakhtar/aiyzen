@@ -291,6 +291,18 @@ def chain_plan(a):
              "brief": "fast independent chain pass: same findings, no shared notes with the other model; aggressive"},
         ],
         "merge": "union both models' candidates, keep only edges with request/response evidence, then run verification-gate/chain-hunt to score and dedupe",
+        "synthesis": {
+            "step": 1,
+            "model": CHAIN_PAIR[0],
+            "skill": "chain-hunt",
+            "brief": "second opinion / synthesis: take BOTH candidate sets (yours and deepseek's), reject weak edges, rank cross-finding/cross-class chains, state confidence + the exact evidence each edge needs",
+        },
+        "verify_aggressive": {
+            "step": 2,
+            "model": CHAIN_PAIR[1],
+            "skill": "chain-hunt",
+            "brief": "aggressive proof pass on the synthesised top chains: try to execute each edge, write the request/response or record the negative",
+        },
     }))
 
 
