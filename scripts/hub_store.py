@@ -259,6 +259,12 @@ def _build_locked(target, st, vault, bdir, lp, cap):
                 chains.append((a["fid"], b["fid"], a["host"]))
             elif a.get("host") in adj.get(b.get("host", ""), set()) or b.get("host") in adj.get(a.get("host", ""), set()):
                 chains.append((a["fid"], b["fid"], a.get("host", "") + "~" + b.get("host", "")))
+    for f in findings:
+        v = values.get(f["fid"], {})
+        if v:
+            f["value"] = v.get("value", f.get("value", 0))
+            if v.get("reportable") is not None:
+                f["reportable"] = v.get("reportable")
     by_cat = {}
     for r in rows:
         by_cat[r[4]] = by_cat.get(r[4], 0) + 1
@@ -443,6 +449,7 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     shutil.rmtree(td, ignore_errors=True)
 
     render_notes(bdir, target, findings, esc, blast, chains, gaps, missed)
+    build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed)
     render_health(bdir, target, res, inputs_signature(st, vault, target))
     write_brief(st, target, findings, esc, chains, missed, gaps, blast)
     if res["gaps"] == 0 and gp:
@@ -453,6 +460,64 @@ def _build_locked(target, st, vault, bdir, lp, cap):
           f"esc_gaps={res['esc']} blast={res['blast']} chains={res['chains']} coverage={res['gaps']} "
           f"duckdb={res['duckdb']} kuzu={res['kuzu']} sqlite={res['sqlite']}")
     return 0 if res["kuzu"] else 3
+
+
+SEV = {"critical": 100, "high": 80, "medium": 45, "low": 20, "info": 5}
+
+
+def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
+    items = []
+    esc_ids = {a for a, _, _, _ in esc}
+    for f in findings:
+        score = SEV.get(str(f.get("severity", "")).lower(), 40)
+        if f["fid"] in esc_ids:
+            score += 20
+        if not f.get("host"):
+            score += 5
+        val = int(f.get("value", 0) or 0)
+        if val and val < 15:
+            score += 10
+        items.append({"kind": "finding", "score": score,
+                      "title": f"{f['fid']} [{f.get('severity')}/{f.get('class')}] {f.get('title','')}",
+                      "why": f"host={f.get('host','') or '-'} value={val or 'unscored'}"
+                             + (" | escalation pending" if f["fid"] in esc_ids else ""),
+                      "next": "deep-dive -> escalation-on-landing -> chain-hunt"})
+    for a, sev, cls, why in esc:
+        items.append({"kind": "escalation_gap", "score": 55,
+                      "title": f"{a} unfinished: {why}", "why": f"{sev}/{cls}", "next": "escalation-on-landing"})
+    for a, b, link in chains[:20]:
+        items.append({"kind": "chain", "score": 40, "title": f"chain {a} + {b}", "why": link, "next": "chain-hunt"})
+    for k, s, n, note in sorted(missed, key=lambda x: -x[2]):
+        if note == "no test run" and k == "category":
+            items.append({"kind": "coverage", "score": 25 + min(int(n) // 2000, 15),
+                          "title": f"{s} untested ({n} leads)", "why": "no test run", "next": "launch category batch"})
+    # advisor risk line
+    adv = ""
+    try:
+        adv = open(os.path.join(st, "advisor_feed.latest"), encoding="utf-8").read().strip()
+    except OSError:
+        pass
+    risk = ""
+    if "BIGGEST RISK" in adv:
+        risk = adv.split("BIGGEST RISK", 1)[1].strip(" :\n")
+        risk = re.sub(r"^(RIGHT NOW|NOW)[:\s]*", "", risk, flags=re.I).strip()
+        risk = re.sub(r"^[-*\s]+", "", risk).strip()[:300]
+    items.sort(key=lambda x: -x["score"])
+    top = {"target": target, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           "risk": risk, "items": items[:25]}
+    os.makedirs(st, exist_ok=True)
+    json.dump(top, open(os.path.join(st, "top_issues.json"), "w"), indent=2)
+    lines = ["---", f"target: {target}", "type: brain", "section: TOP", "tags: [brain, top, priority]", "---", "",
+             f"# TOP - what matters now ({target})", "",
+             f"Brain for [[Targets/{target}/Overview|Overview]] | [[Brain/Brain Index|Index]]", ""]
+    if risk:
+        lines += [f"> **BIGGEST RISK:** {risk}", ""]
+    num = {"finding": "FINDING", "escalation_gap": "ESCALATE", "chain": "CHAIN", "coverage": "COVERAGE"}
+    for i, it in enumerate(items[:25], 1):
+        lines.append(f"{i}. {num.get(it['kind'],'')} [score {it['score']}] **{it['title']}**  ")
+        lines.append(f"   {it['why']} -> `{it['next']}`")
+    open(os.path.join(bdir, "TOP.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    return top
 
 
 def render_health(bdir, target, res, sig):
@@ -558,6 +623,18 @@ def sql(target, base, q):
     return 0
 
 
+def top(target, base):
+    p = os.path.join(os.path.join(os.path.expanduser(base), target), "state", "top_issues.json")
+    if not os.path.isfile(p):
+        print("no top_issues.json; run build first"); return 2
+    d = json.load(open(p))
+    if d.get("risk"):
+        print("BIGGEST RISK:", d["risk"])
+    for i, it in enumerate(d.get("items", [])[:25], 1):
+        print(f"{i}. [{it['score']}] {it['title']}  ({it['why']}) -> {it['next']}")
+    return 0
+
+
 def sq(target, base, q):
     import sqlite3
     con = _connect(_db(target, base, "hub.sqlite"), lambda x: sqlite3.connect(f"file:{x}?mode=ro", uri=True))
@@ -584,6 +661,7 @@ def main():
     ap.add_argument("--sql", default=None)
     ap.add_argument("--cypher", default=None)
     ap.add_argument("--sq", default=None, help="SQLite (dashboard) query")
+    ap.add_argument("--top", action="store_true", help="print the priority queue")
     ap.add_argument("--force", action="store_true", help="rebuild even if inputs unchanged")
     a = ap.parse_args()
     if a.stats:
@@ -592,6 +670,8 @@ def main():
         return sql(a.target, a.base, a.sql)
     if a.cypher:
         return cypher(a.target, a.base, a.cypher)
+    if a.top:
+        return top(a.target, a.base)
     if a.sq:
         return sq(a.target, a.base, a.sq)
     return build(a.target, a.base, a.max, force=a.force)
