@@ -1,0 +1,96 @@
+---
+name: recon-secrets-config
+part: recon
+description: "Hunt high-value secret/config/data leaks that other skills skim: .env, .config, config.json, .db/.sqlite/.sql, .git, backups, terraform state, JWKS, service-account JSON, key material. Verify each hit and quantify blast radius; feed secrets/config leads to AIYZEN-HUB with cat/secrets markers. Use whenever scanning for env/config/db leaks or credential exposure."
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# recon-secrets-config: the leaks that matter
+
+## MISSION
+Find files that should never be public: `.env`, `config.json`, `.db`/`.sqlite`, dumps, `.git`, IaC
+state, JWKS, service-account JSON. A real key opens a backend; a real db opens data. Classify each by
+blast radius, not by presence.
+
+## IRON RULES
+1. A 200 is not a leak: diff against the host's SPA baseline; a shared body = shell, not a file.
+2. Verify every secret live where possible (key -> API call) or mark UNVERIFIED with the reason.
+3. Public-by-design keys (Stripe pk_, reCAPTCHA site, statsig client, Sentry DSN) are not findings.
+4. `.env`/.db hits -> `raw/` on disk, then route to `hunt-secrets-config`.
+5. Cloud buckets by name -> `hunt-cloud-misconfig`; hosting/origin -> `info-disclosure`.
+6. Disk-first report; then feed hub with cat/secrets markers.
+
+## DEPTH CONTRACT
+- L1 path sweep -> L2 baseline-diff real files -> L3 extract keys -> L4 verify/live -> L5 blast radius -> L6 route/feed.
+- Exhaustion: every host x file-family tried; every 200 classified; two passes no new real file.
+
+## FILE FAMILIES
+`.env` `.env.*` `config.json` `.config` `*.config.js` `.npmrc` `.git/config` `.git/HEAD` `terraform.tfstate` `*.tfstate` `backup.*` `*.bak` `*.old` `*.zip` `*.tar.gz` `dump.sql` `*.sqlite` `*.db` `jwks.json` `*.pem` `service-account*.json` `firebase.js` `supabase.ts` `swagger.json` `.DS_Store` `server-status` `phpinfo.php` `actuator/env`.
+
+## TOOL MAP
+| Tool | Use |
+|---|---|
+| ffuf/feroxbuster | file-family sweep |
+| curl + sha256 | baseline-diff 200s |
+| gitleaks/trufflehog | secrets in fetched files/JS |
+| jq | config/key extraction |
+| aws/gcloud/az | verify cloud keys |
+| jq/curl | JWKS/service-account introspection |
+
+## PIPELINE
+```bash
+O=state/secrets; mkdir -p "$O/raw"
+while read -r h; do
+  for f in .env .env.local config.json .config .npmrc .git/config .git/HEAD terraform.tfstate jwks.json .DS_Store dump.sql app.db; do
+    code=$(curl -sk -o "$O/raw/${h}__$(echo $f|tr / _)" -w '%{http_code}' "https://$h/$f")
+    [ "$code" = 200 ] && echo "$h/$f" >> "$O/hits.txt"
+  done
+done < hosts.txt
+# baseline diff: drop bodies shared by >8 hosts
+sha256sum "$O/raw"/* | awk '{print $1}' | sort | uniq -c | awk '$1>8{print $2}' > "$O/catchall.txt"
+```
+
+## OUTPUT
+```
+state/secrets/hits.txt            real candidate URLs
+state/secrets/verified.tsv        key -> type -> verified/blast
+state/secrets/catchall.txt        shared-body hashes (drop)
+state/tests/recon-secrets-config/{report.md,report.json,raw/}
+```
+
+## ROUTING AND BOUNDARY
+| If you need | Load |
+|---|---|
+| exploit .env/db | `hunt-secrets-config` |
+| bucket/origin | `hunt-cloud-misconfig` |
+| key opens cloud | `cloud-iam-deep` |
+| verify key | `escalation-on-landing` |
+
+**Planner output:** `state/tests/recon-secrets-config/results.jsonl` with `surface`,`result`,`confidence`,`next_skill`.
+
+## INPUTS
+| Source | Take | Why |
+|---|---|---|
+| hosts.txt | live hosts | sweep targets |
+| JS/APK | config URLs | direct paths |
+| prior hits | dedupe | avoid repeat |
+
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | 200 == SPA baseline | drop as shell |
+| B | key present | verify live or UNVERIFIED |
+| C | .env/.db real | route hunt-secrets-config |
+| D | bucket name | hunt-cloud-misconfig |
+| E | public-by-design | not a finding |
+
+## FILING RULE (hard)
+- The agent drafts. The operator files. Never submit or share. Stop at READY_FOR_OPERATOR_REVIEW.
+
+## HANDOFF (mandatory)
+
+1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
+2. **AIYZEN-HUB (auto: full VAULT-TREE feed, ALL backends)** - before yielding run `aiyzen-hub feed <t>` (fallback `python3 "$AIYZEN_ROOT"/scripts/hub_all.py --target <t>`). It aggregates this skill's output into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and mirrors the FULL vault TREE (dirs + every note) to EVERY hub: PRIMARY = Obsidian vault + SilverBullet desktop (space = same vault, zero-copy) + SilverBullet web mirror; MIRRORS = SiYuan doc tree, Trilium tree; plus Neo4j ingest+paths, hub app, HackMap - so each one can build its own nodes and interconnect. The feed is IDEMPOTENT: it reuses the existing notebook/parent/note set and rebuilds children, never appends duplicates. Every 5 test rounds the loop re-runs it. No lead stays only in chat.
+3. **Next owner** - `hunt-secrets-config` has FULL read access to the whole campaign directory (`state/`, `urls/`, `mine/`, `recon/`, `findings/`, `audit/`, evidence) AND the AIYZEN-HUB state (`state/leads.jsonl`, `state/lead_graph.json`, `state/neo4j_paths.json`, [[Targets/<target>/Leads Hub]]) before it starts - never a slice. Fallback owner is `campaign-autopilot` if the primary cannot run; route on the typed row (`next_skill`).

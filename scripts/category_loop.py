@@ -48,7 +48,7 @@ RECON = ["asset-harvest", "historical-sweep", "osint-footprint", "host-coverage"
          "js-endpoint-mining", "js-deobfuscation", "info-disclosure", "api-spec-recon", "visual-tech-recon",
          "mobile-recon", "hunt-shadow-api", "hunt-metrics-exposure", "url-normalization", "recon-ledger",
          "recon-scope-triage", "regression-hunting", "supply-chain-attack-recon", "bb-local-toolkit",
-         "scope-policy", "redteam-mindset", "hub-lead-nodes"]
+         "scope-policy", "redteam-mindset", "hub-lead-nodes", "recon-binary-apps", "recon-secrets-config", "recon-ai-llm", "recon-injection-mapping"]
 
 
 def paths(target):
@@ -137,7 +137,7 @@ def advance(a):
         open(ls, "a").write(json.dumps({"ts": now, "lead": a.lead or "",
                                         "skill": a.skill or "", "result": a.result, "attempt": a.attempt or 0,
                                         "next_skill": a.next_skill or ""}) + "\n")
-    st["last_action"] = now; st["last_result"] = a.result or ""; st["last_next_skill"] = a.next_skill or ""
+    st["last_action"] = now; st["last_result"] = a.result or ""; st["last_next_skill"] = a.next_skill or ""; st["last_skill"] = a.skill or a.next_skill or ""
     st["advances"] = int(st.get("advances", 0)) + 1
     ph = st["phase"]
     if ph == "recon_chain":

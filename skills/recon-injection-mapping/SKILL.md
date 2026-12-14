@@ -1,0 +1,93 @@
+---
+name: recon-injection-mapping
+part: recon
+description: "Map every injection-candidate endpoint and input BEFORE class hunts run: params, JSON body fields, headers, cookies, path segments, file/XML/template inputs, and where each reaches a sink (SQL/NoSQL/OS/template/LDAP/XPath/XML/SSRF/redirect). Emits a ranked injectable queue per class so hunt-sqli/ssti/xxe/ldap/xpath/nosqli/ssrf spend budget on real candidates, not every URL. Use after url-normalization, before any injection hunt."
+author: Muhammad Arslan Akhtar
+license: MIT
+platforms: [linux]
+---
+
+# recon-injection-mapping: aim before you inject
+
+## MISSION
+Injection hunts fail when they fuzz every URL equally. This maps, per input, which sink it plausibly
+reaches, and emits a ranked queue per class. `hunt-*` then starts at the top, not the bottom.
+
+## IRON RULES
+1. Enumerate every input: query, JSON body, form, header, cookie, path, filename, XML/template.
+2. Tag each with a sink hypothesis by name/type/behavior (id->SQL/NoSQL, q->SQL/search, template->SSTI, xml->XXE/XPath, url->SSRF/redirect, filter->LDAP/XPath).
+3. Rank by reachability + value (money/auth > generic).
+4. Prove reachability cheaply (error/timeout/reflection diff), not full exploit.
+5. Emit per-class queues; hand each to its `hunt-*`.
+6. Disk-first; feed hub with cat/injection markers.
+
+## DEPTH CONTRACT
+- L1 inputs -> L2 sink hypothesis -> L3 cheap reachability -> L4 rank -> L5 per-class queue -> L6 feed.
+- Exhaustion: every dynamic input mapped; every class queue ranked; two passes no new input.
+
+## TOOL MAP
+| Tool | Use |
+|---|---|
+| unfurl/uro/qsreplace | params, dedupe |
+| arjun/xnLinkFinder | hidden params |
+| ffuf | path/param families |
+| jq | JSON body keys |
+| gf patterns | sqli/ssrf/redirect/xss buckets |
+| curl | reachability (error/300/500 diff) |
+
+## PIPELINE
+```bash
+O=state/inject; mkdir -p "$O"
+cat urls/clean.txt | unfurl keys | sort -u > "$O/params_all.txt"
+cat urls/clean.txt | gf sqli  > "$O/q_sqli.txt"; cat urls/clean.txt | gf ssrf > "$O/q_ssrf.txt"
+cat urls/clean.txt | gf redirect > "$O/q_redirect.txt"
+# JSON body keys from specs + JS
+jq -r '..|.properties?//empty|keys[]?' state/specs/*.json 2>/dev/null | sort -u > "$O/json_keys.txt"
+# cheap reachability: quote/one-byte -> error/status delta
+while read -r u; do b=$(curl -sk -o /dev/null -w '%{http_code}' "$u"); a=$(curl -sk -o /dev/null -w '%{http_code}' "$u'"); [ "$a" != "$b" ] && echo "$u $b->$a" >> "$O/reach.txt"; done < "$O/params_all.txt"
+```
+
+## OUTPUT
+```
+state/inject/{params_all,json_keys,reach}.txt
+state/inject/{q_sqli,q_nosqli,q_ssti,q_xxe,q_xpath,q_ldap,q_ssrf,q_redirect,q_shell}.txt
+state/tests/recon-injection-mapping/{report.md,report.json,raw/}
+```
+
+## ROUTING AND BOUNDARY
+| If you need | Load |
+|---|---|
+| sql | `hunt-sqli` |
+| nosql | `hunt-nosqli` |
+| template | `hunt-ssti` |
+| xml/xxe | `hunt-xxe`, `hunt-xpath` |
+| ldap | `hunt-ldap` |
+| ssrf/redirect | `hunt-ssrf`, `hunt-open-redirect` |
+| os/cmd | `hunt-rce` |
+
+**Planner output:** `state/tests/recon-injection-mapping/results.jsonl` with `surface`,`result`,`confidence`,`next_skill`.
+
+## INPUTS
+| Source | Take | Why |
+|---|---|---|
+| url-normalization | params | inputs |
+| specs | body schema | JSON keys |
+| JS | hidden params | discovery |
+
+## GATES
+| Gate | Signal | Action |
+|---|---|---|
+| A | param reflected | xss/redirect bucket |
+| B | quote changes status/error | sqli candidate |
+| C | xml body | xxe/xpath |
+| D | url param | ssrf/redirect |
+| E | high-value input | rank to top |
+
+## FILING RULE (hard)
+- The agent drafts. The operator files. Never submit or share. Stop at READY_FOR_OPERATOR_REVIEW.
+
+## HANDOFF (mandatory)
+
+1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "$AIYZEN_ROOT"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.
+2. **AIYZEN-HUB (auto: full VAULT-TREE feed, ALL backends)** - before yielding run `aiyzen-hub feed <t>` (fallback `python3 "$AIYZEN_ROOT"/scripts/hub_all.py --target <t>`). It aggregates this skill's output into `state/leads.jsonl` + [[Targets/<target>/Leads Hub]] and mirrors the FULL vault TREE (dirs + every note) to EVERY hub: PRIMARY = Obsidian vault + SilverBullet desktop (space = same vault, zero-copy) + SilverBullet web mirror; MIRRORS = SiYuan doc tree, Trilium tree; plus Neo4j ingest+paths, hub app, HackMap - so each one can build its own nodes and interconnect. The feed is IDEMPOTENT: it reuses the existing notebook/parent/note set and rebuilds children, never appends duplicates. Every 5 test rounds the loop re-runs it. No lead stays only in chat.
+3. **Next owner** - `hunt-sqli` has FULL read access to the whole campaign directory (`state/`, `urls/`, `mine/`, `recon/`, `findings/`, `audit/`, evidence) AND the AIYZEN-HUB state (`state/leads.jsonl`, `state/lead_graph.json`, `state/neo4j_paths.json`, [[Targets/<target>/Leads Hub]]) before it starts - never a slice. Fallback owner is `campaign-autopilot` if the primary cannot run; route on the typed row (`next_skill`).

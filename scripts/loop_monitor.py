@@ -81,6 +81,12 @@ def errs(target, timeout):
     ns = st.get("last_next_skill")
     if ns and not os.path.isfile(os.path.join(HOME, "arsenal-skills", "skills", ns, "SKILL.md")):
         out.append(("handoff", f"next_skill '{ns}' is not a real skill (lost handoff)"))
+    # zero-round: last dispatched skill must have a real disk report (silent/failed subagent = round zero)
+    ls = st.get("last_skill")
+    if ls:
+        rp = os.path.join(d, "state", "tests", ls, "report.md")
+        if not os.path.isfile(rp) or os.path.getsize(rp) < 120:
+            out.append(("round-zero", f"skill '{ls}' returned silent/failed (no/empty report.md) -> rerun that round on another free model, do not advance it"))
     # result rows present once testing started
     if ph in ("findings_round", "retest_closed", "operator_gate") and os.path.isfile(os.path.join(d, "state", "lead_status.jsonl")):
         if sum(1 for _ in open(os.path.join(d, "state", "lead_status.jsonl"))) == 0:
