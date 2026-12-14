@@ -100,9 +100,12 @@ def main():
     content = re.sub(r"^```(json)?|```$", "", content.strip(), flags=re.M).strip()
     try:
         data = json.loads(content)
-    except json.JSONDecodeError:
+    except Exception:
         m = re.search(r"\{.*\}", content, re.S)
-        data = json.loads(m.group(0)) if m else {"map": []}
+        try:
+            data = json.loads(m.group(0)) if m else {"map": []}
+        except Exception:
+            data = {"map": []}
     out = a.out if os.path.isabs(a.out) else os.path.join(d, a.out)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     tmp = out + ".tmp"
