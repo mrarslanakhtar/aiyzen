@@ -178,6 +178,12 @@ def write_overview(vault, target, state, d, hosts, findings, identities, reports
     lines += ["", "## Evidence", ""]
     ev = os.path.join(tdir, "Evidence", "Evidence Index.md")
     lines.append("[[Targets/%s/Evidence/Evidence Index|Evidence Index]]" % target if os.path.exists(ev) else "No evidence index yet.")
+    lines += ["", "## Knowledge (brain)", ""]
+    for label, rel in [("Direction log", "Direction"), ("Leads Categories", "Leads Categories"),
+                       ("Leads Hub", "Leads Hub")]:
+        p2 = os.path.join(tdir, rel + ".md")
+        if os.path.exists(p2):
+            lines.append(f"- [[Targets/{target}/{rel}|{label}]]")
     lines += ["", "## Links", ""]
     report = ""
     for root, _dirs, files in os.walk(d):
