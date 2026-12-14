@@ -43,10 +43,13 @@ def main():
     print("[automations]")
     for name in ("RULES.md", "AGENTS.md"):
         copy(os.path.join(root, "deploy", "config", name), os.path.join(CFG, name))
+    copy(os.path.join(root, "deploy", "config", "CLAUDE.md"), os.path.join(HOME, ".claude", "CLAUDE.md"))
     for name in os.listdir(os.path.join(root, "deploy", "plugins")):
         copy(os.path.join(root, "deploy", "plugins", name), os.path.join(CFG, "plugins", name))
     for name in os.listdir(os.path.join(root, "deploy", "bin")):
-        target = os.path.join(HOME, ".local", "bin", name) if name == "aiyzen-sync" else os.path.join(CFG, name)
+        target = os.path.join(HOME, ".local", "bin", name) if name in ("aiyzen-sync", "aiyzen-hub", "opencode-snapshot-health.sh") else os.path.join(CFG, name)
+        if name == "aiyzen-hub":
+            os.makedirs(os.path.join(HOME, ".local", "bin"), exist_ok=True)
         copy(os.path.join(root, "deploy", "bin", name), target, executable=True)
     # instructions: ensure the managed files load
     cfgp = os.path.join(CFG, "opencode.json")
@@ -54,7 +57,7 @@ def main():
         import json
         d = json.load(open(cfgp))
         ins = d.setdefault("instructions", [])
-        for p in (os.path.join(CFG, "RULES.md"), os.path.join(CFG, "AGENTS.md")):
+        for p in (os.path.join(CFG, "RULES.md"), os.path.join(CFG, "AGENTS.md"), os.path.join(HOME, ".claude", "CLAUDE.md")):
             tag = "~" + p[len(HOME):]
             if p not in ins and tag not in ins:
                 ins.append(tag)
@@ -79,8 +82,10 @@ def main():
             cur = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
         except Exception:
             cur = ""
-        kept = [l for l in cur.splitlines() if l.strip() and l != CRON_MARK and "aiyzen" not in l and "/.config/opencode/" not in l]
-        new = "\n".join(kept + (["", CRON_MARK] if kept else [CRON_MARK]) + lines) + "\n"
+        kept = [l for l in cur.splitlines() if l.strip() and l != CRON_MARK
+                and not any(k in l for k in ("aiyzen", "/.config/opencode/", "/.local/bin/", "opencode-snapshot-health"))]
+        all_lines = list(dict.fromkeys(kept + (["", CRON_MARK] if kept else [CRON_MARK]) + lines))
+        new = "\n".join(all_lines) + "\n"
         subprocess.run(["crontab", "-"], input=new, text=True)
         print(f"  cron installed ({len(lines)} lines)")
     if a.verify:

@@ -16,6 +16,9 @@ surface that used to live only in `~/.config/opencode`, so `bootstrap.sh` /
 | `bin/caido_start.sh`, `bin/caido_login.sh` | `~/.config/opencode/` | proxy lifecycle |
 | `bin/aiyzen-sync` | `~/.local/bin/` | hub regeneration |
 | `bin/sync-harnesses.sh` | `~/.config/opencode/` | mirror state to harnesses |
+| `config/CLAUDE.md` | `~/.claude/CLAUDE.md` | master operating context (phases, evidence labels, falsification) |
+| `bin/aiyzen-hub` | `~/.local/bin/` | hub CLI (serve/feed/app) |
+| `bin/opencode-snapshot-health.sh` | `~/.local/bin/` | keeps the edit-snapshot pipeline healthy |
 | `cron/aiyzen.cron.template` | crontab (idempotent merge) | keepers + feeder + skill sync |
 
 ## Install

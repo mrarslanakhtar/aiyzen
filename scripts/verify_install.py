@@ -27,7 +27,7 @@ REQUIRED_MCP = ["obsidian", "silverbullet"]
 def main():
     d = []
 
-    for f in ("deploy/README.md", "deploy/cron/aiyzen.cron.template", "deploy/config/RULES.md",
+    for f in ("deploy/config/CLAUDE.md", "deploy/bin/aiyzen-hub", "deploy/bin/opencode-snapshot-health.sh", "deploy/README.md", "deploy/cron/aiyzen.cron.template", "deploy/config/RULES.md",
               "deploy/config/AGENTS.md", "deploy/plugins/auto-fallback.ts"):
         if not os.path.isfile(os.path.join(REPO, f)):
             d.append(f"missing deploy file: {f}")
@@ -40,14 +40,16 @@ def main():
         elif os.path.isfile(os.path.join(REPO, "deploy", "plugins", p)):
             if open(os.path.join(CFG, "plugins", p), "rb").read() != open(os.path.join(REPO, "deploy", "plugins", p), "rb").read():
                 d.append(f"plugin drift: {p}")
+    if not os.access(os.path.join(HOME, ".local", "bin", "aiyzen-hub"), os.X_OK):
+        d.append("aiyzen-hub CLI not installed")
     for b in REQUIRED_BIN:
         path = os.path.join(CFG, b)
         if not os.path.isfile(path):
             d.append(f"keeper not installed: {b}")
         elif not os.access(path, os.X_OK):
             d.append(f"keeper not executable: {b}")
-    for name in ("RULES.md", "AGENTS.md"):
-        if not os.path.isfile(os.path.join(CFG, name)):
+    for name in ("RULES.md", "AGENTS.md", os.path.join("..", "..", ".claude", "CLAUDE.md")):
+        if not os.path.isfile(os.path.normpath(os.path.join(CFG, name))):
             d.append(f"policy missing: {name}")
     cfgp = os.path.join(CFG, "opencode.json")
     try:
