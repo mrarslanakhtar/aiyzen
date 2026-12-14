@@ -143,6 +143,15 @@ def record(campaign, target, advice_text):
 def once(campaign, target):
     t0 = time.time()
     txt, rc = advise(campaign, target)
+    malformed = (
+        not txt.strip()
+        or txt.lstrip().startswith("DESCRIPTION")
+        or txt.lstrip().startswith("USAGE")
+        or '"type":"step_start"' in txt
+    )
+    if malformed or rc != 0:
+        log(campaign, f"advice rejected rc={rc} {round(time.time()-t0,1)}s chars={len(txt)}")
+        return
     record(campaign, target, txt)
     log(campaign, f"advice rc={rc} {round(time.time()-t0,1)}s chars={len(txt)}")
     print(txt)
