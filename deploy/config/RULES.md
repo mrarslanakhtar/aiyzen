@@ -304,19 +304,21 @@ Neo4j browser is `http://127.0.0.1:7474`; embedded brain DB is `state/hub.kuzu` 
 
 ## 24. Subagent roles — advisor vs auditor/worker
 
-- **Advisor:** `opencode-go/subq-savant-1.4-free` (OpenCode Go group, 4M ctx; fallback crowllm nemotron 1M). Reads the whole engine+vault and judges architecture; writes `00_memory/ADVISOR_SUBQ.md`. Called after setup, on stagnation, and before a final report.
+- **Advisor:** `aiyzen advisor --project <dir>` on `opencode-go/subq-savant-1.4-free` (4M ctx; long-context fallback). Operator-invoked only (section 25): one-shot deep read of the task directory, round files on disk, then exit. Never a standing subagent.
 - **Auditor + Worker:** `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`. Runs independent dry-run audits (`00_memory/DRYRUN_*.md`, read-only), then is re-hired as the worker to implement fixes using that audit file as the brief.
 - One subagent = one role. Never re-audit inside a worker run; never implement inside an audit run.
 
-## 25. Persistent live advisor (subq)
+## 25. Advisor is operator-invoked only (global: every task and project)
 
-- `apps/advisor-live/ensure.sh` keeps the background advisor (`opencode-go/subq-savant-1.4-free`, 4M) alive; the daemon reads the brain and appends advice to `00_memory/ADVISOR_LIVE.md`, `state/advisor_feed.jsonl`, `state/advisor_feed.latest` on state change, plus live watch/defect scan and the per-turn review.
-- **Every round, read `state/advisor_feed.latest` BEFORE planning** so the main agent consumes the advisor's next-actions/missing/risk.
-- The plugin ensures the daemon on every cycle, so it survives restarts. Fallback model chain is the long-context lane.
+ONE on-demand advisor, never a daemon:
+- Command: `aiyzen advisor --project <dir>` (or `python3 <aiyzen root>/scripts/subq_advisor.py --project <dir>`). It is GLOBAL: it works for the current task and for ANY future task/project, not only AIYZEN campaigns.
+- Launch it ONLY when the operator asks ("launch advisor", "advisor launch", "run advisor", ...). Never launch it on your own, never in the background, never per project automatically, and never keep it alive after it finishes.
+- It studies the whole task/project directory (scope, resources, targets, attack surface, findings, leads, logs/test reports, vault, graphs), extracts and maps leads, and writes `<PROJECT>_SUBQ_ADVISOR_ROUND_<n>.md` + `.json` (auto-increment; the .json is canonical) in that directory, then exits. No process is left behind.
+- After a round: consume the .json `actionable_leads` and run the relevant skills/automations on them (escalate, chain, re-test), then continue the campaign.
 
 ## 26. TOP priority layer (nothing important sinks)
 
-- `<vault>/Brain/TOP.md` + `state/top_issues.json` are rebuilt on every brain build: ranked findings (score by severity, value, escalation), escalation gaps, chains, untested categories, and the live advisor risk.
+- `<vault>/Brain/TOP.md` + `state/top_issues.json` are rebuilt on every brain build: ranked findings (score by severity, value, escalation), escalation gaps, chains and untested categories.
 - **Read TOP first every round** (`hub_store.py --target <t> --top`) BEFORE the 199k lead backlog. Lead categorizer feeds leads; TOP feeds focus.
 - Both the handoff preamble and the brain feed carry it, so a restart never loses the top of mind.
 - **Urgency in the categorizer:** `lead_categorizer.py` stamps every lead with `urgency` + `urgent` + `urgent_why` (oauth/dcr, internal/admin, graphql/mcp, file sink, identity, storage/secret, redirect/ssrf, money, low-trust env). Leads with `urgent: true` render in a **URGENT FIRST** block at the top of `Leads Categories.md` (deduped by host) and surface in `Brain/TOP.md` before class buckets.
@@ -333,13 +335,13 @@ Neo4j browser is `http://127.0.0.1:7474`; embedded brain DB is `state/hub.kuzu` 
 - A finding closes only on **two different-premise loops** plus a **named hard gate** and a recorded negative. Otherwise it stays open.
 - `state/findings.jsonl` carries `total_kill: true` only when a total kill is proven. Until then the finding outranks coverage in `Brain/TOP.md` and appears in `category_loop next` focus.
 - Only **Critical and High** are reported. A Medium/Low that cannot escalate is parked with its falsification record, not filed.
-- Applies to: `escalation-on-landing`, `total-kill`, `impact-first`, `report-director`, `category-loop`, and the advisor daemon prompt.
+- Applies to: `escalation-on-landing`, `total-kill`, `impact-first`, `report-director`, `category-loop`, and the advisor runner prompt.
 - **Attempt ledger:** every escalation attempt is a row in `state/escalations.jsonl` via `escalation_log.py` (premise, test, result, severity_after, gate). `hub_store` derives `attempts`, `premises`, `last_gate` and `total_kill` from it; a finding without ledger rows has not been escalated, and TOP shows `attempts n/2` plus the gate.
 - **Quality over quantity:** one proven Critical beats ten Mediums. A finding that cannot escalate stays a lead; it is not filed.
 
 ## 29. Per-project isolation (hard)
 
-- Campaigns never mix: state, vault, Brain DB, advisors, logs stay under that project. The plugin resolves the campaign from the session project (`ctx.location.project.canonical`), not from `cwd`.
+- Campaigns never mix: state, vault, Brain DB, advisor rounds, logs stay under that project. The plugin resolves the campaign from the session project (`ctx.location.project.canonical`), not from `cwd`.
 - `project_guard.py` fails when a campaign's vault, hub DB symlinks or `campaign.json` target cross into another project, or two campaigns share a vault. `verify_install.py` runs it.
 - Cross-campaign writes only via `--target`/`--base`, never by relying on the current directory.
 
@@ -358,12 +360,11 @@ Neo4j browser is `http://127.0.0.1:7474`; embedded brain DB is `state/hub.kuzu` 
   - escalation / total-kill: `refuseless/deepseek-v4.1-flash-abliterated` (max effort)
   - chain-hunt: `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s, same price)
   - report draft: 1017-free; gate: `opencode-go/subq-savant-1.4-free`
-  - advisor/defect scanner: subq stays; background loops stay free; 1214 only for the closing audit
 - Switch rule: escalate to 1214 when a finding reaches High, a primitive is live, or two premises have failed. Never sweep 200k leads on it (~$75-117 per full sweep).
 - **Chain-hunt (hard):** always two parallel independent workers: `opencode-go/subq-savant-1.4-free` (4M context, cross-finding chains) + `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s, aggressive). No shared notes; merge = union of candidates with evidence, then chain-hunt scoring/dedupe. Launch: `category_loop.py chain --target <t>`.
 - **Chain synthesis:** DeepSeek 1214-fast = aggressive candidate generation + proof pass; subq (4M) = second opinion / synthesis (merge both sets, reject weak edges, rank cross-finding chains, name required evidence).
-- **Model diversity rotation:** never ask the same model twice for the same question or finding. Chain-hunt pool = subq (4M) + deepseek-1214-fast + qwen4-35b-abliterated + one rotating free-family model (`opencode/mimo-v2.6-flash-free`, `nemotron-3.5-lightning-free`, `deepseek-v4.1-flash-free`, `flint-v1.1-free`, `big-pickle`). Record the model id with every candidate/verdict so the brain and advisor keep multi-model opinions; new information only counts when it is not a repeat of the same model.
-- **Advisor is a tool-less reviewer:** every advisor call (daemon advice, defect scan, passive turn review) must embed its context inline (brain brief, TOP items, transcript, or the files under review). Never rely on tool calls or file reads; never claim to have inspected files it was not given.
+- **Model diversity rotation:** never ask the same model twice for the same question or finding. Chain-hunt pool = subq (4M) + deepseek-1214-fast + qwen4-35b-abliterated + one rotating free-family model (`opencode/mimo-v2.6-flash-free`, `nemotron-3.5-lightning-free`, `deepseek-v4.1-flash-free`, `flint-v1.1-free`, `big-pickle`). Record the model id with every candidate/verdict so the brain keeps multi-model opinions; new information only counts when it is not a repeat of the same model.
+- **Advisor is one-shot and operator-invoked:** the runner (`aiyzen advisor --project <dir>`, section 25) studies the whole project directory and may use tools scoped to it; it writes the round .md/.json and exits. When tools are unavailable, embed the context inline. Never claim to have inspected files it was not given.
 
 ## 31. Independent review protocol (subq auditor loop) — AIYZEN engine work only
 

@@ -7,11 +7,9 @@ surface that used to live only in `~/.config/opencode`, so `bootstrap.sh` /
 | Path | Installed to | Purpose |
 |---|---|---|
 | `config/RULES.md` | `~/.config/opencode/RULES.md` | engine rules 1-28 (scope, disk-first, loop, monitor, brain, TOP, doctrine) |
-| `config/AGENTS.md` | `~/.config/opencode/AGENTS.md` | model routing, advisor/worker roles, parallelism cap |
-| `plugins/vault-autosync.ts` | `~/.config/opencode/plugins/` | stop/idle sync, brain/advisor ensure, guard |
-| `plugins/advisor-feed.ts` | `~/.config/opencode/plugins/` | inject live advisor + TOP context into the next prompt |
+| `config/AGENTS.md` | `~/.config/opencode/AGENTS.md` | model routing, advisor rule (operator-invoked), parallelism cap |
+| `plugins/vault-autosync.ts` | `~/.config/opencode/plugins/` | stop/idle sync, hub feeder ensure, guard |
 | `plugins/auto-fallback.ts` | `~/.config/opencode/plugins/` | model fallback on 429/403 |
-| `bin/advisor_ensure.sh` | `~/.config/opencode/` | keep advisor daemon alive (cron) |
 | `bin/mcp_guard_ensure.sh`, `bin/mcp_guard.py` | `~/.config/opencode/` | keep MCP config valid |
 | `bin/caido_start.sh`, `bin/caido_login.sh` | `~/.config/opencode/` | proxy lifecycle |
 | `bin/aiyzen-sync` | `~/.local/bin/` | hub regeneration |

@@ -25,23 +25,21 @@ FIXES = [
     ("policy missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("instructions", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("mcp entry missing: obsidian", "npm install -g obsidian-mcp && python3 %s --root %s" % (os.path.join(S, 'install_automations.py'), REPO)),
-    ("mcp entry", f"bash {os.path.join(HOME, '.config/opencode/advisor_ensure.sh')}"),
+    ("mcp entry", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("skill not linked", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("cron line missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("deploy drift", f"python3 {os.path.join(S, 'sync_deploy.py')}"),
     ("doctrine text", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
-    ("advisor targets", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
-    ("daemon not running", f"bash {os.path.join(REPO, 'apps/advisor-live/ensure.sh')} && python3 {os.path.join(S, 'hub_feeder.py')} --auto --ensure"),
+    ("daemon not running", f"python3 {os.path.join(S, 'hub_feeder.py')} --auto --ensure"),
     ("missing repo script", "git -C %s pull --rebase" % REPO),
     ("missing deploy file", "git -C %s pull --rebase" % REPO),
-    ("missing advisor package", "git -C %s pull --rebase" % REPO),
     ("python modules missing", "pip3 install kuzu duckdb networkx pyvis python-louvain graphviz neo4j  (or re-run install.sh without --no-deps)"),
     ("project mixing", f"python3 {os.path.join(S, 'project_guard.py')} (inspect the crossing, else re-register the vault)"),
     ("opencode.json", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
-    ("advisor targets config still has CHANGEME", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("advisor rule missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("handoff root default", "python3 %s --apply && git -C %s commit -am 'handoff' (or git pull)" % (os.path.join(S, 'normalize_handoff.py'), REPO)),
     ("cron line missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
-    ("silverbullet", f"bash {os.path.join(HOME, '.config/opencode/advisor_ensure.sh')}"),
+    ("silverbullet", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
 ]
 
 
@@ -73,7 +71,6 @@ def main():
         print(f"{len(defects)} defect(s): running the safe fixes")
         subprocess.run([sys.executable, os.path.join(S, "sync_deploy.py")], capture_output=True)
         subprocess.run([sys.executable, os.path.join(S, "install_automations.py"), "--root", REPO], capture_output=True)
-        subprocess.run(["bash", os.path.join(REPO, "apps", "advisor-live", "ensure.sh")], capture_output=True)
         subprocess.run([sys.executable, os.path.join(S, "hub_feeder.py"), "--auto", "--ensure"], capture_output=True)
         rc, defects, out = check()
     if rc != 0:

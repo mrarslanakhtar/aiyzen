@@ -133,6 +133,21 @@ def cmd_killshot(args):
     return subprocess.run(cmd).returncode
 
 
+def cmd_advisor(args):
+    """ONE on-demand advisor round for a project. Operator-invoked only; never a daemon."""
+    script = config.home() / "scripts" / "subq_advisor.py"
+    if not script.exists():
+        script = Path(__file__).resolve().parent.parent / "scripts" / "subq_advisor.py"
+    cmd = [sys.executable, str(script), "--project", os.path.abspath(os.path.expanduser(args.project))]
+    if args.model:
+        cmd += ["--model", args.model]
+    if args.timeout:
+        cmd += ["--timeout", str(args.timeout)]
+    if args.no_model:
+        cmd += ["--no-model"]
+    return subprocess.run(cmd).returncode
+
+
 def cmd_obsidian(args):
     cfg = config.load()
     base = str(config.resolve_base(args.target, args.base))
@@ -315,6 +330,13 @@ def build_parser():
     p.add_argument("--vault")
     p.add_argument("--date")
     p.set_defaults(func=cmd_obsidian)
+
+    p = sub.add_parser("advisor", help="ONE on-demand advisor round for a project (operator-invoked only)")
+    p.add_argument("--project", default=".", help="task/project directory to study (default: cwd)")
+    p.add_argument("--model")
+    p.add_argument("--timeout", type=int)
+    p.add_argument("--no-model", action="store_true", help="deterministic inventory only, no model call")
+    p.set_defaults(func=cmd_advisor)
 
     p = sub.add_parser("fetch-scope", help="fetch Bugcrowd scope + brief via the Hacker API (needs BUGCROWD_API_TOKEN)")
     p.add_argument("--target", required=True)

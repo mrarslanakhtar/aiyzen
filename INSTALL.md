@@ -43,7 +43,7 @@ rounds, so the hub is always current and every next skill reads it as an input.
 - Plugin `vault-autosync` runs feed + categorizer + monitor on stop/idle automatically.
 
 ## Brain DB (embedded, per-project, inside the vault)
-- MCP: `silverbullet` (:3000 web) and `silverbullet-desktop` (:3001 direct), re-asserted by `advisor_ensure.sh`.
+- MCP: `silverbullet` (:3000 web) and `silverbullet-desktop` (:3001 direct), re-asserted by `install_automations.py`.
 - `hub_store.py --target <t>` builds `<vault>/Brain/hub.kuzu` (property graph) + `<vault>/Brain/hub.duckdb` (tables), symlinked into `state/`. Each project keeps its own DB. Runs inside every hub feed and every handoff.
 - Tables: leads, edges, **findings**, escalation_gaps, blast_radius, chain_candidates, coverage_gaps, what_did_i_miss. Notes render into `<vault>/Brain/*.md`.
 - Query: `--stats`, `--sql`, `--cypher`, `--sq` (SQLite dashboard). Neo4j (:7474) stays the server graph.
@@ -53,9 +53,9 @@ rounds, so the hub is always current and every next skill reads it as an input.
 - `hub_feeder.py --target <t> --ensure` runs a per-project daemon that watches state and rebuilds the vault Brain DB debounced (Kuzu + DuckDB + SQLite). `--once`, `--stop`, `--auto`.
 - `hub_all.py` ensures it at feed start and refreshes the brain as a step.
 
-## Live advisor (background)
-- `apps/advisor-live/ensure.sh` runs the persistent advisor (via `advisor_ensure.sh`) (model `opencode-go/subq-savant-1.4-free`, 4M) that reads the brain and appends advice to `00_memory/ADVISOR_LIVE.md`, `state/advisor_feed.jsonl`, `state/advisor_feed.latest`.
-- The main agent reads `state/advisor_feed.latest` first each round; the plugin ensures the daemon every cycle. `--once`, `--stop`, `--auto` supported.
+## Advisor (one-shot, operator-invoked)
+- `aiyzen advisor --project <dir>` runs ONE round on `opencode-go/subq-savant-1.4-free` (4M): it studies the whole task directory and writes `<PROJECT>_SUBQ_ADVISOR_ROUND_<n>.md` + `.json` (auto-increment, .json canonical), then exits. No daemon, no per-project auto-start.
+- Launch only when the operator asks; afterwards the main agent consumes the `.json` `actionable_leads`. See `docs/ADVISOR.md`.
 
 ## ARTEX (optional MCP bridge)
 `python3 scripts/artex_connect.py --url http://127.0.0.1:8787/mcp [--token JWT]`

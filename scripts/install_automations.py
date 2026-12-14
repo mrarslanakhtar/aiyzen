@@ -69,18 +69,6 @@ def main():
         if name == "aiyzen-hub":
             os.makedirs(os.path.join(HOME, ".local", "bin"), exist_ok=True)
         copy(os.path.join(root, "deploy", "bin", name), target, executable=True)
-    # advisor targets config: real campaigns under ~/recon, never a CHANGEME path
-    tgt = os.path.join(CFG, "advisor-targets.json")
-    if not os.path.isfile(tgt) or "CHANGEME" in open(tgt, encoding="utf-8", errors="replace").read():
-        base = os.path.join(HOME, "recon")
-        camps = []
-        for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
-            if os.path.isdir(os.path.join(base, name, "state")):
-                camps.append({"target": name, "base": base})
-        json.dump({"model": "opencode-go/subq-savant-1.4-free", "interval": 300, "timeout": 420,
-                   "pre_sync": f"python3 {root}/scripts/skill_sync.py --auto", "targets": camps},
-                  open(tgt, "w"), indent=2)
-        print(f"  advisor config: {tgt} ({len(camps)} campaign(s))")
     cfgp = os.path.join(CFG, "opencode.json")
     if not os.path.exists(cfgp):
         os.makedirs(CFG, exist_ok=True)

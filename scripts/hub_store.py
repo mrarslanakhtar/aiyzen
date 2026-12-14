@@ -104,7 +104,7 @@ def inputs_signature(st, vault, target):
     h = hashlib.sha1()
     files = [os.path.join(st, f) for f in ("leads.jsonl", "lead_categories.jsonl", "lead_directions.jsonl",
                                            "findings.jsonl", "thinking.jsonl", "asset_graph.json",
-                                           "values.jsonl", "scope.json", "escalations.jsonl", "advisor_feed.latest", "escalation_queue.jsonl")]
+                                           "values.jsonl", "scope.json", "escalations.jsonl", "escalation_queue.jsonl")]
     fdir = os.path.join(vault, "Targets", target, "Findings")
     if os.path.isdir(fdir):
         files += [os.path.join(fdir, x) for x in sorted(os.listdir(fdir)) if x.endswith(".md")]
@@ -566,20 +566,7 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
                           "why": r.get("urgent_why", ""), "next": "open before class buckets"})
     except Exception:
         pass
-    # advisor risk line
-    adv = ""
-    try:
-        adv = open(os.path.join(st, "advisor_feed.latest"), encoding="utf-8").read().strip()
-    except OSError:
-        pass
     risk = ""
-    if "BIGGEST RISK" in adv:
-        risk = adv.split("BIGGEST RISK", 1)[1].strip(" :\n")
-        risk = re.sub(r"^(RIGHT NOW|NOW)[:\s]*", "", risk, flags=re.I).strip()
-        risk = re.sub(r"^[-*\s]+", "", risk).strip()
-        risk = risk.split('","time"')[0].split('"type":"step')[0].strip(" \n\t\"")
-        risk = risk.replace("\\n", " ").replace("\n", " ")
-        risk = risk[:300]
     items.sort(key=lambda x: -x["score"])
     top = {"target": target, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "risk": risk, "items": items[:25]}

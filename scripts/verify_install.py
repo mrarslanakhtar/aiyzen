@@ -15,12 +15,12 @@ REPO = os.path.dirname(S)
 CFG = os.path.join(HOME, ".config", "opencode")
 
 REQUIRED_SCRIPTS = [
-    "hub_store.py", "hub_feeder.py", "hub_all.py", "escalation_log.py",
+    "hub_store.py", "hub_feeder.py", "hub_all.py", "subq_advisor.py", "escalation_log.py",
     "lead_categorizer.py", "direction_note.py", "skill_sync.py", "vault_guard.py",
     "loop_monitor.py", "category_loop.py", "verify_install.py", "install_automations.py", "ready.py", "doctrine_guard.py", "escalation_autostart.py", "hub_filter.py", "project_guard.py",
 ]
-REQUIRED_PLUGINS = ["vault-autosync.ts", "advisor-feed.ts", "auto-fallback.ts"]
-REQUIRED_BIN = ["advisor_ensure.sh", "mcp_guard_ensure.sh", "caido_start.sh"]
+REQUIRED_PLUGINS = ["vault-autosync.ts", "auto-fallback.ts"]
+REQUIRED_BIN = ["mcp_guard_ensure.sh", "caido_start.sh"]
 REQUIRED_MCP = ["obsidian", "silverbullet"]
 
 
@@ -36,13 +36,6 @@ def main():
               "deploy/config/AGENTS.md", "deploy/plugins/auto-fallback.ts"):
         if not os.path.isfile(os.path.join(REPO, f)):
             d.append(f"missing deploy file: {f}")
-    for f in ("apps/advisor-live/daemon.py", "apps/advisor-live/ensure.sh", "apps/advisor-live/targets.example.json", "apps/advisor-live/tests/test_signature.py"):
-        if not os.path.isfile(os.path.join(REPO, f)):
-            d.append(f"missing advisor package file: {f}")
-    if not os.path.isfile(os.path.join(CFG, "advisor-targets.json")):
-        d.append("advisor targets config missing (run install_automations.py)")
-    elif "CHANGEME" in open(os.path.join(CFG, "advisor-targets.json"), encoding="utf-8", errors="replace").read():
-        d.append("advisor targets config still has CHANGEME paths (run install_automations.py)")
     for s in REQUIRED_SCRIPTS:
         if not os.path.isfile(os.path.join(REPO, "scripts", s)):
             d.append(f"missing repo script: {s}")
@@ -117,6 +110,8 @@ def main():
     for needle in ("total-kill", "Never stop below P1"):
         if needle not in rl and needle not in claude_txt:
             d.append(f"doctrine text missing: {needle}")
+    if rl and "Advisor is operator-invoked only" not in rl:
+        d.append("advisor rule missing from RULES.md (run install_automations.py)")
     ins = " ".join(cfg.get("instructions") or [])
     if "RULES.md" not in ins:
         d.append("instructions does not load RULES.md")
@@ -153,7 +148,7 @@ def main():
         print("note: AIYZEN_NO_CRON set, cron checks skipped")
     elif shutil_which := subprocess.run(["bash", "-lc", "command -v crontab"], capture_output=True, text=True).stdout.strip():
         cur = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
-        for needle in ("advisor_ensure.sh", "mcp_guard_ensure.sh", "hub_feeder.py", "skill_sync.py --auto"):
+        for needle in ("mcp_guard_ensure.sh", "hub_feeder.py", "skill_sync.py --auto"):
             if needle not in cur:
                 d.append(f"cron line missing: {needle}")
     else:
@@ -172,7 +167,7 @@ def main():
                 camps.append(c)
     except (OSError, ValueError):
         pass
-    for name, pidfile in (("advisor", "advisor.pid"), ("feeder", "hub_feeder.pid")):
+    for name, pidfile in (("feeder", "hub_feeder.pid"),):
         if not camps:
             print(f"note: no campaign yet, {name} daemon starts with the first one")
             continue

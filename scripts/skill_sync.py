@@ -26,7 +26,7 @@ SYNC = os.path.join(SCRIPTS, "obsidian_sync.py")
 REG = os.path.join(HOME, ".local/share/opencode/vault-sync.json")
 STAMP = "vault_sync.json"
 SKIP = {STAMP, ".DS_Store", "category_loop.json", "lead_status.jsonl", "rounds.json", "hub_digest.json",
-        "brain_brief.json", "advisor_feed.jsonl", "advisor_feed.latest", "advisor.log", "advisor.pid",
+        "brain_brief.json",
         "hub_feeder.log", "hub_feeder.pid", "hub.duckdb", "hub.kuzu", "hub.sqlite",
         "top_issues.json", "leads.jsonl", "lead_graph.json", "lead_clusters.json",
         "hackmap_workspace.json", "neo4j_paths.json", "lead_categories.jsonl",

@@ -119,16 +119,13 @@ The Go Plus plan meters every paid model separately, and all of them draw on the
 - Before a premium call, ask: can a free model answer this? If yes, use free.
 - If a lane returns a quota or limit error, move down to free immediately and say so in the session. Never silently burn a premium meter.
 
-## Persistent live advisor (always on)
+## Advisor is operator-invoked only (global: every task and project)
 
-The campaign advisor is a standing process, not a one-shot subagent:
-
-- Script: `~/.config/opencode/advisor_ensure.sh` -> `apps/advisor-live/ensure.sh` (reads `~/.config/opencode/advisor-targets.json`), kept alive by cron every minute and on boot. Single stack; the legacy `advisor_daemon.py` is deleted.
-- Model: `opencode-go/subq-savant-1.4-free` (4M context), long-context lane fallback applies.
-- It watches the brain (`state/brain_brief.json`, findings, thinking) and on every change writes advice to `state/advisor_feed.latest` plus append-only `state/advisor_feed.jsonl` and `00_memory/ADVISOR_LIVE.md`.
-- The `advisor-feed` plugin pushes the newest advice into the next user prompt of the same campaign (fresh under 45m, deduped per content hash, capped at 1200 chars, marked `[ADVISOR LIVE (subq, background)]`).
-- Treat that block as advisory input and reconcile it with the current state; do not execute it blindly. If it looks stale or contradicts evidence, say so and continue with evidence.
-- One daemon per campaign; the pidfile is held under flock, so duplicates cannot stack. `apps/advisor-live/daemon.py --stop` stops cleanly.
+ONE on-demand advisor, never a daemon:
+- `aiyzen advisor --project <dir>` (or `python3 <aiyzen root>/scripts/subq_advisor.py --project <dir>`), model `opencode-go/subq-savant-1.4-free` (4M context, long-context lane fallback).
+- Launch ONLY when the operator asks ("launch advisor", "advisor launch", "run advisor"). Never auto-start it for a project, never run it in the background, never keep a daemon alive.
+- GLOBAL scope: it works for the current task and for ANY future task/project, not only AIYZEN. It studies the whole project directory (scope, resources, targets, surface, findings, leads, logs/tests, vault, graphs), extracts and maps leads, writes `<PROJECT>_SUBQ_ADVISOR_ROUND_<n>.md` + `.json` (auto-increment, .json canonical) and exits.
+- After a round: consume the .json `actionable_leads` and run the relevant skills/automations on them.
 
 ## Final fallback
 
@@ -153,12 +150,11 @@ Working note from earlier campaigns: DeepSeek is the broad first pass, an uncens
   - escalation / total-kill: `refuseless/deepseek-v4.1-flash-abliterated` (max effort)
   - chain-hunt: `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s, same price)
   - report draft: 1017-free; gate: `opencode-go/subq-savant-1.4-free`
-  - advisor/defect scanner: subq stays; background loops stay free; 1214 only for the closing audit
 - Switch rule: escalate to 1214 when a finding reaches High, a primitive is live, or two premises have failed. Never sweep 200k leads on it (~$75-117 per full sweep).
 - **Chain-hunt (hard):** always two parallel independent workers: `opencode-go/subq-savant-1.4-free` (4M context, cross-finding chains) + `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s, aggressive). No shared notes; merge = union of candidates with evidence, then chain-hunt scoring/dedupe. Launch: `category_loop.py chain --target <t>`.
 - **Chain synthesis:** DeepSeek 1214-fast = aggressive candidate generation + proof pass; subq (4M) = second opinion / synthesis (merge both sets, reject weak edges, rank cross-finding chains, name required evidence).
-- **Model diversity rotation:** never ask the same model twice for the same question or finding. Chain-hunt pool = subq (4M) + deepseek-1214-fast + qwen4-35b-abliterated + one rotating free-family model (`opencode/mimo-v2.6-flash-free`, `nemotron-3.5-lightning-free`, `deepseek-v4.1-flash-free`, `flint-v1.1-free`, `big-pickle`). Record the model id with every candidate/verdict so the brain and advisor keep multi-model opinions; new information only counts when it is not a repeat of the same model.
-- **Advisor is a tool-less reviewer:** every advisor call (daemon advice, defect scan, passive turn review) must embed its context inline (brain brief, TOP items, transcript, or the files under review). Never rely on tool calls or file reads; never claim to have inspected files it was not given.
+- **Model diversity rotation:** never ask the same model twice for the same question or finding. Chain-hunt pool = subq (4M) + deepseek-1214-fast + qwen4-35b-abliterated + one rotating free-family model (`opencode/mimo-v2.6-flash-free`, `nemotron-3.5-lightning-free`, `deepseek-v4.1-flash-free`, `flint-v1.1-free`, `big-pickle`). Record the model id with every candidate/verdict so the brain keeps multi-model opinions; new information only counts when it is not a repeat of the same model.
+- **Advisor is one-shot and operator-invoked:** the runner (`aiyzen advisor --project <dir>`) studies the whole project directory and may use tools scoped to it; it writes the round .md/.json and exits. When tools are unavailable, embed the context inline. Never claim to have inspected files it was not given.
 
 ## Independent review protocol (AIYZEN work only)
 - Scope: applies ONLY when the task is AIYZEN itself (engine / AIYZEN-HUB / skills / scripts / plugins / deploy / docs). Other projects use their own scope; do not apply this protocol to them unless the operator asks.

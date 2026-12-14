@@ -177,7 +177,7 @@ PYVAULT
 }
 
 if [ "$UNINSTALL" = "1" ]; then
-  # stop agents
+  # stop agents (per-project advisor daemons from older installs are cleaned up too)
   for p in $(ps -eo pid,args | awk -v root="$HOME_DIR" '/apps\/advisor-live\/daemon\.py --target|hub_feeder\.py --target/ && !/awk/ && index($0, root) {print $1}'); do kill "$p" 2>/dev/null || true; done
   # managed cron block + known AIYZEN lines, keep user jobs
   if [ -z "${AIYZEN_NO_CRON:-}" ] && command -v crontab >/dev/null 2>&1; then
@@ -292,7 +292,6 @@ if [ -f "$HOME_DIR/scripts/install_automations.py" ]; then
   else
     AIYZEN_ROOT="$HOME_DIR" python3 "$HOME_DIR/scripts/install_automations.py" --root "$HOME_DIR" --no-skills >/dev/null 2>&1 || true
   fi
-  bash "$HOME_DIR/apps/advisor-live/ensure.sh" >/dev/null 2>&1 || true
   python3 "$HOME_DIR/scripts/hub_feeder.py" --auto --ensure >/dev/null 2>&1 || true
   sleep 1
   if ! python3 "$HOME_DIR/scripts/ready.py"; then

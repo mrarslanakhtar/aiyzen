@@ -5,8 +5,6 @@
 * * * * * @HOME@/.config/opencode/mcp_guard_ensure.sh >/dev/null 2>&1
 @reboot @HOME@/.config/opencode/caido_start.sh >/dev/null 2>&1
 * * * * * @HOME@/.config/opencode/caido_start.sh >/dev/null 2>&1
-@reboot @HOME@/.config/opencode/advisor_ensure.sh >/dev/null 2>&1
-* * * * * @HOME@/.config/opencode/advisor_ensure.sh >/dev/null 2>&1
 */10 * * * * @AIYZEN_ROOT@/scripts/sync-harnesses.sh > @HOME@/.aiyzen/sync.log 2>&1
 @reboot python3 @AIYZEN_ROOT@/scripts/hub_feeder.py --auto --ensure >/dev/null 2>&1
 * * * * * python3 @AIYZEN_ROOT@/scripts/hub_feeder.py --auto --ensure >/dev/null 2>&1

@@ -5,7 +5,7 @@ Per-project separation checks:
   - campaign dir has state and (if present) campaign.json target matches the dir
   - registered vault belongs to the project, and no two campaigns share a vault
   - hub DB symlinks point inside the project's own vault
-  - brain/advisor pid files live in the campaign's own state
+  - brain/feeder pid files live in the campaign's own state
 Exit 1 with a list on any crossing.
 
     python3 project_guard.py [--base ~/recon]

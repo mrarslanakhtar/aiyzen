@@ -1,29 +1,64 @@
 # Advisor
 
-The advisor is a standing, tool-less reviewer. It never edits and never relies on tools; every call embeds its context inline.
+ONE advisor, operator-invoked only. It is a one-shot round, never a daemon: it studies a
+project, writes the round files and exits. It is global - it works for any task/project,
+not only AIYZEN campaigns.
 
-## Components
+## Command
 
-- `apps/advisor-live/daemon.py` - background loop. State-gated advice (brain brief + TOP items inline), live watch (daemons, guard, cron, plugin failures, repo code hash) with a heartbeat in `state/advisor_heartbeat.json`, periodic defect scan over six rotating areas with the files inlined, plus `--defect-once` and `--live-once`.
-- `apps/advisor-live/turn_review.py` - passive per-turn review. Content-addressed delta per session, blocked/concern delivered, nit feed-only, fingerprint dedupe, redaction, commit-on-success cursor, failure backoff.
-- `apps/advisor-live/ensure.sh` + `deploy/bin/advisor_ensure.sh` - keep-alive, restarts the daemon when `daemon.py`/`turn_review.py` hash changes, re-asserts MCP entries.
-- `plugins/advisor-feed.ts` - injects `advisor_feed.latest` and (fallback) `advisor_turn.latest` into the next prompt; freshness, cooldown, hash dedupe, child-session skip.
-- `apps/advisor-live/targets.example.json` / `~/.config/opencode/advisor-targets.json` - per-campaign base/model/interval/watch.
+```bash
+aiyzen advisor --project <dir>            # the global entry point
+python3 scripts/subq_advisor.py --project <dir>   # same runner, from a checkout
+aiyzen advisor --project <dir> --no-model # deterministic inventory only
+aiyzen advisor --project <dir> --model <id> --timeout 900
+```
 
-## Files
+Launch it **only when the operator asks** ("launch advisor", "advisor launch", "run advisor").
+It never runs in the background, never auto-starts for a project and leaves no process
+behind. The rule is global (RULES.md section 25 / AGENTS.md) and applies to every task.
 
-| Path | Meaning |
-|---|---|
-| `state/advisor_feed.jsonl` / `.latest` | daemon advice history / newest substantive advice |
-| `state/advisor_turn.latest` | turn note awaiting delivery |
-| `state/advisor_heartbeat.json` | live probe (daemons, guard, cron, repo hash, anomalies) |
-| `state/defect_candidates.jsonl` | scanner claims, `verified:false` |
-| `00_memory/ADVISOR_LIVE.md` / `ADVISOR_DEFECTS.md` | human-readable history / scan output |
+## What it does
 
-## Bounds
+`scripts/subq_advisor.py`:
 
-Read-only `--agent plan`, 240s scan timeout, max 2-3 notes, silence when fine, per-session cooldown, dedupe fingerprints, failure backoff (halt 30 min after 5), logs rotate at 1 MB. `ADVISOR_TURN_OFF=1` disables turn review; `ADVISOR_NO_CRON=1` skips cron.
+1. Walks the project directory (bounded: 4000 files / 25 MB, skips `.git`, `node_modules`,
+   caches) and parses the campaign state it finds: `scope.json`, `leads.jsonl`,
+   `lead_status.jsonl`, `findings.jsonl`, `escalations.jsonl`, `chains.jsonl`,
+   `lead_graph.json`, the vault, brain notes, test reports.
+2. Builds the deterministic skeleton: targets (exhausted / needs_more, with applicable
+   skills), leads (origin, status, potential target, chainable findings, expand-via skills,
+   actionable, next action, evidence refs), counts and the eight questions.
+3. Asks the model once - tool-enabled so it can read the task directory deeply - to refine
+   and extend that skeleton. A failed or timed-out model call never loses the round: the
+   deterministic inventory is written with `model_status` naming the failure.
+4. Writes both files atomically and exits.
 
-## Restart contract
+## Output
 
-`ensure.sh` compares the hash of `daemon.py` + `turn_review.py` with `apps/advisor-live/.version`; on mismatch it stops the pidfile process and starts the new build. Never edit the files without letting ensure.sh run.
+In the project/task directory root, auto-incrementing (`kraken` project shown):
+
+```
+kraken_SUBQ_ADVISOR_ROUND_1.md      human readable: tables, every lead + mapping, connections, next actions
+kraken_SUBQ_ADVISOR_ROUND_1.json    canonical machine-readable round
+```
+
+Round numbering scans existing `<PROJECT>_SUBQ_ADVISOR_ROUND_*.md|.json` files
+case-insensitively and takes max+1. The `.json` is the canonical copy; the `.md` renders it.
+
+JSON keys: `round`, `project`, `generated_at`, `targets` (`target`, `state`
+`exhausted|needs_more`, `skills`), `leads` (`id`, `origin`, `status`,
+`potential_target`, `chain_with_findings`, `expand_via`, `skills`, `actionable`,
+`next_action`, `evidence_refs`), `counts`, `questions_answers` (the eight questions),
+`actionable_leads`, `model_status`, `model`.
+
+The eight questions: fully exhausted targets with skills; targets needing more work with
+skills; lead count and status per lead; lead origins; what each lead points to; which
+lead chains with which findings; how to chain and expand; and what the vault/graph nodes
+say about the connections.
+
+## After a round (main agent)
+
+Consume the `.json` `actionable_leads` and run the engine automations on them: the mapped
+skill against the lead's potential target, `escalation_log.py` for every premise tried,
+`chain-hunt` for the leads that list `chain_with_findings`, then re-test. The advisor only
+advises; the main agent executes.
