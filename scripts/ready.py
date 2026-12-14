@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""ready.py - print the readiness line only when the machine is actually configured.
+"""ready.py - readiness gate with named errors and named fixes.
 
-Runs the verifier, then on success prints `AIYZEN IS CONFIGURED AND READY TO USE`.
-On defects prints the list and exits 1. Optional key check warns without blocking.
+Runs the verifier. On success prints exactly `AIYZEN IS CONFIGURED AND READY TO USE`.
+On defects it prints each defect WITH the command that fixes it, a grouped fix plan,
+and never prints the READY line.
 
-    python3 ready.py [--require-keys]
+    python3 ready.py                 # check, show defects + fixes
+    python3 ready.py --fix           # auto-run the safe fixes, then re-check once
+    python3 ready.py --explain       # list the defect -> fix map
+    python3 ready.py --require-keys  # also fail when no model key is configured
 """
 import os
 import subprocess
@@ -12,13 +16,68 @@ import sys
 
 HOME = os.path.expanduser("~")
 S = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(S)
+VERIFY = os.path.join(S, "verify_install.py")
+
+FIXES = [
+    ("plugin", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("keeper", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("policy missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("instructions", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("mcp entry", f"bash {os.path.join(HOME, '.config/opencode/advisor_ensure.sh')}"),
+    ("skill not linked", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("cron line missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("deploy drift", f"python3 {os.path.join(S, 'sync_deploy.py')}"),
+    ("doctrine text", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("advisor targets", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
+    ("daemon not running", f"bash {os.path.join(REPO, 'apps/advisor-live/ensure.sh')} && python3 {os.path.join(S, 'hub_feeder.py')} --auto --ensure"),
+    ("missing repo script", "git -C %s pull --rebase" % REPO),
+    ("missing deploy file", "git -C %s pull --rebase" % REPO),
+    ("missing advisor package", "git -C %s pull --rebase" % REPO),
+    ("project mixing", f"python3 {os.path.join(S, 'project_guard.py')} (inspect the crossing, else re-register the vault)"),
+    ("opencode.json unreadable", "fix the JSON, or restore a backup next to it"),
+    ("silverbullet", f"bash {os.path.join(HOME, '.config/opencode/advisor_ensure.sh')}"),
+]
+
+
+def fix_for(line):
+    for needle, cmd in FIXES:
+        if needle in line:
+            return cmd
+    return "inspect manually"
+
+
+def check():
+    v = subprocess.run([sys.executable, VERIFY], capture_output=True, text=True)
+    out = (v.stdout or "") + (v.stderr or "")
+    defects = [l.strip()[2:] for l in out.splitlines() if l.strip().startswith("- ")]
+    return v.returncode, defects, out
 
 
 def main():
-    v = subprocess.run([sys.executable, os.path.join(S, "verify_install.py")], capture_output=True, text=True)
-    if v.returncode != 0:
-        print((v.stdout or v.stderr).strip())
-        print("AIYZEN IS NOT READY - fix the defects above and run this again")
+    if "--explain" in sys.argv:
+        print("defect -> fix")
+        for needle, cmd in FIXES:
+            print(f"  {needle:28s} {cmd}")
+        return 0
+    rc, defects, out = check()
+    if rc != 0 and "--fix" in sys.argv:
+        print(f"{len(defects)} defect(s): running the safe fixes")
+        subprocess.run([sys.executable, os.path.join(S, "sync_deploy.py")], capture_output=True)
+        subprocess.run([sys.executable, os.path.join(S, "install_automations.py"), "--root", REPO], capture_output=True)
+        subprocess.run(["bash", os.path.join(REPO, "apps", "advisor-live", "ensure.sh")], capture_output=True)
+        subprocess.run([sys.executable, os.path.join(S, "hub_feeder.py"), "--auto", "--ensure"], capture_output=True)
+        rc, defects, out = check()
+    if rc != 0:
+        print(f"AIYZEN IS NOT READY - {len(defects)} defect(s)")
+        seen = set()
+        for dline in defects:
+            cmd = fix_for(dline)
+            print(f" - DEFECT: {dline}")
+            print(f"   FIX:    {cmd}")
+            seen.add(cmd)
+        print("\nrun all safe fixes at once:")
+        print("  python3 " + os.path.abspath(__file__) + " --fix")
         return 1
     env = os.path.join(HOME, ".aiyzen", "env")
     keys = []
@@ -26,8 +85,9 @@ def main():
         keys = [l.split("=", 1)[0] for l in open(env, encoding="utf-8", errors="replace")
                 if "=" in l and l.split("=", 1)[1].strip() and not l.startswith("#")]
     if not keys:
-        print("keys: none set in ~/.aiyzen/env (add one, or run `opencode auth login`) - engine still works")
+        print("keys: none in ~/.aiyzen/env - add one or run `opencode auth login` (engine still works)")
         if "--require-keys" in sys.argv:
+            print("AIYZEN IS NOT READY - no model key")
             return 1
     else:
         print(f"keys: {len(keys)} configured")
