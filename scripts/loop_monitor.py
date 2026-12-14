@@ -98,7 +98,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
     ap.add_argument("--timeout", type=int, default=900)
+    ap.add_argument("--auto", action="store_true")
     a = ap.parse_args()
+    if a.auto:
+        import glob
+        bad=0
+        for d in sorted(glob.glob(os.path.join(HOME,"recon","*"))):
+            if not os.path.isdir(d): continue
+            t=os.path.basename(d); e=errs(t, a.timeout)
+            if e:
+                bad+=1
+                for k,m in e: print(f"{t} ERROR[{k}] {m}")
+        print(f"loop-monitor --auto: {'OK' if not bad else str(bad)+' campaign(s) need attention'}")
+        return 1 if bad else 0
     es = errs(a.target, a.timeout)
     if not es:
         print(f"loop-monitor: OK ({a.target})")

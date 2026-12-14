@@ -42,7 +42,16 @@ def main():
     ap.add_argument("--target", required=True)
     ap.add_argument("--base", default=os.path.join(HOME, "recon"))
     ap.add_argument("--watch", type=int, default=0)
+    ap.add_argument("--auto", action="store_true", help="every ~/recon campaign")
     a = ap.parse_args()
+    if a.auto:
+        base=os.path.join(HOME,"recon")
+        for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+            d=os.path.join(base,name)
+            if os.path.isdir(d) and os.path.isfile(os.path.join(d,"state","leads.jsonl")):
+                class _A: target=name; base=base
+                run(_A)
+        return 0
     while True:
         run(a)
         if not a.watch:
