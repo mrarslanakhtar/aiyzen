@@ -68,6 +68,17 @@ def main():
     for m in REQUIRED_MCP:
         if m not in (cfg.get("mcp") or {}):
             d.append(f"mcp entry missing: {m}")
+    # functional checks: things that were green-by-construction before
+    nh = open(os.path.join(REPO, "scripts", "normalize_handoff.py"), encoding="utf-8", errors="replace").read()
+    if "${AIYZEN_ROOT:-" not in nh:
+        d.append("handoff root default missing in normalize_handoff.py")
+    sample = open(os.path.join(REPO, "skills", "hunt-idor", "SKILL.md"), encoding="utf-8", errors="replace").read()
+    if "${AIYZEN_ROOT:-" not in sample:
+        d.append("handoff block not regenerated with a runnable root default")
+    cl = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "category_loop.py"), "advance", "--help"],
+                        capture_output=True, text=True)
+    if "--force" not in (cl.stdout + cl.stderr):
+        d.append("category_loop advance has no --force override")
     rl = open(os.path.join(CFG, "RULES.md"), encoding="utf-8", errors="replace").read()
     cl = open(os.path.join(HOME, ".claude", "CLAUDE.md"), encoding="utf-8", errors="replace").read()
     for needle in ("total-kill", "Never stop below P1"):
