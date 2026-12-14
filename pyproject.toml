@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "AIYZEN: autonomous offensive security engine"
 readme = "README.md"
 requires-python = ">=3.9"
+dependencies = ["networkx", "pyvis", "python-louvain", "graphviz", "neo4j", "kuzu", "duckdb"]
 license = { text = "MIT" }
 authors = [{ name = "Muhammad Arslan Akhtar" }]
 

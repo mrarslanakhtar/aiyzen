@@ -420,7 +420,7 @@ def cmd_round(args):
 def cmd_run(args):
     d = tdir(args.base, args.target)
     state = load_state(d)
-    agent_cmd = args.agent_cmd or os.environ.get("AIYZEN_AGENT_CMD") or "opencode run --agent build"
+    agent_cmd = args.agent_cmd or os.environ.get("AIYZEN_AGENT_CMD") or "opencode run --agent build --auto"
     cmdv = shlex.split(agent_cmd)
     start = time.time()
     continuous = bool(getattr(args, "continuous", False))

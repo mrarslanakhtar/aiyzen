@@ -2,7 +2,10 @@
 # Keep the persistent advisor daemon alive for every campaign under the recon base.
 # Idempotent (pidfile + flock), safe to run every minute. Also re-asserts MCP entries.
 set -u
-ROOT="${AIYZEN_ROOT:-$HOME/arsenal-skills}"
+if [ -n "${AIYZEN_ROOT:-}" ]; then ROOT="$AIYZEN_ROOT"
+elif [ -f "$(dirname "$0")/../scripts/advisor_daemon.py" ]; then ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+elif [ -f "$HOME/.aiyzen/scripts/advisor_daemon.py" ]; then ROOT="$HOME/.aiyzen"
+else ROOT="$HOME/arsenal-skills"; fi
 DAEMON="$ROOT/scripts/advisor_daemon.py"
 if [ -f "$DAEMON" ]; then
   python3 "$DAEMON" --auto --base "${ADVISOR_BASE:-$HOME/recon}" >/dev/null 2>&1 || true
