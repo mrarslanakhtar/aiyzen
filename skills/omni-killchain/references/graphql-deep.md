@@ -59,7 +59,7 @@ Some types have public fields (avatar) and private (email). Authz check is on th
 ### Mutation authz
 Less-tested than queries. Try:
 ```graphql
-mutation { updateUser(id: "victim", input: {email: "attacker@x.com"}) { id } }
+mutation { updateUser(id: "victim", input: {email: "attacker@example.com"}) { id } }
 mutation { deleteAccount(id: "victim") { success } }
 mutation { transferOwnership(targetUserId: "victim", resource: "...") }
 ```
@@ -143,7 +143,7 @@ WebSocket handshake auth often passes once; subsequent frames trusted. Can run m
 3. `{ node(id:"User:victim") { ...email and private fields } }`
 
 ### Recipe 2 — Mutation IDOR -> ATO
-1. `mutation { updateEmail(userId: "victim", email:"attacker@x.com") }`
+1. `mutation { updateEmail(userId: "victim", email:"attacker@example.com") }`
 2. Server doesn't check ownership of `userId`
 3. Email change confirmation goes to attacker
 4. Confirm -> attacker controls victim email -> reset password -> ATO

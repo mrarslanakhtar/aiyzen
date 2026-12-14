@@ -46,8 +46,8 @@ claim tamper        → change sub/uid/email/role/isAdmin; re-sign if key known
 - **Host-header poisoning** (reset link built from `Host`/`X-Forwarded-Host` → attacker domain gets the
   token when victim clicks).
 - **Token leak via Referer**, predictable/short token, **token not invalidated** after use/email-change,
-  reuse, token/`email` in the response body, **email-parameter injection** (`email=victim@x.com&email=
-  attacker@x.com`, or CC via `%0a`).
+  reuse, token/`email` in the response body, **email-parameter injection** (`email=victim@example.com&email=
+  attacker@example.com`, or CC via `%0a`).
 - **Response/OTP manipulation** (change `"verified":false`→`true`, brute OTP via GraphQL alias batching).
 
 ## Identifier reuse

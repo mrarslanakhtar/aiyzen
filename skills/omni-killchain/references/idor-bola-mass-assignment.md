@@ -98,7 +98,7 @@ Inject extra fields:
 ```json
 {
   "name":"foo",
-  "email":"foo@x.com",
+  "email":"foo@example.com",
   "is_admin":true,
   "role":"admin",
   "permissions":["*"],
@@ -181,7 +181,7 @@ Cross-tenant impact = $10K+ even on otherwise small orgs.
 
 ### Recipe 2 — IDOR on invitation -> tenant pivot
 1. Invitation token URL is `/invite/{token}`
-2. Token base64-decodes to `{org:42, email:victim@x.com}`
+2. Token base64-decodes to `{org:42, email:victim@example.com}`
 3. Modify org -> accept invitation into target org
 
 ### Recipe 3 — GraphQL node() bypass -> private data

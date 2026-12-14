@@ -184,7 +184,7 @@ Before touching a target, answer:
 # Use temp mail — automation is fine, never bypass captcha
 MAIL=$(curl -s https://api.mail.tm/accounts -X POST \
   -H "Content-Type: application/json" \
-  -d '{"address":"hunter'$(date +%s)'@aosod.com","password":"Hunter123!"}' | jq -r '.address')
+  -d '{"address":"hunter'$(date +%s)'@aosod.com","password":"Example123!"}' | jq -r '.address')
 echo "Test email: $MAIL"
 ```
 
