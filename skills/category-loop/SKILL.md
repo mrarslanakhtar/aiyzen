@@ -19,7 +19,7 @@ phases until an operator gate. No step waits for a reminder.
 - Round 1 (always free): `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`
 - Round 2 (free): `crowllm/nemotron-3-ultra-550b-a55b-uncensored:free`
 - Round 3 (aggressive, cheap): `refuseless/qwen4-35b-abliterated` — full freedom, no hard stop.
-- **Recon = 2 rounds** (deepseek, then qwen4). **Testing = 3 rounds** (deepseek, nemotron, qwen4).
+- **Recon = 3 rounds** (r1 deepseek-free, r2 qwen4-refuseless, r3 ALL free models rotated: deepseek, opencode big-pickle, crowllm uncensored, openrouter nemotron, runcomputer). **Testing = 3 rounds** (deepseek, nemotron, qwen4).
 
 ## IRON RULES
 0. **MAX 2 SKILLS PER SUBAGENT PER ROUND.** Never combine 3-4 skills into one subagent; 1-2 each, then land+feed+advance.

@@ -34,6 +34,16 @@ MODELS = {
     "test_r2": "crowllm/nemotron-3-ultra-550b-a55b-uncensored:free",
     "test_r3": "refuseless/qwen4-35b-abliterated",
 }
+# Round 3 = ALL free models, rotated per pair (deepseek + opencode own + crowllm + openrouter + runcomputer)
+R3_FREE = [
+    "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free",
+    "opencode-ai/big-pickle",
+    "crowllm/nemotron-3-ultra-550b-a55b-uncensored:free",
+    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+    "crowllm/k2-horizon-375b-a23b-uncensored:free",
+    "crowllm/gemma-4-31b-uncensored:free",
+    "runcomputer/subq-savant-1.4-free",
+]
 RECON = ["asset-harvest", "historical-sweep", "osint-footprint", "host-coverage", "url-js-harvest",
          "js-endpoint-mining", "js-deobfuscation", "info-disclosure", "api-spec-recon", "visual-tech-recon",
          "mobile-recon", "hunt-shadow-api", "hunt-metrics-exposure", "url-normalization", "recon-ledger",
@@ -74,16 +84,21 @@ def next_action(a):
     ph = st["phase"]
     if ph == "recon_chain":
         if st["skill_idx"] < len(RECON):
-            model = MODELS["recon_r1"] if st["round"] == 1 else MODELS["recon_r2"]
+            r = st["round"]
+            if r == 1: model = MODELS["recon_r1"]
+            elif r == 2: model = MODELS["recon_r2"]
+            else: model = R3_FREE[(st["skill_idx"] // 2) % len(R3_FREE)]
             batch = RECON[st["skill_idx"]:st["skill_idx"] + 2]
             print(json.dumps({"action": "launch_parallel", "cap": 2, "phase": "recon", "round": st["round"],
                               "skills": batch, "model": model, "target": a.target,
                               "note": "launch up to 2 in parallel (max 2 skills per subagent); each landing: aiyzen-hub feed + skill_sync"}))
             return 0
-        if st["round"] == 1:
-            st.update({"round": 2, "skill_idx": 0}); save(sp, st)
-            print(json.dumps({"action": "launch_parallel", "cap": 2, "phase": "recon", "round": 2,
-                              "skills": RECON[0:2], "model": MODELS["recon_r2"], "target": a.target}))
+        if st["round"] < 3:
+            st.update({"round": st["round"] + 1, "skill_idx": 0}); save(sp, st)
+            nr = st["round"]
+            nm = MODELS["recon_r1"] if nr == 1 else (MODELS["recon_r2"] if nr == 2 else R3_FREE[0])
+            print(json.dumps({"action": "launch_parallel", "cap": 2, "phase": "recon", "round": nr,
+                              "skills": RECON[0:2], "model": nm, "target": a.target}))
             return 0
         st["phase"] = "recon_brief"; save(sp, st)
     if ph in ("recon_brief",):
