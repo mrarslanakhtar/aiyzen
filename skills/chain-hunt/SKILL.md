@@ -326,6 +326,15 @@ Do not stop at one result: sweep siblings, push confirms to `escalation-on-landi
 | the chain should be readable in the vault | `obsidian-memory` |
 
 **Planner output:** `state/chains.jsonl` row per chain with `edges[]`, each edge carrying request, response and control, plus `next_skill` for the weakest edge.
+
+## PARALLEL CHAIN LANES (hard)
+
+Chain-hunt always runs as two independent parallel workers on the same open findings, never sharing notes:
+1. `opencode-go/subq-savant-1.4-free` (4M context) - cross-finding, cross-host, cross-class chains; cite the shared root cause.
+2. `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s) - fast independent pass, aggressive.
+
+Merge: union both candidates, keep only edges with request/response evidence, then score and dedupe through chain-hunt must-tests. Launch via `category_loop.py chain --target <t>`.
+
 ## HANDOFF
 
 - Component findings -> owning `hunt-*` skill.

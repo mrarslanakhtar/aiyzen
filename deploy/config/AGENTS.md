@@ -155,3 +155,4 @@ Working note from earlier campaigns: DeepSeek is the broad first pass, an uncens
   - report draft: 1017-free; gate: `opencode-go/subq-savant-1.4-free`
   - advisor/defect scanner: subq stays; background loops stay free; 1214 only for the closing audit
 - Switch rule: escalate to 1214 when a finding reaches High, a primitive is live, or two premises have failed. Never sweep 200k leads on it (~$75-117 per full sweep).
+- **Chain-hunt (hard):** always two parallel independent workers: `opencode-go/subq-savant-1.4-free` (4M context, cross-finding chains) + `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s, aggressive). No shared notes; merge = union of candidates with evidence, then chain-hunt scoring/dedupe. Launch: `category_loop.py chain --target <t>`.

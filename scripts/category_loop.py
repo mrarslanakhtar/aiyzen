@@ -35,6 +35,10 @@ MODELS = {
     "test_r2": "refuseless/deepseek-v4.1-flash-abliterated",
     "test_r3": "opencode-go/deepseek-v4.1-flash",
 }
+CHAIN_PAIR = [
+    "opencode-go/subq-savant-1.4-free",
+    "refuseless/deepseek-v4.1-flash-abliterated-fast",
+]
 # Round 3 = ALL free models, rotated per pair (opencode free group, TokenRouter free, CrowLLM free)
 R3_FREE = [
     "opencode/big-pickle",
@@ -264,6 +268,32 @@ def advance(a):
     return 0
 
 
+def chain_plan(a):
+    """Chain-hunt runs two models in parallel: subq (4M context) + deepseek 1214-fast."""
+    d, sp, _ = paths(a.target)
+    top = top_focus(d)
+    open_rows = []
+    for ln in (open(os.path.join(d, "state", "escalations.jsonl")) if os.path.isfile(os.path.join(d, "state", "escalations.jsonl")) else []):
+        try:
+            r = json.loads(ln)
+            if (r.get("end_state") or "open") == "open":
+                open_rows.append(r.get("id"))
+        except Exception:
+            pass
+    print(json.dumps({
+        "action": "launch_parallel", "cap": 2, "phase": "chain_hunt", "target": a.target,
+        "findings_open": sorted(set(open_rows)),
+        "focus": top,
+        "lanes": [
+            {"skill": "chain-hunt", "model": CHAIN_PAIR[0],
+             "brief": "long-context chain builder: cross-finding, cross-host, cross-class chains; one chain per pair, cite evidence"},
+            {"skill": "chain-hunt", "model": CHAIN_PAIR[1],
+             "brief": "fast independent chain pass: same findings, no shared notes with the other model; aggressive"},
+        ],
+        "merge": "union both models' candidates, keep only edges with request/response evidence, then run verification-gate/chain-hunt to score and dedupe",
+    }))
+
+
 def brief(a):
     d, sp, ls = paths(a.target)
     st = load(sp)
@@ -283,14 +313,14 @@ def brief(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["init", "next", "advance", "brief"])
+    ap.add_argument("cmd", choices=["init", "next", "advance", "brief", "chain"])
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--category", default="recon")
     ap.add_argument("--target", required=True)
     ap.add_argument("--result"); ap.add_argument("--next-skill"); ap.add_argument("--lead"); ap.add_argument("--skill")
     ap.add_argument("--attempt", type=int, default=0)
     a = ap.parse_args()
-    return {"init": init, "next": next_action, "advance": advance, "brief": brief}[a.cmd](a)
+    return {"init": init, "next": next_action, "advance": advance, "brief": brief, "chain": chain_plan}[a.cmd](a)
 
 
 if __name__ == "__main__":
