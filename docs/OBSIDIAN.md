@@ -92,3 +92,24 @@ aiyzen obsidian --target gartenhaus-2026-001 --base ~/zenguard_identity/work/out
 ```
 
 Each run writes or refreshes `Work Hub.md`, `Vault Setup.md`, the target overview, findings, identities, evidence index, reports, analysis and sessions inside that engagement's vault.
+
+
+## Memory and context
+
+`obsidian-memory` mirrors the campaign into:
+
+```text
+Vault/Targets/<target>/Overview.md
+Vault/Targets/<target>/Sessions/YYYY-MM-DD.md
+Vault/Targets/<target>/Findings/
+Vault/Targets/<target>/Dead-Ends.md
+Vault/Targets/<target>/Decisions.md
+```
+
+Run it after every audit:
+
+```bash
+python3 ~/.aiyzen/scripts/obsidian_sync.py --target acme
+```
+
+The machine state in `~/recon/acme/` remains authoritative. The vault is the readable mirror for a new session, a handoff, or a human reviewer. Obsidian is local Markdown, so it survives session resets, compaction and vendor changes. NotebookLM or another research tool can summarize external sources, but it is not the operational memory.

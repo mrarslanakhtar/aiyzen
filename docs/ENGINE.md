@@ -279,3 +279,49 @@ A checkpoint is not a completed engagement. Resume from `state/campaign.json`; n
 | campaign_loop | 3 | agent command missing |
 | report_pack | 0 | packed or lint passed |
 | report_pack | 3 | missing report or checker |
+
+
+## Validation
+
+```bash
+python3 scripts/validate-skills.py
+```
+
+Native skills: frontmatter, required sections, gate block. Imported skills: provenance, aggression overlay, exhaustion contract, evidence contract, upstream markers. Both: referenced tools on `PATH` and `bash -n` on code blocks. Imported syntax issues are warnings because some upstream snippets use illustrative placeholders.
+
+Public-content guard:
+
+```bash
+python3 scripts/check_public.py
+```
+
+It scans tracked text files for private corpus strings, local paths, native-skill report links, literal passwords, key shapes and unexpected email domains. CI runs both checks on every push and pull request.
+
+
+## Extending
+
+### Engine skill
+
+1. Create `skills/<name>/SKILL.md` with frontmatter: name, description, author, license, platforms.
+2. Keep the anchors: MISSION, IRON RULES, DEPTH CONTRACT, OUTPUT, and a GATES or SEVERITY block.
+3. Use only tools listed in the validator or update the list.
+4. Every bash block must pass `bash -n`.
+5. Update the catalogue and chain in this README.
+6. Run `link.sh` and `opencode-commands.sh`, then open a pull request.
+
+### Imported skill
+
+Do not hand-edit an imported SKILL.md. Improve the overlay template in `scripts/import_claude_bughunter.py`, re-run the importer, then relink. Assign each skill one category: hunt, platform, recon, mobile, web3 or method. Add the name to `EXCLUDE` in the importer if a native skill already owns the job.
+
+
+## Tools
+
+The validator knows 97 binaries:
+
+- DNS and hosts: subfinder, amass, assetfinder, chaos, findomain, dnsgen, alterx, puredns, shuffledns, massdns, dnsx, tlsx, asnmap, cdncheck, mapcidr, naabu, uncover, urlfinder, httpx
+- URLs and crawling: gau, waybackurls, waymore, waybackpack, subjs, getJS, katana, hakrawler, gospider, cariddi, meg, feroxbuster, gobuster, dirsearch, uro, anew, qsreplace, unfurl
+- JavaScript: jsluice, jsmine, LinkFinder, SecretFinder, xnLinkFinder, mantra, JSA, trufflehog, gitleaks, gitjacker, git-dumper, apkleaks, noseyparker, shhgit, unwebpack-sourcemap, sourcemapper, js-beautify, synchrony, webcrack, retire
+- OSINT: theHarvester, spiderfoot, holehe, maigret, blackbird, sherlock, ghunt, h8mail, social-analyzer, dnstwist, s3scanner, cloud_enum, socialscan, nexfil, instaloader, censys, photon, metagoofil, recon-ng, exiftool
+- Testing: nuclei, dalfox, interactsh-client, ffuf, semgrep, playwright, frida, objection, slither, forge
+
+API keys improve chaos, uncover, censys, h8mail and some theHarvester sources. A missing key is a documented gap, not an empty result.

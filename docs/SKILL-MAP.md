@@ -1,3 +1,5 @@
+# Skill Map
+
 # Skill map: one job, one owner
 
 Use this when you are unsure which skill to load. If two skills look similar, this
@@ -106,3 +108,70 @@ The reports root is always `<project>/10_reports`, at the project root, never `0
 Hub linkage: `report-director` and `hostile-gate-runner` write nodes through `obsidian-memory`. A report is a leaf that links its findings; a report node with no finding is a graph gap that `what-did-imiss` will report. The vault path is `[[Work Hub]] -> Target -> Report`.
 
 Planner linkage: each stage writes `state/...` and names `next_skill`; `plan_next.py` emits the next stage, so the pipeline runs without a human reading the prose.
+
+
+## Engine skill catalogue
+
+| Skill | Role |
+|---|---|
+| `scope-policy` | parse scope and policy, default-deny contract |
+| `campaign-autopilot` | phases, rounds, budget, checkpoints, resume |
+| `state-log` | shared test and finding ledger |
+| `asset-harvest` | whole-estate host acquisition |
+| `host-coverage` | disposition algebra and gap queue |
+| `url-js-harvest` | URL, JS, form and socket discovery |
+| `url-normalization` | canonicalization and parameter surface |
+| `js-endpoint-mining` | endpoints, parameters, secrets, proof matrix |
+| `js-deobfuscation` | map ladder, unpack, chunk graph, dependency triage |
+| `info-disclosure` | sensitive-data exposure and blast radius |
+| `osint-footprint` | company, people, documents, breach, credentials |
+| `identity-impersonation` | helpdesk, SSO, mail, token, brand identity |
+| `zendesk-hunt` | identity trust and ticket exposure in Zendesk portals |
+| `chain-hunt` | verified compound paths and chain scoring |
+| `expansion-loop` | 21-cell matrix, priority scoring, forced pivots |
+| `advisor-consult` | independent checkpoint challenge and total-kill review |
+| `hostile-gate-runner` | final hostile gate and orchestrator of the triage pair |
+| `sandbox-triager-mock-run` | isolated sandbox reproduction engine and evidence bundle |
+| `hostile-gate-judge` | hostile mock-triager judgment persona and hard-question battery |
+| `what-did-imiss` | per-round and final adversarial audit |
+| `evidence-pack` | capture, redact, hash, clean-sandbox package |
+| `report-director` | route, enforce backbone, lint, package |
+| `hackerone-report` | HackerOne report standard |
+| `bugcrowd-report` | Bugcrowd VRT and P-level report standard |
+| `obsidian-memory` | durable target notes and session mirror |
+
+Native class skills added for coverage gaps: `hunt-crlf`, `hunt-xpath`, `hunt-csv-injection`, `hunt-email-injection`, `hunt-hpp`, `hunt-xs-leak`, `hunt-css-injection`, `hunt-cache-deception`, `hunt-webhook`, `hunt-client-desync`.
+
+Imported skills are catalogued in [`docs/imported-skills.md`](docs/imported-skills.md) and [`docs/imported-extras.md`](docs/imported-extras.md). Each carries an AIYZEN EXHAUSTION OVERLAY with identity and version ladders, an exhaustion contract, forced pivots and an evidence contract.
+
+### Entry points
+
+Each part of the work has one owner. Load the owner, not a duplicate.
+
+| Job | Entry point |
+|---|---|
+| Scope and policy | `scope-policy` |
+| Campaign control | `campaign-autopilot` |
+| Test and finding ledger | `state-log` |
+| Estate discovery | `asset-harvest` |
+| Coverage audit | `host-coverage` |
+| URL and JS discovery | `url-js-harvest` |
+| Canonicalization and parameters | `url-normalization` |
+| Endpoint and secret mining | `js-endpoint-mining` |
+| Source recovery | `js-deobfuscation` |
+| Data exposure | `info-disclosure` |
+| People and breach intelligence | `osint-footprint` |
+| Identity and SSO abuse | `identity-impersonation` |
+| Zendesk ticket exposure | `zendesk-hunt` |
+| Compound paths | `chain-hunt` |
+| Depth matrix and pivots | `expansion-loop` |
+| Per-round and final audit | `what-did-imiss` |
+| Independent challenge | `advisor-consult` |
+| Final draft gate | `hostile-gate-runner` |
+| Evidence and packaging | `evidence-pack` |
+| Report routing | `report-director` |
+| HackerOne report | `hackerone-report` |
+| Bugcrowd report | `bugcrowd-report` |
+| Durable notes | `obsidian-memory` |
+
+Upstream skills that duplicated an owner are not shipped. The maintenance record is in [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md).
