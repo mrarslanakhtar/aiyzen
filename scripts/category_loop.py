@@ -85,20 +85,25 @@ def next_action(a):
     if ph == "recon_chain":
         if st["skill_idx"] < len(RECON):
             r = st["round"]
-            if r == 1: model = MODELS["recon_r1"]
-            elif r == 2: model = MODELS["recon_r2"]
-            else: model = R3_FREE[(st["skill_idx"] // 2) % len(R3_FREE)]
-            batch = RECON[st["skill_idx"]:st["skill_idx"] + 2]
-            print(json.dumps({"action": "launch_parallel", "cap": 2, "phase": "recon", "round": st["round"],
-                              "skills": batch, "model": model, "target": a.target,
-                              "note": "launch up to 2 in parallel (max 2 skills per subagent); each landing: aiyzen-hub feed + skill_sync"}))
+            def model_at(i):
+                if r == 1: return MODELS["recon_r1"]
+                if r == 2: return MODELS["recon_r2"]
+                return R3_FREE[(i // 2) % len(R3_FREE)]
+            batches = []
+            for j in range(3):  # 3 parallel subagents
+                i = st["skill_idx"] + j * 2
+                grp = RECON[i:i + 2]
+                if not grp:
+                    break
+                batches.append({"skills": grp, "model": model_at(i)})
+            print(json.dumps({"action": "launch_parallel", "cap": 3, "phase": "recon", "round": st["round"],
+                              "batches": batches, "target": a.target,
+                              "note": "3 parallel subagents, max 2 skills each; each landing: aiyzen-hub feed + skill_sync"}))
             return 0
         if st["round"] < 3:
             st.update({"round": st["round"] + 1, "skill_idx": 0}); save(sp, st)
-            nr = st["round"]
-            nm = MODELS["recon_r1"] if nr == 1 else (MODELS["recon_r2"] if nr == 2 else R3_FREE[0])
-            print(json.dumps({"action": "launch_parallel", "cap": 2, "phase": "recon", "round": nr,
-                              "skills": RECON[0:2], "model": nm, "target": a.target}))
+            print(json.dumps({"action": "next_round", "round": st["round"], "target": a.target,
+                              "note": "call next again for the parallel batches"}))
             return 0
         st["phase"] = "recon_brief"; save(sp, st)
     if ph in ("recon_brief",):
