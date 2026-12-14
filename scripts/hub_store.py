@@ -106,6 +106,7 @@ def inputs_signature(st, vault, target):
     fdir = os.path.join(vault, "Targets", target, "Findings")
     if os.path.isdir(fdir):
         files += [os.path.join(fdir, x) for x in sorted(os.listdir(fdir)) if x.endswith(".md")]
+    files.append(os.path.join(os.path.dirname(os.path.realpath(st)), "recon", "gaps.tsv"))
     for f in files:
         try:
             s = os.stat(f)
@@ -177,8 +178,14 @@ def _build_locked(target, st, vault, bdir, lp, cap):
         except Exception:
             asset_graph = {}
     gaps = []
-    gp = os.path.join(os.path.dirname(st), "recon", "gaps.tsv")
-    if os.path.isfile(gp):
+    gp = None
+    for _cand in (os.path.join(os.path.dirname(os.path.realpath(st)), "recon", "gaps.tsv"),
+                  os.path.join(os.path.dirname(st), "recon", "gaps.tsv"),
+                  os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(st))), "recon", "gaps.tsv")):
+        if os.path.isfile(_cand):
+            gp = _cand
+            break
+    if gp and os.path.isfile(gp):
         for row in csv.DictReader(open(gp, encoding="utf-8"), delimiter="\t"):
             gaps.append(row)
 
@@ -303,7 +310,7 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     write_csv(os.path.join(td, "miss.csv"), ["kind", "subject", "count", "note"], missed)
     write_csv(os.path.join(td, "chains_rel.csv"), ["from", "to"], [(a, b) for a, b, _ in chains])
 
-    res = {"leads": len(rows), "findings": len(findings), "esc": len(esc), "blast": len(blast),
+    res = {"leads": len(rows), "findings": len(findings), "nohost": sum(1 for f in findings if not f.get("host")), "esc": len(esc), "blast": len(blast),
            "chains": len(chains), "gaps": len(gaps), "duckdb": 0, "kuzu": 0, "sqlite": 0}
 
     # ---- DuckDB ----
@@ -436,6 +443,8 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     render_notes(bdir, target, findings, esc, blast, chains, gaps, missed)
     render_health(bdir, target, res, inputs_signature(st, vault, target))
     write_brief(st, target, findings, esc, chains, missed, gaps, blast)
+    if res["gaps"] == 0 and gp:
+        print(f"brain[{target}] WARNING: gaps file present but 0 parsed ({gp})")
     if res["kuzu"] == 0:
         print(f"brain[{target}] WARNING: kuzu=0 (graph empty) - check leads category/direction fields")
     print(f"brain[{target}] -> {bdir}: leads={res['leads']} findings={res['findings']} "
@@ -450,7 +459,7 @@ def render_health(bdir, target, res, sig):
              f"# Brain health ({'OK' if ok else 'DEGRADED'})", "",
              f"| backend | rows |", "|---|---|",
              f"| duckdb | {res.get('duckdb')} |", f"| kuzu | {res.get('kuzu')} |", f"| sqlite | {res.get('sqlite')} |",
-             f"| findings | {res.get('findings')} |", f"| escalation gaps | {res.get('esc')} |",
+             f"| findings | {res.get('findings')} |", f"| findings without host | {res.get('nohost', 0)} |", f"| escalation gaps | {res.get('esc')} |",
              f"| chains | {res.get('chains')} |", f"| coverage gaps | {res.get('gaps')} |", "",
              f"signature: `{sig[:16]}`", "", f"Built: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}", ""]
     open(os.path.join(bdir, "Health.md"), "w", encoding="utf-8").write("\n".join(lines))

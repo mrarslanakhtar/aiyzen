@@ -53,7 +53,7 @@ def main():
     if not os.path.exists(target_idx):
         open(target_idx, "w", encoding="utf-8").write(
             f"# AIYZEN-HUB {a.target}\n\n[[Work Hub]] · [[Targets/{a.target}/Leads Hub]] · [[Targets/{a.target}/Overview]] · [[Targets/{a.target}/Leads/Leads Index]]\n")
-    # drop stale whole-vault trees from the old single-space sync (targets now live in subdirs)
+    # drop stale whole-space trees from the old single-space sync (targets now live in subdirs)
     for stale in ("Parts", "Skills", "Targets", "Assets"):
         d = os.path.join(a.space, stale)
         if os.path.isdir(d) and not os.path.exists(os.path.join(d, "vault.md")):
