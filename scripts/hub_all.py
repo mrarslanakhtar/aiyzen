@@ -69,6 +69,7 @@ def sync_campaign(target, camp, vault):
     for name, script, extra in [
         ("obsidian", "skill_sync.py", ["--target", target, "--vault", vault, "--base", camp_base]),
         ("asset-graph", "asset_graph.py", ["--target", target, "--base", camp_base]),
+        ("rot-ingest", "recon_rotate.py", ["--target", target, "ingest"]),
         ("lead-graph", "hub_leads.py", ["--target", target, "--force", "--graph", "--base", camp_base]),
         ("hub-app", "hub_graph_app.py", ["--target", target, "--base", camp_base]),
         ("hackmap", "hackmap_export.py", ["--target", target, "--base", camp_base]),
