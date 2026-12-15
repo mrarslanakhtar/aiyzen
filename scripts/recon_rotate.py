@@ -185,8 +185,20 @@ def ingest(target, base):
                 r = json.loads(ln)
             except Exception:
                 continue
+            if r.get("kind") == "rot-lead":
+                continue  # our own previous output; never treat it as pre-existing
             existing.add(norm_key(r.get("value")))
     canon, dups = {}, []
+    # carry forward what we already canonicalised (idempotent, never shrink)
+    prev = os.path.join(d, "state", "rot_leads.jsonl")
+    if os.path.isfile(prev):
+        for ln in open(prev, encoding="utf-8", errors="replace"):
+            try:
+                c = json.loads(ln)
+            except Exception:
+                continue
+            if c.get("key"):
+                canon[c["key"]] = c
     src_rows = 0
     for skill in sorted(os.listdir(tests)) if os.path.isdir(tests) else []:
         rdir = os.path.join(tests, skill, "rot")
@@ -212,6 +224,8 @@ def ingest(target, base):
                                  "reason": "already in leads.jsonl"})
                     continue
                 c = canon.get(k)
+                if c is not None and c.get("_carried"):
+                    pass
                 if c is None:
                     canon[k] = {"key": k, "value": str(value), "kind": r.get("kind") or "rot-lead",
                                 "class": r.get("class") or "", "models": [model], "skills": [skill],
