@@ -388,3 +388,10 @@ Whenever a defect is found in the AIYZEN pipeline/engine/hub (ingest, dedupe, br
 ## 35. Workers never push; the main agent does
 
 Subagents (rotation workers, defect identifiers, auditors, advisors) never run `git commit`, `git push` or any publish step. They write evidence to disk and report. The main agent verifies, fixes, tests and pushes. This keeps a bad worker from corrupting the repo or the campaign history.
+
+## 36. Model choice by task (app dev vs audit vs loop)
+
+- App development / writing product code: prefer the strongest code-frontier lane available (`opencode-go/qwen3.8-max`, then `glm-5.4`, `kimi-k3.1-pro`).
+- Defect identification / code audit: long-context frontier (`opencode-go/kimi-k3`, alternate `qwen3.8-max`); whole-engine review uses subq (4M).
+- Background loops / high-volume recon: free lanes first (`opencode/*-free`, `opencode-go/deepseek-v4.1-flash`).
+- Never claim a model is "best" without live evidence; choose by task fit and adjust when a run proves otherwise.
