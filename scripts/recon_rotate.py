@@ -20,6 +20,7 @@ import time
 
 HOME = os.path.expanduser("~")
 S = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(S)
 
 FREE_MODELS = [
     "opencode/big-pickle",
@@ -160,7 +161,7 @@ def make_prompt(target, campaign, b):
         "SKILLS:",
     ]
     for s in skills:
-        lines.append(f"- /home/arslan/arsenal-skills/skills/{s}/SKILL.md -> outputs {campaign}/state/tests/{s}/rot/{slug(model)}/")
+        lines.append(f"- {os.path.join(REPO, 'skills', s, 'SKILL.md')} -> outputs {campaign}/state/tests/{s}/rot/{slug(model)}/")
     lines += [
         "",
         "OUTPUT per skill (under state/tests/<skill>/rot/<model>/ write report.md + report.json + results.jsonl + raw/; report.md min 400 chars):",

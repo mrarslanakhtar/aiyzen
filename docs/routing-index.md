@@ -57,6 +57,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | a write became a finding | `escalation-on-landing` |
 | a write lands in a served origin | `chain-hunt`, `hunt-xss` |
 | after a confirmed forge | `escalation-on-landing` |
+| after landing | `route-skills` |
 | aggregate + feed hub | `hub-lead-nodes` |
 | an angle needs depth, not breadth | `escalation-on-landing` |
 | an archived route needs an auth test | `hunt-auth-bypass` |
@@ -106,6 +107,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | endpoints crawled/mined deeper | `js-endpoint-mining`, `url-js-harvest` |
 | endpoints on the stack host | `js-endpoint-mining`, `url-js-harvest` |
 | endpoints/params deeper | `js-endpoint-mining`, `url-js-harvest` |
+| escalate | `escalation-on-landing` |
 | execute the reproduction in isolation | `sandbox-triager-mock-run` |
 | exploit .env/db | `hunt-secrets-config` |
 | exploit the chain | `hunt-oauth-dcr` |
@@ -347,19 +349,24 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **401-403-bypass** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **advisor-consult** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
 - **agent-roles** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
+- **agentic-app-audit** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
 - **api-spec-recon** -> `hunt-api-misconfig`, `hunt-fintech-graphql`, `hunt-graphql`, `hunt-grpc`, `hunt-shadow-api`, `total-kill`, `url-js-harvest`, `url-normalization`
 - **apk-redteam-pipeline** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
+- **argus** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
 - **asset-harvest** -> `escalation-on-landing`, `info-disclosure`, `obsidian-memory`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `test-matrix`, `total-kill`, `what-did-imiss`
 - **bb-local-toolkit** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
+- **bug-chaining** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
 - **bugcrowd-report** -> `bugcrowd-report`, `hackerone-report`, `hostile-gate-judge`, `hostile-gate-runner`, `report-director`, `triage-audit`, `triage-validation`, `verification-gate`
 - **bugcrowd_report_template** -> `bugcrowd-report`, `obsidian-memory`, `report-director`, `report-lifecycle`, `verification-gate`
 - **burp-mcp** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **campaign-autopilot** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
 - **category-loop** -> `chain-hunt`, `escalation-on-landing`, `hub-lead-nodes`, `report-director`, `verification-gate`, `what-did-imiss`
 - **chain-hunt** -> `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `obsidian-memory`, `total-kill`, `verification-gate`, `what-did-imiss`
+- **cicd-security** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
 - **client-reverse** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-api-misconfig`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **cloud-iam-deep** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **cloud-pentest** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
+- **credential-attack** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
 - **directory-organizer** -> `campaign-autopilot`, `obsidian-memory`, `report-director`, `state-log`, `verification-gate`
 - **enterprise-vpn-attack** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **escalation-attempts** -> `chain-hunt`, `escalation-on-landing`, `escalation-thinking`, `exploit-completion`, `impact-first`, `total-kill`, `verification-gate`
@@ -370,6 +377,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **evidence-pack** -> `chain-hunt`, `escalation-attempts`, `escalation-on-landing`, `evidence-hygiene`, `evidence-pack`, `hostile-gate-runner`, `report-director`, `total-kill`, `triage-audit`, `triage-validation`, `verification-gate`
 - **expansion-loop** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
 - **exploit-completion** -> `chain-hunt`, `escalation-attempts`, `escalation-on-landing`, `hunt-variant`, `total-kill`, `verification-gate`
+- **graphql-audit** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
 - **hackerone-report** -> `bugcrowd-report`, `hackerone-report`, `hostile-gate-judge`, `hostile-gate-runner`, `report-director`, `triage-audit`, `triage-validation`, `verification-gate`
 - **historical-sweep** -> `asset-harvest`, `chain-hunt`, `host-coverage`, `hunt-auth-bypass`, `hunt-idor`, `obsidian-memory`, `osint-footprint`, `recon-ledger`, `total-kill`, `url-js-harvest`
 - **host-coverage** -> `escalation-on-landing`, `info-disclosure`, `obsidian-memory`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `test-matrix`, `total-kill`, `what-did-imiss`
@@ -464,6 +472,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **impact-first** -> `chain-hunt`, `escalation-on-landing`, `report-director`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **info-disclosure** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **ios-redteam-pipeline** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
+- **johnwick** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
 - **js-deobfuscation** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **js-endpoint-mining** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **kill-shot** -> `escalation-on-landing`, `obsidian-memory`, `total-kill`
@@ -476,9 +485,11 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **mobile-recon** -> `asset-harvest`, `escalation-on-landing`, `hunt-oauth`, `identity-impersonation`, `info-disclosure`, `js-endpoint-mining`, `mobile-pentest`, `url-js-harvest`
 - **obsidian-memory** -> `chain-hunt`, `escalation-on-landing`, `impact-first`, `report-lifecycle`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **okta-attack** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
+- **omni-killchain** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
 - **osint-footprint** -> `escalation-on-landing`, `historical-sweep`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **password-spray-methodology** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **phpinfo-to-rce** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `total-kill`, `verification-gate`
+- **pii-hunter** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
 - **recon-ai-llm** -> `cloud-iam-deep`, `escalation-on-landing`, `hunt-llm-ai`, `hunt-mcp-security`, `hunt-rag-vector`, `hunt-secrets-config`, `total-kill`
 - **recon-binary-apps** -> `apk-redteam-pipeline`, `asset-harvest`, `hunt-oauth`, `hunt-secrets-config`, `identity-impersonation`, `js-endpoint-mining`, `mobile-pentest`, `total-kill`, `url-js-harvest`
 - **recon-injection-mapping** -> `hunt-ldap`, `hunt-nosqli`, `hunt-open-redirect`, `hunt-rce`, `hunt-sqli`, `hunt-ssrf`, `hunt-ssti`, `hunt-xpath`, `hunt-xxe`, `total-kill`
@@ -520,4 +531,4 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - `findings` -> entry `escalation-on-landing` (13 skills)
 - `reporting` -> entry `report-director` (13 skills)
 - `orchestration` -> entry `campaign-autopilot` (11 skills)
-- `hub-tooling` -> entry `obsidian-memory` (23 skills)
+- `hub-tooling` -> entry `obsidian-memory` (32 skills)
