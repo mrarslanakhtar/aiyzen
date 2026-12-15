@@ -79,18 +79,19 @@ Use the `opencode-go/*` group for subscription work. Using an API-group model fa
 General and ordinary work (free first):
 1. `opencode/big-pickle`
 2. `opencode/deepseek-v4.1-flash-free`
-3. `opencode/flint-v1.1-free`
-4. `opencode/hy4-flash-free`
-5. `opencode/iceman-free`
-6. `opencode/mimo-v2.6-flash-free`
-7. `opencode/muse-ember-1.1-free`
-8. `opencode/nemotron-3.5-lightning-free`
-9. `opencode/nemotron-3.5-super-vl-free`
-10. `opencode/subq-savant-1.4-free`
-11. `opencode-go/subq-savant-1.4-free`
-12. `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`
-13. `crowllm/nemotron-3-ultra-550b-a55b:free`
-14. `crowllm/nemotron-3.5-lightning-30b-a3b:free`
+3. `opencode-go/deepseek-v4.1-flash` (1214, offensive-security-first, operator-pinned top 3)
+5. `opencode/flint-v1.1-free`
+6. `opencode/hy4-flash-free`
+7. `opencode/iceman-free`
+8. `opencode/mimo-v2.6-flash-free`
+9. `opencode/muse-ember-1.1-free`
+10. `opencode/nemotron-3.5-lightning-free`
+11. `opencode/nemotron-3.5-super-vl-free`
+12. `opencode/subq-savant-1.4-free`
+13. `opencode-go/subq-savant-1.4-free`
+14. `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`
+15. `crowllm/nemotron-3-ultra-550b-a55b:free`
+16. `crowllm/nemotron-3.5-lightning-30b-a3b:free`
 
 Removed from the general ladder: `tokenrouter/deepseek/deepseek-v4.1-flash` (403), `opencode-ai/*` and non-free `opencode/*` (balance), OpenRouter (key rejected), `opencode/tidepool-alpha-free` (unavailable), `runcomputer/*` (balance), `malibu/glm-5.3-flash-uncensored` (timeouts).
 
@@ -127,7 +128,7 @@ Every subagent launch follows this preference order:
 3. Uncensored lane for offensive work: `refuseless/qwen4-35b-abliterated` first, then free uncensored, then refuseless deepseek abliterated
 4. Premium lane for a single high-value decision: `opencode-go/kimi-k3`, `opencode-go/qwen3.8-max`, `opencode-go/grok-4.7`, `opencode-go/glm-5.4`, `opencode-go/kimi-k3.1-pro`, `opencode-go/qwen4-max`, `opencode-go/glm-5.3`, `opencode-go/step-5`
 
-Parallelism: never more than 5 subagents at once, each with at most 2 skills. Split larger batches and launch the next 5 after a landing.
+Parallelism: never more than 5 subagents at once, each with at most 2 skills, and never more than 2 subagents on the same model in parallel. Mission doctrine: a subagent is launched to finish its mission by hook or crook. Brief it with full access to the available nodes, brain artifacts and arsenal skills, and with actual escalation/expansion tests to explore and execute, never with a severity argument to win. Doctrine still governs: one premise at a time, honest ledger rows, stop only on a proven P1 or a named hard gate with a reopen condition. Split larger batches and launch the next 5 after a landing.
 
 Pass the chosen model in the `model` field of the subagent call. Long context, whole-engine reads, and AIYZEN-HUB analysis use `opencode-go/subq-savant-1.4-free` (4M), then `opencode/subq-savant-1.4-free`. Do not feed subq small mechanical jobs.
 

@@ -231,9 +231,9 @@ def next_action(a):
             st["pending_batch"] = sum(len(b["skills"]) for b in batches)
             st["pending_sizes"] = [len(b["skills"]) for b in batches]
             save(sp, st)
-            print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "recon", "round": st["round"],
+            print(json.dumps({"action": "launch_parallel", "cap": 5, "per_model_cap": 2, "phase": "recon", "round": st["round"],
                               "batches": batches, "target": a.target, "focus": top_focus(d),
-                              "note": "up to 5 parallel subagents (hard cap), max 2 skills each; each landing: aiyzen-hub feed + skill_sync; consume focus[] first"}))
+                              "note": "up to 5 parallel subagents (hard cap), max 2 per model, max 2 skills each; brief every worker for actual escalation/expansion tests with full brain/nodes/skills access, never a severity argument; each landing: aiyzen-hub feed + skill_sync; consume focus[] first"}))
             return 0
         if st["round"] < 4:
             st.update({"round": st["round"] + 1, "skill_idx": 0}); save(sp, st)
@@ -245,9 +245,9 @@ def next_action(a):
         print(json.dumps({"action": "brief", "phase": "recon_brief", "target": a.target,
                           "note": "operator brief, then bucket leads by class"})); return 0
     if ph == "test_buckets":
-        print(json.dumps({"action": "launch_parallel", "cap": 5, "phase": "test_round1",
+        print(json.dumps({"action": "launch_parallel", "cap": 5, "per_model_cap": 2, "phase": "test_round1",
                           "model": MODELS["test_r1"], "target": a.target,
-                          "note": "one subagent per lead class bucket (owner skill), max 5 in parallel"})); return 0
+                          "note": "one subagent per lead class bucket (owner skill), max 5 in parallel, max 2 per model; mission-first briefs with full brain access"})); return 0
     if ph == "test_round1":
         print(json.dumps({"action": "launch", "phase": "findings_round", "concurrency": 5, "target": a.target,
                           "skills": ["verification-gate", "chain-hunt", "escalation-on-landing", "what-did-imiss"],

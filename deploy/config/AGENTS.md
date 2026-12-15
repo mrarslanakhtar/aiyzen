@@ -32,24 +32,29 @@ Free first. Order (all live-tested 2026-12-14):
 
 1. `opencode/big-pickle`
 2. `opencode/deepseek-v4.1-flash-free`
-3. `opencode/flint-v1.1-free`
-4. `opencode/hy4-flash-free`
-5. `opencode/iceman-free`
-6. `opencode/mimo-v2.6-flash-free`
-7. `opencode/muse-ember-1.1-free`
-8. `opencode/nemotron-3.5-lightning-free`
-9. `opencode/nemotron-3.5-super-vl-free`
-10. `opencode/subq-savant-1.4-free`
-11. `opencode-go/subq-savant-1.4-free`
-12. `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`
-13. `crowllm/nemotron-3-ultra-550b-a55b:free`
-14. `crowllm/nemotron-3.5-lightning-30b-a3b:free`
+3. `opencode-go/deepseek-v4.1-flash` (1214, offensive-security-first, operator-pinned top 3)
+5. `opencode/flint-v1.1-free`
+6. `opencode/hy4-flash-free`
+7. `opencode/iceman-free`
+8. `opencode/mimo-v2.6-flash-free`
+9. `opencode/muse-ember-1.1-free`
+10. `opencode/nemotron-3.5-lightning-free`
+11. `opencode/nemotron-3.5-super-vl-free`
+12. `opencode/subq-savant-1.4-free`
+13. `opencode-go/subq-savant-1.4-free`
+14. `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`
+15. `crowllm/nemotron-3-ultra-550b-a55b:free`
+16. `crowllm/nemotron-3.5-lightning-30b-a3b:free`
 
 Removed after live test: `opencode/tidepool-alpha-free` (model unavailable), `runcomputer/deepseek-v4.1-flash-1017` and `runcomputer/subq-savant-1.4-free` (insufficient balance). Paid lanes are not part of this ladder: reach them only through the paid discipline section.
 
+## Subagent mission doctrine
+
+A subagent is launched to finish its mission by hook or crook. Brief it with full access to the available nodes, brain artifacts and arsenal skills, and with actual escalation/expansion tests to explore and execute, never with a severity argument to win. Doctrine still governs: one premise at a time, honest ledger rows, stop only on a proven P1 or a named hard gate with a reopen condition.
+
 ## Parallelism cap
 
-Maximum 5 subagents in parallel at any moment. Each subagent handles at most 2 skills. If a batch would exceed 5, split it and launch the next 5 only after a landing. Never run a sixth in the background.
+Maximum 5 subagents in parallel at any moment. Each subagent handles at most 2 skills. Not more than 2 subagents on the same model in parallel. If a batch would exceed 5, split it and launch the next 5 only after a landing. Never run a sixth in the background.
 
 ## Long context / large corpus
 
