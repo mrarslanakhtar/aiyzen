@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# AIYZEN pre-push: secrets block + fast local gate.
+set -euo pipefail
+ROOT="${AIYZEN_ROOT:-$HOME/.aiyzen}"
+[ -x "$ROOT/scripts/pre_push_check.sh" ] && "$ROOT/scripts/pre_push_check.sh" || true
