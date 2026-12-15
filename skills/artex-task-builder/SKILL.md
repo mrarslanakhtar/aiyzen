@@ -1,33 +1,44 @@
 ---
 name: artex-task-builder
 part: state
-description: "Build a fully-seeded ARTEX task for a campaign (name, goal, 100+ strong 'Prove ...' goals, scope, assets, transferred corpus, checkpoint) through the real ARTEX API, and unblock it. Encodes the exact steps and every problem hit in practice (root-owned task dir, bearer token, goal-gate style, leads-vs-assets coverage confusion, thin hosts.txt, OOS/PAUSE blockers, container-root files, shell JSON limits). Use whenever a campaign must be handed to ARTEX for testing."
+description: "Build a fully-seeded ARTEX task for any campaign or project (name, verifiable goal, strong 'Prove ...' goals, scope, assets, transferred evidence, checkpoint) through the real ARTEX API, then unblock it. Generic across projects: every campaign-specific value is an argument or placeholder. Encodes the exact steps and the pitfalls hit in practice (root-owned task dir, bearer token, goal style, leads-vs-assets coverage, thin host lists, OOS/pause blockers, container-root files, absolute symlinks, shell JSON limits). Use whenever work must be handed to ARTEX for testing."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# artex-task-builder: hand a campaign to ARTEX, fully seeded
+# artex-task-builder: hand any project to ARTEX, fully seeded
 
 ## MISSION
 
-Create one ARTEX task that an autonomous tester can start immediately: the campaign corpus is inside its task folder, the goal is verifiable, the goal list is strong, scope and assets are registered so coverage measures the real surface, and nothing is blocked by stale OOS or pause files. The deliverable is a task id that answers `GET /api/tasks/<id>`, `GET /api/tasks/<id>/goals`, `GET /api/tasks/<id>/scope`, `GET /api/tasks/<id>/coverage` with real data, plus a `CHECKPOINT.json` so later data can be diffed.
+Create one ARTEX task that an autonomous tester can start immediately for **any** project: the project's evidence sits inside the task folder, the goal is verifiable, the goal list is strong, scope and assets are registered so coverage measures the real surface, and nothing is blocked by stale exclusion or pause files.
+
+The deliverable is a task id that answers `GET /api/tasks/<id>`, `/goals`, `/scope` and `/coverage` with real data, plus a `CHECKPOINT.json` so later data can be diffed.
+
+Nothing in this skill is specific to one project: substitute `<PROJECT>`, `<CAMPAIGN>`, `<ARTEX_ROOT>`, `<TASK_ID>`.
 
 ## WHEN TO USE
 
-- The operator says "give this to ARTEX", "Task N banao", "ARTEX ko data do", or "ARTEX say testing karwao".
-- A campaign has recon data and must move to active testing.
-- An existing ARTEX task needs goals/scope/assets repaired.
+- The operator says "give this to ARTEX", "make a task", "hand this to testing".
+- Recon evidence must move to active testing.
+- An existing ARTEX task needs its goals, scope or assets repaired.
+
+## INPUTS
+
+- `<CAMPAIGN>`: the project/campaign directory with state, notes, scope and evidence.
+- ARTEX running: `ARTEX_ROOT` (default `~/ARTEX`), `ARTEX_URL` (default `http://127.0.0.1:8787`), token file (`~/.artex/token`).
+- The operator's directive: what is in scope and how aggressive to be.
+- Prior audit reports for context.
 
 ## IRON RULES
 
-1. **API, not guesses.** Create tasks, goals, scope and assets through the running ARTEX API (`http://127.0.0.1:8787`, Bearer `~/.artex/token`). Never hand-write rows into postgres when an endpoint exists.
+1. **API, not guesses.** Create tasks, goals, scope and assets through the running ARTEX API. Never hand-write rows into postgres when an endpoint exists.
 2. **Copy, do not move.** The master campaign stays live; ARTEX gets a snapshot. Never delete master data.
-3. **Archive blockers, never delete.** `OOS.txt`, `PAUSE_TESTING`, old scope rules go to `_archive/` with the reason recorded.
-4. **Leads are not assets.** Coverage counts registered assets, not `leads.jsonl`. If only 92 assets exist for 186k leads, the library is a thin slice: register the real inventory.
-5. **Strong goals only.** "Prove <failure> on <surface> with exact request/response, control and owner skill" is a goal. "Sample the next N leads" is bookkeeping: delete it.
+3. **Archive blockers, never delete.** Excluded-scope files, pause markers and old scope rules go to `_archive/` with the reason recorded.
+4. **Leads are not assets.** Coverage counts registered assets, not a leads file. If only a small slice is registered, the library is thin: register the real inventory.
+5. **Strong goals only.** "Prove <failure> on <surface> with exact request/response, control and owner skill" is a goal. "Sample the next N items" is bookkeeping: delete it.
 6. **Checkpoint the transfer.** Counts and sha256 per key file, so new data is diffable later.
-7. **One task, one project.** Task folder contains only that campaign; no cross-project state.
+7. **One task, one project.** The task folder contains only that project's evidence; no cross-project state.
 8. **No secrets.** API keys, tokens and credentials never enter the task folder or git.
 
 ## DEPTH CONTRACT
@@ -35,33 +46,32 @@ Create one ARTEX task that an autonomous tester can start immediately: the campa
 ### Stage 0: preflight
 
 ```bash
+ARTEX_ROOT=${ARTEX_ROOT:-$HOME/ARTEX}
 TOK=$(cat ~/.artex/token)
-curl -s -H "Authorization: Bearer $TOK" http://127.0.0.1:8787/api/tasks | head -c 300   # 401 = token/auth problem
-docker ps --format '{{.Names}} {{.Status}}' | grep -E 'artex'                              # artex + postgres up
-ls -ld ~/ARTEX/data/tasks                                                                # root-owned? see P1
+curl -s -H "Authorization: Bearer $TOK" "${ARTEX_URL:-http://127.0.0.1:8787}/api/tasks" | head -c 300   # 401 = token problem
+docker ps --format '{{.Names}} {{.Status}}' | grep -i artex                                      # server + postgres up
+ls -ld "$ARTEX_ROOT/data/tasks"                                                                  # permissions, see P1
 ```
 
 ### Stage 1: task folder (permissions first)
 
-`~/ARTEX/data/tasks` is usually root-owned (the container runs as root), so a normal `mkdir` fails:
-
 ```bash
-ID=${ID:?set the ARTEX task id}; PROJECT=${PROJECT:?set the campaign name}
-sudo mkdir -p "$HOME/ARTEX/data/tasks/$ID"
-sudo chown "$(id -un):$(id -gn)" "$HOME/ARTEX/data/tasks/$ID"
-mkdir -p "$HOME/ARTEX/data/tasks/$ID/$PROJECT"
-rsync -a "$HOME/$PROJECT/" "$HOME/ARTEX/data/tasks/$ID/$PROJECT/"   # snapshot, master untouched
-du -sh "$HOME/ARTEX/data/tasks/$ID/$PROJECT"
+ID=${ID:?set the ARTEX task id}; PROJECT=${PROJECT:?set the project name}
+BASE=${ARTEX_ROOT:-$HOME/ARTEX}/data/tasks
+sudo mkdir -p "$BASE/$ID"
+sudo chown "$(id -un):$(id -gn)" "$BASE/$ID"
+mkdir -p "$BASE/$ID/$PROJECT"
+rsync -a "$CAMPAIGN/" "$BASE/$ID/$PROJECT/"     # snapshot; master untouched
 ```
 
-Then write the handoff docs in the task root: `CONTEXT.md` (what it is, layout, where to start, rules, false-positive classes), `GOALS.md` + `GOALS.json`, `CHECKPOINT.json` (per-file `bytes`, `sha256`, `rows` for jsonl), and `UNBLOCKED.md` if blockers were cleared.
+Then write in the task root: `CONTEXT.md` (what it is, layout, where to start, rules, known false positives), `GOALS.md` + `GOALS.json`, `CHECKPOINT.json` (per-file `bytes`, `sha256`, `rows` for jsonl), `TRANSFER_MANIFEST.md`, and `UNBLOCKED.md` if blockers were cleared.
 
 ### Stage 2: create the task
 
 ```bash
 curl -s -X POST -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' \
-  -d "{\"name\":\"$PROJECT - SECURITY RESEARCH - BUG HUNTING\",\"description\":\"Read /app/data/tasks/$ID/CONTEXT.md first\",\"goal\":\"Hunt and prove P1/Critical issues across the in-scope estate with evidence.\"}" \
-  http://127.0.0.1:8787/api/tasks
+  -d "{\"name\":\"$PROJECT - SECURITY RESEARCH\",\"description\":\"Read /app/data/tasks/$ID/CONTEXT.md first\",\"goal\":\"Hunt and prove P1/Critical issues across the in-scope estate with evidence.\"}" \
+  "${ARTEX_URL:-http://127.0.0.1:8787}/api/tasks"
 ```
 
 - `id` is auto-increment and `exploration_id == id`; the folder id must match the task id.
@@ -71,25 +81,26 @@ curl -s -X POST -H "Authorization: Bearer $TOK" -H 'Content-Type: application/js
 ### Stage 3: goals (the real work list)
 
 ```bash
-curl -s -H "Authorization: Bearer $TOK" http://127.0.0.1:8787/api/tasks/${ID}/goals
+API=${ARTEX_URL:-http://127.0.0.1:8787}
+curl -s -H "Authorization: Bearer $TOK" "$API/api/tasks/${ID}/goals"
 curl -s -X POST -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' \
-  -d "{\"text\":\"Prove ...\",\"vulnclass\":\"hunt-idor\"}" http://127.0.0.1:8787/api/tasks/${ID}/goals
-curl -s -X DELETE -H "Authorization: Bearer $TOK" http://127.0.0.1:8787/api/tasks/${ID}/goals/${GID}
+  -d "{\"text\":\"Prove ...\",\"vulnclass\":\"hunt-idor\"}" "$API/api/tasks/${ID}/goals"
+curl -s -X DELETE -H "Authorization: Bearer $TOK" "$API/api/tasks/${ID}/goals/${GID}"
 ```
 
 - Adding or editing a goal notifies the planner and revives the task.
-- Read a mature task first (`GET /api/tasks/8/goals`) for the house style: one sentence, surface named, control named, success criterion named.
+- Read a mature task first (`GET /api/tasks/<other>/goals`) for the house style.
 - Delete weak goals you added; keep the operator's original ones.
 
 ### Stage 4: scope (the filter)
 
 ```bash
 curl -s -X POST -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' \
-  -d '{"kind":"root_domain","value":"kraken.com","reason":"scope contract"}' http://127.0.0.1:8787/api/tasks/${ID}/scope
+  -d '{"kind":"root_domain","value":"example.com","reason":"scope contract"}' "$API/api/tasks/${ID}/scope"
 ```
 
 - Kinds: `company`, `root_domain`, `subdomain`, `ip`, `cidr`, `icp`, `keyword`.
-- One call per entry; unique index dedupes.
+- One call per entry; a unique index dedupes.
 - Register every root family and the top hosts; a thin scope makes the tester re-derive.
 
 ### Stage 5: assets (the coverage denominator)
@@ -103,8 +114,8 @@ print(json.dumps({"task_id": n, "assets": [
     {"type": "subdomain", "domain": "www.example.com"}]}))
 JSON
 curl -s -X POST -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' \
-  -d @/tmp/assets.json http://127.0.0.1:8787/api/assets
-curl -s -H "Authorization: Bearer $TOK" http://127.0.0.1:8787/api/tasks/${ID}/coverage
+  -d @/tmp/assets.json "$API/api/assets"
+curl -s -H "Authorization: Bearer $TOK" "$API/api/tasks/${ID}/coverage"
 ```
 
 - Types include `root_domain`, `subdomain`, `service` (http: `url`, `technologies`, `status_code`; other: `port`, `service_name`), `endpoint` (`method`, `params`), `app`, `ip`.
@@ -112,18 +123,19 @@ curl -s -H "Authorization: Bearer $TOK" http://127.0.0.1:8787/api/tasks/${ID}/co
 
 ### Stage 6: unblock and go aggressive
 
-- Move `OOS.txt`, `PAUSE_TESTING` to `_archive/` (never delete).
-- `scope.json`: clear `excluded_classes`, archive `rules`, keep one operator-directive rule.
-- Replace a thin `hosts.txt` with the full multi-root inventory (back it up first).
+- Move excluded-scope files and pause markers to `_archive/` (never delete).
+- Scope contract: clear `excluded_classes`, archive `rules`, keep one operator-directive rule.
+- Replace a thin host list with the full multi-root inventory (back it up first).
 - Write `UNBLOCKED.md` and mention it in `CONTEXT.md`.
 
 ### Stage 7: verify
 
 ```bash
-curl -s -H "Authorization: Bearer $TOK" http://127.0.0.1:8787/api/tasks/${ID}          | head -c 300
-curl -s -H "Authorization: Bearer $TOK" http://127.0.0.1:8787/api/tasks/${ID}/goals   | python3 -c 'import json,sys;print(len((json.load(sys.stdin).get("goals") or [])))'
-curl -s -H "Authorization: Bearer $TOK" http://127.0.0.1:8787/api/tasks/${ID}/scope   | head -c 200
-curl -s -H "Authorization: Bearer $TOK" http://127.0.0.1:8787/api/tasks/${ID}/coverage
+API=${ARTEX_URL:-http://127.0.0.1:8787}
+curl -s -H "Authorization: Bearer $TOK" "$API/api/tasks/${ID}"        | head -c 300
+curl -s -H "Authorization: Bearer $TOK" "$API/api/tasks/${ID}/goals"  | head -c 300
+curl -s -H "Authorization: Bearer $TOK" "$API/api/tasks/${ID}/scope"  | head -c 200
+curl -s -H "Authorization: Bearer $TOK" "$API/api/tasks/${ID}/coverage"
 ```
 
 Record: task id, goals count, scope rows, assets, coverage tested/denominator, checkpoint sha256.
@@ -141,9 +153,9 @@ Rules:
 3. Verifiable by a machine or a reader: evidence paths, request/response, counts.
 4. Tie it to the doctrine: escalate to Critical/P1, or park with a named hard gate and a reopen condition.
 5. 30-60 strong goals beat 130 mixed ones. Group them: one overall P1 goal, per-class "Prove ..." goals, coverage/deliverable goals, chain goals.
-6. Read a mature task first (`GET /api/tasks/8/goals`) and copy its voice.
+6. Read a mature task first and copy its voice.
 
-Good: `Prove funding BOLA with two owned API keys: account A reads account B's withdrawal object; success = owner-vs-foreign response diff; owner hunt-idor.`
+Good: `Prove cross-account read on /api/orders/{id}: user B fetches A's order; success = foreign object body plus a no-auth control; owner hunt-idor.`
 Good: `Deliver a coverage table mapping every attempted surface, each with the tests run against it, so no surface is called clean without proof.`
 Bad: `sample the next 200 untested leads and give each a verdict row` (no proof, no surface, no oracle).
 Bad: `review the hub and improve it` (unverifiable).
@@ -153,40 +165,33 @@ Bad: `test idor, auth and sqli` (three outcomes, no evidence spec).
 
 Do not copy the whole campaign directory. Copy the evidence ARTEX reads; archive the rest.
 
-Consumed: `hosts.txt`, `live.txt`, `ports.txt`, `scope.json`, `leads.jsonl`, `lead_categories.jsonl`,
-`lead_directions.jsonl`, `rot_leads.jsonl` + `rot_duplicates.jsonl`, `findings.jsonl`, `escalations.jsonl`,
-`escalation_queue.jsonl`, `takeover.json/txt`, `asset_graph.json`, `specs/`, `api_routes_pro.txt`,
-`apps.json`, `tests/<skill>/{report.md,report.json,results.jsonl}`, brain DBs, the vault, `02_scope/`
-evidence and `00_memory/`.
+Consumed (typical): the full host list, live/ports, scope contract, leads and per-lead category/direction, deduped multi-model leads plus the duplicate audit, findings and escalation ledger/queue, takeover list, asset graph, API specs/routes, app inventory, the per-run `report.md`/`report.json`/`results.jsonl` (not `raw/`), the knowledge DBs, the notes/vault, scope evidence and the memory/briefs.
 
-Not consumed (archive to `_archive_not_consumed/`, never delete): raw downloads, JS/URL corpora,
-deobfuscated trees, disclosure bodies, binary/APK artifacts, historical dumps, every `tests/*/raw/`.
+Not consumed (archive to `_archive_not_consumed/`, never delete): raw downloads, JS/URL corpora, deobfuscated trees, disclosure bodies, binary/app artifacts, historical dumps, every `tests/*/raw/`.
 
-Reading rules: no absolute symlinks (materialize them as real files); plain `hosts.txt` (one host per
-line, strip `[..]` annotations and ports); one JSON object per line in `.jsonl`; no duplicated trees;
-assets live in the DB (`/api/assets`), not in `leads.jsonl`.
+Reading rules: no absolute symlinks (materialize them as real files); plain host list (one host per line, strip `[..]` annotations and ports); one JSON object per line in `.jsonl`; no duplicated trees; assets live in the DB (`/api/assets`), not in the leads file.
 
 ## PROBLEMS HIT IN PRACTICE AND THEIR FIXES
 
 | # | Problem (evidence) | Fix |
 |---|---|---|
-| P1 | `mkdir ~/ARTEX/data/tasks/9` -> Permission denied (dir is `root:root 755`) | `sudo mkdir` + `sudo chown $USER` for the task dir only |
+| P1 | `mkdir <ARTEX_ROOT>/data/tasks/<id>` -> Permission denied (dir is `root:root 755`) | `sudo mkdir` + `sudo chown $USER` for the task dir only |
 | P2 | `GET /api/tasks` without auth -> 401 | always send `Authorization: Bearer $(cat ~/.artex/token)` |
 | P3 | Free-text goal produced only 2 goals | add the work list explicitly via `/goals` |
 | P4 | Weak goals ("sample next N leads") added no proof value | delete; write "Prove ..." goals with control and success criterion |
-| P5 | Coverage showed 92 assets for 186k leads | leads != assets; bulk-register the in-scope inventory via `/api/assets` |
-| P6 | `hosts.txt` had 16,550 hosts but only 3 roots | rebuild from the whole corpus (known/raw/live/graph) and replace (backup) |
-| P7 | `scope.json` rules denied dev/uat while the operator said all-in-scope | prepend the operator directive, archive old rules, note precedence |
-| P8 | `OOS.txt` / `PAUSE_TESTING` kept testing conservative | archive under `_archive/` and say so in `UNBLOCKED.md` |
-| P9 | Container-created files (`LEAD_BRAIN_HUB.md`) are root-owned, not editable | do not fight them; `CONTEXT.md` is the entry point |
-| P10 | `grep -r` over `data/` -> hundreds of Permission denied + 945-line output | search source dirs only (`server/`, `db/`, `agent/`) |
-| P11 | Long inline heredoc with nested quotes broke the shell tool JSON | write the script to a file (`write` tool) and run it |
+| P5 | Coverage showed 92 assets against 186k leads | leads != assets; bulk-register the in-scope inventory via `/api/assets` |
+| P6 | Host list had 16,550 hosts but only 3 roots | rebuild from the whole corpus and replace (backup) |
+| P7 | Scope rules denied dev/uat while the operator said all-in-scope | prepend the operator directive, archive old rules, note precedence |
+| P8 | Excluded-scope file / pause marker kept testing conservative | archive under `_archive/` and say so in `UNBLOCKED.md` |
+| P9 | Container-created files are root-owned, not editable | do not fight them; `CONTEXT.md` is the entry point |
+| P10 | `grep -r` over the data dir -> permission-denied noise, huge output | search source dirs only |
+| P11 | Long inline heredoc with nested quotes broke the shell tool JSON | write the script to a file and run it |
 | P12 | `git rev-parse` in a tar-copied install root -> no VERSION | stamp from the source checkout before copying |
-| P13 | `sync_deploy.py` overwrote a deploy-only fix (live is the source) | fix the live file first, then sync |
+| P13 | A deploy sync overwrote a deploy-only fix (live is the source) | fix the live file first, then sync |
 | P14 | A concurrent session reverted uncommitted edits | commit immediately after editing |
 | P15 | Batched subagent calls serialized as text and never launched (harness) | launch one subagent per message and confirm the session id |
-| P16 | Whole 5.3 GB campaign copied; ARTEX reading budget wasted on raw junk | copy only the consumed set, archive the rest (`TRANSFER_MANIFEST.md`) |
-| P17 | `state/hub.*` absolute symlinks pointed outside the container -> unreadable | materialize as real files (or relative links inside the task) |
+| P16 | Whole multi-GB campaign copied; reading budget wasted on raw junk | copy only the consumed set, archive the rest (`TRANSFER_MANIFEST.md`) |
+| P17 | Absolute symlinks pointed outside the container -> unreadable | materialize as real files (or relative links inside the task) |
 | P18 | Decorated host lists (`host [a] [IP]`) poison ledgers | strip annotations/ports; one plain host per line |
 
 ## GATES
@@ -194,34 +199,27 @@ assets live in the DB (`/api/assets`), not in `leads.jsonl`.
 - G1 task row exists and the folder id matches the task id.
 - G2 goal list is non-trivial: every goal names a surface, a test and a success condition; no "sample next N" goal remains.
 - G3 scope and assets are registered; `coverage` returns a denominator that includes the real in-scope surface.
-- G4 `CONTEXT.md`, `GOALS.md/json`, `CHECKPOINT.json` exist in the task folder; checkpoint has sha256.
+- G4 `CONTEXT.md`, `GOALS.md/json`, `CHECKPOINT.json` exist; checkpoint has sha256.
 - G5 blockers archived (not deleted) with a recorded reason.
 - G6 no secret, API key, or other project's data in the task folder.
 - G7 only consumed files in the task tree; bulk archived with a manifest; no absolute symlinks.
 
 ## OUTPUT
 
-- `<ARTEX>/data/tasks/${ID}/` with `<project>/` snapshot, `CONTEXT.md`, `GOALS.md`, `GOALS.json`, `CHECKPOINT.json`, `UNBLOCKED.md` (when relevant), `GOALS_ARTEX_FINAL.md` after goal rewrites.
+- `<ARTEX_ROOT>/data/tasks/<ID>/` with the project snapshot, `CONTEXT.md`, `GOALS.md`, `GOALS.json`, `CHECKPOINT.json`, `TRANSFER_MANIFEST.md`, `UNBLOCKED.md` (when relevant), `GOALS_ARTEX_FINAL.md` after goal rewrites.
 - One short report to the operator: task id, goals, scope rows, assets, coverage, checkpoint, blockers cleared.
 
-## INPUTS
-
-- Campaign directory with state, vault and scope.
-- ARTEX running (`http://127.0.0.1:8787`) and the bearer token.
-- Operator directive on scope/aggressiveness.
-- Previous audit reports for defect context.
+## ROUTING AND BOUNDARY
 
 Planner output: `state/artex/<task>/transfer.json` (task id, goals, scope, assets, coverage, checkpoint sha).
-
-## ROUTING AND BOUNDARY
 
 | route | target |
 |---|---|
 | corpus too thin or roots missing | `asset-harvest`, `host-coverage` |
 | scope conflict | `scope-policy` |
 | task needs strong goals | `total-kill`, `escalation-on-landing` |
-| after seeding, start testing | ARTEX task UI/queue, then `report-lifecycle` for results |
-| engine defect while building | fix in repo, then `state-log` (record it) and push (RULES §32) |
+| after seeding, start testing | ARTEX task queue, then `report-lifecycle` for results |
+| engine defect while building | fix in repo, then `state-log` (record it) and push |
 
 ## HANDOFF
 
