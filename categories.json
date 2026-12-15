@@ -239,7 +239,7 @@
       ],
       "entry": "obsidian-memory",
       "description": "Graph hub, notes, capture tooling.",
-      "count": 32,
+      "count": 33,
       "skills": [
         "agentic-app-audit",
         "apk-redteam-pipeline",
@@ -272,7 +272,8 @@
         "vmware-vcenter-attack",
         "web3-audit",
         "wp-plugin-cve-hunt",
-        "zendesk-hunt"
+        "zendesk-hunt",
+        "artex-task-builder"
       ]
     }
   ]
