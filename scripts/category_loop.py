@@ -196,7 +196,7 @@ def next_action(a):
         st["phase"] = "escalation"; save(sp, st); ph = "escalation"
     import subprocess as _sp
     try:
-        _sp.run([sys.executable, os.path.join(S, "escalation_autostart.py"), "--target", a.target],
+        _sp.run([sys.executable, os.path.join(S, "escalation_autostart.py"), "--target", a.target, "--base", getattr(a, "base", None) or os.path.join(HOME, "recon")],
                 capture_output=True, timeout=60)
     except Exception:
         pass
@@ -292,7 +292,7 @@ def advance(a):
         return 0
     import subprocess as _sp
     try:
-        _sp.run([sys.executable, os.path.join(S, "escalation_autostart.py"), "--target", a.target],
+        _sp.run([sys.executable, os.path.join(S, "escalation_autostart.py"), "--target", a.target, "--base", getattr(a, "base", None) or os.path.join(HOME, "recon")],
                 capture_output=True, timeout=60)
     except Exception:
         pass

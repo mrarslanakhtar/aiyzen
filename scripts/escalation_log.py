@@ -159,6 +159,8 @@ def main():
 
     # consume the matching queue entry so the finding is re-evaluated next round
     qp = os.path.join(d, "escalation_queue.jsonl")
+    qlock = open(qp + ".lock", "a+")
+    fcntl.flock(qlock, fcntl.LOCK_EX)
     if os.path.isfile(qp):
         rows_q = []
         for ln in open(qp, encoding="utf-8", errors="replace"):
@@ -175,7 +177,10 @@ def main():
             for q in rows_q:
                 fh.write(json.dumps(q) + "\n")
         os.replace(tmpq, qp)
+    fcntl.flock(qlock, fcntl.LOCK_UN); qlock.close()
     qp = os.path.join(d, "escalation_queue.jsonl")
+    qlock = open(qp + ".lock", "a+")
+    fcntl.flock(qlock, fcntl.LOCK_EX)
     if os.path.isfile(qp):
         rows_q = []
         for ln in open(qp, encoding="utf-8", errors="replace"):
@@ -192,6 +197,7 @@ def main():
             for q in rows_q:
                 fh.write(json.dumps(q) + "\n")
         os.replace(tmpq, qp)
+    fcntl.flock(qlock, fcntl.LOCK_UN); qlock.close()
     fcntl.flock(lock, fcntl.LOCK_UN); lock.close()
     print(f"logged {a.finding} premise={a.premise} result={a.result} -> end_state={end_state}"
           + (f" attempts={len(prior)+1}" if prior else " attempt=1"))

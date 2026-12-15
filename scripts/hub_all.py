@@ -69,7 +69,7 @@ def sync_campaign(target, camp, vault):
     for name, script, extra in [
         ("obsidian", "skill_sync.py", ["--target", target, "--vault", vault, "--base", camp_base]),
         ("asset-graph", "asset_graph.py", ["--target", target, "--base", camp_base]),
-        ("rot-ingest", "recon_rotate.py", ["--target", target, "ingest"]),
+        ("rot-ingest", "recon_rotate.py", ["--target", target, "--base", camp_base, "ingest"]),
         ("lead-graph", "hub_leads.py", ["--target", target, "--force", "--graph", "--base", camp_base]),
         ("hub-app", "hub_graph_app.py", ["--target", target, "--base", camp_base]),
         ("hackmap", "hackmap_export.py", ["--target", target, "--base", camp_base]),
@@ -112,7 +112,10 @@ def main():
         camps = dict(camps)
     any_failed = False
     for t, c in camps.items():
-        lk = open(f"/tmp/aiyzen-hub-{t}.lock", "w")
+        _lockp = f"/tmp/aiyzen-hub-{os.getuid()}-{t}.lock"
+        if os.path.islink(_lockp):
+            os.remove(_lockp)
+        lk = open(os.open(_lockp, os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW | os.O_WRONLY, 0o600), "a")
         try:
             fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:

@@ -41,6 +41,9 @@ def process(target, base):
             led.add(r.get("id"))
             premises.setdefault(r.get("id"), []).append(r.get("premise"))
     qp = os.path.join(st, "escalation_queue.jsonl")
+    import fcntl as _fl
+    _ql = open(qp + ".lock", "a+")
+    _fl.flock(_ql, _fl.LOCK_EX)
     queued = set()
     if os.path.isfile(qp):
         for ln in open(qp, encoding="utf-8", errors="replace"):
@@ -68,6 +71,7 @@ def process(target, base):
         with open(qp, "a", encoding="utf-8") as fh:
             fh.write(json.dumps({"id": fid, "premise": premise, "next": NEXT.get(premise, ""),
                                  "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}) + "\n")
+    _fl.flock(_ql, _fl.LOCK_UN); _ql.close()
     return opened
 
 
