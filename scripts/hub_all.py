@@ -113,6 +113,7 @@ def main():
         # feeds run every call; the plugin applies its own 10-minute throttle
         camps = dict(camps)
     any_failed = False
+    all_fail = False
     for t, c in camps.items():
         _lockp = f"/tmp/aiyzen-hub-{os.getuid()}-{t}.lock"
         if os.path.islink(_lockp):
