@@ -195,6 +195,7 @@ Lint before adding:
 - owner skill exists in the catalogue?
 - verifiable from evidence paths?
 - not a duplicate (exact text or same surface+class)?
+- derived from the LIVE goal list (re-fetch after every delete; never assume a deleted goal still exists)?
 
 ## WHAT TO TRANSFER (only what ARTEX consumes)
 
