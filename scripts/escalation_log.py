@@ -71,7 +71,6 @@ def main():
     sev_after = a.severity_after.lower()
     end_state = "open"
     if terminal and not a.reopen:
-        fcntl.flock(lock, fcntl.LOCK_UN); lock.close()
         print(f"REFUSED: {a.finding} is already terminal ({'proven' if any(r.get('end_state')=='proven_p1' for r in prior) else 'parked'}). Pass --reopen to add a row.")
         return 3
     if a.result == "total_kill" or sev_after in ("critical", "p1"):
@@ -152,6 +151,41 @@ def main():
                     fh.write(json.dumps(r) + "\n")
             os.replace(tmp, fp)
 
+    # consume the matching queue entry so the finding is re-evaluated next round
+    qp = os.path.join(d, "escalation_queue.jsonl")
+    if os.path.isfile(qp):
+        rows_q = []
+        for ln in open(qp, encoding="utf-8", errors="replace"):
+            try:
+                q = json.loads(ln)
+            except Exception:
+                continue
+            if q.get("id") == a.finding and q.get("premise") == a.premise and not q.get("done"):
+                q["done"] = True
+                q["done_ts"] = row["ts"]
+            rows_q.append(q)
+        tmpq = qp + ".tmp"
+        with open(tmpq, "w", encoding="utf-8") as fh:
+            for q in rows_q:
+                fh.write(json.dumps(q) + "\n")
+        os.replace(tmpq, qp)
+    qp = os.path.join(d, "escalation_queue.jsonl")
+    if os.path.isfile(qp):
+        rows_q = []
+        for ln in open(qp, encoding="utf-8", errors="replace"):
+            try:
+                q = json.loads(ln)
+            except Exception:
+                continue
+            if q.get("id") == a.finding and q.get("premise") == a.premise and not q.get("done"):
+                q["done"] = True
+                q["done_ts"] = row["ts"]
+            rows_q.append(q)
+        tmpq = qp + ".tmp"
+        with open(tmpq, "w", encoding="utf-8") as fh:
+            for q in rows_q:
+                fh.write(json.dumps(q) + "\n")
+        os.replace(tmpq, qp)
     fcntl.flock(lock, fcntl.LOCK_UN); lock.close()
     print(f"logged {a.finding} premise={a.premise} result={a.result} -> end_state={end_state}"
           + (f" attempts={len(prior)+1}" if prior else " attempt=1"))

@@ -154,9 +154,12 @@ def main():
                 in_block = False; continue
             if in_block:
                 continue
-            markers = ("advisor_ensure.sh", "hub_feeder.py", "skill_sync.py --auto", "doctrine_guard.py",
-                       "advisor_daemon.py", "mcp_guard_ensure.sh", "caido_start.sh", "opencode-snapshot-health.sh", "aiyzen-sync")
-            if l.strip() in (CRON_MARK, "") or l.strip() in legacy or any(m in l for m in markers):
+            if l.strip() in (CRON_MARK, "") or l.strip() in legacy:
+                continue
+            # only our own absolute-path commands (same root), never a user tool of the same name
+            if root in l and any(m in l for m in ("/advisor_ensure.sh", "/hub_feeder.py", "/skill_sync.py --auto",
+                                                 "/doctrine_guard.py", "/advisor_daemon.py", "/mcp_guard_ensure.sh",
+                                                 "/caido_start.sh", "/opencode-snapshot-health.sh", "/aiyzen-sync")):
                 continue
             kept.append(l)
         block = [CRON_BEGIN] + lines + [CRON_END]

@@ -23,7 +23,8 @@ FAILED = []
 def run(script, args):
     r = subprocess.run([sys.executable, os.path.join(S, script)] + args,
                        capture_output=True, text=True)
-    return r.returncode, (r.stdout + r.stderr).strip().splitlines()[-1:] or [""]
+    out = (r.stdout + r.stderr).strip().splitlines()
+    return r.returncode, (out[-3:] if out else [""])
 
 
 def neo4j_container():
@@ -79,14 +80,14 @@ def sync_campaign(target, camp, vault):
         if name in ("siyuan", "trilium") and rc != 0:
             print(f"  {name}: skip (app not installed/running)")
         else:
-            print(f"  {name}: rc={rc} {last[0][:80]}")
+            print(f"  {name}: rc={rc} " + " / ".join(x.strip()[:120] for x in last if x.strip())[:240])
             if rc != 0 and name != "trilium":
                 FAILED.append(name)
     if "--neo4j" in sys.argv and ensure_neo4j():
         for name, script, extra in [("neo4j-ingest", "neo4j_ingest.py", ["--assets"]),
                                     ("neo4j-paths", "neo4j_paths.py", [])]:
             rc, last = run(script, ["--target", target, "--base", camp_base] + extra)
-            print(f"  {name}: rc={rc} {last[0][:80]}")
+            print(f"  {name}: rc={rc} " + " / ".join(x.strip()[:120] for x in last if x.strip())[:240])
     else:
         print("  neo4j: skipped (pass --neo4j to ingest the server graph)")
     rc, _ = run("skill_sync.py", ["--target", target, "--vault", vault, "--base", camp_base])

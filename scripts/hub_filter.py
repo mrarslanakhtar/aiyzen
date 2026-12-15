@@ -34,7 +34,9 @@ def select(leads, per_cat=PER_CAT, per_host=40, cap=TOTAL_CAP):
     seen, out = set(), []
     host_count = {}
     buckets, must = {}, []
-    for l in leads:
+    ordered = ([l for l in leads if l.get("kind") == "finding"]
+               + [l for l in leads if l.get("kind") != "finding"])
+    for l in ordered:
         cat = l.get("category", "other")
         if l.get("kind") in ("finding",) or l.get("urgent") or cat in SECURITY:
             k = path_key(l.get("value"))

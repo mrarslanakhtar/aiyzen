@@ -255,7 +255,7 @@ def _build_locked(target, st, vault, bdir, lp, cap):
         if state_f in ("closed_negative", "hard_gate"):
             continue
         if not done or missing or (val is not None and val < bar):
-            att = int(f.get("attempts", 0) or 0)
+            att = len(esc_by.get(f["fid"], [])) if esc_by.get(f["fid"]) else 0
             note = ",".join(missing) if missing else (f"below P1 (severity {f.get('severity')})" if not done else f"value {val} < bar {bar}")
             note += f" | attempts {att}/2 premises {','.join(f.get('premises') or []) or '-'}"
             if f.get("last_gate"):
@@ -333,19 +333,20 @@ def _build_locked(target, st, vault, bdir, lp, cap):
     shutil.rmtree(td, ignore_errors=True)
     os.makedirs(td, exist_ok=True)
     write_csv(os.path.join(td, "leads.csv"), ["id", "value", "kind", "priority", "category", "direction", "owner"], rows)
-    uniq = {}
-    for r in rows:
-        uniq.setdefault(r[4], 0); uniq.setdefault(r[5], 0); uniq.setdefault(r[6], 0)
-    write_csv(os.path.join(td, "categories.csv"), ["name"], [(c,) for c in uniq])
-    write_csv(os.path.join(td, "directions.csv"), ["name"], [(c,) for c in uniq])
-    write_csv(os.path.join(td, "owners.csv"), ["name"], [(c,) for c in uniq])
+    uniq_cat = {r[4] for r in rows}
+    uniq_dir = {r[5] for r in rows}
+    uniq_own = {r[6] for r in rows}
+    write_csv(os.path.join(td, "categories.csv"), ["name"], [(c,) for c in uniq_cat])
+    write_csv(os.path.join(td, "directions.csv"), ["name"], [(c,) for c in uniq_dir])
+    write_csv(os.path.join(td, "owners.csv"), ["name"], [(c,) for c in uniq_own])
     write_csv(os.path.join(td, "rel_cat.csv"), ["from", "to"], [(r[0], r[4]) for r in rows])
     write_csv(os.path.join(td, "rel_dir.csv"), ["from", "to"], [(r[0], r[5]) for r in rows])
     write_csv(os.path.join(td, "rel_owner.csv"), ["from", "to"], [(r[0], r[6]) for r in rows])
     eg = [(str(e.get("from")), str(e.get("to")), str(e.get("rel", ""))) for e in asset_graph.get("edges", [])[:400000]]
     write_csv(os.path.join(td, "edges.csv"), ["src", "dst", "rel"], eg)
     write_csv(os.path.join(td, "findings.csv"), ["fid", "title", "severity", "class", "host", "status", "value"],
-              [(f["fid"], f["title"], f["severity"], f["class"], f.get("host", ""), f["status"], int(f.get("value", 0) or 0)) for f in findings])
+              [(f["fid"], f["title"], f["severity"], f["class"], f.get("host", ""), f["status"],
+                (lambda v: v if isinstance(v, int) else (int(v) if str(v).strip().isdigit() else 0))(f.get("value", 0) or 0)) for f in findings])
     write_csv(os.path.join(td, "findings5.csv"), ["fid", "title", "severity", "class", "host"],
               [(f["fid"], f["title"], f["severity"], f["class"], f.get("host", "")) for f in findings])
     write_csv(os.path.join(td, "esc.csv"), ["finding", "severity", "class", "missing_lenses"], esc)

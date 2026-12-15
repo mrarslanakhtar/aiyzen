@@ -530,14 +530,25 @@ def write_reports(vault, target, d):
                   "(run directory-organizer)", file=sys.stderr)
         return []
     items = []
+    # real finding ids of this target (never a synthetic F-<n> guess only)
+    _ids = set()
+    for _f in read_jsonl(os.path.join(d, "state", "findings.jsonl")):
+        for _k in ("fid", "id"):
+            if _f.get(_k):
+                _ids.add(str(_f[_k]))
+    _fdir = os.path.join(vault, "Targets", target, "Findings")
+    if os.path.isdir(_fdir):
+        for _fn in os.listdir(_fdir):
+            _ids.add(os.path.splitext(_fn)[0].split("-")[0])
     for name in sorted(os.listdir(reports)):
         p = os.path.join(reports, name)
         if not os.path.isdir(p):
             continue
         items.append(name)
         # a report is a leaf: it must name the findings it covers, never replace them
-        covered = sorted(set(re.findall(r"\b(F-\d+)\b", name + " " + " ".join(
-            os.listdir(p) if os.path.isdir(p) else []))))
+        _corpus = name + " " + " ".join(os.listdir(p) if os.path.isdir(p) else [])
+        covered = sorted({fid for fid in _ids if fid and fid in _corpus}) or \
+            sorted(set(re.findall(r"\b(F-\d+)\b", _corpus)))
         body = [
             "---",
             f"target: {target}",

@@ -71,6 +71,13 @@ def cmd_append(args):
     return 0
 
 
+def _findings_lock(path):
+    import fcntl
+    fh = open(path + ".lock", "a+")
+    fcntl.flock(fh, fcntl.LOCK_EX)
+    return fh
+
+
 def cmd_finding(args):
     d = target_dir(args.base, args.target)
     ensure(d)
@@ -88,8 +95,14 @@ def cmd_finding(args):
         "novelty": getattr(args, "novelty", "") or "new",
         "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
-    with open(os.path.join(d, "state", "findings.jsonl"), "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(row, sort_keys=True) + "\n")
+    fp = os.path.join(d, "state", "findings.jsonl")
+    lk = _findings_lock(fp)
+    try:
+        with open(fp, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, sort_keys=True) + "\n")
+    finally:
+        import fcntl
+        fcntl.flock(lk, fcntl.LOCK_UN); lk.close()
     print(json.dumps(row, sort_keys=True))
     return 0
 
@@ -101,11 +114,13 @@ def cmd_close(args):
     if not os.path.exists(path):
         print("no findings to close", file=sys.stderr)
         return 3
+    lk = _findings_lock(path)
     rows, found = [], False
     for line in open(path, encoding="utf-8"):
         try:
             row = json.loads(line)
         except json.JSONDecodeError:
+            rows.append(line.rstrip("\n"))  # never drop malformed lines
             continue
         if row.get("id") == args.id:
             row["status"] = "closed"
@@ -113,11 +128,17 @@ def cmd_close(args):
             found = True
         rows.append(row)
     if not found:
+        import fcntl
+        fcntl.flock(lk, fcntl.LOCK_UN); lk.close()
         print(f"finding not found: {args.id}", file=sys.stderr)
         return 3
-    with open(path, "w", encoding="utf-8") as fh:
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
         for row in rows:
-            fh.write(json.dumps(row, sort_keys=True) + "\n")
+            fh.write((row if isinstance(row, str) else json.dumps(row, sort_keys=True)) + "\n")
+    os.replace(tmp, path)
+    import fcntl
+    fcntl.flock(lk, fcntl.LOCK_UN); lk.close()
     print(f"closed {args.id}: {args.reason}")
     return 0
 

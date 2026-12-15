@@ -192,8 +192,11 @@ def gate_problems(bundle):
             if isinstance(integrity, dict) and integrity.get("defects"):
                 p.append(f"{f}: integrity defects present")
             control = d.get("control")
-            if isinstance(control, dict) and str(control.get("succeeded") or control.get("succeeded-as-expected", "")).lower() in ("no", "false"):
-                p.append(f"{f}: negative control succeeded (trivial claim)")
+            if isinstance(control, dict):
+                bad = (str(control.get("succeeded", "")).lower() in ("yes", "true")
+                       or str(control.get("succeeded-as-expected", "")).lower() in ("no", "false"))
+                if bad:
+                    p.append(f"{f}: negative control succeeded (trivial claim)")
             mech = d.get("mechanical") or {}
             if isinstance(mech, dict) and any(str(mech.get(k, "yes")).lower() == "no"
                     for k in ("self-contained", "deterministic", "control-proves")):
@@ -357,7 +360,8 @@ def cmd_promote(a):
             return 2
         if tgt:
             rg = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "report_gate.py"),
-                                 "--target", tgt] + (["--allow-medium"] if getattr(a, "allow_medium", False) else []),
+                                 "--target", tgt, "--base", getattr(a, "base", None) or os.path.join(os.path.expanduser("~"), "recon")]
+                                + (["--allow-medium"] if getattr(a, "allow_medium", False) else []),
                                 capture_output=True, text=True)
             if rg.returncode != 0:
                 print(rg.stdout or rg.stderr, file=sys.stderr)
@@ -439,6 +443,7 @@ def main():
     p.add_argument("--bundle", required=True); p.add_argument("--dry-run", action="store_true")
     p.add_argument("--target", default="")
     p.add_argument("--allow-medium", action="store_true")
+    p.add_argument("--base", default="")
     p.set_defaults(fn=cmd_promote)
 
     p = sub.add_parser("filed")

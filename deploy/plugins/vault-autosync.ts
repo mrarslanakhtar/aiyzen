@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { appendFileSync, closeSync, existsSync, openSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { execFileSync, spawn } from "node:child_process"
 import { Plugin } from "@opencode/plugin"
 
@@ -40,6 +40,7 @@ const detach = (script: string, args: string[]) => {
       detached: true, stdio: ["ignore", out, out],
     })
     child.unref()
+    try { closeSync(out) } catch {}
     return { code: 0, out: `detached pid ${child.pid}` }
   } catch (e: any) {
     return { code: 1, out: String(e?.message ?? e) }

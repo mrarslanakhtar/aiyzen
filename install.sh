@@ -37,7 +37,7 @@ while [ $# -gt 0 ]; do
     --no-obsidian) DO_OBSIDIAN=0; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
     --source) SOURCE_DIR="$2"; shift 2 ;;
-    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+    -h|--help) sed -n '3,17p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -181,11 +181,11 @@ if [ "$UNINSTALL" = "1" ]; then
   for p in $(ps -eo pid,args | awk -v root="$HOME_DIR" '/apps\/advisor-live\/daemon\.py --target|hub_feeder\.py --target/ && !/awk/ && index($0, root) {print $1}'); do kill "$p" 2>/dev/null || true; done
   # managed cron block + known AIYZEN lines, keep user jobs
   if [ -z "${AIYZEN_NO_CRON:-}" ] && command -v crontab >/dev/null 2>&1; then
-    crontab -l 2>/dev/null | awk '
+    crontab -l 2>/dev/null | awk -v root="$HOME_DIR" '
       /# BEGIN AIYZEN \(managed\)/ {skip=1; next}
       /# END AIYZEN \(managed\)/ {skip=0; next}
       skip {next}
-      /advisor_ensure\.sh|hub_feeder\.py|skill_sync\.py --auto|doctrine_guard\.py|mcp_guard_ensure\.sh|caido_start\.sh|opencode-snapshot-health\.sh|aiyzen-sync|advisor_daemon\.py/ {next}
+      index($0, root) && /advisor_ensure\.sh|hub_feeder\.py|skill_sync\.py --auto|doctrine_guard\.py|mcp_guard_ensure\.sh|caido_start\.sh|opencode-snapshot-health\.sh|aiyzen-sync|advisor_daemon\.py/ {next}
       {print}' | crontab - 2>/dev/null || true
   fi
   # installed plugins / keepers

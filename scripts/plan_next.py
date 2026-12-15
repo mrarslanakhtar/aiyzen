@@ -82,7 +82,7 @@ def main():
     hist = [r for r in load_jsonl(os.path.join(root, "state/historical/leads.jsonl"))
             if r.get("next_skill")]
     if hist:
-        hist.sort(key=lambda r: r.get("priority", 9))
+        hist.sort(key=lambda r: int(r.get("priority") or 9))
         r = hist[0]
         emit(r["next_skill"], r.get("next_test"), r.get("success"),
              "historical lead waiting", "state/historical/leads.jsonl", "recon")
