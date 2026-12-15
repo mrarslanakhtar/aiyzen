@@ -23,7 +23,7 @@
 set -uo pipefail
 SNAPREFS="$(mktemp /tmp/.snaprefs.XXXXXX)"; SNAPREFSEX="$(mktemp /tmp/.snaprefs-ex.XXXXXX)"
 SNAPBULK="$(mktemp /tmp/.snapbulk.XXXXXX)"
-trap 'rm -f "$SNAPREFS" "$SNAPREFSEX" "$SNAPBULK"' EXIT
+trap 'rm -f "$SNAPREFS" "$SNAPREFSEX" "$SNAPBULK" ${LIST:+"$LIST"}' EXIT
 
 HOME_DIR=@HOME@
 REPO="$HOME_DIR"
@@ -139,7 +139,7 @@ done
 # Snapshot scope must match what opencode uses: the repo's own
 # info/exclude, plus the standard excludes.
 LIST=$(mktemp)
-trap 'rm -f "$LIST"' EXIT
+# cleanup handled by the single EXIT trap above
 
 if ! git ls-files --others --exclude-from="$EXCLUDE" --exclude-standard -z >"$LIST" 2>/dev/null; then
   log "FATAL: git ls-files failed"

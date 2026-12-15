@@ -93,6 +93,8 @@ def sync_campaign(target, camp, vault):
         print("  neo4j: skipped (pass --neo4j to ingest the server graph)")
     rc, _ = run("skill_sync.py", ["--target", target, "--vault", vault, "--base", camp_base])
     print(f"  obsidian-resync: rc={rc}")
+    if rc != 0:
+        FAILED.append("obsidian-resync")
 
 
 def main():

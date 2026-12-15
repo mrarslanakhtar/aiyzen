@@ -37,7 +37,7 @@ def select(leads, per_cat=PER_CAT, per_host=40, cap=TOTAL_CAP):
     findings = [l for l in leads if l.get("kind") == "finding"]
     fseen = set()
     for l in findings:
-        k = path_key(l.get("value")) or l.get("id")
+        k = l.get("id") or path_key(l.get("value"))
         if k in fseen:
             continue
         fseen.add(k); seen.add(k); must.append(l)
@@ -78,7 +78,12 @@ def select(leads, per_cat=PER_CAT, per_host=40, cap=TOTAL_CAP):
         urgent = [l for l in out if l.get("kind") != "finding" and l.get("urgent")]
         rest = [l for l in out if l.get("kind") != "finding" and not l.get("urgent")]
         out = head + urgent + rest[:max(0, cap - len(head) - len(urgent))]
-    out.sort(key=lambda x: (-(1 if x.get("urgent") else 0), -(x.get("priority", 0) or 0)))
+    def _pri(x):
+        try:
+            return int(x.get("priority") or 0)
+        except (TypeError, ValueError):
+            return 0
+    out.sort(key=lambda x: (-(1 if x.get("urgent") else 0), -_pri(x)))
     return out
 
 

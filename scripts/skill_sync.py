@@ -147,7 +147,18 @@ def main():
                     "base": os.path.expanduser(a.base), "target": a.target,
                     "vault": os.path.expanduser(a.vault)}
         else:
-            camp = discover().get(a.target)
+            _d = os.path.join(os.path.expanduser(a.base), a.target)
+            _disc = discover().get(a.target, {})
+            _v = _disc.get("vault") or ""
+            if os.path.isdir(os.path.join(_d, "state")) and not (
+                    _v and os.path.realpath(_v).startswith(os.path.dirname(os.path.realpath(_d)) + os.sep)):
+                _cands = [os.path.join(os.path.dirname(os.path.realpath(_d)), "03_vaults", a.target + "_obsidian_vault"),
+                          os.path.join(os.path.realpath(_d), "03_vaults", a.target + "_obsidian_vault")]
+                _v = next((c for c in _cands if os.path.isdir(c)), _v)
+                camp = {"campaign": _d, "base": os.path.expanduser(a.base), "target": a.target,
+                        "vault": _v or os.path.join(os.path.realpath(_d), a.target + "_obsidian_vault")}
+            else:
+                camp = _disc or None
         if not camp:
             print(f"unknown target: {a.target}"); return 2
         res1 = sync_one(camp)

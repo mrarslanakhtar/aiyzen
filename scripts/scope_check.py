@@ -221,7 +221,9 @@ def match_rule(rule, url):
         rule_path = "/" + rule_path
         if not match_rule(rule_host, url):
             return False
-        return fnmatch.fnmatch(path, rule_path) or path.startswith(rule_path.rstrip("*"))
+        rp = rule_path.rstrip("*").rstrip("/")
+        return (fnmatch.fnmatch(path, rule_path) or path == rp
+                or path.startswith(rp + "/"))
     if kind == "cidr":
         try:
             return ipaddress.ip_address(host) in ipaddress.ip_network(rule, strict=False)

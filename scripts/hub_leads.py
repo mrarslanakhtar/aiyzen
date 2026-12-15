@@ -339,7 +339,19 @@ def main():
     a = ap.parse_args()
 
     camps = ss.discover()
-    if a.target and a.target in camps:
+    _explicit = a.target and os.path.isdir(os.path.join(os.path.expanduser(a.base), a.target, "state"))
+    if _explicit:
+        _d = os.path.join(os.path.expanduser(a.base), a.target)
+        _disc = camps.get(a.target, {})
+        _v = _disc.get("vault") or ""
+        if not (_v and os.path.realpath(_v).startswith(os.path.dirname(os.path.realpath(_d)) + os.sep)):
+            _cands = [os.path.join(os.path.dirname(os.path.realpath(_d)), "03_vaults", a.target + "_obsidian_vault"),
+                      os.path.join(os.path.realpath(_d), "03_vaults", a.target + "_obsidian_vault"),
+                      os.path.join(os.path.realpath(_d), a.target + "_obsidian_vault")]
+            _v = next((c for c in _cands if os.path.isdir(c)), _v)
+        camps = {a.target: {"campaign": _d, "base": os.path.expanduser(a.base), "target": a.target,
+                            "vault": _v or os.path.join(os.path.realpath(_d), a.target + "_obsidian_vault")}}
+    elif a.target and a.target in camps:
         camps = {a.target: camps[a.target]}
     elif a.target:
         # build a campaign entry from base/target + vault guess

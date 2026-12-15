@@ -296,12 +296,13 @@ def ingest(target, base):
     with open(dp, "w", encoding="utf-8") as fh:
         for r in dups:
             fh.write(json.dumps(r) + "\n")
-    m = load(mp) or {}
-    m["ingest"] = {"rows": src_rows, "unique": len(canon), "duplicates": len(dups),
-                   "already_existing": sum(1 for x in dups if x["reason"].startswith("already")),
-                   "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    m.setdefault("done", [])
-    save(mp, m)
+    with matrix_lock(mp):
+        m = load(mp) or {}
+        m["ingest"] = {"rows": src_rows, "unique": len(canon), "duplicates": len(dups),
+                       "already_existing": sum(1 for x in dups if x["reason"].startswith("already")),
+                       "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        m.setdefault("done", [])
+        save(mp, m)
     print(f"ingest: {src_rows} rows -> {len(canon)} unique rot leads, {len(dups)} duplicates recorded "
           f"({m['ingest']['already_existing']} already existed) -> {out}")
     return 0

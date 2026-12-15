@@ -165,8 +165,11 @@ def main():
         block = [CRON_BEGIN] + lines + [CRON_END]
         all_lines = [l for l in kept if l.strip()] + ([""] if kept else []) + block
         new = "\n".join(all_lines) + "\n"
-        subprocess.run(["crontab", "-"], input=new, text=True)
-        print(f"  cron installed ({len(lines)} lines)")
+        cr = subprocess.run(["crontab", "-"], input=new, text=True)
+        if cr.returncode == 0:
+            print(f"  cron installed ({len(lines)} lines)")
+        else:
+            print(f"  cron install FAILED rc={cr.returncode}")
     # no backup litter after a successful install
     import glob as _glob
     for pat in (os.path.join(CFG, "*.bak-*"), os.path.join(CFG, "plugins", "*.bak-*")):

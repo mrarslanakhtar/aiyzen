@@ -81,7 +81,12 @@ def running(campaign):
     except Exception:
         return None
     if pid and os.path.isdir(f"/proc/{pid}"):
-        return pid
+        try:
+            cmd = open(f"/proc/{pid}/cmdline", "rb").read().decode("utf-8", "replace")
+        except OSError:
+            return None
+        if "hub_feeder.py" in cmd and os.path.realpath(campaign) in cmd:
+            return pid
     return None
 
 
@@ -187,6 +192,8 @@ def main():
                 if os.path.isdir(d) and os.path.isfile(os.path.join(d, "state", "leads.jsonl")):
                     if a.stop:
                         rc |= stop(d, name)
+                    elif a.once:
+                        rc |= build_once(d, name, base)
                     else:
                         rc |= ensure(d, name, base, a.interval, a.debounce)
         return rc

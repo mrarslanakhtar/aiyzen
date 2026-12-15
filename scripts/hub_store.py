@@ -47,13 +47,15 @@ def find_vault(campaign, target=None):
               os.path.join(real, t0 + "_obsidian_vault")):
         if os.path.isdir(v):
             return v
-    try:
-        import skill_sync as _ss
-        v = _ss.discover().get(t0, {}).get("vault")
-        if v and os.path.isdir(v):
-            return v
-    except Exception:
-        pass
+    _default_base = os.path.join(os.path.expanduser("~"), "recon")
+    if os.path.dirname(real) == _default_base or real.startswith(_default_base + os.sep):
+        try:
+            import skill_sync as _ss
+            v = _ss.discover().get(t0, {}).get("vault")
+            if v and os.path.isdir(v):
+                return v
+        except Exception:
+            pass
     proj = os.path.dirname(real)
     t = target or os.path.basename(real)
     for v in (os.path.join(proj, "03_vaults", t + "_obsidian_vault"),
