@@ -11,6 +11,7 @@ wave. Existing outputs are NEVER deleted: new results go to
     python3 recon_rotate.py --target kraken status
 """
 import argparse
+import fcntl
 import json
 import os
 import re
@@ -62,6 +63,26 @@ def save(p, d):
     os.replace(tmp, p)
 
 
+class matrix_lock:
+    """Exclusive lock around a read-modify-write of the matrix file."""
+
+    def __init__(self, mp):
+        self.mp = mp
+
+    def __enter__(self):
+        os.makedirs(os.path.dirname(self.mp), exist_ok=True)
+        self.fh = open(self.mp + ".lock", "a+")
+        fcntl.flock(self.fh, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *exc):
+        try:
+            fcntl.flock(self.fh, fcntl.LOCK_UN)
+            self.fh.close()
+        except Exception:
+            pass
+
+
 def init(target, base):
     d, mp = paths(target, base)
     if not os.path.isdir(os.path.join(d, "state")):
@@ -77,21 +98,32 @@ def init(target, base):
     return 0
 
 
-def next_wave(target, base, size=5):
+def next_wave(target, base, size=5, retry_unavailable=False):
     d, mp = paths(target, base)
     m = load(mp)
     if not m:
         print("matrix missing; run init"); return 2
     done = set(m.get("done") or [])
+    unavailable = [] if retry_unavailable else list((m.get("unavailable") or {}).keys())
+
+    def lane_down(model):
+        return any(u.endswith("/*") and model.startswith(u[:-1]) or u == model for u in unavailable)
+
     pairs = []
     # model-major so one subagent gets 2 skills on the SAME model
     for model in m["models"]:
+        if lane_down(model):
+            continue
         for skill in m["skills"]:
             key = f"{skill}|{model}"
             if key not in done:
                 pairs.append((skill, model))
     if not pairs:
-        print("ALL DONE"); return 0
+        if unavailable:
+            print(f"NO RUNNABLE PAIRS (lanes unavailable: {', '.join(unavailable)}; retry with --retry-unavailable)")
+        else:
+            print("ALL DONE")
+        return 0
     # group 2 skills per model per batch
     batches = []
     i = 0
@@ -148,13 +180,18 @@ def make_prompt(target, campaign, b):
 
 def done(target, base, skill, model):
     d, mp = paths(target, base)
-    m = load(mp)
-    if not m:
-        print("matrix missing"); return 2
-    key = f"{skill}|{model}"
-    if key not in (m.get("done") or []):
-        m.setdefault("done", []).append(key)
-        save(mp, m)
+    with matrix_lock(mp):
+        m = load(mp)
+        if not m:
+            print("matrix missing"); return 2
+        if skill not in m["skills"]:
+            print(f"unknown skill: {skill}"); return 2
+        if model not in m["models"]:
+            print(f"unknown model: {model}"); return 2
+        key = f"{skill}|{model}"
+        if key not in (m.get("done") or []):
+            m.setdefault("done", []).append(key)
+            save(mp, m)
     print(f"done {key} ({len(m['done'])}/{m['total']})")
     return 0
 
@@ -189,6 +226,7 @@ def ingest(target, base):
                 continue  # our own previous output; never treat it as pre-existing
             existing.add(norm_key(r.get("value")))
     canon, dups = {}, []
+    carried = set()
     # carry forward what we already canonicalised (idempotent, never shrink)
     prev = os.path.join(d, "state", "rot_leads.jsonl")
     if os.path.isfile(prev):
@@ -199,6 +237,7 @@ def ingest(target, base):
                 continue
             if c.get("key"):
                 canon[c["key"]] = c
+                carried.add(c["key"])
     src_rows = 0
     for skill in sorted(os.listdir(tests)) if os.path.isdir(tests) else []:
         rdir = os.path.join(tests, skill, "rot")
@@ -229,8 +268,6 @@ def ingest(target, base):
                                  "reason": "already in leads.jsonl"})
                     continue
                 c = canon.get(k)
-                if c is not None and c.get("_carried"):
-                    pass
                 if c is None:
                     canon[k] = {"key": k, "value": str(value), "kind": r.get("kind") or "rot-lead",
                                 "class": r.get("class") or "", "models": [model], "skills": [skill],
@@ -238,12 +275,14 @@ def ingest(target, base):
                                 "next_skills": [r.get("next_skill")] if r.get("next_skill") else [],
                                 "evidence": [r.get("evidence")] if r.get("evidence") else []}
                 else:
+                    is_carried = k in carried
                     for f, v in (("models", model), ("skills", skill),
                                  ("next_skills", r.get("next_skill")), ("evidence", r.get("evidence"))):
                         if v and v not in c[f]:
                             c[f].append(v)
-                    dups.append({"key": k, "value": value, "model": model, "skill": skill,
-                                 "reason": f"merged into {c['value'][:60]}"})
+                    if not is_carried:
+                        dups.append({"key": k, "value": value, "model": model, "skill": skill,
+                                     "reason": f"merged into {c['value'][:60]}"})
     out = os.path.join(d, "state", "rot_leads.jsonl")
     tmp = out + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
@@ -316,11 +355,12 @@ def main():
     ap.add_argument("--skill", default="")
     ap.add_argument("--model", default="")
     ap.add_argument("--size", type=int, default=5)
+    ap.add_argument("--retry-unavailable", action="store_true")
     a = ap.parse_args()
     if a.cmd == "init":
         return init(a.target, a.base)
     if a.cmd == "next":
-        return next_wave(a.target, a.base, a.size)
+        return next_wave(a.target, a.base, a.size, a.retry_unavailable)
     if a.cmd == "audit":
         return audit(a.target, a.base)
     if a.cmd == "ingest":
