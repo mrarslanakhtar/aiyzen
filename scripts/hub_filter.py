@@ -48,8 +48,13 @@ def select(leads, per_cat=PER_CAT, per_host=40, cap=TOTAL_CAP):
             continue
         seen.add(k)
         must.append(l)
-        else:
-            buckets.setdefault(cat, []).append(l)
+    for l in leads:
+        if l.get("kind") == "finding":
+            continue
+        cat = l.get("category", "other")
+        if l.get("urgent") or cat in SECURITY:
+            continue
+        buckets.setdefault(cat, []).append(l)
     out.extend(must)
     for cat, rows in buckets.items():
         rows.sort(key=lambda x: -(x.get("priority", 0) or 0))
