@@ -214,7 +214,12 @@ def ingest(target, base):
                 except Exception:
                     continue
                 src_rows += 1
-                value = r.get("url") or r.get("host") or r.get("value") or ""
+                value = (r.get("url") or r.get("host") or r.get("value") or r.get("asset")
+                         or r.get("target") or r.get("endpoint") or "")
+                if not value and r.get("action"):
+                    value = f"{skill}: {r.get('action')}"
+                if not value and r.get("class"):
+                    value = f"{skill}: class {r.get('class')}"
                 if not value:
                     continue
                 k = norm_key(value)
@@ -229,6 +234,7 @@ def ingest(target, base):
                 if c is None:
                     canon[k] = {"key": k, "value": str(value), "kind": r.get("kind") or "rot-lead",
                                 "class": r.get("class") or "", "models": [model], "skills": [skill],
+                                "status": r.get("status") or r.get("result") or "",
                                 "next_skills": [r.get("next_skill")] if r.get("next_skill") else [],
                                 "evidence": [r.get("evidence")] if r.get("evidence") else []}
                 else:
