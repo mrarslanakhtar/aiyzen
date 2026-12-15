@@ -39,6 +39,14 @@ def jl(p, cap=None):
 
 def find_vault(campaign, target=None):
     t0 = target or os.path.basename(os.path.realpath(campaign))
+    real = os.path.realpath(campaign)
+    # project-local vault wins: an explicit --base campaign must never write into
+    # another same-target campaign's vault.
+    for v in (os.path.join(os.path.dirname(real), "03_vaults", t0 + "_obsidian_vault"),
+              os.path.join(real, "03_vaults", t0 + "_obsidian_vault"),
+              os.path.join(real, t0 + "_obsidian_vault")):
+        if os.path.isdir(v):
+            return v
     try:
         import skill_sync as _ss
         v = _ss.discover().get(t0, {}).get("vault")
@@ -46,7 +54,6 @@ def find_vault(campaign, target=None):
             return v
     except Exception:
         pass
-    real = os.path.realpath(campaign)
     proj = os.path.dirname(real)
     t = target or os.path.basename(real)
     for v in (os.path.join(proj, "03_vaults", t + "_obsidian_vault"),

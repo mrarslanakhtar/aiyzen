@@ -34,16 +34,20 @@ def select(leads, per_cat=PER_CAT, per_host=40, cap=TOTAL_CAP):
     seen, out = set(), []
     host_count = {}
     buckets, must = {}, []
-    ordered = ([l for l in leads if l.get("kind") == "finding"]
-               + [l for l in leads if l.get("kind") != "finding"])
+    findings = [l for l in leads if l.get("kind") == "finding"]
+    fseen = set()
+    for l in findings:
+        k = path_key(l.get("value")) or l.get("id")
+        if k in fseen:
+            continue
+        fseen.add(k); seen.add(k); must.append(l)
+    ordered = [l for l in leads if l.get("kind") != "finding" and (l.get("urgent") or l.get("category") in SECURITY)]
     for l in ordered:
-        cat = l.get("category", "other")
-        if l.get("kind") in ("finding",) or l.get("urgent") or cat in SECURITY:
-            k = path_key(l.get("value"))
-            if not k or k in seen:
-                continue
-            seen.add(k)
-            must.append(l)
+        k = path_key(l.get("value"))
+        if not k or k in seen:
+            continue
+        seen.add(k)
+        must.append(l)
         else:
             buckets.setdefault(cat, []).append(l)
     out.extend(must)
@@ -64,10 +68,11 @@ def select(leads, per_cat=PER_CAT, per_host=40, cap=TOTAL_CAP):
             out.append(l)
             kept += 1
     if len(out) > cap:
-        # keep all findings/urgent, then trim the tail
-        head = [l for l in out if l.get("urgent") or l.get("kind") == "finding"]
-        rest = [l for l in out if l not in head]
-        out = (head + rest)[:cap]
+        # findings are never dropped; trim only the non-finding tail
+        head = [l for l in out if l.get("kind") == "finding"]
+        urgent = [l for l in out if l.get("kind") != "finding" and l.get("urgent")]
+        rest = [l for l in out if l.get("kind") != "finding" and not l.get("urgent")]
+        out = head + urgent + rest[:max(0, cap - len(head) - len(urgent))]
     out.sort(key=lambda x: (-(1 if x.get("urgent") else 0), -(x.get("priority", 0) or 0)))
     return out
 

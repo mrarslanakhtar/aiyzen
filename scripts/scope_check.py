@@ -48,6 +48,9 @@ def parse_markdown(text):
         "seed": "seeds",
         "excluded classes": "excluded_classes",
         "excluded bug classes": "excluded_classes",
+        "rules": "rules", "testing rules": "rules", "program rules": "rules", "rate limits": "rules",
+        "rate limit": "rules", "rate-limit": "rules", "methods": "rules", "method policy": "rules",
+        "restrictions": "rules", "testing guidelines": "rules", "guidelines": "rules",
     }
     for raw in text.splitlines():
         line = raw.strip()
@@ -69,8 +72,9 @@ def parse_markdown(text):
             if re.match(r"^[-*+]\s+", line):
                 data["excluded_classes"].append(_clean(re.sub(r"^[-*+]\s+", "", line)))
         elif section == "rules":
-            if ":" in line:
-                key, val = line.split(":", 1)
+            row = re.sub(r"^[-*+]\s+|^\d+[.)]\s+", "", line)
+            if ":" in row:
+                key, val = row.split(":", 1)
                 data["rules"][key.strip().lower().replace(" ", "_")] = _clean(val)
     return data
 

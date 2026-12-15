@@ -53,9 +53,25 @@ def slug(s):
     return re.sub(r"[^a-zA-Z0-9._-]+", "-", str(s))[:80] or "lead"
 
 
+def unique_id(raw, value, used):
+    base = slug(raw)
+    if base not in used or used[base] == value:
+        used[base] = value
+        return base
+    import hashlib
+    h = hashlib.sha1(str(value).encode()).hexdigest()[:8]
+    cand = f"{base[:71]}-{h}"
+    n = 1
+    while cand in used and used[cand] != value:
+        cand = f"{base[:68]}-{h}-{n}"; n += 1
+    used[cand] = value
+    return cand
+
+
 _REPO_SKILLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills")
 _SKILLS = {x for x in os.listdir(_REPO_SKILLS) if os.path.isfile(os.path.join(_REPO_SKILLS, x, "SKILL.md"))}
 _BAD_OWNERS = set()
+_USED_IDS = {}
 
 
 def build_leads(d):
@@ -72,7 +88,7 @@ def build_leads(d):
         if owner not in _SKILLS:
             _BAD_OWNERS.add(owner)
             owner = "route-skills"
-        leads[key] = {"id": slug(f"{kind}-{value}"), "kind": kind, "value": value,
+        leads[key] = {"id": unique_id(f"{kind}-{value}", value, _USED_IDS), "kind": kind, "value": value,
                       "owner": owner,
                       "priority": priority if priority is not None else PRI.get(kind, 40),
                       "source": source, "status": "open",

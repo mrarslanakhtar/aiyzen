@@ -191,6 +191,11 @@ def gate_problems(bundle):
                 p.append(f"{f}: integrity={integrity!r}")
             if isinstance(integrity, dict) and integrity.get("defects"):
                 p.append(f"{f}: integrity defects present")
+            if d.get("agreement") in ("no", False):
+                p.append(f"{f}: agreement=no (reproduction disagreed)")
+            counts = d.get("counts")
+            if isinstance(counts, dict) and int(counts.get("P0", 0) or 0) > 0:
+                p.append(f"{f}: P0 defects present ({counts.get('P0')})")
             control = d.get("control")
             if isinstance(control, dict):
                 bad = (str(control.get("succeeded", "")).lower() in ("yes", "true")
