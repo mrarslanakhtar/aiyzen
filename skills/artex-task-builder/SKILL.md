@@ -128,6 +128,44 @@ curl -s -H "Authorization: Bearer $TOK" http://127.0.0.1:8787/api/tasks/${ID}/co
 
 Record: task id, goals count, scope rows, assets, coverage tested/denominator, checkpoint sha256.
 
+## GOAL WRITING (the standard)
+
+A goal is a final, verifiable deliverable, not a to-do note. One goal = one provable outcome.
+
+Formula:
+`Prove <specific failure> on <named surface> with <exact test>, a <benign control>, and the owner skill; success = <evidenced outcome>.`
+
+Rules:
+1. Name the surface (host, route, app, file), the test (payload/identity/method), the oracle (what response proves it: 200 vs 403 with data, differential body, OOB callback, state change), and the control (the same request without the attacker capability).
+2. One outcome per goal. Never "test X and Y and review Z".
+3. Verifiable by a machine or a reader: evidence paths, request/response, counts.
+4. Tie it to the doctrine: escalate to Critical/P1, or park with a named hard gate and a reopen condition.
+5. 30-60 strong goals beat 130 mixed ones. Group them: one overall P1 goal, per-class "Prove ..." goals, coverage/deliverable goals, chain goals.
+6. Read a mature task first (`GET /api/tasks/8/goals`) and copy its voice.
+
+Good: `Prove funding BOLA with two owned API keys: account A reads account B's withdrawal object; success = owner-vs-foreign response diff; owner hunt-idor.`
+Good: `Deliver a coverage table mapping every attempted surface, each with the tests run against it, so no surface is called clean without proof.`
+Bad: `sample the next 200 untested leads and give each a verdict row` (no proof, no surface, no oracle).
+Bad: `review the hub and improve it` (unverifiable).
+Bad: `test idor, auth and sqli` (three outcomes, no evidence spec).
+
+## WHAT TO TRANSFER (only what ARTEX consumes)
+
+Do not copy the whole campaign directory. Copy the evidence ARTEX reads; archive the rest.
+
+Consumed: `hosts.txt`, `live.txt`, `ports.txt`, `scope.json`, `leads.jsonl`, `lead_categories.jsonl`,
+`lead_directions.jsonl`, `rot_leads.jsonl` + `rot_duplicates.jsonl`, `findings.jsonl`, `escalations.jsonl`,
+`escalation_queue.jsonl`, `takeover.json/txt`, `asset_graph.json`, `specs/`, `api_routes_pro.txt`,
+`apps.json`, `tests/<skill>/{report.md,report.json,results.jsonl}`, brain DBs, the vault, `02_scope/`
+evidence and `00_memory/`.
+
+Not consumed (archive to `_archive_not_consumed/`, never delete): raw downloads, JS/URL corpora,
+deobfuscated trees, disclosure bodies, binary/APK artifacts, historical dumps, every `tests/*/raw/`.
+
+Reading rules: no absolute symlinks (materialize them as real files); plain `hosts.txt` (one host per
+line, strip `[..]` annotations and ports); one JSON object per line in `.jsonl`; no duplicated trees;
+assets live in the DB (`/api/assets`), not in `leads.jsonl`.
+
 ## PROBLEMS HIT IN PRACTICE AND THEIR FIXES
 
 | # | Problem (evidence) | Fix |
@@ -147,6 +185,9 @@ Record: task id, goals count, scope rows, assets, coverage tested/denominator, c
 | P13 | `sync_deploy.py` overwrote a deploy-only fix (live is the source) | fix the live file first, then sync |
 | P14 | A concurrent session reverted uncommitted edits | commit immediately after editing |
 | P15 | Batched subagent calls serialized as text and never launched (harness) | launch one subagent per message and confirm the session id |
+| P16 | Whole 5.3 GB campaign copied; ARTEX reading budget wasted on raw junk | copy only the consumed set, archive the rest (`TRANSFER_MANIFEST.md`) |
+| P17 | `state/hub.*` absolute symlinks pointed outside the container -> unreadable | materialize as real files (or relative links inside the task) |
+| P18 | Decorated host lists (`host [a] [IP]`) poison ledgers | strip annotations/ports; one plain host per line |
 
 ## GATES
 
@@ -156,6 +197,7 @@ Record: task id, goals count, scope rows, assets, coverage tested/denominator, c
 - G4 `CONTEXT.md`, `GOALS.md/json`, `CHECKPOINT.json` exist in the task folder; checkpoint has sha256.
 - G5 blockers archived (not deleted) with a recorded reason.
 - G6 no secret, API key, or other project's data in the task folder.
+- G7 only consumed files in the task tree; bulk archived with a manifest; no absolute symlinks.
 
 ## OUTPUT
 
