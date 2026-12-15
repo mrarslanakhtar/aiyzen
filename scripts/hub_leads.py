@@ -53,6 +53,11 @@ def slug(s):
     return re.sub(r"[^a-zA-Z0-9._-]+", "-", str(s))[:80] or "lead"
 
 
+_REPO_SKILLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills")
+_SKILLS = {x for x in os.listdir(_REPO_SKILLS) if os.path.isfile(os.path.join(_REPO_SKILLS, x, "SKILL.md"))}
+_BAD_OWNERS = set()
+
+
 def build_leads(d):
     leads = {}
 
@@ -63,8 +68,12 @@ def build_leads(d):
         key = f"{kind}|{value}"
         if key in leads:
             return
+        owner = owner or "campaign-autopilot"
+        if owner not in _SKILLS:
+            _BAD_OWNERS.add(owner)
+            owner = "route-skills"
         leads[key] = {"id": slug(f"{kind}-{value}"), "kind": kind, "value": value,
-                      "owner": owner or "campaign-autopilot",
+                      "owner": owner,
                       "priority": priority if priority is not None else PRI.get(kind, 40),
                       "source": source, "status": "open",
                       "ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}
@@ -245,6 +254,8 @@ def write_hub(campaign, target, vault, leads, want_html=False):
         for l in leads:
             fh.write(json.dumps(l, sort_keys=True) + "\n")
     os.replace(_tmp, os.path.join(campaign, "state", "leads.jsonl"))
+    if _BAD_OWNERS:
+        print(f"  owner remap: {len(_BAD_OWNERS)} unknown owner(s) -> route-skills: {', '.join(sorted(_BAD_OWNERS)[:8])}")
     by_kind, by_owner = {}, {}
     for l in leads:
         by_kind[l["kind"]] = by_kind.get(l["kind"], 0) + 1
