@@ -144,7 +144,39 @@ Record: task id, goals count, scope rows, assets, coverage tested/denominator, c
 
 A goal is a final, verifiable deliverable, not a to-do note. One goal = one provable outcome.
 
-Formula:
+### GOAL LINT (hard, run before and after seeding)
+
+Every goal must pass all six checks. `scripts/lint_goals.py --task <id>` enforces them and exits non-zero on any violation.
+
+1. **Verb-led**: starts with Prove, Deliver, Triage, Chain, Close, Rebuild, Inventory, Map, Rank, Drive, Build, Normalize, Enumerate, Trace, Replay, Break, Extract, Test.
+2. **Concrete surface**: the text contains a real route, path, parameter, file or port from a lead row (`/api/...`, `?p=`, `.json`, `.apk`, `.ipa`, `/mcp`, `:port`, `wss://host/path`). A host name alone fails this check.
+3. **One outcome**: no alternatives ("authz, replay or attestation", "unsigned or replayable", "mass assignment, verb tampering or BOLA"). Pick the single strongest test.
+4. **Control**: the text names a benign or owner control ("with a control", "owner control", "without the attacker capability", "benign control").
+5. **Oracle**: the text states `success = <observable evidence>` (200 vs 403 with data, differential body, OOB callback, state change).
+6. **Skill marker**: `vulnclass` is present and exists in the skill catalogue (`arsenal-skills/skills`, `~/.config/opencode/skills`, `huntai/.claude/skills`).
+
+Banned shapes, all seen in practice:
+
+- `Close or escalate every urgent <class> lead (urgency>=60): each needs a verdict row.` (bookkeeping)
+- `Triage the 146k other leads: deliver a ranked table ...` (bookkeeping without an evidenced outcome)
+- `Rebuild the coverage ledger honestly: ...` (bookkeeping unless it states a recomputed count and a zero-gap success)
+- `Prove XSS on host: the payload executes; success = execution.` (host-only, no route, no control)
+- `Prove A, B or C on host ...` (multi-outcome)
+
+Ledger and coverage work is allowed only in Deliver shape with an evidenced outcome, for example: `Deliver the disposition ledger for the in-scope estate: every host carries a disposition row with the test list that proves the call, and the open count recomputed from the file; success = zero hosts without a disposition and the recomputed count matches the ledger.`
+
+### Updating a goal in place (API)
+
+```
+PATCH /api/tasks/<id>/goals/<gid>   {"text": "<new text>", "vulnclass": "<skill>"}
+```
+
+- PATCH requires the FULL body: `text` plus `vulnclass`. Sending only `vulnclass` returns 400. `PUT` returns 405.
+- `DELETE /api/tasks/<id>/goals/<gid>` returns 200; ids are strings in GET responses.
+- After any delete or rewrite, re-fetch the list and re-run the lint; never trust the pre-edit count.
+
+### Formula
+
 `Prove <specific failure> on <named surface> with <exact test>, a <benign control>, and the owner skill; success = <evidenced outcome>.`
 
 Rules:
@@ -226,6 +258,10 @@ Reading rules: no absolute symlinks (materialize them as real files); plain host
 | P13 | A deploy sync overwrote a deploy-only fix (live is the source) | fix the live file first, then sync |
 | P14 | A concurrent session reverted uncommitted edits | commit immediately after editing |
 | P15 | Batched subagent calls serialized as text and never launched (harness) | launch one subagent per message and confirm the session id |
+| P19 | Goal PATCH sent with only `vulnclass` -> 400; `PUT` -> 405 | PATCH requires the full body (`text` + `vulnclass`); ids are strings in GET |
+| P20 | Bookkeeping goals slipped in ("Close or escalate every urgent X lead", "Triage the N leads") and sat in the list looking like work | run `scripts/lint_goals.py --task <id>` before and after seeding; rewrite in Deliver shape with an evidenced outcome |
+| P21 | Host-only goals ("Prove XSS on host: success = execution") pass a glance but are untestable | the lint's host-only check requires a concrete route/path/param from a real lead row |
+| P22 | One goal bundling three tests ("authz, replay or attestation") produces no verdict | one outcome per goal; the lint flags alternatives without a control |
 | P16 | Whole multi-GB campaign copied; reading budget wasted on raw junk | copy only the consumed set, archive the rest (`TRANSFER_MANIFEST.md`) |
 | P17 | Absolute symlinks pointed outside the container -> unreadable | materialize as real files (or relative links inside the task) |
 | P18 | Decorated host lists (`host [a] [IP]`) poison ledgers | strip annotations/ports; one plain host per line |
