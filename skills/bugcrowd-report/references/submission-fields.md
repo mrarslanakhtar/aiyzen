@@ -12,7 +12,7 @@ The report file and the submission form must agree. A wrong target or VRT is the
 | **Target** | The exact in-scope target from the program | The target the evidence touches, not the product name |
 | **VRT** | Category and subcategory | Exact match first; fallback parent with explanation |
 | **Severity** | P1–P5 | Match the rationale and the demonstrated impact |
-| **CVSS** | Full vector, if the form asks | Valid 3.1 vector; score recomputed |
+| **CVSS** | Omit by default: Bugcrowd rates with VRT plus P1 to P5, not CVSS. Fill only if the form explicitly asks | Valid 3.1 vector; score recomputed |
 | **Description** | Summary and body | Starts at `# Summary`; title lives in the title field |
 | **Steps to Reproduce** | Numbered, self-contained | No package references |
 | **Expected Result** | One paragraph | What a correct implementation enforces |
@@ -75,6 +75,8 @@ Examples:
 ---
 
 ## CVSS field
+
+Bugcrowd does not use CVSS: it rates with the VRT plus the P1 to P5 taxonomy. Leave this field empty unless the form explicitly asks for a vector. When it does:
 
 Format:
 

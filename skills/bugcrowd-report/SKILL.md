@@ -234,7 +234,9 @@ Detail: `references/vrt-and-severity.md`.
 | P4 | Low | Limited security consequence |
 | P5 | Informational | Best practice or no demonstrated impact |
 
-Every full report includes the VRT category and default priority, your P-level and CVSS 3.1 vector, a rationale if they differ, and a conditional matrix: assumption, P-level if true, P-level if false. Do not inflate to reach a band.
+Every full report includes the VRT category and default priority, your P-level, a rationale if they differ, and a conditional matrix: assumption, P-level if true, P-level if false. Do not inflate to reach a band.
+
+**No CVSS in the Bugcrowd copy.** Bugcrowd rates with its in-house taxonomy (VRT plus P1 Critical / P2 High / P3 Medium / P4 Low / P5 Informational), not CVSS. The Bugcrowd description and any Bugcrowd-facing field carry the VRT category and the P-level only. A CVSS vector belongs in the base report (and in HackerOne submissions, where the platform uses it), never in the Bugcrowd copy. Keep the CVSS arithmetic in the base so the score stays checkable, and keep the Bugcrowd copy on the P-level.
 
 ## EVIDENCE CONTRACT
 | Level | Meaning |
@@ -481,7 +483,7 @@ This skill and `hackerone-report` share the same spine (C-level, technical, rema
 | | Bugcrowd (this skill) | HackerOne |
 | Severity model | P1 to P5 with VRT class | CVSS 3.1 plus program bands |
 | Hard cap | description 24,500 characters, trimmed by `bugcrowd_report_template` | no field cap of that kind |
-| Priority field | VRT selection is mandatory | CVSS vector and justification |
+| Priority field | VRT selection is mandatory, P-level only (no CVSS anywhere in the copy) | CVSS vector and justification |
 | Reward ask | optional bounty request section | not part of the submission |
 
 Write the base report once with `report-director`, then derive. Do not maintain two divergent bodies.

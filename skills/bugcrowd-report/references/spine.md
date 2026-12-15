@@ -39,7 +39,7 @@ Use `#` for the title and each top-level section, `##` for subsections, `###` fo
 ---
 * **Target:** `https://app.example.com` (WEB_APPLICATION, in scope)
 * **VRT:** `Broken Authentication and Session Management > Password Reset` (default P2)
-* **Severity:** **P2 - CVSS 3.1 `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N` = 9.1**
+* **Severity:** **P2 High** (VRT default P2, no override)
 * **Asset:** `app.example.com` - account recovery flow
 * **Version:** build `2026.12.01`, verified 2026-12-04. Evidence level 4.
 * **Verified:** 2026-12-03, 2026-12-04.
@@ -50,7 +50,7 @@ Rules:
 
 - **Target:** the exact in-scope target identifier, not the product name.
 - **VRT:** category and subcategory. State the default priority if known.
-- **Severity:** P-level, CVSS vector and score. If overriding the VRT default, say so here and justify in the next section.
+- **Severity:** P-level and VRT category. No CVSS in a Bugcrowd copy (Bugcrowd uses VRT plus P1 to P5); CVSS stays in the base report. If overriding the VRT default, say so here and justify in the next section.
 - **Version:** build, commit, app version, or deployment date.
 - **Evidence level:** 0–5, highest level reached.
 
@@ -107,9 +107,9 @@ Format:
 The VRT category `Broken Authentication and Session Management > Password Reset`
 defaults to **P2**. The demonstrated impact is full account takeover with no user
 interaction: the attacker requests a reset for the victim, uses the token on their
-own session, and sets a new password. That is **P2 High**, CVSS 9.1
-(`AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N`). The only discount is that the attacker
-needs the victim's email address, which is public for this product.
+own session, and sets a new password. That is **P2 High** under the VRT plus P1 to P5
+taxonomy. The only discount is that the attacker needs the victim's email address,
+which is public for this product.
 
 If the program treats account takeover as P1, the P1 argument is: the attacker
 gains persistent access to every account whose email is known, with no rate-limit

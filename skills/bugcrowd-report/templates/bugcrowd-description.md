@@ -140,12 +140,12 @@ control fails, what you executed, and the numbers that make it real.>
 - <No validation on the path field.>
 
 ## The worst case
-<One paragraph: the largest reachable outcome in plain language, then why the CVSS score and the
-scope change follow.>
+<One paragraph: the largest reachable outcome in plain language, then why the P-level and the
+impact class follow.>
 
 ## Severity
-<The VRT default, the program's band, the CVSS 3.1 vector and score, and the one reason the vector
-is Scope Changed or not.>
+<The VRT category and its default priority, the P-level claimed, and the one reason it holds.
+No CVSS vector: Bugcrowd rates with the VRT plus P1 to P5 taxonomy.>
 
 ## Detection
 <What a defender would see, what leaves no trace, and the read-only discipline used during testing.
@@ -189,7 +189,7 @@ Do NOT grovel or undersell; courtesy with confidence.>
 - Assertive proof voice: "I **proved** / **demonstrated** / **confirmed** / **executed** / **is**" — never "might / could / would / appears to / seems / arguably / possibly".
 - **Lead with the win:** open the Summary with what you proved + the payoff, not caveats.
 - Every claim carries a **number or a control** (count, size, negative control). "anonymously readable" → "789/789 listed, direct GET returns the doc with no cookie, wrong-key control = 403".
-- Severity stated **without apology**: the CVSS vector + the ONE reason, firm. Active voice, direct English grammar.
+- Severity stated **without apology**: the P-level + the VRT category + the ONE reason, firm. Active voice, direct English grammar. No CVSS in a Bugcrowd copy.
 - The ask is firm + respectful: "I respectfully request a bounty of $X" — not "I would like to maybe ask".
 - Frame the negative control as confidence: "the control rules out coincidence."
 
