@@ -16,6 +16,7 @@ scripts/check_vault_isolation.py.
 """
 import argparse
 import glob
+import hashlib
 import json
 import os
 import sys
@@ -107,6 +108,15 @@ def extract_section(md, title):
 
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    # skip identical rewrites: a full sync touches ~19k asset notes and every
+    # mtime change makes rsync copy them and SilverBullet rescan the whole
+    # space for minutes (pinned CPU / fan noise)
+    try:
+        with open(path, encoding="utf-8") as fh:
+            if fh.read() == text:
+                return
+    except OSError:
+        pass
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)
 
@@ -428,6 +438,13 @@ def write_assets(vault, target, d, findings):
         nid = n.get("id", "")
         value = n.get("value", "")
         fname = f"{vt}-{slug(value)}"
+        md_name = fname + ".md"
+        if md_name in seen_names:
+            # slug() truncates long values, so sibling nodes can collide and
+            # overwrite each other on every sync; disambiguate with a stable
+            # id hash instead of churning the same file twice per run
+            fname = f"{fname}-{hashlib.sha1(str(nid).encode('utf-8')).hexdigest()[:8]}"
+            md_name = fname + ".md"
         olinks = [f"- {finding_link(target, {'id': fid})}" for fid in anchor_by_node.get(nid, []) if fid]
         body = [
             "---",
@@ -447,8 +464,8 @@ def write_assets(vault, target, d, findings):
             "",
             "\n".join(olinks) if olinks else "No finding anchored yet.",
         ]
-        write(os.path.join(vault, "Targets", target, "Assets", fname + ".md"), "\n".join(body) + "\n")
-        seen_names.add(fname + ".md")
+        write(os.path.join(vault, "Targets", target, "Assets", md_name), "\n".join(body) + "\n")
+        seen_names.add(md_name)
         out.append((vt, value, fname))
     # prune stale asset notes (regenerable mirror)
     adir = os.path.join(vault, "Targets", target, "Assets")

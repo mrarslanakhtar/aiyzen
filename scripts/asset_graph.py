@@ -277,6 +277,11 @@ def emit_contract(d, nodes, anchors):
 def emit_rank(d, nodes):
     """state/recon/rank.tsv - C1-priority surface ranking (impact-first)."""
     ranked = []
+    # ids carrying a data_class/auth_surface child (indexed once; the old
+    # inner `any(... for x in nodes)` scan made this O(nodes^2) - minutes of
+    # pinned CPU on large targets like kraken)
+    boosted = {x.get("parent") for x in nodes
+               if x.get("type") in ("data_class", "auth_surface") and x.get("parent")}
     for n in nodes:
         if n["type"] not in ("subdomain", "service", "endpoint"):
             continue
@@ -288,8 +293,7 @@ def emit_rank(d, nodes):
         if AUTH_HINT.search(n["value"]):
             score += 8
         # a data_class/auth node attached to this id boosts it
-        boost = any(x.get("parent") == n["id"] and x["type"] in ("data_class", "auth_surface") for x in nodes)
-        if boost:
+        if n["id"] in boosted:
             score += 6
         ranked.append((score, cls, n["value"], n["type"]))
     ranked.sort(reverse=True)

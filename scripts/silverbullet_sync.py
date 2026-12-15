@@ -39,7 +39,7 @@ def main():
         return 2
     dest = os.path.join(a.space, a.target)
     os.makedirs(dest, exist_ok=True)
-    r = subprocess.run(["rsync", "-a", "--delete",
+    r = subprocess.run(["rsync", "-a", "--delete", "--checksum",
                         "--exclude", ".obsidian/", "--exclude", ".obsidian-mcp/", "--exclude", ".trash/",
                         "--exclude", "__pycache__/", "--exclude", ".git/",
                         "--exclude", ".dashboard/",
