@@ -41,7 +41,8 @@
         "supply-chain-attack-recon",
         "url-js-harvest",
         "url-normalization",
-        "visual-tech-recon"
+        "visual-tech-recon",
+        "cross-company-impact-matrix"
       ]
     },
     {

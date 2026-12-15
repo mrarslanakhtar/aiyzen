@@ -312,6 +312,7 @@ Planner output: `state/artex/<task>/transfer.json` (task id, goals, scope, asset
 | corpus too thin or roots missing | `asset-harvest`, `host-coverage` |
 | scope conflict | `scope-policy` |
 | task needs strong goals | `total-kill`, `escalation-on-landing` |
+| goals must follow a group-level priority | `cross-company-impact-matrix` |
 | after seeding, start testing | ARTEX task queue, then `report-lifecycle` for results |
 | engine defect while building | fix in repo, then `state-log` (record it) and push |
 

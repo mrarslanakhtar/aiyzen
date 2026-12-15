@@ -108,7 +108,9 @@ See `templates/impact-matrix.md`. Required sections, in order:
 - `research/companies/07_cross_company_weakness_strength.md` (the twin, produced with the weakness analysis)
 - Handoff lines for the ARTEX goal author.
 
-## ROUTING
+Planner output: `state/artex/<task>/impact-matrix.json` (companies, pain ranking, top-10 handoff lines).
+
+## ROUTING AND BOUNDARY
 
 | route | owner |
 |---|---|
