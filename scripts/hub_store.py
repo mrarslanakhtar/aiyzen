@@ -252,11 +252,14 @@ def _build_locked(target, st, vault, bdir, lp, cap):
         val = v.get("value")
         state_f = f.get("end_state", "open")
         done = state_f == "proven_p1"
-        if state_f in ("closed_negative", "hard_gate"):
+        if state_f == "closed_negative":
             continue
         if not done or missing or (val is not None and val < bar):
             att = len(esc_by.get(f["fid"], [])) if esc_by.get(f["fid"]) else 0
-            note = ",".join(missing) if missing else (f"below P1 (severity {f.get('severity')})" if not done else f"value {val} < bar {bar}")
+            if state_f == "hard_gate":
+                note = f"HARD GATE: {f.get('last_gate') or 'named gate'} (reopen when the gate clears)"
+            else:
+                note = ",".join(missing) if missing else (f"below P1 (severity {f.get('severity')})" if not done else f"value {val} < bar {bar}")
             note += f" | attempts {att}/2 premises {','.join(f.get('premises') or []) or '-'}"
             if f.get("last_gate"):
                 note += f" | gate {f.get('last_gate')}"
@@ -514,7 +517,9 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
         done = state_f == "proven_p1"
         parked = state_f in ("closed_negative", "hard_gate")
         # doctrine: anything not proven Critical/P1 outranks everything else
-        score = 30 if done else (20 if parked else 95)
+        # hard_gate is parked for reporting but still needs the operator -> keep it prominent
+        blocked = parked and state_f == "hard_gate"
+        score = 30 if done else (70 if blocked else (20 if parked else 95))
         if not done:
             score += SEV.get(sev, 40) // 5
         if f["fid"] in esc_ids:
@@ -527,6 +532,8 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
         why = f"host={f.get('host','') or '-'} value={val or 'unscored'}"
         if parked:
             why += f" | {state_f}" + (f" gate {f.get('last_gate')}" if f.get("last_gate") else "")
+            if blocked:
+                why += " | OPERATOR ACTION"
         why += (f" | TOTAL-KILL PENDING (attempts {f.get('attempts', 0)}/2" +
                 (f", gate {f.get('last_gate')}" if f.get("last_gate") else "") + ")") if not done else " | total-kill proven"
         items.append({"kind": "finding", "score": score,
