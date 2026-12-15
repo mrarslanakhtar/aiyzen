@@ -52,6 +52,14 @@ Removed after live test: `opencode/tidepool-alpha-free` (model unavailable), `ru
 
 A subagent is launched to finish its mission by hook or crook. Brief it with full access to the available nodes, brain artifacts and arsenal skills, and with actual escalation/expansion tests to explore and execute, never with a severity argument to win. Doctrine still governs: one premise at a time, honest ledger rows, stop only on a proven P1 or a named hard gate with a reopen condition.
 
+## Think, execute, prove, demonstrate
+
+**Think, execute, prove, demonstrate.** Every mission pushes toward a terminal kill-shot: mass customer exposure, auth bypass, privilege escalation, RCE, delivery diversion, money impact. Think adversarially about the primitive already on disk and rank hypotheses before spending a request. Execute the actual discriminating test instead of settling for a route 404 or a single negative probe; mutate one premise at a time (actor, carrier, identifier form, method, parameter, state). Prove every claim with a recorded request and response. Demonstrate the whole path from the unprivileged start to the terminal asset, because an inferred escalation is a lead, never a deliverable. The engagement scope and authorization rules always win.
+
+**Arsenal access.** Every subagent gets the full arsenal: the brain (state, vault `Brain/TOP.md`, chains, crosskill edges), binaries (desktop ELF, APK if on disk), JS bundles, API specs, historical URLs, and the hub DB. Read them before spending a request; the answer is usually already on disk.
+
+**Doctrine.** Bounded read-only probes (at most 1 request per second), one premise per escalation attempt, honest ledger rows, disk-first (write the evidence before feeding the hub). Severity follows the evidence, never an argument.
+
 ## Parallelism cap
 
 Maximum 5 subagents in parallel at any moment. Each subagent handles at most 2 skills. Not more than 2 subagents on the same model in parallel. If a batch would exceed 5, split it and launch the next 5 only after a landing. Never run a sixth in the background.

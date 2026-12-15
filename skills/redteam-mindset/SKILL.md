@@ -12,6 +12,10 @@ upstream_commit: 3174adf
 aiyzen: imported
 ---
 
+**Arsenal access.** Every subagent gets the full arsenal: the brain (state, vault `Brain/TOP.md`, chains, crosskill edges), binaries (desktop ELF, APK if on disk), JS bundles, API specs, historical URLs, and the hub DB. Read them before spending a request; the answer is usually already on disk.
+
+**Doctrine.** Bounded read-only probes (at most 1 request per second), one premise per escalation attempt, honest ledger rows, disk-first (write the evidence before feeding the hub). Severity follows the evidence, never an argument.
+
 <!-- aiyzen-exhaustion-overlay:start -->
 ## IMPACT FIRST
 
