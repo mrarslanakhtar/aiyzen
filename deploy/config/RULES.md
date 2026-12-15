@@ -374,3 +374,12 @@ Applies ONLY when the task is AIYZEN itself (building, fixing, or auditing the A
 - The auditor reports **every** defect it can evidence (severity, file:line or command output, why it matters, exact fix), not only High.
 - Loop: AUDIT (subq, complete + sandbox) -> CORRECTIONS (main) -> COMPLETE RE-AUDIT (subq) -> ... until the auditor itself writes the exact verdict sentence "A FULLY END TO END SELF CONTAINED WORKING PRODUCT".
 - Auditor is read-only; the main agent is the corrector. Synthetic sandbox tests always run; READY must come from ready.py only.
+
+## 32. Fix-and-push bugs as they are found
+
+Whenever a defect is found in the AIYZEN pipeline/engine/hub (ingest, dedupe, brain, loop, plugins, installer, docs), fix it in the same work session, run the local gate, and push it to GitHub immediately. Do not leave a known fix uncommitted: an unpushed fix does not exist for the next machine or the next session. Log it in the round notes (what broke, the fix, the test) and keep CI green.
+
+## 33. Language: English for the engine, operator's language for chat
+
+- Everything the engine writes is English: rules, code, comments, commit messages, reports, round notes, JSON/MD artifacts, advisor output, defect logs, docs.
+- Chat with the operator follows the operator's language (Urdu/Roman Urdu when they use it); never mix the operator's language into engine artifacts.
