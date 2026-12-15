@@ -131,7 +131,7 @@ def make_prompt(target, campaign, b):
         lines.append(f"- /home/arslan/arsenal-skills/skills/{s}/SKILL.md -> outputs {campaign}/state/tests/{s}/rot/{slug(model)}/")
     lines += [
         "",
-        "OUTPUT per skill (write report.md + report.json + results.jsonl + raw/ under the rot dir, report.md min 400 chars):",
+        "OUTPUT per skill (under state/tests/<skill>/rot/<model>/ write report.md + report.json + results.jsonl + raw/; report.md min 400 chars):",
         f"  {campaign}/state/tests/<skill>/rot/{slug(model)}/report.md   (what was done, evidence, verdict, next_skill)",
         f"  {campaign}/state/tests/<skill>/rot/{slug(model)}/report.json",
         f"  {campaign}/state/tests/<skill>/rot/{slug(model)}/results.jsonl (one typed row per finding/lead: {{model, skill, url|host, class, status, evidence, next_skill}})",
