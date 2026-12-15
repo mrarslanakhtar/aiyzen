@@ -43,6 +43,14 @@ def signature(d):
         if not os.path.isdir(base):
             continue
         for root, _dirs, files in os.walk(base):
+            # raw extraction/download trees do not drive vault notes; walking
+            # state/apps (134k files) and */raw on every idle cycle was pure
+            # I/O + CPU for no content change
+            rel = os.path.relpath(root, d)
+            if rel == "state/apps" or rel == "raw" or rel.endswith(os.sep + "raw") or (os.sep + "raw" + os.sep) in rel:
+                _dirs[:] = []
+                continue
+            _dirs[:] = [x for x in _dirs if x != "raw" and not (rel == "state" and x == "apps")]
             for f in sorted(files):
                 if f in SKIP or f in SIG_SKIP:
                     continue
