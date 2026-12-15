@@ -383,3 +383,4 @@ Whenever a defect is found in the AIYZEN pipeline/engine/hub (ingest, dedupe, br
 
 - Everything the engine writes is English: rules, code, comments, commit messages, reports, round notes, JSON/MD artifacts, advisor output, defect logs, docs.
 - Chat with the operator follows the operator's language (Urdu/Roman Urdu when they use it); never mix the operator's language into engine artifacts.
+
