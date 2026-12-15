@@ -23,6 +23,20 @@ Nothing in this skill is specific to one project: substitute `<PROJECT>`, `<CAMP
 - Recon evidence must move to active testing.
 - An existing ARTEX task needs its goals, scope or assets repaired.
 
+## FEEDERS
+
+| Feeder | What it supplies |
+|---|---|
+| `cross-company-impact-matrix` | ranked group pain, cross-kill edges and the goal handoff lines per company |
+| `total-kill` | terminal-asset candidates, so the strongest goals are written first |
+| `escalation-on-landing` | open ladders and named gates, so goals are not blocked on a premise already tried |
+| `scope-policy` plus the policy reading note | explicit, catch-all and third-party class per surface |
+| `host-coverage`, `asset-harvest`, `recon-ledger` | the real host and route inventory, the source of every surface named in a goal |
+| `lead_categorizer` output | per-category urgent leads with host and route |
+| `report-director` | which findings already have a report and which need a test goal |
+
+Output feeds: the ARTEX planner (goals), `escalation-on-landing` (goal-shaped premises), and `obsidian-memory` (goal nodes in the vault).
+
 ## INPUTS
 
 - `<CAMPAIGN>`: the project/campaign directory with state, notes, scope and evidence.

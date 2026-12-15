@@ -1,9 +1,9 @@
-# Cross-company impact matrix - <group name> - <date>
+# Cross-company impact and cross-kill matrix - <group name> - <date>
 
 ## 1. Companies and profile status
 
-| Company | Profile | Hosts | Report | Gaps |
-|---|---|---|---|---|
+| Company | Profile | Hosts | Report | Shared infra families | Gaps |
+|---|---|---|---|---|---|
 
 ## 2. Value table
 
@@ -15,31 +15,42 @@
 | From | To | Shared asset | Mechanism | Evidence | Confidence |
 |---|---|---|---|---|---|
 
-## 4. Group pain top 10
+## 4. Cross-kill edges
+
+| From company + surface | To company + surface | Shared asset | Mechanism | Evidence now | Evidence needed | Kill score | Kill asset | Owner |
+|---|---|---|---|---|---|---|---|---|
+
+## 5. Group pain top 10
 
 | Rank | Surface | Company | Path | Why it hurts | Owner | Policy class |
 |---|---|---|---|---|---|---|
 
-## 5. Findings placement
+## 6. Findings placement
 
-| Finding | Company | Surface | Ceiling | Lever | Control that failed | Control that held |
-|---|---|---|---|---|---|---|
+| Finding | Company | Surface | Ceiling | Lever | Control that failed | Control that held | Cross-company target |
+|---|---|---|---|---|---|---|---|
 
-## 6. Anti-value list
+## 7. Anti-value list
 
 | Surface | Why it looks severe | Why it pays little | Evidence |
 |---|---|---|---|
 
-## 7. Policy class table
+## 8. Policy class table
 
 | Surface | Class (explicit / catch-all / third-party) | Clause |
 |---|---|---|
 
-## 8. Handoff lines for the goal author
+## 9. Handoff lines
+
+Goal block for `artex-task-builder`:
 
 - `<surface> | <test> | <oracle> | <control> | owner: <skill>`
 
-## 9. Sources and gaps
+Escalation block for `escalation-on-landing` and `total-kill`:
+
+- `<finding> | premise: <edge> | test: <exact test> | expected evidence: <what confirms or kills> | kill asset: <funds|identity|key|settlement|client code execution>`
+
+## 10. Sources and gaps
 
 - Sources:
 - Gaps:

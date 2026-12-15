@@ -1,127 +1,176 @@
 ---
 name: cross-company-impact-matrix
-part: recon
-description: "Build the cross-company impact matrix for a group of affiliated in-scope companies: per-company value table, dependency and propagation edges, a ranked top-10 of where a single hit hurts the group most, findings placement with the one lever per finding, an anti-value list, and the policy class per surface (explicit, catch-all, third-party with the main-site exception). Turns separate company profiles into one testing priority that the ARTEX goal author can consume. Use after per-company recon, before goal writing or testing budget allocation."
+part: escalation
+description: "Group-level kill planning across affiliated in-scope companies. Builds the per-company value table, the shared-infrastructure dependency graph, and a ranked list of cross-kill paths where a finding in one company becomes the kill in another because both sit on the same Cloudflare account, S3 bucket, Okta or Auth0 tenant, Kubernetes cluster, CI/CD, certificate, DNS zone or brand link layer. Reads the vault and the AIYZEN-HUB graphs, hands the ranked edges to escalation-on-landing and total-kill, and emits the goal handoff the ARTEX author consumes. Use after per-company recon, before budget allocation, and again whenever a new confirmed finding lands anywhere in the group."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
 ---
 
-# cross-company-impact-matrix: one priority across a group of companies
+# cross-company-impact-matrix: from one company's finding to another company's kill
 
 ## MISSION
 
-A group campaign produces one company profile per affiliate and then stalls, because nobody turns the profiles into a single ranked picture of where a hit propagates. This skill builds that picture: value per company, the edges along which one company's failure becomes another company's loss, a ranked top-10 of group-level pain, and the policy class of every surface so testing does not spend budget on an ineligible host.
+A group of affiliated companies is not N separate targets. It is one attack surface with shared infrastructure, shared identity and shared money. A finding in CF Benchmarks propagates into Kraken MTF marks and CME settlement. A takeover in the brand link layer propagates into every affiliate's sign-up flow. A Payward PWS gap propagates into partner funds.
 
-It produces one matrix document (plus its weakness twin) that the goal author reads when writing task goals.
+This skill turns separate company profiles into one aggressive cross-kill plan: value per company, the shared-infrastructure graph, ranked cross-kill edges with the exact evidence each needs, and the handoff lines that become ARTEX goals and escalation ladders. It is the escalation-phase brain for a group campaign, not a reporting artifact.
 
 ## WHEN TO USE
 
-- A campaign covers several affiliated companies (parent, exchange, benchmark administrator, broker, staking arm, L2, acquired platforms).
-- Per-company profiles exist and the operator asks "where does a hit hurt the most", "what propagates", or "make the goals from this".
-- Before allocating testing budget, and again after any new company profile lands.
+- A campaign covers several affiliated companies or properties (parent, exchange, benchmark administrator, broker, staking arm, L2, acquired platforms, brand link layer).
+- A confirmed finding lands in one company and the operator asks what it unlocks elsewhere.
+- Before allocating testing budget, and again after every new company profile or confirmed finding.
+- When escalation-on-landing or total-kill needs a cross-company edge list to climb.
 
-## INPUTS
+## FEEDERS
 
-- One profile per company (`research/companies/*.md`) with identity, business model, data base, stack, exposure, weaknesses, strengths, duplicate risk, sources.
-- The scope contract and a policy reading (explicit list, catch-all clause, exclusions, the third-party main-site exception when present).
-- Campaign state: findings, escalations, chains, takeover list, host inventory, tech table, gap recon.
-- The reports already written, with their gate verdicts.
+Read these before building anything. Missing input is a named gap, never a guess.
+
+| Feeder | What it supplies |
+|---|---|
+| `osint-footprint`, `asset-harvest`, `host-coverage` | which companies own which roots and hosts, plus the ownership evidence (CAA, DMARC, DNS, SAN) |
+| `recon-ledger`, `recon-scope-triage` | coverage per host family and which recon claims are trusted |
+| `scope-policy` plus the policy reading note | explicit list, catch-all clause, third-party main-site exception, exclusions |
+| `visual-tech-recon`, `js-endpoint-mining`, `api-spec-recon` | stack per company, API families, versions, hidden surfaces |
+| `mobile-recon`, `recon-binary-apps`, `hunt-mobile-api` | app deep-link forms and internal API families that cross company boundaries |
+| `historical-sweep`, `info-disclosure`, `js-deobfuscation` | legacy hosts, retired products, leaked config that reveal shared infra |
+| `hub-lead-nodes`, `obsidian-memory` | the vault graphs and the leads hub, already normalised |
+| `chain-hunt` | existing chains, each edge labelled proven or inferred |
+| `escalation-on-landing` | the current ladders and which premise each finding has already tried |
+| `triage-validation` | which findings can carry a report and which are still leads |
+| `report-director` output | the reports already written, with gate verdicts |
+
+The skill also runs standalone from campaign state; the feeders just raise its confidence.
+
+## HUB AND GRAPH ACCESS
+
+This skill is expected to read the shared brain, not a slice of it. Access, in order:
+
+| Source | Path or command | What it answers |
+|---|---|---|
+| Campaign state | `state/leads.jsonl`, `state/lead_categories.jsonl`, `state/lead_directions.jsonl` | which lead belongs to which company and class |
+| Lead graph | `state/lead_graph.json`, `state/neo4j_paths.json` | which nodes connect to which, and the paths between them |
+| Brain DB | `python3 scripts/hub_store.py --target <t> --stats`, `--sql "<sql>"`, `--cypher "<cypher>"`, `--top` | findings, escalation gaps, blast radius, chain candidates, coverage gaps, what-did-i-miss |
+| Vault | `<vault>/Targets/<t>/*.md` (Overview, Companies, Research, Findings, Chains, Leads Hub, Direction) and `<vault>/Brain/*.md` (TOP, Blast Radius, Chain Candidates, What Did I Miss) | the readable mirror; read hub and index pages rendered where possible |
+| Hub mirror | `python3 scripts/hub_feeder.py --target <t> --ensure` then `--once`; `aiyzen-hub feed <t>` | refresh every backend (Obsidian, SilverBullet, SiYuan, Trilium, Neo4j, hub app, HackMap) |
+| Skill sync | `python3 scripts/skill_sync.py --target <t>` | the node for this skill and its provenance |
+
+Rules for graph use:
+
+1. Query before claiming. A shared-infrastructure edge must be visible in the graph or in a state file, and the file path goes into the row.
+2. Use `--cypher` for path questions ("which companies share this bucket or tenant"), `--sql` for counts, `--top` for what the campaign already ranks highest.
+3. The vault is the readable mirror; the DB is authoritative. If they disagree, trust the DB and record the drift.
+4. Never write campaign state from this skill; it emits one matrix document and the handoff lines.
 
 ## IRON RULES
 
-1. No company without a profile. A missing profile is a named gap, not a reason to guess.
-2. Every edge carries evidence. A propagation edge exists only when you can name the shared data, key, contract or identity and the file that shows it.
-3. Pain is scored, not asserted. Score is value at risk x reachability x irreversibility, with the basis written next to the number.
-4. Every top-10 entry names a real surface (host and route where known) and an owner skill.
-5. Policy class per row: explicit, catch-all, or third-party with the main-site exception. No row unclassified.
-6. Findings placement is honest: the control that should have caught it, whether it failed, and which control actually held.
-7. Anti-value is part of the deliverable. Surfaces that look scary and pay little are named so budget is not wasted.
-8. Output is machine-checkable: `scripts/matrix_lint.py` fails the document when a required table, column or marker is missing.
+1. No company without a profile. A missing profile is a named gap.
+2. Every edge carries evidence and confidence. An edge exists only when the shared asset is named (account, bucket, tenant, cluster, key, certificate, DNS zone, link layer).
+3. Pain is scored, not asserted: value at risk x reachability x irreversibility, basis written next to the number.
+4. Cross-kill rows name both companies, the shared asset, the mechanism and the exact evidence that would confirm or kill the edge.
+5. Policy class per row: explicit, catch-all, third-party with the main-site exception. No row unclassified.
+6. Findings placement is honest: the control that should have caught it, whether it failed, and the control that actually held.
+7. Anti-value is part of the deliverable.
+8. Output is machine-checkable with `scripts/matrix_lint.py`.
 
 ## DEPTH CONTRACT
 
-### Stage 0: inventory
+### Stage 0: group inventory
 
-List the companies and mark each with profile status, host count, policy class coverage and whether a report already exists. A group of ten companies with three profiles is a THREE-company matrix with seven named gaps.
+List every company and property with profile status, host count, policy class coverage, report status, and the shared-infrastructure families it touches. Deduplicate by ownership, not by brand.
 
 ### Stage 1: value table
 
-One row per company: attacker gain, who loses money, reversibility, pain 1 to 10, basis. Use the profile, not memory.
+Rows per company: attacker gain, who loses money, reversibility, pain 1 to 10, basis. Name the money (client principal, partner funds, clearing margin, bridged TVS, licence revenue).
 
-### Stage 2: dependency and propagation edges
+### Stage 2: shared-infrastructure graph
 
-Edge list: `from -> to | shared asset | mechanism | evidence | confidence`.
+The heart of this skill. Build one row per shared asset:
 
-Typical mechanisms to look for:
+`asset | type | companies sharing it | what a compromise yields | evidence | confidence`
 
-- benchmark fix -> derivatives marks -> settlement and ETF NAV
-- staking validator keys -> client principal and slashing
-- L2 bridge and admin keys -> bridged TVS
-- partner API and Okta tenant -> partner funds and KYC data
-- brand link layer -> trust in every affiliate's sign-up flow
-- cleared broker margin -> group liquidity
+Asset types to enumerate explicitly:
 
-### Stage 3: group pain top 10
+- network: Cloudflare account and zones, origin buckets (S3, GCS, Blob), CDN distributions, load balancers, Vercel/Netlify projects
+- identity: Okta tenant and app assignments, Auth0 tenants, SCIM, OAuth client registries, SSO sessions, cookie scopes across roots
+- compute: Kubernetes clusters and namespaces, Nomad, ECS, Lambda, image registries
+- supply chain: CI/CD orgs and reusable workflows, npm/PyPI/Gem scope, package signing keys, desktop and mobile update channels
+- data: benchmark fix pipelines, market-data feeds, data warehouses, backup buckets, code repositories
+- brand: link layer (shortlinks, deep links, app links), DNS zones, certificates and their SANs
+- money: PWS partner keys, clearing memberships, custody wallets and hot-wallet signing paths
 
-Rank by (impact on the group) x (feasibility from current recon) and give: rank, surface, company, attacker path, why the group feels it, owner skill, policy class.
+### Stage 3: cross-kill edges
 
-### Stage 4: findings placement
+One row per direction that turns a finding in company A into impact in company B:
 
-Per finding: company, surface, highest reachable pain, the one lever that lifts it, and the control that failed versus the control that held.
+`from company + surface | to company + surface | shared asset | mechanism | evidence now | evidence needed | kill score | owner skills`
 
-### Stage 5: anti-value and policy
+Score with: blast (users or funds reached) x trust (does it cross an auth or money boundary) x feasibility (proven, one hop, or speculative) x reuse (repeatable or one-shot). Name the kill asset: funds, identity, key, settlement, client code execution.
 
-Name the surfaces that look severe but pay little (dormant entities, retired products, historical CT noise, third-party hosted standalone) and the policy class of every surface used above.
+### Stage 4: group pain top 10 and the cross-kill plan
 
-### Stage 6: handoff to goals
+Ranked top 10 with surface, company, path, why the group feels it, owner skill, policy class. Then a short attack plan: which 3 edges to buy with the next budget, in order, each with the exact test to start and the finding it would produce.
 
-Emit one line per top-10 entry and per findings lever, in the shape the goal author needs: `surface + test + oracle + control + owner skill`.
+### Stage 5: findings placement and ladders
+
+Per finding: company, surface, current band, ceiling, the one lever that lifts it, the control that failed, the control that held, and the cross-company target it unlocks. Hand each ceiling lever to `escalation-on-landing` as a premise and each kill asset to `total-kill` as a candidate.
+
+### Stage 6: anti-value and policy
+
+Name the surfaces that look severe and pay little (dormant entities, retired products, historical CT noise, AppsFlyer-served brand links standalone) and the policy class of every row used.
+
+### Stage 7: handoff to goals and escalation
+
+Emit the handoff lines in the shape the goal author needs, and a second block in the shape the escalation engine needs (premise, test, expected evidence, kill asset).
+
+## TOTAL-KILL AND ESCALATION INTERLOCKS
+
+- `escalation-on-landing`: every cross-kill edge becomes a premise list. The matrix supplies, per edge, the exact test and the evidence that confirms or kills it. The engine owns the ledger, the two-negative rule and the named gates; this skill does not close a line.
+- `total-kill`: every kill score row names its terminal asset (funds, identity, key, settlement, client code execution). The engine owns kill criteria and sequencing; this skill supplies the group-level candidate set and the shared-asset path.
+- `chain-hunt`: an edge the matrix marks proven is a chain candidate; hand it over with the evidence path. An edge marked "one hop" is a chain task, not a claim.
+- `report-director`: a cross-kill edge never becomes a report until both companies' consequences are proven. The matrix supplies the propagation paragraph, not the finding.
+- Interlock rule: no medium or low may be parked while a cross-kill edge to a pain 9 or 10 company is unproven and reachable. The matrix is the priority input to that decision.
 
 ## MATRIX TEMPLATE
 
-See `templates/impact-matrix.md`. Required sections, in order:
-
-1. Companies and profile status
-2. Value table (Company | Attacker gain | Who loses | Reversible | Pain | Basis)
-3. Dependency and propagation edges (From | To | Shared asset | Mechanism | Evidence | Confidence)
-4. Group pain top 10 (Rank | Surface | Company | Path | Why it hurts | Owner | Policy class)
-5. Findings placement (Finding | Company | Surface | Ceiling | Lever | Control that failed | Control that held)
-6. Anti-value list
-7. Policy class table
-8. Handoff lines for the goal author
-9. Sources and gaps
+See `templates/impact-matrix.md`. Required sections, in order: companies and profile status; value table; dependency and propagation edges; cross-kill edges; group pain top 10; findings placement; anti-value; policy class; handoff lines; sources and gaps.
 
 ## GATES
 
 - G1 every company has a profile or a named gap.
-- G2 the value table has all five columns filled for every row.
-- G3 every propagation edge has evidence and confidence.
+- G2 value table columns complete for every row.
+- G3 every propagation and cross-kill edge has a shared asset, evidence and confidence.
 - G4 every top-10 entry names a real surface and an owner skill.
 - G5 every findings row names a lever and both controls.
-- G6 every row carries a policy class.
+- G6 every row carries a policy class and a kill asset where it claims a kill.
 - G7 `python3 scripts/matrix_lint.py --doc <file>` exits 0.
+- G8 the two handoff blocks are present: goal lines and escalation lines.
 
 ## OUTPUT
 
-- `research/companies/06_cross_company_impact.md` (this skill's main artifact)
-- `research/companies/07_cross_company_weakness_strength.md` (the twin, produced with the weakness analysis)
-- Handoff lines for the ARTEX goal author.
+- `research/companies/06_cross_company_impact.md` (main matrix)
+- `research/companies/07_cross_company_weakness_strength.md` (twin)
+- `research/companies/06_cross_kill_edges.md` (the edge table and attack plan when it grows past the matrix)
+- Handoff blocks for `artex-task-builder` and for `escalation-on-landing`
 
-Planner output: `state/artex/<task>/impact-matrix.json` (companies, pain ranking, top-10 handoff lines).
+Planner output: `state/artex/<task>/impact-matrix.json` (companies, shared assets, cross-kill edges, top-10, handoff lines).
 
 ## ROUTING AND BOUNDARY
 
-| route | owner |
+| route | target |
 |---|---|
-| a company profile missing or thin | `osint-footprint`, `asset-harvest`, `host-coverage` |
-| policy class unclear | `scope-policy`, then the policy reading note |
-| a lever needs a test task | `artex-task-builder` (goals), then ARTEX |
-| an edge needs proof | `chain-hunt`, `escalation-on-landing` |
-| tested result ready to file | `report-director`, `report-lifecycle` |
+| a company profile is missing or thin | `osint-footprint`, `asset-harvest`, `host-coverage` |
+| shared asset unseen in the graph | `hub-lead-nodes`, then `obsidian-memory` |
+| policy class unclear | `scope-policy` plus the policy reading note |
+| an edge is proven and needs a chain | `chain-hunt` |
+| an edge needs a test task | `artex-task-builder` |
+| an edge is the strongest way to Critical | `escalation-on-landing`, then `total-kill` |
+| results ready to file | `report-director`, `report-lifecycle` |
 
-## HANDOFF
+Boundary: this skill plans and ranks. It does not test, does not file and does not close findings.
 
-1. Hub and Obsidian updated (`skill_sync.py --target <t>`; the vault-autosync plugin also runs on stop).
-2. AIYZEN-HUB fed (`aiyzen-hub feed <t>` or `hub_all.py --target <t>`).
-3. Next owner: `artex-task-builder` for goals, or `chain-hunt` when the matrix exposes a chain gap.
+## HANDOFF (mandatory)
+
+1. Hub and Obsidian: run `python3 "${AIYZEN_ROOT:-$HOME/arsenal-skills}"/scripts/skill_sync.py --target <t>` so the node and its provenance land in `Targets/<t>/` and the vault mirror. The vault-autosync plugin also runs it on stop and on session idle.
+2. AIYZEN-HUB: run `aiyzen-hub feed <t>` (fallback `python3 "${AIYZEN_ROOT:-$HOME/arsenal-skills}"/scripts/hub_all.py --target <t>`), then `hub_feeder.py --target <t> --once` so the brain DB, Neo4j paths, hub app and HackMap reflect the new matrix. Idempotent, never duplicates.
+3. Next owner: `artex-task-builder` with the goal handoff lines, and `escalation-on-landing` with the edge premises. Fallback `total-kill` when the matrix exposes a terminal asset without a chain.

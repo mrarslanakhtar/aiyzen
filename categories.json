@@ -41,8 +41,7 @@
         "supply-chain-attack-recon",
         "url-js-harvest",
         "url-normalization",
-        "visual-tech-recon",
-        "cross-company-impact-matrix"
+        "visual-tech-recon"
       ]
     },
     {
@@ -172,7 +171,8 @@
         "triage-audit",
         "triage-validation",
         "verification-gate",
-        "what-did-imiss"
+        "what-did-imiss",
+        "cross-company-impact-matrix"
       ]
     },
     {
