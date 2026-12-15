@@ -151,8 +151,10 @@ def daemon_loop(campaign, target, base, interval, debounce):
     lock.seek(0); lock.truncate(); lock.write(str(os.getpid())); lock.flush()
     log(campaign, f"daemon start pid={os.getpid()} interval={interval} debounce={debounce}")
     last = signature(campaign, target)
+    last_build = 0.0
     if os.path.isfile(os.path.join(campaign, "state", "leads.jsonl")):
         build_once(campaign, target, base)  # initial build
+        last_build = time.time()
     dirty_at = None
     try:
         while True:
@@ -164,7 +166,17 @@ def daemon_loop(campaign, target, base, interval, debounce):
             if dirty_at and time.time() - dirty_at >= debounce:
                 # require a stable signature (no mid-write churn)
                 if signature(campaign, target) == last:
+                    # big campaigns (kraken ~195k leads) take ~5s CPU per
+                    # rebuild; active sessions rewrite watched files every
+                    # few seconds, so cap background rebuilds at 1/min
+                    try:
+                        big = os.path.getsize(os.path.join(st, "leads.jsonl")) > 10 * 1024 * 1024
+                    except OSError:
+                        big = False
+                    if big and time.time() - last_build < 60:
+                        continue
                     build_once(campaign, target, base)
+                    last_build = time.time()
                     dirty_at = None
                 else:
                     dirty_at = time.time()
