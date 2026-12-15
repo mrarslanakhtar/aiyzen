@@ -196,6 +196,7 @@ def done(target, base, skill, model):
         key = f"{skill}|{model}"
         if key not in (m.get("done") or []):
             m.setdefault("done", []).append(key)
+            (m.get("failed") or {}).pop(key, None)  # a later success supersedes an earlier failure
             save(mp, m)
     print(f"done {key} ({len(m['done'])}/{m['total']})")
     return 0
