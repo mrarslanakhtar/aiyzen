@@ -118,6 +118,13 @@ def inputs_signature(st, vault, target):
     if os.path.isdir(fdir):
         files += [os.path.join(fdir, x) for x in sorted(os.listdir(fdir)) if x.endswith(".md")]
     files.append(os.path.join(os.path.dirname(os.path.realpath(st)), "recon", "gaps.tsv"))
+    tdir_sig = os.path.join(st, "tests")
+    if os.path.isdir(tdir_sig):
+        for root, dirs, fs in os.walk(tdir_sig):
+            dirs[:] = [x for x in dirs if x != "raw" and not x.startswith(".")]
+            for fn in fs:
+                if fn in ("report.md", "report.json"):  # state/tests/<name>/ report files (allowed naming)
+                    files.append(os.path.join(root, fn))
     for f in files:
         try:
             s = os.stat(f)
@@ -656,6 +663,20 @@ def render_notes(bdir, target, findings, esc, blast, chains, gaps, missed):
     w("Chain Candidates", "Chain candidates (shared host/neighbour)", [f"- **{a}** + **{b}** via `{l}`" for a, b, l in chains] or ["none"])
     w("Coverage Gaps", "Coverage gaps", [f"- `{g.get('asset','')}` {g.get('state','')} -> {g.get('owner','')} ({g.get('closure','')})" for g in gaps[:300]] or ["none"])
     w("What Did I Miss", "What did I miss", [f"- [{k}] {s} ({c}) - {n}" for k, s, c, n in sorted(missed, key=lambda x: -x[2])[:300]] or ["none"])
+    _tdir = os.path.join(os.path.dirname(bdir), "Targets", target, "Tests")
+    _tlines = []
+    if os.path.isdir(_tdir):
+        for _fn in sorted(os.listdir(_tdir)):
+            if not _fn.endswith(".md") or _fn == "Tests Index.md":
+                continue
+            try:
+                _txt = open(os.path.join(_tdir, _fn), encoding="utf-8", errors="replace").read(800)
+            except OSError:
+                continue
+            _m = re.search(r"(?im)^verdict:\s*(.+)$", _txt)
+            _v = re.sub(r"\s+", " ", _m.group(1)).strip()[:140] if _m else ""
+            _tlines.append(f"- [[Targets/{target}/Tests/{_fn[:-3]}|{_fn[:-3]}]] {_v}")
+    w("Tests", "Subagent test notes", _tlines or ["none recorded"])
     w("Dashboard", "Dashboard (SQLite)", [
         "Open `<vault>/Brain/hub.sqlite` in any SQLite dashboard (Metabase, Grafana SQLite plugin, DB Browser, Datasette).",
         "", "Views:", "- `v_category_counts` (category, n)", "- `v_findings` (severity ordered)",
@@ -664,7 +685,7 @@ def render_notes(bdir, target, findings, esc, blast, chains, gaps, missed):
         "SELECT * FROM v_miss LIMIT 20;", "SELECT severity,count(*) FROM findings GROUP BY 1;", "```"])
     w("Brain Index", "Brain index", ["- [[Brain/Dashboard|Dashboard (SQLite)]]", "- [[Brain/Findings|Findings]]", "- [[Brain/Escalation Gaps|Escalation gaps]]",
                                     "- [[Brain/Blast Radius|Blast radius]]", "- [[Brain/Chain Candidates|Chain candidates]]",
-                                    "- [[Brain/Coverage Gaps|Coverage gaps]]", "- [[Brain/What Did I Miss|What did I miss]]"])
+                                    "- [[Brain/Coverage Gaps|Coverage gaps]]", "- [[Brain/What Did I Miss|What did I miss]]", "- [[Brain/Tests|Tests]]"])
 
 
 def _db(target, base, name):

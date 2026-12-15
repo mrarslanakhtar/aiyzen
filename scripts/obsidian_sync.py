@@ -488,6 +488,76 @@ def write_assets(vault, target, d, findings):
     return out
 
 
+def _verdict_line(md):
+    for pat in (r"(?im)^\**verdict\**\s*[:=]\s*(.+)$",
+                r"(?im)^.*\bP1\s*(?:YES|NO)\b.*$",
+                r"(?im)^.*\bVERDICT\b.*$",
+                r"(?im)^.*\b(POSITIVE|NEGATIVE|BLOCKED)\b.*$"):
+        m = re.search(pat, md)
+        if m:
+            return re.sub(r"\s+", " ", m.group(0)).strip()[:240]
+    return ""
+
+
+def _report_headline(md):
+    for ln in md.splitlines()[:40]:
+        s = ln.strip().strip("#").strip()
+        if s and not s.startswith("|") and not s.startswith("```") and len(s) > 12:
+            return re.sub(r"\s+", " ", s)[:240]
+    return ""
+
+
+def write_tests(vault, target, d):
+    """Mirror every subagent test report (state/tests/**/report.md) into the vault
+    as a note under Targets/<target>/Tests/ plus an index. Without this the
+    subagent verdicts stay disk-only and never reach the brain."""
+    tdir = os.path.join(d, "state", "tests")
+    if not os.path.isdir(tdir):
+        return 0
+    out = os.path.join(vault, "Targets", target, "Tests")
+    rows = []
+    n = 0
+    for root, dirs, files in os.walk(tdir):
+        dirs[:] = sorted(x for x in dirs if x != "raw" and not x.startswith("."))
+        if "report.md" not in files:  # state/tests/<name>/report.md
+            continue
+        rel = os.path.relpath(root, tdir).replace(os.sep, "/")
+        rp = os.path.join(root, "report.md")  # state/tests/ report
+        try:
+            md = open(rp, encoding="utf-8", errors="replace").read()
+            mt = os.path.getmtime(rp)
+        except OSError:
+            continue
+        verdict = _verdict_line(md)
+        headline = _report_headline(md)
+        name = slug(rel.replace("/", " "))[:80] or "test"
+        note = os.path.join(out, name + ".md")
+        con = ["---", f"target: {target}", "type: test", f"worker: {rel}", "tags: [test, subagent, verdict]",
+               f"verdict: {verdict.replace(':', ' ') if verdict else 'see report'}", "---", "",
+               f"# {rel}", "",
+               f"Target: {target_link(target)} | [[Targets/{target}/Tests/Tests Index|Tests Index]]", "",
+               (f"**Verdict:** {verdict}" if verdict else ""),
+               ("**Headline:** " + headline if headline else ""), "",
+               f"Evidence on disk: `state/tests/{rel}/report.md` (+ `report.json`, `results.jsonl`, `raw/`).", "",
+               "## Report excerpt", "", "```", md[:1500].rstrip(), "```", ""]
+        write(note, "\n".join(x for x in con if x is not None))
+        n += 1
+        try:
+            import datetime as _dt
+            ts = _dt.datetime.fromtimestamp(mt).strftime("%Y-%m-%d")
+        except Exception:
+            ts = ""
+        rows.append((rel, ts, verdict or headline, name))
+    rows.sort()
+    idx = ["---", f"target: {target}", "type: test-index", "tags: [test, subagent]", "---", "",
+           f"# Tests index", "", f"Target: {target_link(target)}", "",
+           "| Test | Date | Verdict / headline |", "|---|---|---|"]
+    for rel, ts, v, name in rows:
+        idx.append(f"| [[Targets/{target}/Tests/{name}\\|{rel}]] | {ts} | {v[:150]} |")
+    write(os.path.join(out, "Tests Index.md"), "\n".join(idx) + "\n")
+    return n
+
+
 def write_evidence_index(vault, target, d):
     ev = os.path.join(d, "evidence")
     if not os.path.isdir(ev):
@@ -827,6 +897,7 @@ def main():
     assets = write_assets(vault, args.target, d, findings)
     write_thinking(vault, args.target, d, findings)
     write_evidence_index(vault, args.target, d)
+    write_tests(vault, args.target, d)
     reports = write_reports(vault, args.target, d)
     analysis = write_analysis(vault, args.target, d)
     write_overview(vault, args.target, state, d, hosts, findings, identities, reports, analysis)
