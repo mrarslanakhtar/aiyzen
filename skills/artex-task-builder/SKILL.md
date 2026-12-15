@@ -165,6 +165,27 @@ Banned shapes, all seen in practice:
 
 Ledger and coverage work is allowed only in Deliver shape with an evidenced outcome, for example: `Deliver the disposition ledger for the in-scope estate: every host carries a disposition row with the test list that proves the call, and the open count recomputed from the file; success = zero hosts without a disposition and the recomputed count matches the ledger.`
 
+### DEPTH CONTRACT (measured)
+
+A detailed goal, not a one-liner. Measured against a mature task (71 goals, average 380 characters, median 330) and a task repaired to that bar (123 goals, average 383, median 370, zero under 200 characters):
+
+- Target length 250 to 450 characters per goal.
+- Name the surface with its route, parameter, operation or app artifact.
+- Name the exact test: identity, method, payload or sequence.
+- Name the oracle precisely: status pair, differential body, schema change, OOB callback, state change.
+- Name at least one benign control and what it isolates.
+- One outcome per goal; depth comes from precision, not from bundling alternatives.
+
+Exemplar (mature task):
+
+`Prove a hand-picked query-layer injection in DataHub/BI Export asynchronous alias generation or in a structural JSONB/HQL-JPQL/Lucene parameter on DataHub public API, /ui report-grid RPCs or CCC/DAM search, with exact request-response, a benign control and a parser/result oracle (400-vs-500, changed schema, or boolean divergence).`
+
+Exemplar (repaired task):
+
+`Prove path traversal on the blog.kraken.com static route: request the post asset with an encoded traversal in the slug (/post/7450/..%2f..%2f..%2fetc%2fpasswd and a double-encoded variant) and read the response body; success = file content or an out-of-root path echoed in the body, with a benign control = the same request with the traversal stripped returning the normal post page (404 or 200 post HTML).`
+
+Reject a goal under 200 characters unless it is a single-object claim that cannot be longer (for example one takeover host with a marker and an owner control), and rewrite anything that reads like a to-do item.
+
 ### Updating a goal in place (API)
 
 ```
@@ -262,6 +283,7 @@ Reading rules: no absolute symlinks (materialize them as real files); plain host
 | P20 | Bookkeeping goals slipped in ("Close or escalate every urgent X lead", "Triage the N leads") and sat in the list looking like work | run `scripts/lint_goals.py --task <id>` before and after seeding; rewrite in Deliver shape with an evidenced outcome |
 | P21 | Host-only goals ("Prove XSS on host: success = execution") pass a glance but are untestable | the lint's host-only check requires a concrete route/path/param from a real lead row |
 | P22 | One goal bundling three tests ("authz, replay or attestation") produces no verdict | one outcome per goal; the lint flags alternatives without a control |
+| P23 | A goal set passed the lint but read as one-liners, well below a mature task's depth (123 goals averaging 120 characters against 380 on the reference task) | apply the DEPTH CONTRACT: 250 to 450 characters, surface with route, exact test, oracle, control; the repaired set reached average 383 and median 370 with zero goals under 200 characters |
 | P16 | Whole multi-GB campaign copied; reading budget wasted on raw junk | copy only the consumed set, archive the rest (`TRANSFER_MANIFEST.md`) |
 | P17 | Absolute symlinks pointed outside the container -> unreadable | materialize as real files (or relative links inside the task) |
 | P18 | Decorated host lists (`host [a] [IP]`) poison ledgers | strip annotations/ports; one plain host per line |
