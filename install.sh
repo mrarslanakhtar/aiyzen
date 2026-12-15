@@ -118,8 +118,9 @@ install_obsidian() {
         url="$(curl -fsSL https://api.github.com/repos/obsidianmd/obsidian-releases/releases/latest 2>/dev/null | jq -r '.assets[]|select(.name|test("amd64.deb$"))|.browser_download_url' 2>/dev/null | head -1)"
         if [ -n "$url" ] && [ "$url" != "null" ]; then
           echo "installing Obsidian (deb)"
-          curl -fsSL "$url" -o /tmp/obsidian.deb && (sudo dpkg -i /tmp/obsidian.deb >/dev/null 2>&1 || sudo apt-get install -f -y -qq >/dev/null 2>&1 || true)
-          rm -f /tmp/obsidian.deb
+          deb="$(mktemp --suffix=.deb)"
+          curl -fsSL "$url" -o "$deb" && (sudo dpkg -i "$deb" >/dev/null 2>&1 || sudo apt-get install -f -y -qq >/dev/null 2>&1 || true)
+          rm -f "$deb"
         fi
       fi
       ;;

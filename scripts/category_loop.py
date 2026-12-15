@@ -326,7 +326,7 @@ def advance(a):
             if st["pending_batch"] == 0:
                 st.pop("pending_per", None)
         st["skill_idx"] += max(1, step)
-        if st["skill_idx"] >= len(RECON):
+        if st["skill_idx"] >= len(RECON) and st["round"] >= 4:
             st["phase"] = "recon_brief"
     elif ph == "recon_brief":
         st["phase"] = "test_buckets"

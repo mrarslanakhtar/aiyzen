@@ -197,14 +197,6 @@ need_big=0
 : > "/tmp/.snapbulk.$$"
 # One pass over the file list: accumulate bytes per root and mark roots
 # that hold tracked files (those must never be excluded).
-awk -v out="/tmp/.snapbulk.$$" '
-  {
-    n = split($0, p, "/")
-    if (n < 2) next
-    root = p[1] "/" p[2]
-    roots[root] = 1
-  }
-  END { for (r in roots) print r }' "$LIST" |
 while read -r root; do
   [ -n "$root" ] || continue
   # Never touch paths that hold tracked files of the $HOME repo.
@@ -219,7 +211,14 @@ while read -r root; do
     echo "$root" >> "/tmp/.snapbulk.$$"
     need_bulk=1
   fi
-done
+done < <(awk '
+  {
+    n = split($0, p, "/")
+    if (n < 2) next
+    root = p[1] "/" p[2]
+    roots[root] = 1
+  }
+  END { for (r in roots) print r }' "$LIST")
 
 if [ "$need_gitlink" -eq 0 ] && [ "$need_bulk" -eq 0 ] && [ "$need_big" -eq 0 ]; then
   log "OK: no gitlinks, no bulk payload roots, no oversized files (scope=$(tr '\0' '\n' <"$LIST" | wc -l) untracked)"

@@ -93,7 +93,11 @@ def discover():
             for base in (real, os.path.dirname(real), os.path.dirname(os.path.dirname(real))):
                 cands += glob.glob(os.path.join(base, "*_obsidian_vault"))
                 cands += glob.glob(os.path.join(base, "03_vaults", "*_obsidian_vault"))
-            vault = next((c for c in cands if os.path.isdir(os.path.join(c, ".obsidian"))), None)
+            cands = [c for c in cands if os.path.isdir(os.path.join(c, ".obsidian"))]
+            def _rank(c):
+                b = os.path.basename(c).lower()
+                return (0 if b.startswith(e.lower() + "_") else 1, len(c))
+            vault = min(cands, key=_rank) if cands else None
             if vault:
                 out[e] = {"campaign": d, "base": rec, "target": e, "vault": vault}
     if os.path.isfile(REG):

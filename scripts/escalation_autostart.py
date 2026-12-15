@@ -47,7 +47,7 @@ def process(target, base):
             try:
                 r = json.loads(ln)
                 if not r.get("done"):
-                    queued.add(r.get("id"))
+                    queued.add((r.get("id"), r.get("premise")))
             except Exception:
                 pass
     opened = 0
@@ -59,10 +59,10 @@ def process(target, base):
         fid = f.get("fid") or f.get("id")
         if not fid or (f.get("end_state") or "open") in TERMINAL:
             continue
-        if fid in queued:
-            continue
         tried = premises.get(fid, [])
         premise = next((p for p in NEXT if p not in tried), "chain")
+        if (fid, premise) in queued:
+            continue
         # queue only: a seeded ledger row would consume the first premise and block the real one
         opened += 1
         with open(qp, "a", encoding="utf-8") as fh:

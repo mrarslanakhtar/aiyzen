@@ -122,8 +122,12 @@ def main():
         fh.write(json.dumps({"id": a.finding, "lens": a.premise, "hypothesis": a.test,
                              "result": a.result, "ts": row["ts"]}) + "\n")
 
-    # reflect derived state into findings.jsonl
+    # reflect derived state into findings.jsonl (same lock as state_log writers)
     fp = os.path.join(d, "findings.jsonl")
+    fh_lock = None
+    if os.path.isfile(fp):
+        fh_lock = open(fp + ".lock", "a+")
+        fcntl.flock(fh_lock, fcntl.LOCK_EX)
     if os.path.isfile(fp):
         out, seen = [], False
         for ln in open(fp, encoding="utf-8", errors="replace"):
@@ -150,6 +154,8 @@ def main():
                 for r in out:
                     fh.write(json.dumps(r) + "\n")
             os.replace(tmp, fp)
+    if fh_lock:
+        fcntl.flock(fh_lock, fcntl.LOCK_UN); fh_lock.close()
 
     # consume the matching queue entry so the finding is re-evaluated next round
     qp = os.path.join(d, "escalation_queue.jsonl")

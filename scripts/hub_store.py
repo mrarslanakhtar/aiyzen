@@ -482,8 +482,10 @@ def _build_locked(target, st, vault, bdir, lp, cap):
 
     for src, dst in ((dpath, os.path.join(st, "hub.duckdb")), (kp, os.path.join(st, "hub.kuzu")),
                      (spath, os.path.join(st, "hub.sqlite"))):
-        if os.path.lexists(dst):
+        if os.path.islink(dst):
             os.remove(dst)
+        elif os.path.exists(dst):
+            os.replace(dst, f"{dst}.bak-{int(time.time())}")
         try:
             os.symlink(src, dst)
         except Exception:
@@ -526,7 +528,10 @@ def build_top(st, bdir, target, findings, esc, chains, gaps, blast, missed):
             score += 10
         if not f.get("host"):
             score += 5
-        val = int(f.get("value", 0) or 0)
+        try:
+            val = int(f.get("value", 0) or 0)
+        except (TypeError, ValueError):
+            val = 0
         if val and val < 15:
             score += 10
         why = f"host={f.get('host','') or '-'} value={val or 'unscored'}"
