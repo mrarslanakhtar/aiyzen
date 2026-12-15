@@ -9,7 +9,12 @@
 # Nothing is deleted. Nothing is moved. Native skills survive untouched.
 set -uo pipefail
 
-repo="$(cd "$(dirname "$0")/.." && pwd)"
+here="$(cd "$(dirname "$0")" && pwd)"
+if [ -n "${AIYZEN_ROOT:-}" ] && [ -d "$AIYZEN_ROOT/skills" ]; then repo="$AIYZEN_ROOT"
+elif [ -d "$HOME/.aiyzen/skills" ]; then repo="$HOME/.aiyzen"
+elif [ -d "$here/../skills" ]; then repo="$(cd "$here/.." && pwd)"
+elif [ -d "$HOME/arsenal-skills/skills" ]; then repo="$HOME/arsenal-skills"
+else repo="$(cd "$here/.." && pwd)"; fi
 SRC="$repo/skills"
 [ -d "$SRC" ] || { echo "no skills dir at $SRC" >&2; exit 1; }
 
