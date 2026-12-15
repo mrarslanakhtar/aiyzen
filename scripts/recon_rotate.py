@@ -22,6 +22,10 @@ HOME = os.path.expanduser("~")
 S = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(S)
 
+# one of the 5 parallel subagent slots is permanently reserved for the
+# continuous defect identifier (subq, 4M context), so rotation uses 4.
+RESERVED_SLOTS = 1
+MAX_PARALLEL = 5
 FREE_MODELS = [
     "opencode/big-pickle",
     "opencode/deepseek-v4.1-flash-free",
@@ -99,7 +103,7 @@ def init(target, base):
     return 0
 
 
-def next_wave(target, base, size=5, retry_unavailable=False):
+def next_wave(target, base, size=MAX_PARALLEL - RESERVED_SLOTS, retry_unavailable=False):
     d, mp = paths(target, base)
     m = load(mp)
     if not m:
@@ -359,6 +363,7 @@ def status(target, base):
         per_skill[s] = per_skill.get(s, 0) + 1
     failed = m.get("failed") or {}
     print(f"{len(m['done'])}/{m['total']} runs" + (f" ({len(failed)} failed, not counted)" if failed else ""))
+    print(f"slots: {MAX_PARALLEL} parallel, {RESERVED_SLOTS} reserved for the continuous defect identifier (subq)")
     print("per model:", {k: f"{v}/{len(m['skills'])}" for k, v in sorted(per_model.items())})
     print("per skill complete:", sum(1 for v in per_skill.values() if v >= len(m["models"])), f"of {len(m['skills'])}")
     return 0
@@ -371,7 +376,7 @@ def main():
     ap.add_argument("cmd", choices=["init", "next", "done", "fail", "status", "ingest", "audit"])
     ap.add_argument("--skill", default="")
     ap.add_argument("--model", default="")
-    ap.add_argument("--size", type=int, default=5)
+    ap.add_argument("--size", type=int, default=MAX_PARALLEL - RESERVED_SLOTS)
     ap.add_argument("--reason", default="")
     ap.add_argument("--retry-unavailable", action="store_true")
     a = ap.parse_args()
