@@ -29,7 +29,7 @@ import skill_sync as ss  # discover(), signature()
 PRI = {"c1-surface": 100, "finding": 95, "panel": 80, "deeplink": 75, "app-url": 70,
        "spec": 65, "spec-gap": 55, "favicon-cluster": 50, "surface": 45,
        "re-entry": 45, "frontier": 40, "followup": 60, "intent": 50,
-       "graph-gap": 55, "auth-wall": 70, "map-conflict": 58}
+       "graph-gap": 55, "auth-wall": 70, "map-conflict": 58, "verdict": 62}
 
 
 def read_lines(p):
@@ -72,6 +72,60 @@ _REPO_SKILLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 _SKILLS = {x for x in os.listdir(_REPO_SKILLS) if os.path.isfile(os.path.join(_REPO_SKILLS, x, "SKILL.md"))}
 _BAD_OWNERS = set()
 _USED_IDS = {}
+
+
+def _read_report_json(p):
+    """Read a subagent report.json. Some are JSONL or concatenated objects, so
+    fall back to raw_decode and take the first parseable object."""
+    if not os.path.isfile(p):
+        return None
+    try:
+        txt = open(p, encoding="utf-8", errors="replace").read().strip()
+    except OSError:
+        return None
+    if not txt:
+        return None
+    try:
+        d = json.loads(txt)
+        if isinstance(d, dict):
+            return d
+    except Exception:
+        pass
+    dec = json.JSONDecoder()
+    i = 0
+    while i < len(txt):
+        try:
+            d, j = dec.raw_decode(txt, i)
+            if isinstance(d, dict):
+                return d
+            i = j
+        except Exception:
+            i += 1
+    return None
+
+
+def _verdict_text(rep):
+    v = rep.get("verdict")
+    p1 = rep.get("p1")
+    gate = rep.get("gate")
+    if isinstance(v, dict):
+        gate = gate or v.get("gate")
+        if p1 is None:
+            p1 = v.get("p1")
+        v = v.get("summary") or v.get("verdict") or v.get("text") or ""
+        if not v and p1 is not None:
+            v = "P1 " + ("YES" if p1 else "NO")
+    v = str(v or "").strip()
+    if not v:
+        if rep.get("total_kill") is True:
+            v = "P1 YES"
+        elif p1 is not None:
+            v = "P1 " + ("YES" if p1 else "NO")
+    if isinstance(gate, (list, tuple)):
+        gate = ", ".join(str(x) for x in gate if x)
+    gs = str(gate or "").strip()
+    out = " - ".join(x for x in (v, ("gate: " + gs) if gs else "") if x)
+    return out[:240]
 
 
 def build_leads(d):
@@ -136,12 +190,30 @@ def build_leads(d):
                 add("app-url", u, "url-js-harvest", f"apps/{app}/urls.txt")
             for dl in read_lines(os.path.join(ap, "deeplinks_schemes.txt")):
                 add("deeplink", dl, "hunt-oauth", f"apps/{app}/deeplinks")
-    # tests / findings / audit
+    # tests: results rows + worker verdicts (state/tests/**/report.json). Every
+    # subagent report becomes a deduped verdict lead so a landing reaches the hub.
     tdir = os.path.join(d, "state", "tests")
     if os.path.isdir(tdir):
-        for fn in os.listdir(tdir):
-            for r in read_jsonl(os.path.join(tdir, fn)):
-                add("intent", r.get("surface"), r.get("next_skill"), f"tests/{fn}")
+        for root, dirs, files in os.walk(tdir):
+            dirs[:] = sorted(x for x in dirs if x != "raw" and not x.startswith("."))
+            rel = os.path.relpath(root, tdir).replace(os.sep, "/")
+            if "results.jsonl" in files:
+                for r in read_jsonl(os.path.join(root, "results.jsonl")):
+                    if isinstance(r, dict):
+                        add("intent", r.get("surface") or r.get("host") or r.get("url"),
+                            r.get("next_skill"), f"tests/{rel}/results.jsonl")
+            if "report.json" in files:
+                rep = _read_report_json(os.path.join(root, "report.json"))
+                if rep:
+                    fid = rep.get("finding") or rep.get("fid") or ""
+                    if isinstance(fid, (list, tuple)):
+                        fid = ",".join(str(x) for x in fid)
+                    vtxt = _verdict_text(rep)
+                    owner = rep.get("next_skill") or rep.get("owner") or "escalation-on-landing"
+                    if not isinstance(owner, str):
+                        owner = "escalation-on-landing"
+                    value = rel + (f" [{fid}]" if fid else "") + (f": {vtxt}" if vtxt else "")
+                    add("verdict", value, owner, f"tests/{rel}/report.json")
     for r in read_jsonl(os.path.join(d, "state", "findings.jsonl")):
         add("finding", f"{r.get('id')} {r.get('title') or r.get('class')}", "escalation-on-landing", "findings.jsonl")
     for r in read_jsonl(os.path.join(d, "audit", "followups.jsonl")):
