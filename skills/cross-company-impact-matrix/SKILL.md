@@ -1,7 +1,7 @@
 ---
 name: cross-company-impact-matrix
 part: escalation
-description: "Group-level kill planning across affiliated in-scope companies. Builds the per-company value table, the shared-infrastructure dependency graph, and a ranked list of cross-kill paths where a finding in one company becomes the kill in another because both sit on the same Cloudflare account, S3 bucket, Okta or Auth0 tenant, Kubernetes cluster, CI/CD, certificate, DNS zone or brand link layer. Reads the vault and the AIYZEN-HUB graphs, hands the ranked edges to escalation-on-landing and total-kill, and emits the goal handoff the ARTEX author consumes. Use after per-company recon, before budget allocation, and again whenever a new confirmed finding lands anywhere in the group."
+description: "Group-level kill planning across affiliated in-scope companies. Builds the per-company value table, the shared-infrastructure dependency graph, and a ranked list of cross-kill paths where a finding in one company becomes the kill in another because both sit on the same Cloudflare account, S3 bucket, Okta or Auth0 tenant, Kubernetes cluster, CI/CD, certificate, DNS zone or brand link layer. Reads the vault and the AIYZEN-HUB graphs, hands the ranked edges to escalation-on-landing and total-kill, and emits the goal handoff the ARTEX author consumes. Also the entry point when a finding is already confirmed in one company: it pivots through shared identity and shared infrastructure to the kill in another company, then drives escalation-on-landing and total-kill. Use after per-company recon, before budget allocation, and again whenever a new confirmed finding lands anywhere in the group."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]
@@ -14,6 +14,22 @@ platforms: [linux]
 A group of affiliated companies is not N separate targets. It is one attack surface with shared infrastructure, shared identity and shared money. A finding in CF Benchmarks propagates into Kraken MTF marks and CME settlement. A takeover in the brand link layer propagates into every affiliate's sign-up flow. A Payward PWS gap propagates into partner funds.
 
 This skill turns separate company profiles into one aggressive cross-kill plan: value per company, the shared-infrastructure graph, ranked cross-kill edges with the exact evidence each needs, and the handoff lines that become ARTEX goals and escalation ladders. It is the escalation-phase brain for a group campaign, not a reporting artifact.
+
+
+## ENTRY FROM A FINDING
+
+The skill is started two ways. Both produce the same matrix; the second is the aggressive one.
+
+1. Group-first: profiles exist, build the matrix, rank the estate.
+2. Finding-first: one company has a confirmed finding and the operator asks what it unlocks elsewhere.
+
+Finding-first sequence:
+
+1. Write the finding down with its proven primitive (what the attacker already controls), the identity class it touches, and the company it sits on.
+2. Pivot on identity first, infrastructure second: which other companies share that SSO, that federated identity provider, that Zendesk instance, that Okta or Auth0 tenant, that cookie scope, that certificate, that bucket, that CI org, that DNS zone, that link layer.
+3. For each pivot, ask the kill question: does the primitive now reach a higher-value company, and what is the terminal asset there (funds, identity, key, settlement, client code execution).
+4. Hand every pivot to `escalation-on-landing` as a premise (test, expected evidence, kill asset) and to `total-kill` as a candidate. The matrix records the edge; the engines own the proof.
+5. If the pivot is an identity-trust failure (shared helpdesk, unverified signup, alias confusion, federated domain trust), `identity-impersonation` owns the playbook and `zendesk-hunt` owns the support-portal path. This skill supplies the shared-identity graph, not the exploit steps.
 
 ## WHEN TO USE
 
@@ -33,7 +49,12 @@ Read these before building anything. Missing input is a named gap, never a guess
 | `scope-policy` plus the policy reading note | explicit list, catch-all clause, third-party main-site exception, exclusions |
 | `visual-tech-recon`, `js-endpoint-mining`, `api-spec-recon` | stack per company, API families, versions, hidden surfaces |
 | `mobile-recon`, `recon-binary-apps`, `hunt-mobile-api` | app deep-link forms and internal API families that cross company boundaries |
-| `historical-sweep`, `info-disclosure`, `js-deobfuscation` | legacy hosts, retired products, leaked config that reveal shared infra |
+| `historical-sweep`, `info-disclosure`, `js-deobfuscation`, `hunt-secrets-config` | legacy hosts, retired products, leaked config and credentials that reveal shared infra |
+| `zendesk-hunt` | shared support-portal identity: which brands the same helpdesk serves, unverified signup and email-change paths, ticket exposure across companies |
+| `identity-impersonation` | identity-trust playbooks: helpdesk ticket trick, unverified signup, identity attachment, domain trust, alias confusion, reset rerouting, tenant confusion |
+| `hunt-saml`, `hunt-oauth-dcr`, `hunt-mfa-bypass`, `hunt-session`, `hunt-ato` | federated identity mechanics that decide whether a shared SSO actually yields a session |
+| `hunt-subdomain` | brand-domain and takeover pivots that redirect identity flows |
+| `recon-oauth-dcr`, `recon-push-notifications`, `recon-ai-llm` | registration surface, notification identity, AI connectors that cross company boundaries |
 | `hub-lead-nodes`, `obsidian-memory` | the vault graphs and the leads hub, already normalised |
 | `chain-hunt` | existing chains, each edge labelled proven or inferred |
 | `escalation-on-landing` | the current ladders and which premise each finding has already tried |
@@ -92,7 +113,7 @@ The heart of this skill. Build one row per shared asset:
 Asset types to enumerate explicitly:
 
 - network: Cloudflare account and zones, origin buckets (S3, GCS, Blob), CDN distributions, load balancers, Vercel/Netlify projects
-- identity: Okta tenant and app assignments, Auth0 tenants, SCIM, OAuth client registries, SSO sessions, cookie scopes across roots
+- identity: Okta tenant and app assignments, Auth0 tenants, SCIM, OAuth client registries, SSO sessions, cookie scopes across roots, federated identity providers that span companies, shared Zendesk or helpdesk instances serving several brands, customer identity graphs built from email or phone
 - compute: Kubernetes clusters and namespaces, Nomad, ECS, Lambda, image registries
 - supply chain: CI/CD orgs and reusable workflows, npm/PyPI/Gem scope, package signing keys, desktop and mobile update channels
 - data: benchmark fix pipelines, market-data feeds, data warehouses, backup buckets, code repositories
@@ -106,6 +127,22 @@ One row per direction that turns a finding in company A into impact in company B
 `from company + surface | to company + surface | shared asset | mechanism | evidence now | evidence needed | kill score | owner skills`
 
 Score with: blast (users or funds reached) x trust (does it cross an auth or money boundary) x feasibility (proven, one hop, or speculative) x reuse (repeatable or one-shot). Name the kill asset: funds, identity, key, settlement, client code execution.
+
+### Stage 3b: identity pivots (the highest-yield edge class)
+
+For every confirmed finding, walk this list and record a row for each hit:
+
+| Pivot | Question that decides it | Owner |
+|---|---|---|
+| Shared SSO / federated IdP | does the same issuer authenticate two companies, and does a session from A satisfy B | `hunt-saml`, `hunt-oauth-dcr`, `hunt-session` |
+| Shared helpdesk / Zendesk | does one support instance serve several brands, and can an identity be attached without verification | `zendesk-hunt`, `identity-impersonation` |
+| Email or phone identity graph | is the customer identity keyed on an email domain or phone shared across companies | `identity-impersonation` |
+| Aliasing and normalisation | does the identity parser disagree with the mail or IdP parser (plus-addresses, dots, case, unicode) | `identity-impersonation`, `hunt-auth-bypass` |
+| Reset and recovery routing | does a reset token for A land on an origin, domain or mailbox controlled through B | `hunt-forgot-password`, `hunt-ato` |
+| Cookie and scope | is a cookie scoped to a parent domain, a wildcard or a sibling brand | `hunt-session` |
+| Tenant confusion | does a tenant id, org id or brand header select the wrong company | `hunt-idor`, `identity-impersonation` |
+
+An identity pivot is the fastest route from a medium in one company to a critical in another, because the trust decision often lives in only one place. Name that place and the exact request that tests it.
 
 ### Stage 4: group pain top 10 and the cross-kill plan
 
@@ -162,6 +199,9 @@ Planner output: `state/artex/<task>/impact-matrix.json` (companies, shared asset
 | a company profile is missing or thin | `osint-footprint`, `asset-harvest`, `host-coverage` |
 | shared asset unseen in the graph | `hub-lead-nodes`, then `obsidian-memory` |
 | policy class unclear | `scope-policy` plus the policy reading note |
+| the edge is a shared helpdesk identity | `zendesk-hunt`, then `identity-impersonation` |
+| the edge is federated identity, SSO or session trust | `hunt-saml`, `hunt-oauth-dcr`, `hunt-session`, then `hunt-ato` |
+| the edge is an identity-trust failure of any other shape | `identity-impersonation` |
 | an edge is proven and needs a chain | `chain-hunt` |
 | an edge needs a test task | `artex-task-builder` |
 | an edge is the strongest way to Critical | `escalation-on-landing`, then `total-kill` |
@@ -173,4 +213,4 @@ Boundary: this skill plans and ranks. It does not test, does not file and does n
 
 1. Hub and Obsidian: run `python3 "${AIYZEN_ROOT:-$HOME/arsenal-skills}"/scripts/skill_sync.py --target <t>` so the node and its provenance land in `Targets/<t>/` and the vault mirror. The vault-autosync plugin also runs it on stop and on session idle.
 2. AIYZEN-HUB: run `aiyzen-hub feed <t>` (fallback `python3 "${AIYZEN_ROOT:-$HOME/arsenal-skills}"/scripts/hub_all.py --target <t>`), then `hub_feeder.py --target <t> --once` so the brain DB, Neo4j paths, hub app and HackMap reflect the new matrix. Idempotent, never duplicates.
-3. Next owner: `artex-task-builder` with the goal handoff lines, and `escalation-on-landing` with the edge premises. Fallback `total-kill` when the matrix exposes a terminal asset without a chain.
+3. Next owner: `artex-task-builder` with the goal handoff lines, and `escalation-on-landing` with the edge premises. When the strongest edge is identity, the next owner is `identity-impersonation` (or `zendesk-hunt` for the support-portal path) with `total-kill` as the co-owner. Fallback `total-kill` when the matrix exposes a terminal asset without a chain.
