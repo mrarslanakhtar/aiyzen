@@ -21,6 +21,9 @@
 # Safe to run repeatedly. Run manually, or from cron.
 
 set -uo pipefail
+SNAPREFS="$(mktemp /tmp/.snaprefs.XXXXXX)"; SNAPREFSEX="$(mktemp /tmp/.snaprefs-ex.XXXXXX)"
+SNAPBULK="$(mktemp /tmp/.snapbulk.XXXXXX)"
+trap 'rm -f "$SNAPREFS" "$SNAPREFSEX" "$SNAPBULK"' EXIT
 
 HOME_DIR=@HOME@
 REPO="$HOME_DIR"
@@ -70,16 +73,16 @@ snapshot_gc() {
         union
         select distinct json_extract(data,'\$.snapshot.end') from session_message
           where json_extract(data,'\$.snapshot.end') is not null;" 2>/dev/null |
-        grep -E '^[a-f0-9]{40,64}$' >"/tmp/.snaprefs.$$" 2>/dev/null
-      if [ -s "/tmp/.snaprefs.$$" ]; then
-        git --git-dir="$snap" cat-file --batch-check <"/tmp/.snaprefs.$$" 2>/dev/null |
-          awk '$2=="tree" {print $1}' >"/tmp/.snaprefs.exist.$$"
+        grep -E '^[a-f0-9]{40,64}$' >"$SNAPREFS" 2>/dev/null
+      if [ -s "$SNAPREFS" ]; then
+        git --git-dir="$snap" cat-file --batch-check <"$SNAPREFS" 2>/dev/null |
+          awk '$2=="tree" {print $1}' >"$SNAPREFSEX"
         while read -r t; do
           [ -n "$t" ] || continue
           git --git-dir="$snap" update-ref "refs/snapshots/keep/$t" "$t" 2>/dev/null
-        done <"/tmp/.snaprefs.exist.$$"
-        log "GC: protected $(wc -l <"/tmp/.snaprefs.exist.$$") referenced tree(s) in $(basename "$snap")"
-        rm -f "/tmp/.snaprefs.$$" "/tmp/.snaprefs.exist.$$"
+        done <"$SNAPREFSEX"
+        log "GC: protected $(wc -l <"$SNAPREFSEX") referenced tree(s) in $(basename "$snap")"
+        rm -f "$SNAPREFS" "$SNAPREFSEX"
       fi
     fi
     # Always protect the currently indexed tree.
@@ -194,7 +197,7 @@ need_big=0
 
 # Only exclude bulk roots that are (a) large and (b) not a repo the user
 # actively tracks. We measure bytes of untracked files under each root.
-: > "/tmp/.snapbulk.$$"
+: > "$SNAPBULK"
 # One pass over the file list: accumulate bytes per root and mark roots
 # that hold tracked files (those must never be excluded).
 while read -r root; do
@@ -208,7 +211,7 @@ while read -r root; do
       index($0, r "/") == 1 { print }' "$LIST" |
       xargs -r -d '\n' du -sb 2>/dev/null | awk '{s+=$1} END {print s+0}')
   if [ "${bytes:-0}" -gt 536870912 ]; then
-    echo "$root" >> "/tmp/.snapbulk.$$"
+    echo "$root" >> "$SNAPBULK"
     need_bulk=1
   fi
 done < <(awk '
@@ -223,7 +226,7 @@ done < <(awk '
 if [ "$need_gitlink" -eq 0 ] && [ "$need_bulk" -eq 0 ] && [ "$need_big" -eq 0 ]; then
   log "OK: no gitlinks, no bulk payload roots, no oversized files (scope=$(tr '\0' '\n' <"$LIST" | wc -l) untracked)"
   cp "$EXCLUDE" "$BACKUP"
-  rm -f "/tmp/.snapbulk.$$"
+  rm -f "$SNAPBULK"
   snapshot_gc
   exit 0
 fi
@@ -254,10 +257,10 @@ if [ "$need_bulk" -eq 1 ]; then
     echo "# and build output. Excluding them keeps each snapshot capture small."
     while read -r r; do
       [ -n "$r" ] && echo "/$r/"
-    done <"/tmp/.snapbulk.$$"
+    done <"$SNAPBULK"
   } >>"$EXCLUDE"
-  added=$((added + $(wc -l <"/tmp/.snapbulk.$$")))
-  log "FIX: excluded $(wc -l <"/tmp/.snapbulk.$$") bulk payload root(s)"
+  added=$((added + $(wc -l <"$SNAPBULK")))
+  log "FIX: excluded $(wc -l <"$SNAPBULK") bulk payload root(s)"
 fi
 
 if [ "$need_big" -eq 1 ]; then
@@ -273,7 +276,7 @@ if [ "$need_big" -eq 1 ]; then
   added=$((added + $(printf '%s\n' "$bigfiles" | grep -c . )))
   log "FIX: excluded $(printf '%s\n' "$bigfiles" | grep -c .) oversized file(s)"
 fi
-rm -f "/tmp/.snapbulk.$$"
+rm -f "$SNAPBULK"
 
 # ----------------------------------------------------------------- verify
 if git ls-files --others --exclude-from="$EXCLUDE" --exclude-standard -z 2>/dev/null |

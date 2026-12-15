@@ -333,6 +333,27 @@ def audit(target, base):
     return 0
 
 
+def requeue(target, base, skills, models=None):
+    """Move pairs from done back to open (scope or rule change means re-run)."""
+    d, mp = paths(target, base)
+    with matrix_lock(mp):
+        m = load(mp)
+        if not m:
+            print("matrix missing"); return 2
+        models = models or m["models"]
+        moved = []
+        done = list(m.get("done") or [])
+        for k in list(done):
+            s, mo = k.split("|", 1)
+            if s in skills and mo in models:
+                done.remove(k); moved.append(k)
+        m["done"] = done
+        m.setdefault("requeued", []).extend(moved)
+        save(mp, m)
+    print(f"requeued {len(moved)} run(s): {', '.join(moved[:6])}{' ...' if len(moved) > 6 else ''}")
+    return 0
+
+
 def fail(target, base, skill, model, reason=""):
     d, mp = paths(target, base)
     with matrix_lock(mp):
@@ -371,7 +392,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
     ap.add_argument("--base", default=os.path.join(HOME, "recon"))
-    ap.add_argument("cmd", choices=["init", "next", "done", "fail", "status", "ingest", "audit"])
+    ap.add_argument("cmd", choices=["init", "next", "done", "fail", "status", "ingest", "audit", "requeue"])
     ap.add_argument("--skill", default="")
     ap.add_argument("--model", default="")
     ap.add_argument("--size", type=int, default=MAX_PARALLEL)
@@ -386,6 +407,9 @@ def main():
         return audit(a.target, a.base)
     if a.cmd == "ingest":
         return ingest(a.target, a.base)
+    if a.cmd == "requeue":
+        return requeue(a.target, a.base, [x for x in (a.skill or "").split(",") if x],
+                       [x for x in (a.model or "").split(",") if x] or None)
     if a.cmd == "fail":
         return fail(a.target, a.base, a.skill, a.model, a.reason)
     if a.cmd == "done":
