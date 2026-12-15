@@ -384,3 +384,7 @@ Whenever a defect is found in the AIYZEN pipeline/engine/hub (ingest, dedupe, br
 - Everything the engine writes is English: rules, code, comments, commit messages, reports, round notes, JSON/MD artifacts, advisor output, defect logs, docs.
 - Chat with the operator follows the operator's language (Urdu/Roman Urdu when they use it); never mix the operator's language into engine artifacts.
 
+
+## 35. Workers never push; the main agent does
+
+Subagents (rotation workers, defect identifiers, auditors, advisors) never run `git commit`, `git push` or any publish step. They write evidence to disk and report. The main agent verifies, fixes, tests and pushes. This keeps a bad worker from corrupting the repo or the campaign history.
