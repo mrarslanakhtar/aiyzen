@@ -331,6 +331,21 @@ def audit(target, base):
     return 0
 
 
+def fail(target, base, skill, model, reason=""):
+    d, mp = paths(target, base)
+    with matrix_lock(mp):
+        m = load(mp)
+        if not m:
+            print("matrix missing"); return 2
+        key = f"{skill}|{model}"
+        if key in (m.get("done") or []):
+            print(f"{key} is already done; not marking failed"); return 2
+        m.setdefault("failed", {})[key] = {"reason": reason, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        save(mp, m)
+    print(f"failed {key} (not counted in rotation)")
+    return 0
+
+
 def status(target, base):
     d, mp = paths(target, base)
     m = load(mp)
@@ -342,7 +357,8 @@ def status(target, base):
         s, mo = k.split("|", 1)
         per_model[mo] = per_model.get(mo, 0) + 1
         per_skill[s] = per_skill.get(s, 0) + 1
-    print(f"{len(m['done'])}/{m['total']} runs")
+    failed = m.get("failed") or {}
+    print(f"{len(m['done'])}/{m['total']} runs" + (f" ({len(failed)} failed, not counted)" if failed else ""))
     print("per model:", {k: f"{v}/{len(m['skills'])}" for k, v in sorted(per_model.items())})
     print("per skill complete:", sum(1 for v in per_skill.values() if v >= len(m["models"])), f"of {len(m['skills'])}")
     return 0
@@ -352,10 +368,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True)
     ap.add_argument("--base", default=os.path.join(HOME, "recon"))
-    ap.add_argument("cmd", choices=["init", "next", "done", "status", "ingest", "audit"])
+    ap.add_argument("cmd", choices=["init", "next", "done", "fail", "status", "ingest", "audit"])
     ap.add_argument("--skill", default="")
     ap.add_argument("--model", default="")
     ap.add_argument("--size", type=int, default=5)
+    ap.add_argument("--reason", default="")
     ap.add_argument("--retry-unavailable", action="store_true")
     a = ap.parse_args()
     if a.cmd == "init":
@@ -366,6 +383,8 @@ def main():
         return audit(a.target, a.base)
     if a.cmd == "ingest":
         return ingest(a.target, a.base)
+    if a.cmd == "fail":
+        return fail(a.target, a.base, a.skill, a.model, a.reason)
     if a.cmd == "done":
         return done(a.target, a.base, a.skill, a.model)
     return status(a.target, a.base)
