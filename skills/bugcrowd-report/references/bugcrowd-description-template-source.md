@@ -8,7 +8,7 @@ This template was authored by the operator, not generated.
 | Authored | 2026-12-12 |
 | Canonical repo copy | `templates/bugcrowd-description.md` |
 | Reference copy | `references/bugcrowd-description-template-original.md` |
-| SHA256 | `5fefff698d29520248c7f42e84e9c0d9676d7be8656d0cab84c6843f8b564a80` |
+| SHA256 | `4cdbafcb9bbb14720006bf85099cc220455078a38319909d1e30b6d418a48082` |
 | Status | operator-approved canonical template |
 
 Rules:
