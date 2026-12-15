@@ -82,6 +82,10 @@ def build_leads(d):
     # re-entry triggers
     for r in read_jsonl(os.path.join(d, "state", "recon", "triggers.jsonl")):
         add("re-entry", r.get("value"), r.get("owner"), "triggers.jsonl")
+    # rotation leads (deduped by recon_rotate.ingest; multi-model consensus kept)
+    for r in read_jsonl(os.path.join(d, "state", "rot_leads.jsonl")):
+        add("rot-lead", r.get("value"), (r.get("next_skills") or ["route-skills"])[0],
+            "rot_leads.jsonl", 35 + 5 * min(len(r.get("models") or []), 8))
     # frontier
     for r in read_jsonl(os.path.join(d, "state", "frontier.jsonl")):
         add("frontier", r.get("host"), "host-coverage", "frontier.jsonl")
