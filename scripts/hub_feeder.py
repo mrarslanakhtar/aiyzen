@@ -85,8 +85,16 @@ def running(campaign):
             cmd = open(f"/proc/{pid}/cmdline", "rb").read().decode("utf-8", "replace")
         except OSError:
             return None
-        if "hub_feeder.py" in cmd and os.path.realpath(campaign) in cmd:
-            return pid
+        # cmdline is NUL-separated args "--target <name> --base <base>"; it
+        # never contains the campaign path, so the old check failed and
+        # --ensure spawned a doomed daemon on every idle cycle
+        parts = [x for x in cmd.split("\x00") if x]
+        tgt = os.path.basename(os.path.normpath(campaign))
+        if any("hub_feeder.py" in x for x in parts) and "--daemon" in parts:
+            if "--target" in parts:
+                i = parts.index("--target")
+                if i + 1 < len(parts) and parts[i + 1] == tgt:
+                    return pid
     return None
 
 
