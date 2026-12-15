@@ -161,6 +161,41 @@ Bad: `sample the next 200 untested leads and give each a verdict row` (no proof,
 Bad: `review the hub and improve it` (unverifiable).
 Bad: `test idor, auth and sqli` (three outcomes, no evidence spec).
 
+## GOALS TEMPLATE
+
+Every goal record (keep in `GOALS.json`; send only `text`+`vulnclass` to ARTEX):
+
+```json
+{
+  "id": "G001",
+  "family": "auth | idor | sqli | ssrf | api | cloud | secrets | ai | mobile | injection | file | xss | takeover | supply-chain | data | coverage | chain | p1",
+  "text": "Prove <specific failure> on <named surface> with <exact test>, a <benign control>; success = <evidenced outcome>.",
+  "vulnclass": "<owner skill>",
+  "surface": "<host/route/app/file>",
+  "oracle": "<what response proves it: 200-vs-403 with data | differential body | OOB callback | state change>",
+  "control": "<same request without the attacker capability>",
+  "evidence_required": ["request", "response", "reproduction", "owner_control"],
+  "gate": "<named hard gate if it cannot be proven now, plus reopen condition>",
+  "state": "open"
+}
+```
+
+Rules for filling it:
+1. `text` must be readable alone (it is what ARTEX stores).
+2. `surface` from real data (a host, route, app or file actually on disk), never invented.
+3. `oracle` must be observable; "looks suspicious" is not an oracle.
+4. `control` is mandatory: no finding without it.
+5. `gate` is mandatory when blocked; never leave a goal silently stuck.
+6. Family coverage: at least one goal per family that the project can support, and never two goals with the same text.
+
+Lint before adding:
+- starts with a verb (Prove/Deliver/Triage/Close/Rebuild/Chain)?
+- one outcome only?
+- names surface + test + oracle + control?
+- owner skill exists in the catalogue?
+- verifiable from evidence paths?
+- not a duplicate (exact text or same surface+class)?
+
 ## WHAT TO TRANSFER (only what ARTEX consumes)
 
 Do not copy the whole campaign directory. Copy the evidence ARTEX reads; archive the rest.
