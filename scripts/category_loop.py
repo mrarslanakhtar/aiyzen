@@ -302,6 +302,9 @@ def advance(a):
         print(f"TOP focus: " + " | ".join(f"{f['title']} -> {f['skill']}" for f in focus[:3]), file=sys.stderr)
         print("ESCALATION GATE: no finding closes below Critical/P1 (total-kill); Medium/Low are unfinished.", file=sys.stderr)
     if opened and not getattr(a, "force", False):
+        # persist the landing before the gate return, otherwise last_action is
+        # silently discarded and loop_monitor reports a stale heartbeat forever
+        save(sp, st)
         print(f"ESCALATION GATE: {len(opened)} finding(s) not terminal (proven_p1/closed_negative/hard_gate) - report blocked", file=sys.stderr)
         print(json.dumps({"action": "escalate", "phase": ph, "target": a.target,
                           "skill": "escalation-on-landing",
