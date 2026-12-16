@@ -41,6 +41,7 @@ Where they disagree, the database wins, then the state files, then the vault.
 | Report state | `10_reports/INDEX.md`, `<bundle>/LIFECYCLE.json`, `<bundle>/SUBMISSION_RECORD.md` | what is ready, filed or decided |
 | Stale leads | `audit/stale_leads.tsv` | open leads tried only once, with the next angle |
 | browse status | `browse status --json` (relay `127.0.0.1:19988`) | whether the real browser is paired and which tabs exist before a browser-driven test |
+| caido history | `python3 scripts/caido_history.py --list` (proxy `127.0.0.1:8081`) | the captured request/response record and its id before a replay |
 
 ## Collecting tools
 

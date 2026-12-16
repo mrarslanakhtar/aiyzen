@@ -96,6 +96,7 @@ state/tests/browse-browser/raw/            snapshots, screenshots, downloads, co
 **It does not:** classify, escalate, chain or report. A confirmed result leaves here immediately.
 
 | If you need | Load |
+| the exact request/response must be captured and replayed | `caido-traffic` |
 | the browser step confirmed a vulnerability | `triage-validation` |
 | the finding must get stronger from here | `escalation-on-landing` |
 | the same shape should be checked on other pages | `hunt-variant` |

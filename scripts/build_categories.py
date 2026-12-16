@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SK = ROOT / "skills"
 
-RECON={'asset-harvest','bb-local-toolkit','historical-sweep','host-coverage','hunt-metrics-exposure','hunt-shadow-api','info-disclosure','js-deobfuscation','js-endpoint-mining','osint-footprint','recon-ledger','recon-scope-triage','redteam-mindset','regression-hunting','scope-policy','supply-chain-attack-recon','url-js-harvest','url-normalization','mobile-recon','api-spec-recon','visual-tech-recon','hub-lead-nodes','recon-binary-apps','recon-secrets-config','recon-ai-llm','recon-injection-mapping','recon-push-notifications','recon-oauth-dcr','browse-browser'}
+RECON={'asset-harvest','bb-local-toolkit','historical-sweep','host-coverage','hunt-metrics-exposure','hunt-shadow-api','info-disclosure','js-deobfuscation','js-endpoint-mining','osint-footprint','recon-ledger','recon-scope-triage','redteam-mindset','regression-hunting','scope-policy','supply-chain-attack-recon','url-js-harvest','url-normalization','mobile-recon','api-spec-recon','visual-tech-recon','hub-lead-nodes','recon-binary-apps','recon-secrets-config','recon-ai-llm','recon-injection-mapping','recon-push-notifications','recon-oauth-dcr','browse-browser','caido-traffic'}
 FIND=('escalation-','chain-hunt','verification-gate','total-kill','kill-shot','triage-','impact-first','what-did-imiss','expansion-loop')
 REP=('report-','bugcrowd','hackerone','zendesk-report','redteam-report-template','hostile-','evidence-')
 ORCH={'campaign-autopilot','category-loop','agent-roles','route-skills','advisor-consult','lead-file','lead-watchdog','steering-gate','state-log','test-matrix'}

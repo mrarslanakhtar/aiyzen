@@ -80,6 +80,7 @@ Deterministic scripts own the numbers:
 - `hostile_gate.py` checks package integrity and self-containment.
 - `report_pack.py` hashes the package and runs the platform linter.
 - `browse` (MCP) drives the operator's real browser for SPA routes, logged-in flows, clicks and downloads; pairing is the only human step (`scripts/install_browse.sh`).
+- Caido on `127.0.0.1:8081` is the traffic layer: `scripts/caido_up.sh` starts it, selects a project and proves capture; history and replay come through the `caido` MCP server (`scripts/install_caido.sh`).
 
 The model decides the next test. The scripts decide when the test is missing or the reasoning has become a yes-man.
 

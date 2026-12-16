@@ -17,6 +17,7 @@ Full map: `ROUTING.md`.
 | the endpoint is unthrottled and a credential is worth guessing | `hunt-brute-force` |
 | the payload class is already known but the move is missing | `escalation-on-landing` |
 | the model needs the hub, identities or prior money chains | `obsidian-memory` |
+| the exact request/response must be captured and replayed | `caido-traffic` |
 | the edge is an identity-trust failure of any other shape | `identity-impersonation` |
 | the auth bypass is the entry to a full account takeover | `hunt-auth-bypass` |
 | which chain to pursue, or whether it reaches an asset | `total-kill` |
@@ -31,4 +32,3 @@ Full map: `ROUTING.md`.
 | the platform already holds a matching submission | `triage-audit` |
 | the surface is mapped and the class needs tests | `test-matrix` |
 | the same shape should be checked on other pages | `hunt-variant` |
-| a moved artifact must be proven before handoff | `verification-gate` |

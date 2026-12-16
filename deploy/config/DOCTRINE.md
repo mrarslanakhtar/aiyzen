@@ -77,7 +77,7 @@ GPU-capable tool go to the GPU first.
 If the GPU stack is missing or regressed, **fix it before falling back to CPU**, and say so in
 the session. A CPU-only run of a GPU-capable job is a defect, not a default.
 
-## 4. Browser automation is `browse`
+## 4. Browser automation is `browse`, traffic capture is Caido
 
 The engine drives the operator's **real browser** through `browse` (MCP server `browse`, binary
 `~/.local/bin/browse`, relay `127.0.0.1:19988`). Use it whenever a task needs a rendered page, a
@@ -99,6 +99,11 @@ headless clone of a private app when `browse` is connected.
   reports. An install without `browse` still works; the skill is optional, never a hard blocker.
 - **Never delete `/usr/bin/browse`.** It is Debian's `xdg-open` alias. `~/.local/bin/browse`
   comes first on PATH and is the browse CLI.
+- **Traffic layer:** the headless Caido instance on `127.0.0.1:8081` records every request the
+  engine sends (`CAIDO_PROXY`, `curl -x`) and exposes history, replay and race tools through the
+  `caido` MCP server. `scripts/caido_up.sh` starts it, selects a project and proves capture;
+  `scripts/install_caido.sh` installs the CLI and wires the MCP. Without a selected project every
+  capture is dropped, so setup comes before any proxied test.
 
 ## 5. Delivery discipline
 

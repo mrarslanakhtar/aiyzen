@@ -1,18 +1,18 @@
 # AIYZEN skill categories and full skill list
 
-AIYZEN ships **186 skills** in **6 categories**:
+AIYZEN ships **187 skills** in **6 categories**:
 
 | # | Category | Skills | What it covers |
 |---|---|---|---|
-| 1 | **Recon and surface** (`recon`) | 29 | Map the estate before testing. |
+| 1 | **Recon and surface** (`recon`) | 30 | Map the estate before testing. |
 | 2 | **Testing** (`testing`) | 87 | Every vulnerability class hunt. |
 | 3 | **Findings, escalation, chain, kill** (`findings`) | 13 | Turn results into proven impact and kills. |
 | 4 | **Reporting and hostile gate** (`reporting`) | 13 | Base report, platform fields, hostile gate. |
 | 5 | **Orchestration** (`orchestration`) | 10 | Loop, roles, dispatch, category-loop. |
 | 6 | **Hub, memory and tooling** (`hub-tooling`) | 34 | Graph hub, notes, capture tooling. |
-| | **Total** | **186** | |
+| | **Total** | **187** | |
 
-## Recon and surface (29)
+## Recon and surface (30)
 
 Map the estate before testing.
 
@@ -24,6 +24,7 @@ Entry point: `asset-harvest`
 | [`asset-harvest`](../skills/asset-harvest/SKILL.md) | Aggressive whole-estate asset acquisition, not the apex: CT logs, crt.sh, CertSpotter, OTX, ASN/CIDR, DNS brute, permutations, certificate SANs, PTR, vhosts, JS-derived hosts, O... |
 | [`bb-local-toolkit`](../skills/bb-local-toolkit/SKILL.md) | Use the full bug bounty workflow when you also need the local path of a tool, wordlist, or clone (SecLists, jhaddix, ffuf, dalfox, ghauri, trufflehog). |
 | [`browse-browser`](../skills/browse-browser/SKILL.md) | Drive the operator's real browser through the browse MCP server: navigate, snapshot, click, fill, type, select, screenshot, eval, tabs and handoff. |
+| [`caido-traffic`](../skills/caido-traffic/SKILL.md) | Capture, read and replay HTTP traffic through the headless Caido instance (127.0.0.1:8081) without a human opening a proxy UI. |
 | [`historical-sweep`](../skills/historical-sweep/SKILL.md) | Historical and archived asset sweep across every related root, not just the main domain: aliases, parent company, subsidiaries, acquisitions and brand domains are all swept for... |
 | [`host-coverage`](../skills/host-coverage/SKILL.md) | Aggressive completeness audit that proves NO host was skipped: per-host CT recursion, wildcard algebra, SAN mining, PTR/vhost/port surface, origin discovery, disposition ledger... |
 | [`hub-lead-nodes`](../skills/hub-lead-nodes/SKILL.md) | The hub/leads engine that runs every 5 test rounds and is called at every skill handoff. |

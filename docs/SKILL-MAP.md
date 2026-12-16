@@ -15,6 +15,7 @@ build when two skills own the same job without a boundary that explains the spli
 | Map the surface | `asset-harvest` | |
 | Harvest URLs and JS | `url-js-harvest`, `js-endpoint-mining` | `jsmax` |
 | Drive a real browser (SPA, login, click, download) | `browse-browser` | headless clone |
+| Capture, read and replay proxied traffic | `caido-traffic` | UI-bound proxy |
 | Decide what to test | `test-matrix`, `security-arsenal`, `web2-vuln-classes` | |
 | Test a class | the matching `hunt-*` | `llm-redteam`, `mcp-server-audit` |
 | Make the payload land | `exploit-completion` | |

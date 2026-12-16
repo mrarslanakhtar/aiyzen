@@ -56,6 +56,13 @@ any time with `bash scripts/install_browse.sh`; `--check` only reports. Pairing 
 human step (`browse pair`, then the code in the Chrome extension); after that the agent runs the
 browser unattended. Full rules: `DOCTRINE.md` section 4 and the `browse-browser` skill.
 
+## Traffic capture (optional: Caido)
+The engine records what it sends through a headless Caido CLI on `127.0.0.1:8081`. `bash
+scripts/install_caido.sh --from <tgz>` installs or updates the CLI, starts it, creates and selects
+a project, proves one captured request, and wires the `caido` MCP server into `opencode.json`.
+`scripts/caido_up.sh` repeats the setup idempotently (safe from cron); `scripts/caido_history.py`
+reads history without the UI. One human step: `CAIDO_URL=http://127.0.0.1:8081 caido-mcp-server login`.
+
 ## Automatic rules (installed by bootstrap/plugin)
 - **Disk-first:** every subagent writes `state/tests/<skill>/report.md|json|raw/` before feeding.
 - **Loop:** `category_loop.py next/advance`; silent/failed = round zero (rerun another free model).

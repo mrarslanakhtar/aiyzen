@@ -638,6 +638,7 @@ state/tests/hunt-ssrf/raw/            request/response captures
 
 | If you need | Load |
 |---|---|
+| the exact request/response must be captured and replayed | `caido-traffic` |
 | the finding is confirmed and needs to get stronger | `escalation-on-landing` |
 | the payload will not land | `exploit-completion` |
 | the same shape should be checked elsewhere | `hunt-variant` |
