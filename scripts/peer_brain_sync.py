@@ -190,9 +190,15 @@ def pull(log, campaign, peer_dir, cfg, dry):
             out_fp.close()
     sd = os.path.join(st, "peer_sync")
     os.makedirs(sd, exist_ok=True)
-    with open(os.path.join(sd, "delta_latest.jsonl"), "w") as f:
-        for r in delta:
-            f.write(json.dumps(r) + "\n")
+    _dp = os.path.join(sd, "delta_latest.jsonl")
+    _txt = "".join(json.dumps(r) + "\n" for r in delta)
+    try:
+        _same = open(_dp, encoding="utf-8").read() == _txt
+    except OSError:
+        _same = False
+    if not _same:
+        with open(_dp, "w") as f:
+            f.write(_txt)
     log(f"pull: {len(recs)} peer records, delta {len(delta)}, new in-scope hosts {len(added)}")
 
 

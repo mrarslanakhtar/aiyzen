@@ -27,7 +27,7 @@ REG = os.path.join(HOME, ".local/share/opencode/vault-sync.json")
 STAMP = "vault_sync.json"
 SKIP = {STAMP, ".DS_Store", "category_loop.json", "lead_status.jsonl", "rounds.json", "hub_digest.json",
         "brain_brief.json",
-        "hub_feeder.log", "hub_feeder.pid", "hub.duckdb", "hub.kuzu", "hub.sqlite",
+        "hub_feeder.log", "hub_feeder.pid", "sync.log", "hub.duckdb", "hub.kuzu", "hub.sqlite",
         "top_issues.json", "leads.jsonl", "lead_graph.json", "lead_clusters.json",
         "hackmap_workspace.json", "neo4j_paths.json", "lead_categories.jsonl",
         "lead_directions.jsonl", "escalations.jsonl", "escalation_queue.jsonl",
