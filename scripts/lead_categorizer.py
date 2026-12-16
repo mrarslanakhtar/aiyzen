@@ -77,6 +77,14 @@ def classify(v):
     return "other"
 
 
+def _prio(x):
+    """priority may be an int or a numeric string - never crash on it."""
+    try:
+        return int(float(x.get("priority") or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target")
@@ -201,7 +209,7 @@ def run(a):
         for cat in sorted(full, key=lambda c: -len(full[c])):
             lines.append(f"## {cat} ({len(full[cat])})")
             lines.append(f"_Direction: {DIRECTION.get(cat, DIRECTION['other'])}_")
-            for r in sorted(full[cat], key=lambda x: (-(1 if x.get("urgent") else 0), -(x.get("urgency") or 0), -(x.get("priority", 0) or 0)))[:80]:
+            for r in sorted(full[cat], key=lambda x: (-(1 if x.get("urgent") else 0), -(x.get("urgency") or 0), -_prio(x)))[:80]:
                 tag = f"U{r.get('urgency')} " if r.get("urgent") else ""
                 lines.append(f"- {tag}[P{r.get('priority', 0)}] `{str(r.get('value',''))[:80]}` -> {r.get('owner','')}  <!-- cat/{cat} -->")
             lines.append("")
