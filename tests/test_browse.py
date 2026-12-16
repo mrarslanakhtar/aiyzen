@@ -73,3 +73,14 @@ def test_skill_catalogue_is_generated_and_in_sync():
     assert f"ships **{total} skills**" in doc, "catalogue total drifted"
     assert "browse-browser" in doc
     assert (ROOT / "scripts" / "build_skill_categories_doc.py").is_file()
+
+
+def test_readme_counts_match_categories():
+    import json
+    cats = json.loads((ROOT / "categories.json").read_text(encoding="utf-8"))["categories"]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    total = sum(c["count"] for c in cats)
+    assert f"ships **{total} skills**" in readme
+    assert f"| **Total** | **{total}** |" in readme
+    for c in cats:
+        assert f"(`{c['id']}`) | {c['count']} |" in readme, c["id"]
