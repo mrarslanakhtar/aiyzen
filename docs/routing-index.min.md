@@ -10,15 +10,18 @@ Full map: `ROUTING.md`.
 | it needs formal proof | `verification-gate` |
 | the campaign needs one path to an asset | `total-kill` |
 | coverage doubt, something untested | `what-did-imiss` |
+| the proof needs a real browser: SPA route, login flow, click, or download | `browse-browser` |
 | the GraphQL layer sits in front of a ledger, wallet or payment backend | `hunt-fintech-graphql` |
 | the response is cached under a static path and served to another user | `hunt-cache-deception` |
 | the ready set passed the gate and must enter the operator queue | `report-lifecycle` |
 | the endpoint is unthrottled and a credential is worth guessing | `hunt-brute-force` |
 | the payload class is already known but the move is missing | `escalation-on-landing` |
 | the model needs the hub, identities or prior money chains | `obsidian-memory` |
+| the edge is an identity-trust failure of any other shape | `identity-impersonation` |
 | the auth bypass is the entry to a full account takeover | `hunt-auth-bypass` |
 | which chain to pursue, or whether it reaches an asset | `total-kill` |
 | a chain link exists but the transition will not fire | `exploit-completion` |
+| the edge is federated identity, SSO or session trust | `hunt-ato`, `hunt-oauth-dcr`, `hunt-saml` |
 | the finding keeps failing and needs a different lens | `escalation-thinking` |
 | the client deliverable must survive the hostile gate | `hostile-gate-runner` |
 | thinking is exhausted, combine with another finding | `chain-hunt` |
@@ -27,8 +30,5 @@ Full map: `ROUTING.md`.
 | suspect an untested surface is hiding the answer | `what-did-imiss` |
 | the platform already holds a matching submission | `triage-audit` |
 | the surface is mapped and the class needs tests | `test-matrix` |
+| the same shape should be checked on other pages | `hunt-variant` |
 | a moved artifact must be proven before handoff | `verification-gate` |
-| GET is protected but PATCH/POST/DELETE are not | `hunt-write-gap` |
-| the reset or invite flow leaks a token by mail | `hunt-forgot-password` |
-| proof exists but the evidence package is thin | `evidence-hygiene`, `evidence-pack` |
-| the `state` parameter is missing or reusable | `hunt-csrf` |

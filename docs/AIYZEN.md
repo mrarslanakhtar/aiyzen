@@ -79,6 +79,7 @@ Deterministic scripts own the numbers:
 - `deep_check.py` decides when an advisor pass is due.
 - `hostile_gate.py` checks package integrity and self-containment.
 - `report_pack.py` hashes the package and runs the platform linter.
+- `browse` (MCP) drives the operator's real browser for SPA routes, logged-in flows, clicks and downloads; pairing is the only human step (`scripts/install_browse.sh`).
 
 The model decides the next test. The scripts decide when the test is missing or the reasoning has become a yes-man.
 

@@ -14,6 +14,7 @@ build when two skills own the same job without a boundary that explains the spli
 |---|---|---|
 | Map the surface | `asset-harvest` | |
 | Harvest URLs and JS | `url-js-harvest`, `js-endpoint-mining` | `jsmax` |
+| Drive a real browser (SPA, login, click, download) | `browse-browser` | headless clone |
 | Decide what to test | `test-matrix`, `security-arsenal`, `web2-vuln-classes` | |
 | Test a class | the matching `hunt-*` | `llm-redteam`, `mcp-server-audit` |
 | Make the payload land | `exploit-completion` | |
@@ -120,6 +121,7 @@ Planner linkage: each stage writes `state/...` and names `next_skill`; `plan_nex
 | `asset-harvest` | whole-estate host acquisition |
 | `host-coverage` | disposition algebra and gap queue |
 | `url-js-harvest` | URL, JS, form and socket discovery |
+| `browse-browser` | real-browser execution through the browse MCP server |
 | `url-normalization` | canonicalization and parameter surface |
 | `js-endpoint-mining` | endpoints, parameters, secrets, proof matrix |
 | `js-deobfuscation` | map ladder, unpack, chunk graph, dependency triage |

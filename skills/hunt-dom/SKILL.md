@@ -400,6 +400,7 @@ state/tests/hunt-dom/raw/            request/response captures
 | the same shape should be checked elsewhere | `hunt-variant` |
 | two findings should combine | `chain-hunt` |
 | it needs formal proof | `verification-gate` |
+| the proof needs a real browser: SPA route, login flow, click, or download | `browse-browser` |
 | the campaign needs one path to an asset | `total-kill` |
 | too many weak leads to rank | `impact-first` |
 | something untested is suspected | `what-did-imiss` |

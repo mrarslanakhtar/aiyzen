@@ -60,7 +60,7 @@ aiyzen gate --target acme
 
 ## Skill categories
 
-AIYZEN ships **184 skills** in **6 categories**. Full list with a one-line purpose for every skill: [`docs/SKILL-CATEGORIES.md`](docs/SKILL-CATEGORIES.md).
+AIYZEN ships **187 skills** in **6 categories**. Full list with a one-line purpose for every skill: [`docs/SKILL-CATEGORIES.md`](docs/SKILL-CATEGORIES.md).
 
 | Category | Skills | List |
 |---|---|---|

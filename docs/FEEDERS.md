@@ -40,6 +40,7 @@ Where they disagree, the database wins, then the state files, then the vault.
 | RCE file-write leads | `state/rce/leads.jsonl` | every path, filename, extension, upload and export candidate; one row per lead |
 | Report state | `10_reports/INDEX.md`, `<bundle>/LIFECYCLE.json`, `<bundle>/SUBMISSION_RECORD.md` | what is ready, filed or decided |
 | Stale leads | `audit/stale_leads.tsv` | open leads tried only once, with the next angle |
+| browse status | `browse status --json` (relay `127.0.0.1:19988`) | whether the real browser is paired and which tabs exist before a browser-driven test |
 
 ## Collecting tools
 

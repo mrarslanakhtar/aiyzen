@@ -4,9 +4,9 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 
 ## Parts
 
-- **01 - RECON** — `api-spec-recon`, `asset-harvest`, `bb-local-toolkit`, `historical-sweep`, `host-coverage`, `hub-lead-nodes`, `hunt-metrics-exposure`, `hunt-shadow-api`, `info-disclosure`, `js-deobfuscation`, `js-endpoint-mining`, `mobile-recon`, `osint-footprint`, `recon-ledger`, `recon-scope-triage`, `redteam-mindset`, `regression-hunting`, `scope-policy`, `supply-chain-attack-recon`, `url-js-harvest`, `url-normalization`, `visual-tech-recon`
+- **01 - RECON** — `api-spec-recon`, `asset-harvest`, `bb-local-toolkit`, `browse-browser`, `historical-sweep`, `host-coverage`, `hub-lead-nodes`, `hunt-metrics-exposure`, `hunt-shadow-api`, `info-disclosure`, `js-deobfuscation`, `js-endpoint-mining`, `mobile-recon`, `osint-footprint`, `recon-ledger`, `recon-scope-triage`, `redteam-mindset`, `regression-hunting`, `scope-policy`, `supply-chain-attack-recon`, `url-js-harvest`, `url-normalization`, `visual-tech-recon`
 - **02 - TEST** — `401-403-bypass`, `apk-redteam-pipeline`, `burp-mcp`, `cloud-iam-deep`, `enterprise-vpn-attack`, `hunt-api-misconfig`, `hunt-aspnet`, `hunt-ato`, `hunt-auth-bypass`, `hunt-brute-force`, `hunt-business-logic`, `hunt-cache-deception`, `hunt-cache-poison`, `hunt-captcha-bypass`, `hunt-cicd`, `hunt-clickjacking`, `hunt-client-desync`, `hunt-cloud-misconfig`, `hunt-cors`, `hunt-crlf`, `hunt-csrf`, `hunt-css-injection`, `hunt-csv-injection`, `hunt-dependency-confusion`, `hunt-deserialization`, `hunt-dom`, `hunt-email-injection`, `hunt-exceptional-conditions`, `hunt-file-upload`, `hunt-fintech-graphql`, `hunt-firebase`, `hunt-forgot-password`, `hunt-graphql`, `hunt-grpc`, `hunt-host-header`, `hunt-hpp`, `hunt-html-injection`, `hunt-http-smuggling`, `hunt-idor`, `hunt-jwt-crypto`, `hunt-k8s`, `hunt-laravel`, `hunt-ldap`, `hunt-lfi`, `hunt-llm-ai`, `hunt-mass-assignment`, `hunt-mcp-security`, `hunt-mfa-bypass`, `hunt-nestjs`, `hunt-nextjs`, `hunt-nodejs`, `hunt-nosqli`, `hunt-ntlm-info`, `hunt-oauth`, `hunt-open-redirect`, `hunt-padding-oracle`, `hunt-prototype-pollution`, `hunt-race-condition`, `hunt-rag-vector`, `hunt-rce`, `hunt-saml`, `hunt-schema-enumeration`, `hunt-session`, `hunt-sharepoint`, `hunt-springboot`, `hunt-sqli`, `hunt-ssrf`, `hunt-ssti`, `hunt-subdomain`, `hunt-supabase`, `hunt-tls-network`, `hunt-variant`, `hunt-webhook`, `hunt-websocket`, `hunt-wordpress`, `hunt-write-gap`, `hunt-xpath`, `hunt-xs-leak`, `hunt-xss`, `hunt-xxe`, `identity-impersonation`, `ios-redteam-pipeline`, `m365-entra-attack`, `meme-coin-audit`, `okta-attack`, `password-spray-methodology`, `security-arsenal`, `test-matrix`, `vmware-vcenter-attack`, `web3-audit`, `wp-plugin-cve-hunt`, `zendesk-hunt`
-- **03 - ESCALATION** — `chain-hunt`, `escalation-attempts`, `escalation-ladders`, `escalation-on-landing`, `escalation-thinking`, `phpinfo-to-rce`, `route-skills`, `total-kill`
+- **03 - ESCALATION** — `chain-hunt`, `cross-company-impact-matrix`, `escalation-attempts`, `escalation-ladders`, `escalation-on-landing`, `escalation-thinking`, `phpinfo-to-rce`, `route-skills`, `total-kill`
 - **04 - VERIFICATION** — `evidence-hygiene`, `evidence-pack`, `exploit-completion`, `triage-validation`, `verification-gate`
 - **05 - REPORT** — `bugcrowd-report`, `hackerone-report`, `redteam-report-template`, `report-director`, `report-lifecycle`, `zendesk-report`
 - **06 - TRIAGER-AUDIT** — `advisor-consult`, `agent-roles`, `campaign-autopilot`, `directory-organizer`, `expansion-loop`, `hostile-gate-judge`, `hostile-gate-runner`, `hostile-triager`, `hostile-triager-mock`, `impact-first`, `lead-watchdog`, `mid-engagement-ir-detection`, `sandbox-triager-mock-run`, `state-log`, `triage-audit`, `what-did-imiss`
@@ -34,10 +34,12 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | a C1 path from these specs | `total-kill` |
 | a chain link exists but the transition will not fire | `exploit-completion` |
 | a claim needs a reality check from the log | `state-log` |
+| a company profile is missing or thin | `asset-harvest`, `host-coverage`, `osint-footprint` |
 | a failed verdict goes back to the author | `report-director` |
 | a finding exists, needs strength | `escalation-on-landing` |
 | a finding is undervalued | `escalation-on-landing`, `escalation-thinking` |
 | a finding landed | `escalation-on-landing` |
+| a headless copy is also blocked | `exploit-completion`, `hunt-llm-ai` |
 | a hole in the chain nobody has tested | `hunt-variant`, `what-did-imiss` |
 | a host has no disposition | `host-coverage` |
 | a lead joins another finding | `chain-hunt` |
@@ -58,9 +60,13 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | a write lands in a served origin | `chain-hunt`, `hunt-xss` |
 | after a confirmed forge | `escalation-on-landing` |
 | after landing | `route-skills` |
+| after seeding, start testing | `report-lifecycle` |
 | aggregate + feed hub | `hub-lead-nodes` |
 | an angle needs depth, not breadth | `escalation-on-landing` |
 | an archived route needs an auth test | `hunt-auth-bypass` |
+| an edge is proven and needs a chain | `chain-hunt` |
+| an edge is the strongest way to Critical | `escalation-on-landing`, `total-kill` |
+| an edge needs a test task | `artex-task-builder` |
 | an endpoint needs an object test | `hunt-idor` |
 | answer the hard questions | `hostile-gate-judge` |
 | app entry | `hunt-binary-apps` |
@@ -88,6 +94,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | confirmed access | `escalation-on-landing` |
 | consent identity | `hunt-ato`, `identity-impersonation` |
 | container or cluster | `enterprise-vpn-attack`, `hunt-k8s` |
+| corpus too thin or roots missing | `asset-harvest`, `host-coverage` |
 | coverage doubt | `what-did-imiss` |
 | coverage doubt or a suspected skip | `recon-ledger`, `what-did-imiss` |
 | coverage gap suspected | `expansion-loop`, `what-did-imiss` |
@@ -107,7 +114,9 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | endpoints crawled/mined deeper | `js-endpoint-mining`, `url-js-harvest` |
 | endpoints on the stack host | `js-endpoint-mining`, `url-js-harvest` |
 | endpoints/params deeper | `js-endpoint-mining`, `url-js-harvest` |
+| engine defect while building | `state-log` |
 | escalate | `escalation-on-landing` |
+| evidence packaging | `evidence-pack` |
 | execute the reproduction in isolation | `sandbox-triager-mock-run` |
 | exploit .env/db | `hunt-secrets-config` |
 | exploit the chain | `hunt-oauth-dcr` |
@@ -119,6 +128,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | gate passed, write the report | `report-director` |
 | generic flows | `hunt-oauth` |
 | generic oauth | `hunt-ato`, `hunt-oauth` |
+| goals must follow a group-level priority | `cross-company-impact-matrix` |
 | graph gaps / what was missed | `what-did-imiss` |
 | hidden or undocumented endpoints | `hunt-schema-enumeration`, `hunt-shadow-api`, `js-endpoint-mining` |
 | hosts discovered from pivot | `asset-harvest` |
@@ -160,6 +170,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | pinning / runtime | `mobile-pentest` |
 | platform field trimming | `bugcrowd-report`, `hackerone-report` |
 | platform fields and caps | `bugcrowd-report`, `hackerone-report` |
+| policy class unclear | `scope-policy` |
 | prompt injection | `hunt-llm-ai` |
 | prompt injection/tool abuse | `hunt-llm-ai` |
 | proof complete, needs a report | `report-director` |
@@ -174,17 +185,20 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | ready to write | `report-director` |
 | record this attempt | `escalation-attempts` |
 | recovered hosts mapped like the web | `asset-harvest` |
+| results ready to file | `report-director`, `report-lifecycle` |
 | role or orchestration question | `agent-roles` |
 | run and record one attempt in isolation | `escalation-attempts` |
 | runtime pinning | `apk-redteam-pipeline`, `mobile-pentest` |
 | runtime workflow | `apk-redteam-pipeline`, `ios-redteam-pipeline`, `mobile-pentest` |
 | same shape elsewhere | `hunt-variant` |
+| scope conflict | `scope-policy` |
 | second factor in the way | `hunt-mfa-bypass` |
 | secrets exploitation | `hunt-secrets-config` |
 | secrets in artifacts | `info-disclosure`, `js-endpoint-mining` |
 | secrets in packages | `info-disclosure` |
 | sequence attempts into one path to a terminal asset | `total-kill` |
 | server-side fetch | `hunt-ssrf` |
+| shared asset unseen in the graph | `hub-lead-nodes`, `obsidian-memory` |
 | signed or obfuscated client traffic | `hunt-api-misconfig`, `js-deobfuscation` |
 | something untested is suspected | `what-did-imiss` |
 | something untested is undermining the proof | `what-did-imiss` |
@@ -192,6 +206,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | ssrf/redirect | `hunt-open-redirect`, `hunt-ssrf` |
 | surface mapped, no class identified | `security-arsenal`, `test-matrix` |
 | suspect an untested surface is hiding the answer | `what-did-imiss` |
+| task needs strong goals | `escalation-on-landing`, `total-kill` |
 | template | `hunt-ssti` |
 | template, query, command, path | `hunt-crlf`, `hunt-lfi`, `hunt-nosqli`, `hunt-rce`, `hunt-sqli`, `hunt-ssti`, `hunt-xxe` |
 | the CAPTCHA is the only gate | `hunt-captcha-bypass` |
@@ -210,6 +225,8 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | the base report and the package | `report-director` |
 | the base report before derivation | `report-director` |
 | the body is merged into an object prototype | `hunt-prototype-pollution` |
+| the browser proves an auth or IDOR story | `hunt-ato`, `hunt-idor` |
+| the browser step confirmed a vulnerability | `triage-validation` |
 | the campaign is stalled or drifting | `campaign-autopilot`, `total-kill` |
 | the campaign needs a next path | `total-kill` |
 | the campaign needs one path to an asset | `total-kill` |
@@ -226,6 +243,9 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | the cookie is accepted cross-site | `hunt-csrf` |
 | the description template and cap linter | `bugcrowd-report` |
 | the draft must survive the adversarial gate | `hostile-gate-runner` |
+| the edge is a shared helpdesk identity | `identity-impersonation`, `zendesk-hunt` |
+| the edge is an identity-trust failure of any other shape | `identity-impersonation` |
+| the edge is federated identity, SSO or session trust | `hunt-ato`, `hunt-oauth-dcr`, `hunt-saml`, `hunt-session` |
 | the endpoint is unthrottled and a credential is worth guessing | `hunt-brute-force` |
 | the evidence needs a self-contained package | `evidence-pack` |
 | the evidence package is thin | `evidence-hygiene`, `evidence-pack` |
@@ -234,6 +254,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | the finding is confirmed and needs to get stronger | `escalation-on-landing` |
 | the finding keeps failing and needs a different lens | `escalation-thinking` |
 | the finding keeps failing, needs a new lens | `escalation-thinking` |
+| the finding must get stronger from here | `escalation-on-landing` |
 | the finding needs to get stronger | `escalation-on-landing` |
 | the finding set needs disposition, not coverage | `triage-audit` |
 | the fixed draft must pass the gate | `hostile-gate-runner` |
@@ -284,6 +305,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | the primitive will not fire | `exploit-completion`, `hunt-variant` |
 | the proof is incomplete | `verification-gate` |
 | the proof is not clean yet | `verification-gate` |
+| the proof needs a real browser: SPA route, login flow, click, or download | `browse-browser` |
 | the proof should be a node with its evidence | `obsidian-memory` |
 | the proven finding needs a report | `report-director` |
 | the queue is not draining | `what-did-imiss` |
@@ -303,6 +325,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | the reset or invite flow leaks a token by mail | `hunt-forgot-password` |
 | the response is cached under a static path and served to another user | `hunt-cache-deception` |
 | the same shape should be checked elsewhere | `hunt-variant` |
+| the same shape should be checked on other pages | `hunt-variant` |
 | the sink reaches a URL fetch | `hunt-ssrf` |
 | the sink redirects | `hunt-open-redirect` |
 | the surface is mapped and the class needs tests | `test-matrix` |
@@ -353,8 +376,10 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **api-spec-recon** -> `hunt-api-misconfig`, `hunt-fintech-graphql`, `hunt-graphql`, `hunt-grpc`, `hunt-shadow-api`, `total-kill`, `url-js-harvest`, `url-normalization`
 - **apk-redteam-pipeline** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **argus** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
+- **artex-task-builder** -> `asset-harvest`, `cross-company-impact-matrix`, `escalation-on-landing`, `host-coverage`, `report-lifecycle`, `scope-policy`, `state-log`, `total-kill`
 - **asset-harvest** -> `escalation-on-landing`, `info-disclosure`, `obsidian-memory`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `test-matrix`, `total-kill`, `what-did-imiss`
 - **bb-local-toolkit** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
+- **browse-browser** -> `escalation-on-landing`, `evidence-pack`, `exploit-completion`, `hunt-ato`, `hunt-idor`, `hunt-llm-ai`, `hunt-variant`, `triage-validation`
 - **bug-chaining** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
 - **bugcrowd-report** -> `bugcrowd-report`, `hackerone-report`, `hostile-gate-judge`, `hostile-gate-runner`, `report-director`, `triage-audit`, `triage-validation`, `verification-gate`
 - **bugcrowd_report_template** -> `bugcrowd-report`, `obsidian-memory`, `report-director`, `report-lifecycle`, `verification-gate`
@@ -367,6 +392,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **cloud-iam-deep** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **cloud-pentest** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **credential-attack** -> `chain-hunt`, `escalation-on-landing`, `route-skills`, `verification-gate`
+- **cross-company-impact-matrix** -> `artex-task-builder`, `asset-harvest`, `chain-hunt`, `escalation-on-landing`, `host-coverage`, `hub-lead-nodes`, `hunt-ato`, `hunt-oauth-dcr`, `hunt-saml`, `hunt-session`, `identity-impersonation`, `obsidian-memory`, `osint-footprint`, `report-director`, `report-lifecycle`, `scope-policy`, `total-kill`, `zendesk-hunt`
 - **directory-organizer** -> `campaign-autopilot`, `obsidian-memory`, `report-director`, `state-log`, `verification-gate`
 - **enterprise-vpn-attack** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **escalation-attempts** -> `chain-hunt`, `escalation-on-landing`, `escalation-thinking`, `exploit-completion`, `impact-first`, `total-kill`, `verification-gate`
@@ -387,7 +413,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **hunt-ai-surface** -> `cloud-iam-deep`, `escalation-on-landing`, `hunt-llm-ai`, `hunt-mcp-security`, `hunt-rag-vector`, `hunt-secrets-config`, `total-kill`
 - **hunt-api-misconfig** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-cors`, `hunt-prototype-pollution`, `hunt-variant`, `hunt-write-gap`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-aspnet** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
-- **hunt-ato** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-auth-bypass`, `hunt-forgot-password`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
+- **hunt-ato** -> `browse-browser`, `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-auth-bypass`, `hunt-forgot-password`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-auth-bypass** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-brute-force`, `hunt-variant`, `hunt-wordpress`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-binary-apps** -> `apk-redteam-pipeline`, `chain-hunt`, `escalation-on-landing`, `hunt-mobile-api`, `hunt-oauth`, `hunt-secrets-config`, `identity-impersonation`, `ios-redteam-pipeline`, `mobile-pentest`, `total-kill`
 - **hunt-brute-force** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
@@ -407,7 +433,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **hunt-dependency-confusion** -> `chain-hunt`, `escalation-on-landing`, `hunt-cicd`, `info-disclosure`, `supply-chain-attack-recon`, `verification-gate`
 - **hunt-deserialization** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-desktop-app** -> `escalation-on-landing`, `hunt-oauth`, `hunt-open-redirect`, `hunt-secrets-config`, `total-kill`
-- **hunt-dom** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
+- **hunt-dom** -> `browse-browser`, `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-email-injection** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-exceptional-conditions** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-file-upload** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
@@ -466,7 +492,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **hunt-write-gap** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-idor`, `hunt-supabase`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-xpath** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-xs-leak** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
-- **hunt-xss** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
+- **hunt-xss** -> `browse-browser`, `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-xxe** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **identity-impersonation** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **impact-first** -> `chain-hunt`, `escalation-on-landing`, `report-director`, `total-kill`, `verification-gate`, `what-did-imiss`
@@ -526,9 +552,9 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **zendesk-report** -> `bugcrowd-report`, `hackerone-report`, `hostile-gate-judge`, `hostile-gate-runner`, `report-director`, `triage-audit`, `triage-validation`, `verification-gate`
 ## CATEGORIES
 
-- `recon` -> entry `asset-harvest` (28 skills)
+- `recon` -> entry `asset-harvest` (29 skills)
 - `testing` -> entry `test-matrix` (87 skills)
 - `findings` -> entry `escalation-on-landing` (13 skills)
 - `reporting` -> entry `report-director` (13 skills)
 - `orchestration` -> entry `campaign-autopilot` (11 skills)
-- `hub-tooling` -> entry `obsidian-memory` (32 skills)
+- `hub-tooling` -> entry `obsidian-memory` (34 skills)

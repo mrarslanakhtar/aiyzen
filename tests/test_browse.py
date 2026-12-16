@@ -53,3 +53,23 @@ def test_install_docs_cover_browse():
     text = INSTALL_MD.read_text(encoding="utf-8")
     assert "--with-browse" in text
     assert "browse pair" in text
+
+
+def test_browse_browser_is_recon_and_dispatched():
+    import json
+    cats = json.loads((ROOT / "categories.json").read_text(encoding="utf-8"))["categories"]
+    recon = next(c for c in cats if c["id"] == "recon")
+    assert "browse-browser" in recon["skills"], "browse-browser must classify as recon"
+    route = (ROOT / "skills" / "route-skills" / "SKILL.md").read_text(encoding="utf-8")
+    assert "`browse-browser`" in route, "route-skills must dispatch browser work"
+    parts = (ROOT / "PARTS.md").read_text(encoding="utf-8")
+    assert "browse-browser" in parts
+
+
+def test_skill_catalogue_is_generated_and_in_sync():
+    cats = __import__("json").loads((ROOT / "categories.json").read_text(encoding="utf-8"))["categories"]
+    doc = (ROOT / "docs" / "SKILL-CATEGORIES.md").read_text(encoding="utf-8")
+    total = sum(c["count"] for c in cats)
+    assert f"ships **{total} skills**" in doc, "catalogue total drifted"
+    assert "browse-browser" in doc
+    assert (ROOT / "scripts" / "build_skill_categories_doc.py").is_file()
