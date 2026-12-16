@@ -142,6 +142,8 @@ def main():
     # cron
     if not a.no_cron and not os.environ.get("AIYZEN_NO_CRON") and shutil.which("crontab"):
         tpl = open(os.path.join(root, "deploy", "cron", "aiyzen.cron.template"), encoding="utf-8").read()
+        if os.path.exists(os.path.join(CFG, "no-snapshot-health")):
+            tpl = "\n".join(l for l in tpl.splitlines() if "opencode-snapshot-health.sh" not in l) + "\n"
         lines = [l.replace("@AIYZEN_ROOT@", root).replace("@HOME@", HOME)
                  for l in tpl.splitlines() if l.strip() and not l.startswith("#")]
         try:

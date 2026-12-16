@@ -6,9 +6,10 @@
 @reboot @HOME@/.config/opencode/caido_start.sh >/dev/null 2>&1
 * * * * * @HOME@/.config/opencode/caido_start.sh >/dev/null 2>&1
 */10 * * * * @AIYZEN_ROOT@/scripts/sync-harnesses.sh > @HOME@/.aiyzen/sync.log 2>&1
-@reboot python3 @AIYZEN_ROOT@/scripts/hub_feeder.py --target kraken --ensure >/dev/null 2>&1
-* * * * * python3 @AIYZEN_ROOT@/scripts/hub_feeder.py --target kraken --ensure >/dev/null 2>&1
-* * * * * python3 @AIYZEN_ROOT@/scripts/skill_sync.py --target kraken >/dev/null 2>&1
+@reboot python3 @AIYZEN_ROOT@/scripts/hub_feeder.py --auto --ensure >/dev/null 2>&1
+* * * * * python3 @AIYZEN_ROOT@/scripts/hub_feeder.py --auto --ensure >/dev/null 2>&1
+* * * * * python3 @AIYZEN_ROOT@/scripts/skill_sync.py --auto >/dev/null 2>&1
+# snapshot health is opt-out: create ~/.config/opencode/no-snapshot-health to keep this line out
 */15 * * * * @HOME@/.local/bin/opencode-snapshot-health.sh >/dev/null 2>&1
 */5 * * * * @HOME@/.local/bin/aiyzen-sync >/dev/null 2>&1
 */15 * * * * python3 @AIYZEN_ROOT@/scripts/doctrine_guard.py --quiet >/dev/null 2>&1
