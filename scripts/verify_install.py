@@ -119,6 +119,14 @@ def main():
         d.append("instructions does not load RULES.md")
     if "DOCTRINE.md" not in ins:
         d.append("instructions does not load DOCTRINE.md (master rules; re-run install_automations.py)")
+    # browse is optional but must be wired when the binary exists
+    browse_bin = os.path.join(HOME, ".local", "bin", "browse")
+    if os.path.exists(browse_bin):
+        mcp = cfg.get("mcp") or {}
+        entries = dict(mcp)
+        entries.update(mcp.get("servers") or {})
+        if "browse" not in entries:
+            d.append("browse binary installed but no browse MCP entry (run scripts/install_browse.sh)")
     # deploy drift (live vs vauled deploy copies)
     sd = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "sync_deploy.py"), "--check"],
                         capture_output=True, text=True)

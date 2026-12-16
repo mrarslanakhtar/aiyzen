@@ -77,14 +77,37 @@ GPU-capable tool go to the GPU first.
 If the GPU stack is missing or regressed, **fix it before falling back to CPU**, and say so in
 the session. A CPU-only run of a GPU-capable job is a defect, not a default.
 
-## 4. Delivery discipline
+## 4. Browser automation is `browse`
+
+The engine drives the operator's **real browser** through `browse` (MCP server `browse`, binary
+`~/.local/bin/browse`, relay `127.0.0.1:19988`). Use it whenever a task needs a rendered page, a
+click, a form, a logged-in session, or a page that plain HTTP cannot reach. Do not reach for a
+headless clone of a private app when `browse` is connected.
+
+- **Workflow:** `navigate` (no `tab` opens a background tab) -> `snapshot` -> act on refs
+  (`click`, `fill`, `type`, `select`, `hover`) -> `snapshot` again to verify. A click that
+  returned is not proof; re-snapshot, `screenshot`, or `eval`.
+- **Only your tabs.** Use tabs you opened, tabs you were given, or tabs the user lent. Popups
+  arrive as `newTabs` and are yours. Close what you opened when the task ends.
+- **Handoff is for the human:** login, 2FA, passkeys, CAPTCHA that will not clear, and payment
+  confirmations go through `handoff` with the tab and the instruction; wait, then continue. Never
+  loop on a blocked site.
+- **Unattended by default.** Pairing is a one-time human step; after that the agent runs the
+  browser without supervision, which is exactly what AIYZEN loops need.
+- **Readiness:** `browse status` (or the `status` tool) explains an unpaired or missing browser in
+  `nextStep`. `scripts/install_browse.sh` installs the binary and the MCP entry; `--check` only
+  reports. An install without `browse` still works; the skill is optional, never a hard blocker.
+- **Never delete `/usr/bin/browse`.** It is Debian's `xdg-open` alias. `~/.local/bin/browse`
+  comes first on PATH and is the browse CLI.
+
+## 5. Delivery discipline
 
 - The agent drafts, proves and packages. **The operator sends, files and submits.** Never file a
   bug bounty report, never post, never disclose.
 - Stop at `READY_FOR_OPERATOR_REVIEW`. Everything after that belongs to the operator.
 - Report edits need the operator's approval first. ARTEX reports and mirrors are read-only.
 
-## 5. How this file reaches a session
+## 6. How this file reaches a session
 
 - Installed to `~/.config/opencode/DOCTRINE.md` by `install.sh` and
   `scripts/install_automations.py`.

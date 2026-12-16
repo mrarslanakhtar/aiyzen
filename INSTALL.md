@@ -48,6 +48,14 @@ file, program brief, skill or note:
 - **GPU first.** Heavy compute runs on the RTX 5080 (hashcat on CUDA 13.4 NVRTC, `gpu-run` for
   containers); a CPU-only run of a GPU-capable job is a defect.
 
+## Browser automation (optional, `--with-browse`)
+`browse` gives the agent the operator's real browser (MCP server `browse`, relay
+`127.0.0.1:19988`). It is the engine's answer to SPA routes, logged-in sessions, forms and
+downloads that plain HTTP cannot reach. Install it with `bash bootstrap.sh --with-browse`, or at
+any time with `bash scripts/install_browse.sh`; `--check` only reports. Pairing is the single
+human step (`browse pair`, then the code in the Chrome extension); after that the agent runs the
+browser unattended. Full rules: `DOCTRINE.md` section 4 and the `browse-browser` skill.
+
 ## Automatic rules (installed by bootstrap/plugin)
 - **Disk-first:** every subagent writes `state/tests/<skill>/report.md|json|raw/` before feeding.
 - **Loop:** `category_loop.py next/advance`; silent/failed = round zero (rerun another free model).

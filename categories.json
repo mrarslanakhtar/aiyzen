@@ -171,8 +171,7 @@
         "triage-audit",
         "triage-validation",
         "verification-gate",
-        "what-did-imiss",
-        "cross-company-impact-matrix"
+        "what-did-imiss"
       ]
     },
     {
@@ -240,17 +239,20 @@
       ],
       "entry": "obsidian-memory",
       "description": "Graph hub, notes, capture tooling.",
-      "count": 33,
+      "count": 35,
       "skills": [
         "agentic-app-audit",
         "apk-redteam-pipeline",
         "argus",
+        "artex-task-builder",
+        "browse-browser",
         "bug-chaining",
         "cicd-security",
         "client-reverse",
         "cloud-iam-deep",
         "cloud-pentest",
         "credential-attack",
+        "cross-company-impact-matrix",
         "directory-organizer",
         "enterprise-vpn-attack",
         "exploit-completion",
@@ -273,8 +275,7 @@
         "vmware-vcenter-attack",
         "web3-audit",
         "wp-plugin-cve-hunt",
-        "zendesk-hunt",
-        "artex-task-builder"
+        "zendesk-hunt"
       ]
     }
   ]
