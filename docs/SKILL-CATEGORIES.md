@@ -1,6 +1,6 @@
 # AIYZEN skill categories and full skill list
 
-AIYZEN ships **187 skills** in **6 categories**:
+AIYZEN ships **186 skills** in **6 categories**:
 
 | # | Category | Skills | What it covers |
 |---|---|---|---|
@@ -8,9 +8,9 @@ AIYZEN ships **187 skills** in **6 categories**:
 | 2 | **Testing** (`testing`) | 87 | Every vulnerability class hunt. |
 | 3 | **Findings, escalation, chain, kill** (`findings`) | 13 | Turn results into proven impact and kills. |
 | 4 | **Reporting and hostile gate** (`reporting`) | 13 | Base report, platform fields, hostile gate. |
-| 5 | **Orchestration** (`orchestration`) | 11 | Loop, roles, dispatch, category-loop. |
+| 5 | **Orchestration** (`orchestration`) | 10 | Loop, roles, dispatch, category-loop. |
 | 6 | **Hub, memory and tooling** (`hub-tooling`) | 34 | Graph hub, notes, capture tooling. |
-| | **Total** | **187** | |
+| | **Total** | **186** | |
 
 ## Recon and surface (29)
 
@@ -190,7 +190,7 @@ Entry point: `report-director`
 | [`report-lifecycle`](../skills/report-lifecycle/SKILL.md) | Move a report bundle through its real lifecycle only on evidence: draft, ready_for_operator_review after every gate passes, submitted/open after the operator files it, submitted... |
 | [`zendesk-report`](../skills/zendesk-report/SKILL.md) | Write a Zendesk identity-trust report in the advisory format proven on Handi Quilter, WAA and Gartenhaus. |
 
-## Orchestration (11)
+## Orchestration (10)
 
 Loop, roles, dispatch, category-loop.
 
@@ -200,7 +200,6 @@ Entry point: `campaign-autopilot`
 |---|---|
 | [`advisor-consult`](../skills/advisor-consult/SKILL.md) | Hire an independent advisor subagent at checkpoints to challenge the campaign: what did we miss, which findings share a root cause, which chain is forced, what is the total-kill... |
 | [`agent-roles`](../skills/agent-roles/SKILL.md) | Explicit role hierarchy for the campaign so one controller does not try to be everything: a planner decomposes and prioritises, workers execute one intent each, a critic challen... |
-| [`burp-mcp`](../skills/burp-mcp/SKILL.md) | Use the Burp Suite MCP server (PortSwigger, http://127.0.0.1:9876/mcp) from inside OpenCode: capture real proxy traffic, replay and mutate in Repeater, run active checks, and bi... |
 | [`campaign-autopilot`](../skills/campaign-autopilot/SKILL.md) | End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, chain, audit, advisor, report and hostile gate, run a fresh audit after e... |
 | [`category-loop`](../skills/category-loop/SKILL.md) | Run a whole skill category as a recursive, hub-guided loop. |
 | [`lead-file`](../skills/lead-file/SKILL.md) | Durable per-finding file on disk, created the moment a hypothesis exists, so state survives compaction, restart and handoff. |

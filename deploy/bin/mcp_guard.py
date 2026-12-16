@@ -16,7 +16,6 @@ MCP block drifted, always after taking a timestamped backup.
 Canonical set
 -------------
 obsidian      local stdio (command list is preserved as-is)
-burp          remote http://127.0.0.1:9876/mcp   (under mcp.servers.burp)
 silverbullet  remote http://127.0.0.1:3000/.mcp
 
 Removed on purpose
@@ -43,7 +42,6 @@ from datetime import datetime
 CFG = os.environ.get("OPENCODE_CONFIG") or os.path.expanduser("~/.config/opencode/opencode.json")
 LOG = os.path.expanduser("~/.local/share/opencode/mcp-guard.log")
 
-BURP = {"type": "remote", "url": "http://127.0.0.1:9876/mcp", "enabled": True}
 SILVERBULLET = {"type": "remote", "url": "http://127.0.0.1:3000/.mcp", "enabled": True}
 REMOVE = ("trilium", "silverbullet-web")
 
@@ -76,22 +74,6 @@ def normalise(data: dict) -> tuple[dict, list[str]]:
         if key in mcp:
             mcp.pop(key)
             notes.append(f"removed mcp.{key}")
-
-    # 2. burp: keep the nested placement the server already accepts
-    servers = mcp.get("servers")
-    if not isinstance(servers, dict):
-        servers = {}
-        mcp["servers"] = servers
-    burp = servers.get("burp")
-    if not isinstance(burp, dict):
-        servers["burp"] = dict(BURP)
-        notes.append(f"mcp.servers.burp created (was {burp!r})")
-    else:
-        enforce(burp, BURP, "mcp.servers.burp", notes)
-    # a top level duplicate would register the same server twice
-    if "burp" in mcp:
-        mcp.pop("burp")
-        notes.append("removed duplicate top level mcp.burp")
 
     # 3. silverbullet: must be remote on the real port
     sb = mcp.get("silverbullet")

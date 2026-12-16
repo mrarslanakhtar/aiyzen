@@ -67,7 +67,6 @@ NAME_MAP = {
     "supply-chain-attack-recon": "asset-harvest",
     "apk-redteam-pipeline": "asset-harvest",
     "ios-redteam-pipeline": "asset-harvest",
-    "burp-mcp": "escalation-on-landing",
     "client-reverse": "hunt-api-misconfig",
     "cloud-iam-deep": "escalation-on-landing",
     "cloud-pentest": "escalation-on-landing",

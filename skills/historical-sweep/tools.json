@@ -215,22 +215,6 @@
       "required": false,
       "check": "holehe --help",
       "install": "python3 -m pip install --user holehe"
-    },
-    {
-      "name": "caido",
-      "kind": "gui",
-      "role": "manual proxy for replay and mutation (desktop app)",
-      "required": false,
-      "check": "command -v caido",
-      "install": "manual: install the Caido desktop app; use Burp MCP when Caido is unavailable"
-    },
-    {
-      "name": "Burp Suite",
-      "kind": "mcp",
-      "role": "Repeater and proxy replay through the Burp MCP server",
-      "required": false,
-      "check": "timeout 3 bash -c \"curl -s -m 2 -N http://127.0.0.1:9876/ | head -1 | grep -q event\"",
-      "install": "start Burp with the MCP extension; the server listens on 127.0.0.1:9876"
     }
   ]
 }

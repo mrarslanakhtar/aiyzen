@@ -86,7 +86,7 @@ The machine list is `skills/historical-sweep/tools.json` and is checked by `scri
 | `waymore` sources | AlienVault OTX, Common Crawl, VirusTotal, URLScan |
 | `maigret`, `holehe` | identity footprint for related orgs |
 | Caido | manual proxy replay (desktop; optional) |
-| Burp Suite via MCP | Repeater replay and mutation; the MCP server is on `127.0.0.1:9876` |
+| Proxy replay | Replay and mutate a captured request in the configured proxy (Caido CLI at `127.0.0.1:8081`) |
 
 API-key sources are optional. Without `URLSCAN_API_KEY` or `VIRUSTOTAL_API_KEY`, the free sources (Wayback, Common Crawl, OTX) still run; record which sources were unavailable.
 

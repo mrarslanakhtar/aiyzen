@@ -309,7 +309,7 @@ npm install -g wscat                 # CLI WS client (raw + socket.io)
 brew install websocat                # alt client; supports text/binary + autoreconnect
 # Burp Suite Pro: WebSockets history (intercept/edit/replay), HTTP Request
 #   Smuggler extension (handshake-upgrade smuggling), Collaborator for OAST proof.
-# Burp MCP: get_proxy_websocket_history / get_proxy_websocket_history_regex to
+# Proxy history export (a raw proxy capture or a replay record) to
 #   enumerate frames; generate_collaborator_payload + get_collaborator_interactions
 #   to prove out-of-band receipt from a CSWSH/smuggling PoC.
 ```

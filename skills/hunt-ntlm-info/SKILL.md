@@ -130,7 +130,7 @@ WWW-Authenticate: Negotiate, NTLM
 
 3. **Use a keep-alive raw socket, not Python requests / curl one-shot.** Most HTTP libraries close the connection between the Type-1 send and Type-2 reception. Use one of:
    - Burp Repeater with `Connection: keep-alive` set explicitly
-   - Burp `mcp__burp__send_http1_request` (handles keep-alive natively)
+   - a raw HTTP/1.1 client that keeps the connection alive (curl with a single connection, or the configured proxy replay)
    - Python raw `socket` + `ssl.wrap_socket` (see Payload section)
 
 4. **Parse the Type-2 challenge from the `WWW-Authenticate: NTLM <base64>` response header.** Base64-decode the value. The structure is NTLMSSP per MS-NLMP:

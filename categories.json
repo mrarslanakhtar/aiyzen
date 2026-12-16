@@ -213,11 +213,10 @@
       ],
       "entry": "campaign-autopilot",
       "description": "Loop, roles, dispatch, category-loop.",
-      "count": 11,
+      "count": 10,
       "skills": [
         "advisor-consult",
         "agent-roles",
-        "burp-mcp",
         "campaign-autopilot",
         "category-loop",
         "lead-file",
