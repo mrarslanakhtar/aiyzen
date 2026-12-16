@@ -63,6 +63,32 @@ the browser alone can see.
 Run `navigate`, `snapshot`, act, `snapshot` in one script so a ref never goes stale across calls.
 Capture the final snapshot text or screenshot path into the evidence bundle, never only into chat.
 
+## IRON RULES
+1. Confirm the browser is connected (`status`) before claiming a flow; an unpaired browser is a blocker, not a test.
+2. Prove with a fresh snapshot, screenshot or eval artifact, never a lone returned click.
+3. Use only your own, lent or given tabs; close what you opened.
+4. Hand off login, 2FA, passkey, payment and an un-clearing CAPTCHA; never solve a human gate by guessing.
+5. Never loop on a blocked or rate-limited site; stop and record the blocker.
+6. Save the evidence to disk before feeding the hub; a browser result only in chat does not exist.
+
+## DEPTH CONTRACT
+- **L1** confirm the browser is paired and the target is authorized -> **L2** reach the flow and snapshot it -> **L3** complete one step and verify the state change -> **L4** vary actor, route or parameter -> **L5** capture the proof (DOM, download, console, screenshot) -> **L6** classify and route (triage, escalation, or park with a reopen condition).
+- Exhaustion: the flow is proven end to end, or blocked with the exact human gate recorded.
+
+## GATES
+| Gate | Pass condition | Otherwise |
+|---|---|---|
+| Browser | `status` shows connected and a usable tab | stop, write the gap, route to the operator |
+| Proof | a fresh snapshot/screenshot/eval shows the claimed state | do not report it; repeat or abandon |
+| Human step | any login/2FA/payment went through `handoff` | never claim the agent performed it |
+| Severity | the finding is classified with its impact, not its hypothesis | keep it a lead, do not escalate on guesswork |
+
+## OUTPUT
+```
+state/tests/browse-browser/results.jsonl   one row per flow (url, tab, steps, observed, proof, handoff_used, next_skill)
+state/tests/browse-browser/raw/            snapshots, screenshots, downloads, console captures
+```
+
 ## ROUTING AND BOUNDARY
 
 **This skill owns:** driving the operator's real browser for one flow and proving what it showed.
