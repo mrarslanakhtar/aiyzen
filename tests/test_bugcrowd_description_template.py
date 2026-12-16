@@ -46,9 +46,18 @@ def _lint(tmp_path, text):
 
 
 def test_linter_caps_the_description(tmp_path):
-    r = _lint(tmp_path, _valid_body(24600))
+    # 25000 is the Bugcrowd form hard limit; 24100-24500 is a cautionary band.
+    r = _lint(tmp_path, _valid_body(25200))
     assert r.returncode == 1
-    assert "24500" in (r.stdout + r.stderr)
+    assert "25000" in (r.stdout + r.stderr)
+
+
+def test_linter_flags_band_misses_without_failing(tmp_path):
+    # Below the cautionary band the linter raises an operator FLAG, not an error.
+    r = _lint(tmp_path, _valid_body(6000))
+    assert r.returncode == 0
+    assert "FLAG" in r.stdout
+    assert "operator flags" in r.stdout
 
 
 def test_linter_forbids_self_killer_section(tmp_path):

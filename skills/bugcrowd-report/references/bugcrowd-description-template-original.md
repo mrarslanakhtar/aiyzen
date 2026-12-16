@@ -1,18 +1,18 @@
 # Bugcrowd Description Template
 
-> **Length note (operator, 2026-12-16):** the Bugcrowd form HARD LIMIT is 25,000 characters.
-> The 24,100-24,500 figure below is a cautionary working band, not the platform cap.
-> CVSS stays in the full/base report and never appears in the Bugcrowd copy.
-> This file is kept byte-faithful as provenance; the live rules are in `templates/bugcrowd-description.md`.
-
-
-
 > Derive the Bugcrowd DESCRIPTION paste body from the full/base report (report-director output).
-> Cap: 24,100–24,500 characters (cap 24,500). This template is a GUIDE with room to adjust —
+> **LENGTH (read before writing):** the Bugcrowd form's HARD LIMIT is **25,000 characters** — above
+> that the paste is rejected. The operator working band is **24,100 to 24,500**, kept deliberately
+> as a cautionary buffer so manual adjustments can still be made at filing time. Below 24,100 is
+> NOT a blocker and it is not a defect: the linter raises a **FLAG for the operator only** and the
+> writer agent leaves the file as is unless the operator gives an explicit directive to adjust.
+> Above 25,000 IS a blocker (ERROR). Aim for the band, never pad to fill it. This template is a GUIDE with room to adjust —
 > every section allows minor situational adjustment ("thori bohat gunjaish"). By-and-large follow
 > the structure; adapt where the finding demands. Important sentences: **bold/italic**.
 > No "What Is Not Claimed" / "Duplicate Differentiation" sections (self-killers — forbidden).
 > Bounty request is OPTIONAL (not required - only if operator explicitly ask for this addition). Courtesy closing at the end.
+> **CVSS never appears in this file.** CVSS and its vector live in the full/base report only; the
+> Bugcrowd paste carries VRT and the P-level, not a CVSS score.
 
 ---
 
@@ -179,9 +179,15 @@ Do NOT grovel or undersell; courtesy with confidence.>
 
 ## Template notes (guidance, not part of the paste body)
 
-- **Cap:** 24,100–24,500 characters (cap 24,500). If over, trim from non-important sections: drop repeated
+- **Length:** the Bugcrowd form HARD LIMIT is **25,000 characters**; above it the paste is rejected.
+  The working band is **24,100 to 24,500**, a cautionary buffer so manual adjustments still fit at
+  filing time. Outside the band the linter raises a **FLAG printed for the operator**, never a
+  warning the writer must chase: the agent adjusts only when the operator directs. Below 24,100 is
+  never padded with filler; above 25,000 is an error and must be trimmed. If over the band, trim from non-important sections: drop repeated
   output, internal IDs, anything the base already proves twice. NEVER cut the Summary verdict, the
   Impact backbone, the end-to-end proof, the negative control, or the courtesy closing.
+- **CVSS stays out of this file.** The paste carries VRT and the P-level; the CVSS score and vector
+  belong to the full/base report only.
 - **Self-killers forbidden:** do NOT add "What Is Not Claimed" or "Duplicate Differentiation"
   sections. Negative checks (what is NOT claimed, duplicate/OOS reasoning) live in the engine
   ledger + README filing notes, NOT the description body.
