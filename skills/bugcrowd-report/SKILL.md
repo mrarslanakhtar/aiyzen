@@ -62,7 +62,9 @@ What the template allows:
 - The optional Bounty request only when the operator explicitly asks for it.
 - Bold or italic on the sentences that carry the claim.
 
-What is fixed even when adjusting: the spine order, the Summary and Impact backbone, the end-to-end proof, the negative control, the 24,500 cap, the forbidden sections and the courtesy closing.
+What is fixed even when adjusting: the spine order, the Summary and Impact backbone, the end-to-end proof, the negative control, the 25,000 hard character limit, the forbidden sections and the courtesy closing.
+
+**Length, exactly.** The Bugcrowd form HARD LIMIT is 25,000 characters; a paste above it is rejected. The working band is 24,100 to 24,500, kept as a cautionary buffer so manual adjustments can still be made at filing time. Outside the band the linter prints a FLAG for the operator only; the writer agent leaves the file as is unless the operator directs an adjustment. Below 24,100 is never padded with filler. Aim inside the band, and treat 25,000 as the only hard wall. **CVSS never appears in the Bugcrowd copy**: the paste carries VRT and the P-level, while the CVSS score and vector stay in the full/base report.
 
 If the template file cannot be read, stop and report a missing input. Do not invent a different description shape.
 
@@ -288,7 +290,7 @@ The slug rule: lowercase, hyphenated, filler words removed, first four words of 
 10_reports/
   03_cross-tenant-idor-invoices_p2/
     cross-tenant-idor-invoices_p2.md                 # main report, full template, no length limit
-    bugcrowd_description_cross-tenant-idor-invoices_p2.md   # pasted body, 24,100 to 24,500 chars
+    bugcrowd_description_cross-tenant-idor-invoices_p2.md   # pasted body, target 24,100-24,500, hard max 25,000 chars
     README.md                                        # Title, Target, VRT, Severity, URL, files
     poc/
     logs/
@@ -325,7 +327,7 @@ The description is not written from scratch. It is derived from the base report 
 | Item | Value |
 |---|---|
 | Input | `<slug>_p<sev>.md` from `report-director`, no length limit |
-| Output | `bugcrowd_description_<slug>_p<sev>.md`, 24,100 to 24,500 chars |
+| Output | `bugcrowd_description_<slug>_p<sev>.md`, target 24,100 to 24,500 chars, hard max 25,000 |
 | Template | `templates/bugcrowd-description.md` (the operator's canonical template) |
 | Provenance | `references/bugcrowd-description-template-source.md` and the byte-identical original at `references/bugcrowd-description-template-original.md` |
 | Trimming | `templates/trimming-guide.md` |
@@ -347,7 +349,7 @@ The template shape, in order:
 
 Rules:
 
-- Cap 24,500; target 24,100 to 24,500. Trim repeated output, internal IDs and anything the base proves twice. Never cut the Summary verdict, Impact backbone, end-to-end proof, negative control or courtesy closing.
+- Hard cap 25,000 characters; the working band is 24,100 to 24,500 (cautionary buffer for manual pre-filing edits). Outside the band the linter raises a FLAG for the operator only, and the agent adjusts only on an operator directive. Above 25,000 is rejected. Trim repeated output, internal IDs and anything the base proves twice. Never cut the Summary verdict, Impact backbone, end-to-end proof, negative control or courtesy closing. Never place a CVSS score or vector in this file.
 - Forbidden in the body: "What Is Not Claimed", "Duplicate Differentiation", OOS rebuttal. Those stay in the engine ledger and README.
 - Important sentences in bold or italic. Assertive proof voice. No emojis, no AI-cliche filler.
 - The description stands alone: a triager may never open the zip.
@@ -482,7 +484,7 @@ This skill and `hackerone-report` share the same spine (C-level, technical, rema
 
 | | Bugcrowd (this skill) | HackerOne |
 | Severity model | P1 to P5 with VRT class | CVSS 3.1 plus program bands |
-| Hard cap | description 24,500 characters, trimmed by `bugcrowd_report_template` | no field cap of that kind |
+| Hard cap | description 25,000 characters (working band 24,100-24,500 as a cautionary buffer), trimmed by `bugcrowd_report_template` | no field cap of that kind |
 | Priority field | VRT selection is mandatory, P-level only (no CVSS anywhere in the copy) | CVSS vector and justification |
 | Reward ask | optional bounty request section | not part of the submission |
 

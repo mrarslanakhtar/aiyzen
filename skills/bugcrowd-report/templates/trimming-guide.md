@@ -7,7 +7,7 @@ the description paste body.
 | File | Owner | Length |
 |---|---|---|
 | Base report (`<slug>_p<sev>.md`) | `report-director` | No limit |
-| Bugcrowd description (`bugcrowd_description_<slug>_p<sev>.md`) | this skill | 24,100 to 24,500 characters, cap 24,500 |
+| Bugcrowd description (`bugcrowd_description_<slug>_p<sev>.md`) | this skill | target 24,100 to 24,500 characters; hard max 25,000 |
 
 ## Keep the core spine, add what the finding needs
 
@@ -51,6 +51,9 @@ python3 -c "import sys; print(len(open(sys.argv[1]).read()))" "$DESCRIPTION"
 python3 scripts/check_description.py "$DESCRIPTION" --package "$BUNDLE"
 ```
 
-Target 24,100 to 24,500 characters. The cap is 24,500; the lint errors above it.
-If the body is short of 24,100, restore the strongest compressed detail, not filler.
-The full report keeps the detail that was cut; the description is the paste.
+Target 24,100 to 24,500 characters as a cautionary band. The Bugcrowd form's HARD LIMIT is
+25,000 characters, and the lint errors only above 25,000. Outside the band the linter prints a
+FLAG for the operator, not a warning for the writer: the agent adjusts only on an explicit
+operator directive, otherwise the file is left as is. Never pad with filler to reach the band.
+CVSS belongs to the full/base report only; the paste carries VRT and the P-level, never a CVSS
+score or vector. The full report keeps the detail that was cut; the description is the paste.

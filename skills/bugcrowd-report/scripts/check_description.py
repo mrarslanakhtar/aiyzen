@@ -3,8 +3,10 @@
 
 The base report is authored by `report-director` and has no length limit. This
 linter checks the description paste body only:
-`bugcrowd_description_<slug>_p<sev>.md`, trimmed to 24,100-24,500 characters
-with a cap of 24,500. Any body that starts at "# Summary" is also accepted.
+`bugcrowd_description_<slug>_p<sev>.md`. The Bugcrowd form HARD LIMIT is 25,000
+characters (error above it); the working band is 24,100-24,500, kept as a
+cautionary buffer for manual pre-filing edits (outside the band is a warning,
+not a blocker). Any body that starts at "# Summary" is also accepted.
 
 Usage:
     python3 check_description.py 10_reports/03_x_p2/bugcrowd_description_x_p2.md
@@ -43,8 +45,8 @@ FORBIDDEN_SECTION_RE = re.compile(
 )
 
 # The description is the only capped file; the base report is unlimited.
-DESCRIPTION_MAX = 24500
-DESCRIPTION_TARGET = (24300, 24500)
+DESCRIPTION_MAX = 25000  # platform hard cap
+DESCRIPTION_TARGET = (24100, 24500)  # operator cautionary band, leaves headroom for manual edits
 DESCRIPTION_CANDIDATES = (
     "DESCRIPTION.md",
     "description.md",
@@ -171,12 +173,18 @@ class Linter:
         self.no_paths = no_paths
         self.errors: list[str] = []
         self.warnings: list[str] = []
+        self.flags: list[str] = []  # operator-only notes; never block, never demand an edit
 
     def error(self, code, msg):
         self.errors.append(f"{code}: {msg}")
 
     def warn(self, code, msg):
         self.warnings.append(f"{code}: {msg}")
+
+    def flag(self, code, msg):
+        # Operator-only observation. The writer agent does not act on it unless
+        # the operator gives an explicit directive to adjust.
+        self.flags.append(f"{code}: {msg}")
 
     # -- structure ---------------------------------------------------------
 
@@ -574,12 +582,15 @@ class Linter:
                 f"{n} characters; the Bugcrowd description cap is {DESCRIPTION_MAX}",
             )
         elif n < DESCRIPTION_TARGET[0]:
-            self.warn(
-                "description",
-                f"{n} characters; below the {DESCRIPTION_TARGET[0]}-{DESCRIPTION_TARGET[1]} target band",
+            self.flag(
+                "length",
+                f"{n} characters; below the {DESCRIPTION_TARGET[0]}-{DESCRIPTION_TARGET[1]} cautionary band, still under the {DESCRIPTION_MAX} hard cap. Operator note only: adjust if the operator directs, otherwise leave as is.",
             )
-        elif n > DESCRIPTION_TARGET[1] - 50:
-            self.warn("description", f"{n} characters; close to the {DESCRIPTION_MAX} cap")
+        elif n > DESCRIPTION_TARGET[1]:
+            self.flag(
+                "length",
+                f"{n} characters; above the {DESCRIPTION_TARGET[1]} cautionary band, still under the {DESCRIPTION_MAX} hard cap. Operator note only: adjust if the operator directs, otherwise leave as is.",
+            )
         first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
         if first and not first.lower().startswith("# summary"):
             self.warn("description", "should start at '# Summary'; the title and metadata are separate Bugcrowd fields")
@@ -661,7 +672,11 @@ class Linter:
         self.check_semantic_hints()
         self._emit(self.errors, "ERROR")
         self._emit(self.warnings, "WARN ")
-        print(f"\n{len(self.errors)} errors, {len(self.warnings)} warnings")
+        self._emit(self.flags, "FLAG ")
+        print(
+            f"\n{len(self.errors)} errors, {len(self.warnings)} warnings, "
+            f"{len(self.flags)} operator flags"
+        )
         if self.errors or (self.strict and self.warnings):
             return 1
         return 0

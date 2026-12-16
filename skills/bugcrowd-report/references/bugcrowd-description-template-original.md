@@ -1,5 +1,12 @@
 # Bugcrowd Description Template
 
+> **Length note (operator, 2026-12-16):** the Bugcrowd form HARD LIMIT is 25,000 characters.
+> The 24,100-24,500 figure below is a cautionary working band, not the platform cap.
+> CVSS stays in the full/base report and never appears in the Bugcrowd copy.
+> This file is kept byte-faithful as provenance; the live rules are in `templates/bugcrowd-description.md`.
+
+
+
 > Derive the Bugcrowd DESCRIPTION paste body from the full/base report (report-director output).
 > Cap: 24,100–24,500 characters (cap 24,500). This template is a GUIDE with room to adjust —
 > every section allows minor situational adjustment ("thori bohat gunjaish"). By-and-large follow
