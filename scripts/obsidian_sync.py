@@ -877,8 +877,11 @@ def main():
         for _fn in sorted(os.listdir(_fdir)):
             if not _fn.endswith(".md"):
                 continue
-            _m = re.match(r"^([A-Za-z]+-[A-Za-z0-9]+-\d+)[-\s]+(.+)$", _fn[:-3])
-            _fid = _m.group(1) if _m else _fn[:-3]
+            _stem = _fn[:-3]
+            # a known fid wins over regex guessing: "CB-1-idor" starts with fid CB-1
+            _km = [f for f in _have if f and (_stem == f or _stem.startswith(f + "-") or _stem.startswith(f + "_"))]
+            _m = re.match(r"^([A-Za-z]+-[A-Za-z0-9]+-\d+)[-\s]+(.+)$", _stem)
+            _fid = max(_km, key=len) if _km else (_m.group(1) if _m else _stem)
             if _fid in _have:
                 continue
             _txt = open(os.path.join(_fdir, _fn), encoding="utf-8", errors="replace").read()[:800]

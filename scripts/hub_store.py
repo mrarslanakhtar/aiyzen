@@ -69,13 +69,21 @@ def find_vault(campaign, target=None):
 
 def collect_findings(st, vault, target):
     out = {}
+    _known = set()
+    for _f in jl(os.path.join(st, "findings.jsonl")):
+        _k = _f.get("fid") or _f.get("id")
+        if _k:
+            _known.add(str(_k))
     fdir = os.path.join(vault, "Targets", target, "Findings")
     if os.path.isdir(fdir):
         for fn in sorted(os.listdir(fdir)):
             if not fn.endswith(".md"):
                 continue
-            m = re.match(r"^([A-Za-z]+-[A-Za-z0-9]+-\d+)[-\s]+(.+)$", fn[:-3])
-            fid = m.group(1) if m else fn[:-3]
+            _stem = fn[:-3]
+            # a known fid wins over regex guessing: "CB-1-idor" starts with fid CB-1
+            _km = [f for f in _known if _stem == f or _stem.startswith(f + "-") or _stem.startswith(f + "_")]
+            m = re.match(r"^([A-Za-z]+-[A-Za-z0-9]+-\d+)[-\s]+(.+)$", _stem)
+            fid = max(_km, key=len) if _km else (m.group(1) if m else _stem)
             txt = open(os.path.join(fdir, fn), encoding="utf-8", errors="replace").read()[:4000]
             sev = re.search(r"^severity:\s*(\S+)", txt, re.M)
             cls = re.search(r"^class:\s*(\S+)", txt, re.M)
