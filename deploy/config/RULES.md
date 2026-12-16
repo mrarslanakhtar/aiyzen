@@ -80,6 +80,7 @@ General and ordinary work (free first):
 1. `opencode/big-pickle`
 2. `opencode/deepseek-v4.1-flash-free`
 3. `opencode-go/deepseek-v4.1-flash` (1214, offensive-security-first, operator-pinned top 3)
+4. `runcomputer/deepseek-v4.1-flash-1214-free` (RunComputer, free)
 5. `opencode/flint-v1.1-free`
 6. `opencode/hy4-flash-free`
 7. `opencode/iceman-free`
@@ -93,7 +94,15 @@ General and ordinary work (free first):
 15. `crowllm/nemotron-3-ultra-550b-a55b:free`
 16. `crowllm/nemotron-3.5-lightning-30b-a3b:free`
 
-Removed from the general ladder: `tokenrouter/deepseek/deepseek-v4.1-flash` (403), `opencode-ai/*` and non-free `opencode/*` (balance), OpenRouter (key rejected), `opencode/tidepool-alpha-free` (unavailable), `runcomputer/*` (balance), `malibu/glm-5.3-flash-uncensored` (timeouts).
+Removed from the general ladder: `tokenrouter/deepseek/deepseek-v4.1-flash` (403), `opencode-ai/*` and non-free `opencode/*` (balance), OpenRouter (key rejected), `opencode/tidepool-alpha-free` (unavailable), `runcomputer/deepseek-v4.1-flash-1017`, `runcomputer/subq-savant-1.4-free` (balance; `runcomputer/deepseek-v4.1-flash-1214-free` is live-tested working), `malibu/glm-5.3-flash-uncensored` (timeouts).
+
+## Model categories (which lane for what)
+
+- **LONG CONTEXT** (whole-corpus reads, vault/engine-wide analysis, anything above ~300k tokens): `opencode-go/subq-savant-1.4-free` (4M) -> `opencode/subq-savant-1.4-free` -> `crowllm/nemotron-3-ultra-550b-a55b:free` (1M, last resort). Never feed subq small mechanical jobs.
+- **FAST AND AGGRESSIVE** (offensive work, uncensored, kill-shot pushes, high-volume probing): the DeepSeek trio `opencode-go/deepseek-v4.1-flash` (1214), `runcomputer/deepseek-v4.1-flash-1214-free`, `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`; plus `refuseless/qwen4-35b-abliterated` (dedicated uncensored) and the CrowLLM uncensored family (`crowllm/nemotron-3-ultra-550b-a55b-uncensored:free`, `crowllm/k2-horizon-375b-a23b-uncensored:free`, `crowllm/gemma-4-31b-uncensored:free`, `crowllm/particle-1-uncensored:free`, `crowllm/nemotron-3.5-lightning-30b-a3b-uncensored:free`).
+- **GENERAL** (everything else: ordinary work, parsing, writing, config, long lists, small mechanical jobs): all remaining free models - `opencode/big-pickle`, `opencode/flint-v1.1-free`, `opencode/hy4-flash-free`, `opencode/iceman-free`, `opencode/mimo-v2.6-flash-free`, `opencode/muse-ember-1.1-free`, `opencode/nemotron-3.5-lightning-free`, `opencode/nemotron-3.5-super-vl-free`, `opencode-go/muse-ember-1.1-free`, `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor`, and the CrowLLM free non-uncensored set.
+- **PRIORITY (hard):** free models first. FREE models: `opencode-go/subq-savant-1.4-free`, `opencode-go/muse-ember-1.1-free`, `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor`, `runcomputer/deepseek-v4.1-flash-1214-free`, `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`, and the CrowLLM free family. A paid lane (`refuseless/*` paid, or a METERED `opencode-go` model outside the free set) is used only when the free lanes fail - rate limit, refusal, or unavailability - and the switch is stated in the session.
+
 
 Long context and large corpus:
 1. `opencode-go/subq-savant-1.4-free` (4M)
@@ -128,7 +137,9 @@ Every subagent launch follows this preference order:
 3. Uncensored lane for offensive work: `refuseless/qwen4-35b-abliterated` first, then free uncensored, then refuseless deepseek abliterated
 4. Premium lane for a single high-value decision: `opencode-go/kimi-k3`, `opencode-go/qwen3.8-max`, `opencode-go/grok-4.7`, `opencode-go/glm-5.4`, `opencode-go/kimi-k3.1-pro`, `opencode-go/qwen4-max`, `opencode-go/glm-5.3`, `opencode-go/step-5`
 
-Parallelism: never more than 5 subagents at once, each with at most 2 skills, and never more than 2 subagents on the same model in parallel. Mission doctrine: a subagent is launched to finish its mission by hook or crook. Brief it with full access to the available nodes, brain artifacts and arsenal skills, and with actual escalation/expansion tests to explore and execute, never with a severity argument to win. Doctrine still governs: one premise at a time, honest ledger rows, stop only on a proven P1 or a named hard gate with a reopen condition. Split larger batches and launch the next 5 after a landing.
+Parallelism: never more than 5 subagents at once, each with at most 2 skills, and never more than 2 subagents on the same model in parallel. Split larger batches and launch the next 5 after a landing.
+
+Mission doctrine: a subagent is launched to finish its mission by hook or crook. Brief it with full access to the available nodes, brain artifacts and arsenal skills, and with actual escalation/expansion tests to explore and execute, never with a severity argument to win. Doctrine still governs: one premise at a time, honest ledger rows, stop only on a proven P1 or a named hard gate with a reopen condition.
 
 **Think, execute, prove, demonstrate.** Every mission pushes toward a terminal kill-shot: mass customer exposure, auth bypass, privilege escalation, RCE, delivery diversion, money impact. Think adversarially about the primitive already on disk and rank hypotheses before spending a request. Execute the actual discriminating test instead of settling for a route 404 or a single negative probe; mutate one premise at a time (actor, carrier, identifier form, method, parameter, state). Prove every claim with a recorded request and response. Demonstrate the whole path from the unprivileged start to the terminal asset, because an inferred escalation is a lead, never a deliverable. The engagement scope and authorization rules always win.
 

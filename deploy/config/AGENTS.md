@@ -33,6 +33,7 @@ Free first. Order (all live-tested 2026-12-14):
 1. `opencode/big-pickle`
 2. `opencode/deepseek-v4.1-flash-free`
 3. `opencode-go/deepseek-v4.1-flash` (1214, offensive-security-first, operator-pinned top 3)
+4. `runcomputer/deepseek-v4.1-flash-1214-free` (RunComputer, free)
 5. `opencode/flint-v1.1-free`
 6. `opencode/hy4-flash-free`
 7. `opencode/iceman-free`
@@ -46,11 +47,15 @@ Free first. Order (all live-tested 2026-12-14):
 15. `crowllm/nemotron-3-ultra-550b-a55b:free`
 16. `crowllm/nemotron-3.5-lightning-30b-a3b:free`
 
-Removed after live test: `opencode/tidepool-alpha-free` (model unavailable), `runcomputer/deepseek-v4.1-flash-1017` and `runcomputer/subq-savant-1.4-free` (insufficient balance). Paid lanes are not part of this ladder: reach them only through the paid discipline section.
+Removed after live test: `opencode/tidepool-alpha-free` (model unavailable), `runcomputer/deepseek-v4.1-flash-1017` and `runcomputer/subq-savant-1.4-free` (insufficient balance; `runcomputer/deepseek-v4.1-flash-1214-free` is live-tested working). Paid lanes are not part of this ladder: reach them only through the paid discipline section.
 
-## Subagent mission doctrine
+## Model categories (which lane for what)
 
-A subagent is launched to finish its mission by hook or crook. Brief it with full access to the available nodes, brain artifacts and arsenal skills, and with actual escalation/expansion tests to explore and execute, never with a severity argument to win. Doctrine still governs: one premise at a time, honest ledger rows, stop only on a proven P1 or a named hard gate with a reopen condition.
+- **LONG CONTEXT** (whole-corpus reads, vault/engine-wide analysis, anything above ~300k tokens): `opencode-go/subq-savant-1.4-free` (4M) -> `opencode/subq-savant-1.4-free` -> `crowllm/nemotron-3-ultra-550b-a55b:free` (1M, last resort). Never feed subq small mechanical jobs.
+- **FAST AND AGGRESSIVE** (offensive work, uncensored, kill-shot pushes, high-volume probing): the DeepSeek trio `opencode-go/deepseek-v4.1-flash` (1214), `runcomputer/deepseek-v4.1-flash-1214-free`, `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`; plus `refuseless/qwen4-35b-abliterated` (dedicated uncensored) and the CrowLLM uncensored family (`crowllm/nemotron-3-ultra-550b-a55b-uncensored:free`, `crowllm/k2-horizon-375b-a23b-uncensored:free`, `crowllm/gemma-4-31b-uncensored:free`, `crowllm/particle-1-uncensored:free`, `crowllm/nemotron-3.5-lightning-30b-a3b-uncensored:free`).
+- **GENERAL** (everything else: ordinary work, parsing, writing, config, long lists, small mechanical jobs): all remaining free models - `opencode/big-pickle`, `opencode/flint-v1.1-free`, `opencode/hy4-flash-free`, `opencode/iceman-free`, `opencode/mimo-v2.6-flash-free`, `opencode/muse-ember-1.1-free`, `opencode/nemotron-3.5-lightning-free`, `opencode/nemotron-3.5-super-vl-free`, `opencode-go/muse-ember-1.1-free`, `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor`, and the CrowLLM free non-uncensored set.
+- **PRIORITY (hard):** free models first. FREE models: `opencode-go/subq-savant-1.4-free`, `opencode-go/muse-ember-1.1-free`, `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor`, `runcomputer/deepseek-v4.1-flash-1214-free`, `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`, and the CrowLLM free family. A paid lane (`refuseless/*` paid, or a METERED `opencode-go` model outside the free set) is used only when the free lanes fail - rate limit, refusal, or unavailability - and the switch is stated in the session.
+
 
 ## Think, execute, prove, demonstrate
 
@@ -62,7 +67,7 @@ A subagent is launched to finish its mission by hook or crook. Brief it with ful
 
 ## Parallelism cap
 
-Maximum 5 subagents in parallel at any moment. Each subagent handles at most 2 skills. Not more than 2 subagents on the same model in parallel. If a batch would exceed 5, split it and launch the next 5 only after a landing. Never run a sixth in the background.
+Maximum 5 subagents in parallel at any moment. Each subagent handles at most 2 skills. Not more than 2 subagents on the same model in parallel (group 2 skills per model per batch). If a batch would exceed 5, split it and launch the next 5 only after a landing. Never run a sixth in the background.
 
 ## Long context / large corpus
 
