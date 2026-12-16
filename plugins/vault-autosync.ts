@@ -110,7 +110,12 @@ export default Plugin.define({
       if (cycling) return
       const now = Date.now()
       if (now - (lastCycle.get(sessionID) ?? 0) < 30000) return
+      // machine-wide throttle: every opencode process runs its own plugin
+      // instance, so without this N sessions run the full sync cycle N times
+      const cycleStamp = `${HOME}/.local/share/opencode/vault_cycle_stamp`
+      try { if (now - statSync(cycleStamp).mtimeMs < 30000) return } catch {}
       lastCycle.set(sessionID, now)
+      try { writeFileSync(cycleStamp, new Date(now).toISOString()) } catch {}
       cycling = true
       try {
         log("cycle: idle", sessionID)
@@ -125,10 +130,15 @@ export default Plugin.define({
         log("loop-monitor rc=" + m.code + ":", (m.out.trim() || "(no output)").split("\n").pop())
         const f = detach("hub_feeder.py", ["--auto", "--ensure"])
         log("hub-feeder:", f.out.trim())
-        const stamp = `${projectDir()}/state/.hub_all_stamp`
+        // hub_all runs for ALL campaigns (--auto), so its 10-minute throttle
+        // must be machine-wide, not per project dir: a missing per-project
+        // stamp used to spawn hub_all every ~30s. hub_all itself writes
+        // <campaign>/state/.hub_all_stamp, which is not on this path.
+        const stamp = `${HOME}/.local/share/opencode/hub_all_stamp`
         let age = 1e12
         try { age = Date.now() - statSync(stamp).mtimeMs } catch {}
         if (age > 10 * 60 * 1000) {
+          try { writeFileSync(stamp, new Date().toISOString()) } catch {}
           const h = detach("hub_all.py", ["--auto"])
           log("hub-all (10m throttle):", h.out.trim())
         } else {
