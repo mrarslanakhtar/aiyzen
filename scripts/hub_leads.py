@@ -104,6 +104,14 @@ def _read_report_json(p):
     return None
 
 
+def _p1_truthy(p1):
+    """p1 may be a bool OR a string like "NO"/"yes" - "NO" is truthy in Python,
+    so never test it directly."""
+    if isinstance(p1, bool):
+        return p1
+    return str(p1).strip().lower() in ("yes", "true", "1", "p1")
+
+
 def _verdict_text(rep):
     v = rep.get("verdict")
     p1 = rep.get("p1")
@@ -114,13 +122,13 @@ def _verdict_text(rep):
             p1 = v.get("p1")
         v = v.get("summary") or v.get("verdict") or v.get("text") or ""
         if not v and p1 is not None:
-            v = "P1 " + ("YES" if p1 else "NO")
+            v = "P1 " + ("YES" if _p1_truthy(p1) else "NO")
     v = str(v or "").strip()
     if not v:
         if rep.get("total_kill") is True:
             v = "P1 YES"
         elif p1 is not None:
-            v = "P1 " + ("YES" if p1 else "NO")
+            v = "P1 " + ("YES" if _p1_truthy(p1) else "NO")
     if isinstance(gate, (list, tuple)):
         gate = ", ".join(str(x) for x in gate if x)
     gs = str(gate or "").strip()

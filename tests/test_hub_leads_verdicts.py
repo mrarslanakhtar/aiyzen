@@ -44,3 +44,16 @@ def test_no_report_json_no_verdict(tmp_path):
     (tmp_path / "state").mkdir()
     leads = hub_leads.build_leads(str(tmp_path))
     assert not [l for l in leads if l["kind"] == "verdict"]
+
+
+def test_string_no_p1_is_not_p1_yes(tmp_path):
+    """report.json often stores p1 as the string "NO" - truthy in Python."""
+    d = tmp_path / "state/tests/worker-s"
+    d.mkdir(parents=True)
+    (d / "report.json").write_text(json.dumps({"finding": "CB-2", "verdict": {"p1": "NO", "gate": "settlement-sensitivity-confirmation"}}))
+    (tmp_path / "state/tests/worker-t").mkdir(parents=True)
+    (tmp_path / "state/tests/worker-t/report.json").write_text(json.dumps({"verdict": {"p1": "yes"}}))
+    leads = hub_leads.build_leads(str(tmp_path))
+    vals = "\n".join(l["value"] for l in leads if l["kind"] == "verdict")
+    assert "P1 NO" in vals and "P1 YES" not in vals.split("worker-t")[0]
+    assert vals.count("P1 YES") == 1  # only worker-t
