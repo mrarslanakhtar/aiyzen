@@ -2,6 +2,8 @@
 
 These rules apply to every OpenCode session, every project, every agent, and every subagent on this machine. They are loaded through `instructions` in the global config, so do not assume a project may override them.
 
+> **MASTER DOCTRINE FIRST.** `~/.config/opencode/DOCTRINE.md` is the top-level rule set and it is registered before this file in `instructions`. It carries the operator's scope authority (anything owned, operated, affiliated or connected to the target is in scope; an out-of-scope label never closes a lead), the escalation doctrine (nothing stops below Critical), and the GPU-compute rule (heavy work runs on the RTX 5080, never CPU). **On any conflict the doctrine wins.**
+
 ## 1. Default models
 
 - Global default: `opencode/big-pickle` (free, verified)

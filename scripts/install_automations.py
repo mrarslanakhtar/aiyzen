@@ -59,7 +59,7 @@ def main():
     root = os.path.abspath(os.path.expanduser(a.root))
     ROOT = root
     print("[automations]")
-    for name in ("RULES.md", "AGENTS.md"):
+    for name in ("DOCTRINE.md", "RULES.md", "AGENTS.md"):
         copy(os.path.join(root, "deploy", "config", name), os.path.join(CFG, name))
     copy(os.path.join(root, "deploy", "config", "CLAUDE.md"), os.path.join(HOME, ".claude", "CLAUDE.md"))
     for name in os.listdir(os.path.join(root, "deploy", "plugins")):
@@ -101,6 +101,10 @@ def main():
     if os.path.isfile(cfgp):
         d = json.load(open(cfgp))
         ins = d.setdefault("instructions", [])
+        doctrine = os.path.join(CFG, "DOCTRINE.md")
+        doctrine_tag = "~" + doctrine[len(HOME):]
+        if doctrine not in ins and doctrine_tag not in ins:
+            ins.insert(0, doctrine_tag)  # doctrine loads before every other rule file
         for p in (os.path.join(CFG, "RULES.md"), os.path.join(CFG, "AGENTS.md"), os.path.join(HOME, ".claude", "CLAUDE.md")):
             tag = "~" + p[len(HOME):]
             if p not in ins and tag not in ins:

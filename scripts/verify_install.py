@@ -117,6 +117,8 @@ def main():
     ins = " ".join(cfg.get("instructions") or [])
     if "RULES.md" not in ins:
         d.append("instructions does not load RULES.md")
+    if "DOCTRINE.md" not in ins:
+        d.append("instructions does not load DOCTRINE.md (master rules; re-run install_automations.py)")
     # deploy drift (live vs vauled deploy copies)
     sd = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "sync_deploy.py"), "--check"],
                         capture_output=True, text=True)

@@ -205,7 +205,7 @@ try:
         m.pop(k, None)
     def managed(x):
         full = os.path.expanduser(x)
-        return os.path.basename(full) in ("RULES.md", "AGENTS.md", "CLAUDE.md") and os.path.dirname(full) in (cfg, claude)
+        return os.path.basename(full) in ("DOCTRINE.md", "RULES.md", "AGENTS.md", "CLAUDE.md") and os.path.dirname(full) in (cfg, claude)
     d["instructions"] = [x for x in d.get("instructions", []) if not managed(x)]
     json.dump(d, open(p, "w"), indent=2)
 except Exception:
@@ -214,7 +214,7 @@ PYU
   fi
   rm -f "$BIN_DIR/aiyzen" "$BIN_DIR/aiyzen-hub" "$BIN_DIR/aiyzen-sync" "$BIN_DIR/opencode-snapshot-health.sh" "$BIN_DIR/community"
   # prune the backups our installer created (never user files)
-  for n in RULES.md AGENTS.md advisor_ensure.sh mcp_guard_ensure.sh caido_start.sh caido_login.sh \
+  for n in DOCTRINE.md RULES.md AGENTS.md advisor_ensure.sh mcp_guard_ensure.sh caido_start.sh caido_login.sh \
            advisor-feed.ts vault-autosync.ts auto-fallback.ts aiyzen-sync aiyzen-hub \
            opencode-snapshot-health.sh advisor-targets.json opencode.json; do
     rm -f "$HOME/.config/opencode/$n".bak-* "$HOME/.config/opencode/plugins/$n".bak-* \

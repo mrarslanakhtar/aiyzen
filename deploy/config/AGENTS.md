@@ -1,5 +1,7 @@
 # Global subagent model policy
 
+> **MASTER DOCTRINE FIRST.** Read `~/.config/opencode/DOCTRINE.md` before this file. It wins on conflict: scope is everything owned, operated, affiliated or connected to the target (an out-of-scope label never closes a lead), escalation never stops below Critical, and heavy compute runs on the GPU.
+
 Every time you launch a subagent, pick the model by task type, without being asked. This file is the routing mechanism: the orchestrator reads it, passes the chosen model in the subagent call, and falls through the listed order on rate limits, auth failures, or model unavailability.
 
 Operator plan: **OpenCode Go Plus subscription**. Bulk work runs on the free tier of that plan. Paid and limited models are shared meters (each model has its own monthly dollar cap), so they are for one-shot high-value reasoning, never for loops.
