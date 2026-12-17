@@ -27,7 +27,7 @@ def test_official_subq_models_are_the_defaults():
     assert "subq/subq-savant-1.4" in loop
     assert "opencode-go/subq-savant-1.4-free" not in loop
     inst = (SCRIPTS / "install_automations.py").read_text(encoding="utf-8")
-    assert '"model": "subq/subq-savant-1.4"' in inst
+    assert '"subq/subq-savant-1.4"' in inst
     model = (SCRIPTS / "subq_model.py").read_text(encoding="utf-8")
     assert "subq/subq-snap-1.3" in model
     assert "subq/subq-savant-1.4" in model

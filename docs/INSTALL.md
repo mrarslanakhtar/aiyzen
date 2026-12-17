@@ -16,6 +16,7 @@ git clone https://github.com/mrarslanakhtar/aiyzen.git && cd aiyzen && ./install
 | `--vault DIR` | `<home>/aiyzen-vault` | Obsidian vault |
 | `--no-skills` | off | do not link skills into harness roots |
 | `--no-deps` | off | skip system/Python dependency installation |
+| `--no-tools` | off | skip the recon toolchain download (subfinder, dnsx, httpx, naabu, katana, tlsx, asnmap, mapcidr, gau, waybackurls) |
 | `--no-obsidian` | off | skip the Obsidian vault and MCP entry |
 | `--uninstall` | - | remove the launcher, keepers, plugins, managed cron and skill links (data is kept) |
 | `--source DIR` | the script's repo | install from another checkout |

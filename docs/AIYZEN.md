@@ -102,7 +102,7 @@ Every checkpoint is resumable from `state/campaign.json`. A failed hostile gate 
 ```bash
 aiyzen config
 aiyzen config max_rounds 8
-aiyzen config agent_cmd "opencode run --agent build"
+aiyzen config agent_cmd "opencode run --agent build --auto"
 ```
 
 Defaults live in `~/.aiyzen/config.json`. Target state lives under `~/recon/<target>/`.

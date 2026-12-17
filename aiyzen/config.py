@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-DEFAULT_AGENT = "opencode run --agent build"
+DEFAULT_AGENT = "opencode run --agent build --auto"
 
 
 def home() -> Path:

@@ -19,12 +19,14 @@ Install AIYZEN on this machine, verify it, and stop.
    the hint in the defect text, then run ready.py again. Re-run install.sh when a
    defect says a file or automation is missing. After two attempts at the same
    defect, stop and report the exact defect text plus what you already tried.
-4. Keys are the only manual step. If ready.py says no keys are set, ask me once for a
-   model key, then put it in ~/.aiyzen/env (or use `opencode auth login` where it
-   exists). Never echo a key, never put it in a command, never commit it.
+4. Keys are the only manual step, and only if OpenCode has no model configured yet.
+   If ready.py says no keys are set and I have not configured a model, ask me once
+   for a model key, then put it in ~/.aiyzen/env (or use `opencode auth login` where
+   it exists). Never echo a key, never put it in a command, never commit it.
 5. Only when ready.py itself printed it, copy the line verbatim from its output:
    AIYZEN IS CONFIGURED AND READY TO USE
-   Then tell me to restart this harness once so MCP servers and plugins load.
+   Then tell me to open a new terminal and restart this harness once so PATH,
+   AIYZEN_ROOT, MCP servers and plugins load.
 6. Do not start a campaign, do not file or submit anything, and never print the READY
    line after a failure, a timeout, a partial install, or on your own judgement.
 ```

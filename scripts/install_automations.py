@@ -86,14 +86,18 @@ def main():
         if shutil.which("obsidian-mcp") or "obsidian" in m:
             m.setdefault("obsidian", {"type": "local", "command": ["obsidian-mcp", "serve"], "enabled": True})
         # one-shot advisor agent: inline context only, every filesystem/tool permission denied
-        d2.setdefault("agent", {}).setdefault("subq-advisor", {
+        adv = {
             "description": "One-shot advisor: inline context only, no tools",
             "mode": "primary",
-            "model": "subq/subq-savant-1.4",
             "tools": {"read": False, "grep": False, "glob": False, "list": False, "bash": False,
                       "edit": False, "write": False, "patch": False, "webfetch": False, "task": False,
                       "todowrite": False, "todoread": False},
-        })
+        }
+        # A fresh install usually has only the user's own model configured; only pin
+        # the SubQ model when the provider exists in opencode.json.
+        if "subq" in (d2.get("provider") or {}):
+            adv["model"] = "subq/subq-savant-1.4"
+        d2.setdefault("agent", {}).setdefault("subq-advisor", adv)
         json.dump(d2, open(cfgp, "w"), indent=2)
     except Exception as e:
         print("  mcp entries warn:", str(e)[:80])

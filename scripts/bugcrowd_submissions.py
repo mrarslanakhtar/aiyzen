@@ -58,7 +58,27 @@ def normalize_token(value):
     return value
 
 
+def _load_aiyzen_env():
+    root = os.environ.get("AIYZEN_HOME") or os.path.expanduser("~/.aiyzen")
+    path = os.path.join(root, "env")
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                if line.startswith("export "):
+                    line = line[len("export "):].strip()
+                k, v = line.split("=", 1)
+                k = k.strip(); v = v.strip().strip('"').strip("'")
+                if k and k.replace("_", "").isalnum() and k not in os.environ:
+                    os.environ[k] = v
+    except OSError:
+        pass
+
+
 def token():
+    _load_aiyzen_env()
     for env in ("HACKER_API_TOKEN", "BUGCROWD_API_TOKEN"):
         v = normalize_token(os.environ.get(env, ""))
         if v:

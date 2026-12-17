@@ -17,8 +17,8 @@ Install AIYZEN on this machine and stop.
 2. Run: curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
 3. Run: python3 ~/.aiyzen/scripts/ready.py Its exit code and output decide success, not install.sh's own messages.
 4. If ready.py lists defects, fix every one using the FIX hint printed beside it and run ready.py again. After two identical failures, stop and report the exact defect text plus what you already tried.
-5. If ready.py says no keys are set, ask me once for my model key, then put it in ~/.aiyzen/env (or run `opencode auth login`). Never echo or commit the key.
-6. Only when ready.py itself prints `AIYZEN IS CONFIGURED AND READY TO USE`, tell  me to restart OpenCode once so the MCP servers and plugin load.
+5. If ready.py says no keys are set and I have not already configured a model in OpenCode, ask me once for my model key, then put it in ~/.aiyzen/env (or run `opencode auth login`). Never echo or commit the key.
+6. Only when ready.py itself prints `AIYZEN IS CONFIGURED AND READY TO USE`, tell me to open a new terminal and restart OpenCode once so PATH, AIYZEN_ROOT, the MCP servers and the plugin load.
 7. Do not start a campaign, do not file anything. Stop at READY.
 ```
 
@@ -40,7 +40,7 @@ curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/instal
 python3 ~/.aiyzen/scripts/ready.py
 ```
 
-One command installs the CLI, the rules, plugins, keepers, skill catalogue and commands; `ready.py` must print `AIYZEN IS CONFIGURED AND READY TO USE`. You add model keys afterwards (`cp ~/.aiyzen/env.example ~/.aiyzen/env`, or `opencode auth login`) and restart OpenCode once.
+One command installs the CLI, rules, plugins, keepers, skill catalogue, commands and the core recon toolchain (subfinder, dnsx, httpx, naabu, katana, tlsx, asnmap, mapcidr, gau, waybackurls); `ready.py` must print `AIYZEN IS CONFIGURED AND READY TO USE`. You add model keys afterwards (`cp ~/.aiyzen/env.example ~/.aiyzen/env`, or `opencode auth login`) and restart OpenCode once.
 
 **Doctrine:** `DOCTRINE.md` loads first in every session and wins on conflict. Anything owned, operated, affiliated or connected to the target is in scope (an out-of-scope label opens a scope question, never closes a lead); every finding escalates to Critical/P1; heavy compute runs on the GPU; browser work runs through `browse`. The escalation rule is enforced in code.
 

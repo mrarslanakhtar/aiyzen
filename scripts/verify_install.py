@@ -159,6 +159,11 @@ def main():
     pg = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "project_guard.py")], capture_output=True, text=True)
     if pg.returncode != 0:
         d.append("project mixing: " + " ; ".join(x.strip()[2:] for x in pg.stdout.splitlines() if x.strip().startswith("- ")))
+    recon_tools = ["subfinder", "dnsx", "httpx", "naabu", "katana", "tlsx", "asnmap", "mapcidr", "waybackurls", "gau"]
+    local_bin = os.path.join(HOME, ".local", "bin")
+    miss_tools = [t for t in recon_tools if not (shutil_which_bin(t) or os.path.isfile(os.path.join(local_bin, t)))]
+    if miss_tools:
+        d.append("recon tools missing: %s (run: bash %s/scripts/install_recon_tools.sh)" % (", ".join(miss_tools), REPO))
     miss_mods = []
     for mod in ("kuzu", "duckdb", "networkx", "pyvis", "neo4j"):
         r = subprocess.run([sys.executable, "-c", f"import {mod}"], capture_output=True)

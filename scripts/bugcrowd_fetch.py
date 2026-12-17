@@ -32,7 +32,29 @@ import urllib.request
 API = "https://hacker-api.bugcrowd.com/v1"
 
 
+def load_aiyzen_env():
+    """Load KEY=VALUE pairs from ~/.aiyzen/env into os.environ (without overriding)."""
+    root = os.environ.get("AIYZEN_HOME") or os.path.expanduser("~/.aiyzen")
+    path = os.path.join(root, "env")
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                if line.startswith("export "):
+                    line = line[len("export "):].strip()
+                key, val = line.split("=", 1)
+                key = key.strip()
+                val = val.strip().strip('"').strip("'")
+                if key and key.replace("_", "").isalnum() and key not in os.environ:
+                    os.environ[key] = val
+    except OSError:
+        pass
+
+
 def get_token():
+    load_aiyzen_env()
     tok = (os.environ.get("BUGCROWD_API_TOKEN") or os.environ.get("HACKER_API_TOKEN") or "").strip()
     if not tok:
         raise SystemExit("BUGCROWD_API_TOKEN (or HACKER_API_TOKEN) is not set. "

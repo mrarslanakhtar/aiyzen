@@ -84,7 +84,7 @@ Dry run, no model calls:
 python3 ~/.aiyzen/scripts/campaign_loop.py run --target example --dry-run
 ```
 
-The default agent command is `opencode run --agent build`. Override with `--agent-cmd` or `AIYZEN_AGENT_CMD`.
+The default agent command is `opencode run --agent build --auto`. Override with `--agent-cmd` or `AIYZEN_AGENT_CMD`.
 
 ## 3. Rounds and audit
 

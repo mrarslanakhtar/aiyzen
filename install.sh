@@ -13,6 +13,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 #   --vault DIR     Obsidian vault (default ~/.aiyzen/aiyzen-vault)
 #   --no-skills     do not link skills into harness roots
 #   --no-deps       skip automatic system dependency installation (you must install: kuzu duckdb networkx pyvis python-louvain graphviz neo4j)
+#   --no-tools      skip the recon toolchain download (subfinder dnsx httpx naabu katana tlsx asnmap mapcidr waybackurls gau)
 #   --no-obsidian   skip Obsidian vault and MCP configuration
 #   --uninstall     remove the launcher and AIYZEN-owned skill links
 set -euo pipefail
@@ -24,6 +25,7 @@ VAULT="${AIYZEN_VAULT:-}"
 DO_SKILLS=1
 DO_DEPS=1
 DO_OBSIDIAN=1
+DO_TOOLS=1
 UNINSTALL=0
 SOURCE_DIR=""
 
@@ -34,10 +36,11 @@ while [ $# -gt 0 ]; do
     --vault) VAULT="$2"; shift 2 ;;
     --no-skills) DO_SKILLS=0; shift ;;
     --no-deps) DO_DEPS=0; shift ;;
+    --no-tools) DO_TOOLS=0; shift ;;
     --no-obsidian) DO_OBSIDIAN=0; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
     --source) SOURCE_DIR="$2"; shift 2 ;;
-    -h|--help) sed -n '3,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '3,19p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -274,14 +277,12 @@ for f in "$HOME_DIR"/*.md; do
 done
 
 mkdir -p "$BIN_DIR"
-cat > "$BIN_DIR/aiyzen" <<EOF
-#!/usr/bin/env bash
-set -e
-export AIYZEN_HOME="\${AIYZEN_HOME:-$HOME_DIR}"
-export PYTHONPATH="\$AIYZEN_HOME\${PYTHONPATH:+:\$PYTHONPATH}"
-exec python3 -m aiyzen "\$@"
-EOF
+sed "s|@AIYZEN_HOME@|$HOME_DIR|g" "$HOME_DIR/scripts/aiyzen_launcher.sh" > "$BIN_DIR/aiyzen"
 chmod +x "$BIN_DIR/aiyzen"
+
+if [ "$DO_TOOLS" = "1" ] && [ -x "$HOME_DIR/scripts/install_recon_tools.sh" ]; then
+  bash "$HOME_DIR/scripts/install_recon_tools.sh" || echo "warning: some recon tools are missing; rerun: bash $HOME_DIR/scripts/install_recon_tools.sh"
+fi
 
 install_obsidian
 configure_obsidian
@@ -322,13 +323,15 @@ if ! printf '%s' ":$PATH:" | grep -q ":$BIN_DIR:"; then
   for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile"; do
     [ -f "$rc" ] || continue
     if ! grep -q "aiyzen PATH marker" "$rc" 2>/dev/null; then
-      printf '\n# aiyzen PATH marker\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >> "$rc"
+      printf '\n# aiyzen PATH marker\nexport PATH="%s:$PATH"\nexport AIYZEN_ROOT="%s"\n' "$BIN_DIR" "$HOME_DIR" >> "$rc"
+    elif ! grep -q "aiyzen root marker" "$rc" 2>/dev/null && ! grep -q 'AIYZEN_ROOT=' "$rc" 2>/dev/null; then
+      printf '\n# aiyzen root marker\nexport AIYZEN_ROOT="%s"\n' "$HOME_DIR" >> "$rc"
     fi
     wrote=1
   done
   if [ "$wrote" = "0" ]; then
-    printf '# aiyzen PATH marker\nexport PATH="%s:$PATH"\n' "$BIN_DIR" > "$HOME/.profile"
-    printf '# aiyzen PATH marker\nexport PATH="%s:$PATH"\n' "$BIN_DIR" > "$HOME/.bashrc"
+    printf '# aiyzen PATH marker\nexport PATH="%s:$PATH"\nexport AIYZEN_ROOT="%s"\n' "$BIN_DIR" "$HOME_DIR" > "$HOME/.profile"
+    printf '# aiyzen PATH marker\nexport PATH="%s:$PATH"\nexport AIYZEN_ROOT="%s"\n' "$BIN_DIR" "$HOME_DIR" > "$HOME/.bashrc"
     echo "note: created $HOME/.profile and $HOME/.bashrc adding $BIN_DIR to PATH (open a new shell, or: export PATH=\"$BIN_DIR:\$PATH\")"
   else
     echo "note: added $BIN_DIR to PATH in your shell rc (open a new shell, or: export PATH=\"$BIN_DIR:\$PATH\")"

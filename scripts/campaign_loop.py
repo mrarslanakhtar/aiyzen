@@ -13,8 +13,8 @@ Usage:
   python3 scripts/campaign_loop.py run --target acme --max-rounds 5
   python3 scripts/campaign_loop.py run --target acme --dry-run
 
-Agent command defaults to: opencode run --agent build
-Override with --agent-cmd 'opencode run --agent build' or AIYZEN_AGENT_CMD.
+Agent command defaults to: opencode run --agent build --auto
+Override with --agent-cmd 'opencode run --agent build --auto' or AIYZEN_AGENT_CMD.
 """
 import argparse
 import json
@@ -473,7 +473,7 @@ def cmd_run(args):
         else:
             calls += 1
             try:
-                p = subprocess.run(cmdv + [prompt], text=True, timeout=args.phase_timeout)
+                p = subprocess.run(cmdv + [prompt], text=True, timeout=args.phase_timeout, cwd=d)
                 status = "ok" if p.returncode == 0 else f"exit:{p.returncode}"
             except FileNotFoundError:
                 print(f"agent command not found: {agent_cmd}", file=sys.stderr)

@@ -34,6 +34,7 @@ FIXES = [
     ("missing repo script", "git -C %s pull --rebase" % REPO),
     ("missing deploy file", "git -C %s pull --rebase" % REPO),
     ("python modules missing", "pip3 install kuzu duckdb networkx pyvis python-louvain graphviz neo4j  (or re-run install.sh without --no-deps)"),
+    ("recon tools missing", "bash %s/scripts/install_recon_tools.sh" % REPO),
     ("project mixing", f"python3 {os.path.join(S, 'project_guard.py')} (inspect the crossing, else re-register the vault)"),
     ("opencode.json", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
     ("advisor rule missing", f"python3 {os.path.join(S, 'install_automations.py')} --root {REPO}"),
@@ -94,7 +95,7 @@ def main():
         keys = [l.split("=", 1)[0] for l in open(env, encoding="utf-8", errors="replace")
                 if "=" in l and _valid(l.split("=", 1)[1]) and not l.startswith("#")]
     if not keys:
-        print("keys: none in ~/.aiyzen/env - the CLI and hub work without keys; a campaign (aiyzen run) needs a model: add one to ~/.aiyzen/env or run `opencode auth login`")
+        print("keys: none in ~/.aiyzen/env - optional if your OpenCode model is already configured via opencode auth login; add model/Bugcrowd keys to ~/.aiyzen/env when needed")
         if "--require-keys" in sys.argv:
             print("AIYZEN IS NOT READY - no model key")
             return 1
