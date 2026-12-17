@@ -31,23 +31,81 @@ def now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _inside(base, path):
+    """True when path (symlinks resolved) sits inside base. Project isolation gate."""
+    if not path:
+        return False
+    b = os.path.realpath(base)
+    p = os.path.realpath(path)
+    return p == b or p.startswith(b + os.sep)
+
+
+def _campaign_cfg(project):
+    for sd in ("state", "07_state"):
+        for name in ("aiyzen.json", "campaign.json"):
+            p = os.path.join(project, sd, name)
+            if os.path.isfile(p):
+                try:
+                    return json.loads(open(p, encoding="utf-8").read())
+                except Exception:
+                    continue
+    return {}
+
+
 def find_dirs(project, state_dir=None, vault_dir=None):
+    """Resolve the state dir and the vault of ONE project; never another project's paths."""
+    project = os.path.realpath(os.path.abspath(os.path.expanduser(project)))
+    target = os.path.basename(project.rstrip("/"))
+    cfg = _campaign_cfg(project)
+
+    if state_dir:
+        state_dir = os.path.realpath(os.path.abspath(os.path.expanduser(state_dir)))
+        if not _inside(project, state_dir):
+            state_dir = None
     if not state_dir:
         for n in ("state", "07_state"):
             p = os.path.join(project, n)
-            if os.path.isdir(p):
+            if os.path.isdir(p) and _inside(project, p):
                 state_dir = p
                 break
+
+    if vault_dir:
+        vault_dir = os.path.realpath(os.path.abspath(os.path.expanduser(vault_dir)))
+        if not _inside(project, vault_dir):
+            vault_dir = None
     if not vault_dir:
-        for n in ("08_vault", "vault", "03_vaults"):
-            p = os.path.join(project, n)
-            if os.path.isdir(p):
-                vault_dir = p
+        cands = []
+        cv = cfg.get("vault")
+        if isinstance(cv, str) and cv:
+            cands.append(cv if os.path.isabs(cv) else os.path.join(project, cv))
+        cands += [
+            os.path.join(project, "03_vaults", f"{target}_obsidian_vault"),
+            os.path.join(project, f"{target}_obsidian_vault"),
+            os.path.join(project, "08_vault"),
+            os.path.join(project, "03_vaults"),
+            os.path.join(project, "vault"),
+        ]
+        for c in cands:
+            if os.path.isdir(c) and _inside(project, c):
+                vault_dir = c
+                break
+    if not vault_dir:
+        # only project-local dirs: a sibling/global vault is never defaulted into this campaign
+        for root, dirs, _names in os.walk(project):
+            dirs[:] = sorted(d for d in dirs if not os.path.islink(os.path.join(root, d))
+                             and d not in SKIP_DIRS)
+            for d in dirs:
+                if d.endswith("_obsidian_vault"):
+                    p = os.path.join(root, d)
+                    if _inside(project, p):
+                        vault_dir = p
+                        break
+            if vault_dir:
                 break
     if not vault_dir:
         for n in sorted(os.listdir(project)):
             p = os.path.join(project, n)
-            if os.path.isdir(p) and ("vault" in n.lower()):
+            if os.path.isdir(p) and not os.path.islink(p) and "vault" in n.lower() and _inside(project, p):
                 vault_dir = p
                 break
     return state_dir, vault_dir
@@ -68,9 +126,13 @@ def _read_text(path, limit):
 def _walk(base, exts=None):
     out = []
     for root, dirs, names in os.walk(base):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith(".git"))
+        # never cross into a symlinked directory (project isolation: no other project's files)
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith(".git")
+                         and not os.path.islink(os.path.join(root, d)))
         for n in sorted(names):
             p = os.path.join(root, n)
+            if os.path.islink(p) and not _inside(base, p):
+                continue  # a file symlink pointing out of this project is never read
             rel = os.path.relpath(p, base)
             if exts and not n.lower().endswith(exts):
                 continue
@@ -138,7 +200,9 @@ def build(project, vault_dir=None, state_dir=None, max_chars=None):
             f"project_path: {project}",
             f"state_dir: {os.path.relpath(state_dir, project) if state_dir else 'none'}",
             f"vault_dir: {os.path.relpath(vault_dir, project) if vault_dir else 'none'}",
-            f"skills: {skills_n}"]
+            f"skills: {skills_n}",
+            "scope: this snapshot holds ONE project only (state + vault of the "
+            "project above); the skill catalogue is the shared read-only AIYZEN catalogue"]
     parts.append("\n".join(head))
     budget -= len(parts[0])
 

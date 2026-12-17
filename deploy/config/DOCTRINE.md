@@ -105,14 +105,35 @@ headless clone of a private app when `browse` is connected.
   `scripts/install_caido.sh` installs the CLI and wires the MCP. Without a selected project every
   capture is dropped, so setup comes before any proxied test.
 
-## 5. Delivery discipline
+## 5. Project separation (hard)
+
+Every campaign is isolated from every other at every layer: directory, state, vault, brain
+DB, logs, prompts, outputs and helper scripts. **Never mix projects.**
+
+- **Resolve paths from the project argument only.** A tool finds the state dir (`state/` or
+  `07_state/`) and the vault (`08_vault/`, the campaign `*_obsidian_vault`, ...) **inside** the
+  project directory, and refuses any path whose real target sits outside the project. A
+  sibling project's vault or state is never a fallback.
+- **Never read out.** No file, symlink, snapshot or prompt may pull another project's content
+  into this campaign. Symlinks that resolve outside the project are skipped. The shared,
+  read-only skill catalogue (`categories.json`) is the only global input.
+- **Never write out.** Snapshots, decisions, surveys, logs and brain notes live under this
+  project's own state and vault (`<state>/subq/`, `<vault>/Brain/`). Never write into another
+  campaign.
+- **Per-project model context.** A model call sees one project's snapshot and nothing else;
+  the `subq-advisor` agent has no filesystem tools.
+- **The guards must pass.** `scripts/project_guard.py`, `check_vault_isolation.py` and the
+  isolation tests refuse any crossing. A shared vault, a shared DB or a cross-project path is
+  a defect, not a convenience.
+
+## 6. Delivery discipline
 
 - The agent drafts, proves and packages. **The operator sends, files and submits.** Never file a
   bug bounty report, never post, never disclose.
 - Stop at `READY_FOR_OPERATOR_REVIEW`. Everything after that belongs to the operator.
 - Report edits need the operator's approval first. ARTEX reports and mirrors are read-only.
 
-## 6. How this file reaches a session
+## 7. How this file reaches a session
 
 - Installed to `~/.config/opencode/DOCTRINE.md` by `install.sh` and
   `scripts/install_automations.py`.

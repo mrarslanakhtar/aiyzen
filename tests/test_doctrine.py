@@ -52,3 +52,13 @@ def test_uninstall_treats_doctrine_as_managed():
 def test_rule_files_point_back_to_doctrine():
     for p in (RULES, AGENTS):
         assert "DOCTRINE.md" in p.read_text(encoding="utf-8"), p.name
+
+
+def test_doctrine_has_project_separation():
+    text = DOCTRINE.read_text(encoding="utf-8")
+    assert "## 5. Project separation (hard)" in text
+    low = text.lower()
+    assert "never mix projects" in low
+    assert "sibling project" in low
+    assert "never write out" in low
+    assert "categories.json" in text

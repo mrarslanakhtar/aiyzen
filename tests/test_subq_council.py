@@ -125,3 +125,68 @@ def test_decide_parses_snap_answers():
     by_name = {a["name"]: a for a in answers}
     pc = subq_decide._parse_choice(by_name["pursue_next"])
     assert pc["choice"] == "C2" and pc["probability"] == 0.6 and pc["confidence"] == 0.8
+
+
+def _mkproj(base, name, marker):
+    import os
+    d = base / name
+    (d / "state").mkdir(parents=True)
+    (d / "08_vault").mkdir()
+    (d / "state" / "leads.jsonl").write_text(json.dumps({"id": "L1", "note": marker}) + "\n")
+    (d / "08_vault" / "Work Hub.md").write_text(f"# {name}\n{marker}\n")
+    return d
+
+
+def test_projects_never_leak_into_each_other(tmp_path):
+    a = _mkproj(tmp_path, "alpha", "ALPHA_ONLY_MARKER")
+    b = _mkproj(tmp_path, "beta", "BETA_SECRET_MARKER")
+    sa = subq_snapshot.build(str(a))
+    sb = subq_snapshot.build(str(b))
+    assert "ALPHA_ONLY_MARKER" in sa["text"] and "BETA_SECRET_MARKER" not in sa["text"]
+    assert "BETA_SECRET_MARKER" in sb["text"] and "ALPHA_ONLY_MARKER" not in sb["text"]
+    assert sa["snapshot_id"] != sb["snapshot_id"]
+    # writing one project's snapshot never touches the other project
+    before = {p: p.stat().st_mtime_ns for p in b.rglob("*") if p.is_file()}
+    subq_snapshot.write_snapshot(sa["state_dir"], sa)
+    after = {p: p.stat().st_mtime_ns for p in b.rglob("*") if p.is_file()}
+    assert before == after
+    assert not list(b.rglob("subq"))
+
+
+def test_symlink_escaping_the_project_is_never_read(tmp_path):
+    import os
+    a = _mkproj(tmp_path, "alpha", "ALPHA_ONLY_MARKER")
+    b = _mkproj(tmp_path, "beta", "BETA_SECRET_MARKER")
+    os.symlink(str(b / "08_vault" / "Work Hub.md"), str(a / "08_vault" / "stolen.md"))
+    os.symlink(str(b / "state"), str(a / "state" / "other_state"))
+    sa = subq_snapshot.build(str(a))
+    assert "BETA_SECRET_MARKER" not in sa["text"], "a symlink pulled another project into the snapshot"
+
+
+def test_paths_resolved_from_the_project_only(tmp_path):
+    a = _mkproj(tmp_path, "alpha", "A")
+    b = _mkproj(tmp_path, "beta", "B")
+    # an explicit path that points at another project is refused
+    sd, vd = subq_snapshot.find_dirs(str(a), state_dir=str(b / "state"), vault_dir=str(b / "08_vault"))
+    assert sd.endswith(str(a / "state")) or sd == str(a / "state")
+    assert vd is None or str(b) not in str(vd)
+    # the canonical 03_vaults/<target>_obsidian_vault wins over a stray 'vault' dir
+    proj = tmp_path / "gamma"
+    (proj / "state").mkdir(parents=True)
+    (proj / "vault").mkdir()
+    (proj / "03_vaults" / "gamma_obsidian_vault").mkdir(parents=True)
+    sd, vd = subq_snapshot.find_dirs(str(proj))
+    assert vd == str(proj / "03_vaults" / "gamma_obsidian_vault")
+
+
+def test_brain_note_is_written_inside_the_projects_own_vault(tmp_path):
+    import subq_sync
+    a = _mkproj(tmp_path, "alpha", "A")
+    b = _mkproj(tmp_path, "beta", "B")
+    snap = subq_snapshot.build(str(a))
+    survey = {"situation": "x", "candidates": []}
+    decision = {"round": 1, "ts": "t", "chosen": "none", "ranking": [],
+                "escalate_best": {}, "top_ready": 0, "chosen_probability": 0, "confidence": 0}
+    note = subq_sync._write_brain_note(snap["vault_dir"], decision, survey, snap)
+    assert note and str(a) in note and "/Brain/SubQ Council.md" in note
+    assert not (b / "08_vault" / "Brain").exists()

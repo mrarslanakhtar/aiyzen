@@ -99,6 +99,7 @@ Steps the tick performs (all in one script, idempotent):
 8. **Disk first, hub second.** Decisions go to `decisions.jsonl` + `Brain/SubQ Council.md`
    before any handoff; nothing lives only in chat.
 9. **The operator files.** The council never submits, sends or publishes.
+10. **Project separation (hard).** The snapshot reads only THIS project's state and vault (paths resolved inside the project; symlinks that resolve outside are skipped) plus the shared read-only skill catalogue. Every output lives under this project's `<state>/subq/` and `<vault>/Brain/`. Never mix another campaign's files, vault or state.
 
 ## DEPTH CONTRACT
 
