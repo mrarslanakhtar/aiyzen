@@ -190,3 +190,127 @@ def test_brain_note_is_written_inside_the_projects_own_vault(tmp_path):
     note = subq_sync._write_brain_note(snap["vault_dir"], decision, survey, snap)
     assert note and str(a) in note and "/Brain/SubQ Council.md" in note
     assert not (b / "08_vault" / "Brain").exists()
+
+
+def test_secret_redaction_masks_secrets_and_keeps_evidence():
+    text = (
+        "Authorization: Bearer abcdefghijklmnopqrstuvwxyz123456\n"
+        "sk-proj-abcdefghijklmnopqrstuvwxyz012345\n"
+        "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop\n"
+        "user_pass = $wp$2y$10$6Ck/mnnlqb5Rj2Fqs2YYX.u2.mpJEvlyKcZHaFKwq0AncuWr4FJ5u\n"
+        "MD5 = 70359008b4f8bf193e6af805c64e6482\n"
+    )
+    out, n = subq_snapshot.redact_secrets(text)
+    assert n >= 3
+    assert "abcdefghijklmnopqrstuvwxyz123456" not in out
+    assert "sk-proj-abcdefghijklmnopqrstuvwxyz012345" not in out
+    assert "eyJhbGciOiJIUzI1NiJ9" not in out
+    assert "$wp$2y$10$6Ck/mnnlqb5Rj2Fqs2YYX" in out          # hash evidence stays
+    assert "70359008b4f8bf193e6af805c64e6482" in out           # md5 evidence stays
+
+
+def test_snapshot_counts_redactions(tmp_path):
+    proj = tmp_path / "redproj"
+    (proj / "state").mkdir(parents=True)
+    (proj / "state" / "notes.txt").write_text("Authorization: Bearer abcdefghijklmnopqrstuvwxyz123456\n")
+    snap = subq_snapshot.build(str(proj))
+    assert snap["redactions"] >= 1
+    assert "abcdefghijklmnopqrstuvwxyz123456" not in snap["text"]
+
+
+def test_threshold_policy_actions():
+    assert subq_decide.decide_action("C2", 0.85) == "pursue"
+    assert subq_decide.decide_action("C2", 0.70) == "pursue_lean"
+    assert subq_decide.decide_action("C2", 0.55) == "needs_review"
+    assert subq_decide.decide_action("none", 0.99) == "none"
+
+
+def test_two_stage_narrowing_on_low_confidence(monkeypatch):
+    calls = []
+
+    def fake_call_snap(input_parts, questions, timeout=None):
+        calls.append(questions)
+        choices = questions[0]["choices"]
+        ids = [c["value"] for c in choices if c["value"] != "none"]
+        if len(calls) == 1:  # broad call: unclear, C2 0.51 / C1 0.14 / C7 0.08
+            probs = [{"value": "C2", "probability": 0.51}, {"value": "C1", "probability": 0.14},
+                     {"value": "C7", "probability": 0.08}, {"value": "C3", "probability": 0.07},
+                     {"value": "none", "probability": 0.20}]
+        else:  # narrowed call over 3: clear pick
+            probs = [{"value": "C2", "probability": 0.82}, {"value": "C1", "probability": 0.10},
+                     {"value": "C7", "probability": 0.08}]
+        return {"ok": True, "answers": [
+            {"type": "choice", "name": "pursue_next", "choice": probs[0]["value"],
+             "probabilities": probs, "confidence": 0.46 if len(calls) == 1 else 0.80},
+            {"type": "choice", "name": "escalate_best", "choice": "C2",
+             "probabilities": probs, "confidence": 0.6},
+            {"type": "predicate", "name": "top_ready", "probability": 0.84},
+        ], "tokens": {}, "raw": {}, "error": ""}
+
+    monkeypatch.setattr(subq_decide.subq_model, "call_snap", fake_call_snap)
+    cands = [{"id": f"C{i}", "kind": "lead", "title": f"cand {i}", "confidence": 0.5}
+             for i in (1, 2, 3, 7)]
+    r = subq_decide.ask(cands, "sid123")
+    assert r["ok"] and r["stage2_used"] is True
+    assert len(calls) == 2
+    assert r["narrowed"] == ["C2", "C1", "C7"]
+    assert r["chosen"] == "C2" and r["confidence"] == 0.8 and r["action"] == "pursue"
+    assert r["stage1"]["chosen"] == "C2" and r["stage1"]["confidence"] == 0.46
+    # second request carried only the 3 narrowed candidates + none
+    assert len(calls[1][0]["choices"]) == 4
+
+
+def test_two_stage_still_low_is_needs_review(monkeypatch):
+    def fake_call_snap(input_parts, questions, timeout=None):
+        return {"ok": True, "answers": [
+            {"type": "choice", "name": "pursue_next", "choice": "C1",
+             "probabilities": [{"value": "C1", "probability": 0.45},
+                               {"value": "C2", "probability": 0.42}],
+             "confidence": 0.45},
+            {"type": "choice", "name": "escalate_best", "choice": "C1",
+             "probabilities": [{"value": "C1", "probability": 0.5}], "confidence": 0.5},
+            {"type": "predicate", "name": "top_ready", "probability": 0.5},
+        ], "tokens": {}, "raw": {}, "error": ""}
+    monkeypatch.setattr(subq_decide.subq_model, "call_snap", fake_call_snap)
+    cands = [{"id": f"C{i}", "title": f"c{i}"} for i in (1, 2, 3, 4)]
+    r = subq_decide.ask(cands, "sid")
+    assert r["ok"] and r["action"] == "needs_review"
+    assert r["stage2_used"] is True
+
+
+def test_sync_tick_persists_advisory_decision(tmp_path, monkeypatch):
+    import subq_sync
+    proj = tmp_path / "camp"
+    (proj / "state").mkdir(parents=True)
+    (proj / "08_vault").mkdir()
+    (proj / "state" / "leads.jsonl").write_text('{"id":"L1"}\n', encoding="utf-8")
+    (proj / "08_vault" / "Work Hub.md").write_text("# hub\n", encoding="utf-8")
+    cand = {"id": "C1", "kind": "lead", "title": "demo lead", "target": "a.example",
+            "source_ids": ["L1"], "evidence_refs": ["state/leads.jsonl"], "why": "w",
+            "missing_edge": "m", "next_test": "test it", "falsify_if": "if false",
+            "expected_impact": "critical", "chain_with": [], "skill": "hunt-sqli",
+            "skill_valid": True, "confidence": 0.7, "order": 0}
+    monkeypatch.setattr(subq_sync.subq_survey, "run",
+                        lambda *a, **k: {"ok": True, "round": 1, "situation": "sit",
+                                         "candidates": [cand], "session": "s1", "tokens": {}})
+    monkeypatch.setattr(subq_sync.subq_decide, "ask",
+                        lambda *a, **k: {"ok": True, "model": "subq/subq-snap-1.3",
+                                         "chosen": "C1", "chosen_probability": 0.9,
+                                         "confidence": 0.85, "ranking": [],
+                                         "escalate_best": {"choice": "C1", "probability": 0.8},
+                                         "top_ready": 0.9, "action": "pursue",
+                                         "confidence_min": 0.6, "clear_confidence": 0.8,
+                                         "stage2_used": False, "narrowed": [], "stage1": None,
+                                         "stage2_error": "", "answers": [], "tokens": {}})
+    r = subq_sync.run_tick(str(proj), force=True, quiet=True)
+    assert r["ok"] and r["chosen"] == "C1" and r["action"] == "pursue"
+    row = json.loads((proj / "state" / "subq" / "decisions.jsonl").read_text().splitlines()[-1])
+    assert row["advisory"] is True and "not evidence" in row["advisory_note"]
+    assert row["action"] == "pursue"
+    assert row["threshold"] == {"confidence_min": 0.6, "clear_confidence": 0.8}
+    assert row["chosen_detail"]["skill"] == "hunt-sqli"
+    assert (proj / "state" / "subq" / "last.json").is_file()
+    assert (proj / "08_vault" / "Brain" / "SubQ Council.md").is_file()
+    # second tick with unchanged snapshot skips without model calls
+    r2 = subq_sync.run_tick(str(proj), force=False, quiet=True)
+    assert r2.get("skipped") is True and r2.get("changed") is False

@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -25,6 +26,33 @@ MAX_VAULT_FILE = 2 * 1024 * 1024
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build",
              ".pytest_cache", ".mypy_cache", ".ruff_cache", ".idea", ".stale", "subq"}
+
+# Secret redaction before the snapshot is stored/hashed/sent to the SubQ API. Conservative:
+# obvious secrets only (private keys, JWTs, known token prefixes, auth/cookie headers, long
+# Bearer/Basic credentials). Evidence (hashes, MD5s, emails, status bodies) stays intact.
+_SECRET_PATTERNS = [
+    ("private_key", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?-----END [A-Z0-9 ]*PRIVATE KEY-----", re.S)),
+    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}\b")),
+    ("token_prefix", re.compile(r"\b(?:sk-(?:proj-)?[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{20,}|AKIA[0-9A-Z]{16})\b")),
+]
+_HEADER_RE = re.compile(r"(?im)^(\s*(?:authorization|cookie|set-cookie|x-api-key|x-auth-token)\s*:\s*)[^\r\n]+$")
+_BEARER_RE = re.compile(r"(?i)\b(Bearer)\s+[A-Za-z0-9._~+/=-]{20,}")
+_BASIC_RE = re.compile(r"(?i)\b(Basic)\s+[A-Za-z0-9+/]{16,}={0,2}(?![A-Za-z0-9+/=])")
+
+
+def redact_secrets(text):
+    """Mask obvious secrets; returns (redacted_text, count). Deterministic."""
+    n = 0
+    for _label, rx in _SECRET_PATTERNS:
+        text, k = rx.subn("[REDACTED]", text)
+        n += k
+    text, k = _HEADER_RE.subn(lambda m: m.group(1) + "[REDACTED]", text)
+    n += k
+    text, k = _BEARER_RE.subn(lambda m: m.group(1) + " [REDACTED]", text)
+    n += k
+    text, k = _BASIC_RE.subn(lambda m: m.group(1) + " [REDACTED]", text)
+    n += k
+    return text, n
 
 
 def now_iso():
@@ -231,6 +259,11 @@ def build(project, vault_dir=None, state_dir=None, max_chars=None):
         rels.sort(key=lambda rp: (_vault_priority(rp[0]), rp[0]))
         sec = ["\n# VAULT (" + os.path.relpath(vault_dir, project) + ")"]
         for rel, path in rels:
+            # never snapshot the council's own output (the Brain note it rewrites each round):
+            # otherwise the hash would change every tick and the no-op gate would never hold.
+            if os.path.basename(path) == "SubQ Council.md" and \
+                    os.path.basename(os.path.dirname(path)) == "Brain":
+                continue
             txt = _read_text(path, MAX_VAULT_FILE)
             if txt is None:
                 continue
@@ -249,6 +282,7 @@ def build(project, vault_dir=None, state_dir=None, max_chars=None):
         budget -= len(skills_text)
 
     text = "\n".join(parts) + "\n"
+    text, redactions = redact_secrets(text)
     snap_id = hashlib.sha256(text.encode("utf-8")).hexdigest()
     return {
         "snapshot_id": snap_id,
@@ -257,6 +291,7 @@ def build(project, vault_dir=None, state_dir=None, max_chars=None):
         "state_dir": state_dir,
         "vault_dir": vault_dir,
         "chars": len(text),
+        "redactions": redactions,
         "files": files_count,
         "vault_files": vault_files,
         "skills": skills_n,
@@ -271,7 +306,8 @@ def write_snapshot(state_dir, snap):
     with open(txt_path, "w", encoding="utf-8") as fh:
         fh.write(snap["text"])
     meta = {k: snap[k] for k in ("snapshot_id", "project", "generated_at", "state_dir",
-                                 "vault_dir", "chars", "files", "vault_files", "skills")}
+                                 "vault_dir", "chars", "files", "vault_files", "skills",
+                                 "redactions")}
     with open(os.path.join(subq, "snapshot.json"), "w", encoding="utf-8") as fh:
         json.dump(meta, fh, indent=2)
     return txt_path, meta
@@ -289,6 +325,7 @@ def main():
     out = {"snapshot_id": snap["snapshot_id"], "project": snap["project"],
            "chars": snap["chars"], "files": snap["files"],
            "vault_files": snap["vault_files"], "skills": snap["skills"],
+           "redactions": snap.get("redactions", 0),
            "state_dir": snap["state_dir"], "vault_dir": snap["vault_dir"]}
     if a.write and snap["state_dir"]:
         path, _ = write_snapshot(snap["state_dir"], snap)

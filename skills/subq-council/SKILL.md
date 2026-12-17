@@ -81,6 +81,83 @@ Steps the tick performs (all in one script, idempotent):
    appends `tick.log`, writes the vault-Brain note `Brain/SubQ Council.md`, and prints the
    tick block.
 
+## WHAT THE SNAP ANSWER IS AND IS NOT
+
+| Snap is | Snap is not |
+|---|---|
+| A probability distribution over the candidates (`pursue_next`, `escalate_best`) and a predicate (`top_ready`) | Evidence, a finding, or a reason to skip a formal gate |
+| Advisory routing / prioritisation between candidates the Savant proposed | A scope, authorization or policy authority |
+| One state with related narrow questions per request | A chat model: it writes no report, code or narrative |
+| A signal you turn into an action through the fixed threshold policy | A guarantee — near-0.5 values mean uncertainty, not a verdict |
+
+## READING THE DECISION — THRESHOLD POLICY
+
+Thresholds are fixed before the answer is read (env `SUBQ_CONFIDENCE_MIN` default 0.6,
+`SUBQ_CLEAR_CONFIDENCE` default 0.8) and stored in the decision row:
+
+| Signal | Reading | Action |
+|---|---|---|
+| `confidence >= 0.8` and `chosen != none` | clear pick | `pursue` — route to the winning candidate's `skill` |
+| `0.6 <= confidence < 0.8` | lean | `pursue_lean` — act only after checking the runner-up probabilities |
+| `confidence < 0.6` | unclear | `needs_review` — **two-stage narrowing** first; if still below 0.6, operator review; never auto-route |
+| `chosen == "none"` | no candidate ready | action `none` — stop and wait for new evidence |
+| `top_ready` predicate | second signal only | never a gate; the owning skill's real test still decides |
+| `escalate_best` pick | second opinion | use as a hint for the next escalation round, not as a verdict |
+
+A `0.45–0.55` probability is a coin flip: treat as unresolved, do not route.
+Never raise or lower the threshold after seeing the answer. A high probability on a low-value
+candidate still loses to a high-impact one — pair `pursue_next` with the candidate's impact.
+
+## TWO-STAGE NARROWING
+
+One broad choice over 10 candidates spreads probability, so a pick below 0.6 confidence is
+normal and is **not** acted on. `subq_decide.py` then takes the top 3 candidates by `pursue_next`
+probability, writes a second, narrower request (only those 3 + their evidence, same
+`snapshot_id`), and asks Snap again. Both answers are kept: `stage1` (broad) and the final
+(narrowed), plus `narrowed` ids and `stage2_used`. If the narrowed confidence is still below
+`confidence_min`, the action stays `needs_review` and goes to the operator.
+
+## QUESTION DESIGN
+
+- **One judgment per question**: which candidate to pursue (`pursue_next`), which is most
+  likely to become Critical/P1 (`escalate_best`), is the top pick ready to act now (`top_ready`).
+- **Neutral wording**, options named without leading; every candidate has a one-line description
+  (kind, title, impact, confidence, skill) and `none` is always an option.
+- **Same state for all questions** in one request (Snap answers them together).
+- **Re-ask when evidence changes** (new snapshot hash => new round); never cite an old answer
+  for new facts.
+- **Trim to the decision**: only the shortlist and its evidence go to Snap, never the whole vault.
+
+## SECRET REDACTION AND STATE MINIMIZATION
+
+- `subq_snapshot.py` redacts obvious secrets before the snapshot is hashed/sent:
+  private-key blocks, JWTs (`eyJ...`), known token prefixes (`sk-`, `ghp_`, `xox.-`, `AIza`,
+  `AKIA`), `Authorization` / `Cookie` / `Set-Cookie` / `X-Api-Key` header values and long
+  `Bearer` / `Basic` credentials. `snapshot.json` records `redactions` count. Evidence (hashes,
+  MD5s, emails, status bodies) stays intact.
+- The Savant gets the snapshot file; the Snap gets only the top-10 shortlist with `snapshot_id`
+  — never raw evidence files, never another project's data.
+- Never send API keys, cookies, tokens, passwords or unnecessary PII to either model; if a
+  candidate needs a secret value, cite the path in the snapshot instead.
+
+## FAILURE POLICY
+
+- Savant failure/timeout: round fails loudly, `last.json` is not advanced, the next tick retries
+  on the same snapshot.
+- Snap failure: `subq_decide` retries the decision endpoint once (model registry may refresh);
+  if it still fails the tick fails, `last.json` is not advanced, nothing is fabricated.
+- An unavailable model never blocks the campaign: the owning skill proceeds with its normal
+  deterministic rules; record the unavailability in the tick output only when operationally
+  needed. `usage.output_tokens == 0` is normal for Snap (probabilities, not prose).
+
+## DECISION RECORD — ADVISORY, NEVER EVIDENCE
+
+Each row in `decisions.jsonl` carries `advisory: true`, `advisory_note` ("advisory routing
+record, not evidence"), the `threshold`, `action`, `stage2_used`/`narrowed`/`stage1`,
+`chosen_detail` (next_test, skill, evidence_refs, falsify_if) and the model ids. The Brain note
+repeats the advisory label. A council decision routes work; it never proves a finding or passes
+a gate. No duplicate decision is recorded for an unchanged snapshot (hash gate).
+
 ## IRON RULES
 
 1. **Same snapshot, same hash for both models.** The Savant reads `snapshot.txt`; the Snap
@@ -99,6 +176,10 @@ Steps the tick performs (all in one script, idempotent):
 8. **Disk first, hub second.** Decisions go to `decisions.jsonl` + `Brain/SubQ Council.md`
    before any handoff; nothing lives only in chat.
 9. **The operator files.** The council never submits, sends or publishes.
+11. **Advisory, never evidence.** Snap probabilities route work; they never prove a finding, replace captured evidence or pass a formal gate.
+12. **Thresholds are explicit and stable.** The rule is fixed before the answer is read (clear >= 0.8, min >= 0.6, else two-stage then operator review); never move it after seeing the probabilities.
+13. **Near 0.5 or confidence < 0.6 means human.** `needs_review` is never auto-routed; use two-stage narrowing first, then the operator.
+14. **Redact and minimize.** Obvious secrets are masked before the snapshot leaves the machine; only the shortlist goes to Snap; never send keys, cookies, tokens, passwords or PII.
 10. **Project separation (hard).** The snapshot reads only THIS project's state and vault (paths resolved inside the project; symlinks that resolve outside are skipped) plus the shared read-only skill catalogue. Every output lives under this project's `<state>/subq/` and `<vault>/Brain/`. Never mix another campaign's files, vault or state.
 
 ## DEPTH CONTRACT
@@ -106,7 +187,7 @@ Steps the tick performs (all in one script, idempotent):
 - **C1 snapshot**: build canonical snapshot, hash it; unchanged => skip.
 - **C2 survey**: Savant reads the whole snapshot, returns up to 20 validated candidates.
 - **C3 decide**: Snap scores the top 10, returns `pursue_next` distribution, `escalate_best`,
-  `top_ready`.
+  `top_ready`; confidence < 0.6 => two-stage narrowing over the top 3, then `needs_review` if still low.
 - **C4 persist**: decisions.jsonl + last.json + tick.log + `Brain/SubQ Council.md`.
 - **C5 route**: the winning candidate's `skill` is loaded by the agent and its `next_test` runs;
   `escalation_log.py` records the premise as the engine's own attempt.
@@ -124,6 +205,8 @@ Steps the tick performs (all in one script, idempotent):
 | Savant identity | session record `subq/subq-savant-1.4`, valid JSON candidates | fail round; last.json unchanged; retry next tick |
 | Candidate validation | ids unique, refs project-relative, skill in catalogue, 0..1 confidence | drop the bad candidate; never pass invented refs to Snap |
 | Snap identity | decision response from `subq-snap-1.3` (native model) and `pursue_next` choice present | fail round; last.json unchanged |
+| Threshold | `action` computed from the fixed thresholds; confidence < 0.6 => narrowed to top 3; still < 0.6 => `needs_review` (operator) | never auto-route an unclear pick |
+| Redaction | `snapshot.json` `redactions` recorded; no secret pattern survives in `snapshot.txt` | fix the redactor before sending |
 | Persistence | decision row appended, `last.json` updated, Brain note written | treat the tick as failed until on disk |
 | Severity | the engine's severity follows the evidence, never the model's word | council output is a lead, not a finding |
 
@@ -133,7 +216,7 @@ Steps the tick performs (all in one script, idempotent):
 <state>/subq/snapshot.json          snapshot metadata + snapshot_id
 <state>/subq/snapshot.txt           the canonical text both models see
 <state>/subq/surveys/survey-<n>.json Savant round: situation + candidates[]
-<state>/subq/decisions.jsonl        one row per Snap decision (probabilities, chosen, escalate, top_ready)
+<state>/subq/decisions.jsonl        one row per Snap decision (probabilities, chosen, action, threshold, two-stage, advisory)
 <state>/subq/last.json              snapshot hash, round, chosen (unchanged-snapshot gate)
 <state>/subq/tick.log               one line per run
 <vault>/Brain/SubQ Council.md       readable latest decision + ranking table (provenance)
@@ -150,6 +233,8 @@ SNAP DECISION: pursue <id> (p=<p>, conf=<c>) - <title>
   next: <next_test>
   evidence: <refs>
 escalate pick: <id> (p=<p>) | top_ready: <p>
+rule: confidence <c> -> action <pursue|pursue_lean|needs_review|none> (clear>=0.8, min>=0.6)
+advisory routing record, not evidence.
 saved: <state>/subq/decisions.jsonl
 brain: <vault>/Brain/SubQ Council.md
 ```

@@ -92,6 +92,10 @@ def _write_brain_note(vault_dir, decision, survey, snap):
         f"  - falsify if: {chosen_c.get('falsify_if', '')}",
         f"- escalate pick: `{esc.get('choice', 'none')}` (p={esc.get('probability', 0)})",
         f"- top_ready: {decision.get('top_ready', 0)}",
+        f"- action: **{decision.get('action', 'none')}** "
+        f"(confidence threshold {decision.get('confidence_min')}, clear {decision.get('clear_confidence')})",
+        f"- two-stage narrowing: {'yes — narrowed to ' + ', '.join(decision.get('narrowed', [])) if decision.get('stage2_used') else 'no'}",
+        "- **advisory routing record, not evidence.**",
         "",
         "## Candidate ranking (Snap probabilities)",
         "",
@@ -148,7 +152,10 @@ def run_tick(project, force=False, top=DEFAULT_TOP, timeout=None, quiet=False):
         decision = {"ok": True, "chosen": "none", "chosen_probability": 0.0, "confidence": 0.0,
                     "ranking": [], "escalate_best": {"choice": "none", "probability": 0.0,
                     "confidence": 0.0, "probabilities": []}, "top_ready": 0.0,
-                    "answers": [], "tokens": {}, "error": ""}
+                    "answers": [], "tokens": {}, "error": "", "action": "none",
+                    "confidence_min": subq_decide.CONFIDENCE_MIN,
+                    "clear_confidence": subq_decide.CLEAR_CONFIDENCE,
+                    "stage2_used": False, "narrowed": [], "stage1": None, "stage2_error": ""}
     if not decision.get("ok"):
         msg = f"SUBQ TICK FAILED: snap decision error: {decision.get('error')}"
         print(msg)
@@ -170,6 +177,15 @@ def run_tick(project, force=False, top=DEFAULT_TOP, timeout=None, quiet=False):
                              ("id", "kind", "title", "target", "next_test", "falsify_if",
                               "expected_impact", "skill", "evidence_refs", "source_ids",
                               "chain_with", "confidence")} if chosen_detail else {},
+           "action": decision.get("action", "none"),
+           "threshold": {"confidence_min": decision.get("confidence_min"),
+                         "clear_confidence": decision.get("clear_confidence")},
+           "stage2_used": bool(decision.get("stage2_used")),
+           "narrowed": decision.get("narrowed", []),
+           "stage1": decision.get("stage1"),
+           "stage2_error": decision.get("stage2_error", ""),
+           "advisory": True,
+           "advisory_note": "advisory routing record, not evidence",
            "savant_model": subq_model_savant(),
            "snap_model": decision.get("model"),
            "session": survey.get("session"), "tokens": survey.get("tokens", {})}
@@ -177,12 +193,14 @@ def run_tick(project, force=False, top=DEFAULT_TOP, timeout=None, quiet=False):
         fh.write(json.dumps(row, default=str) + "\n")
     _write_json(last_path, {"snapshot_id": snap["snapshot_id"], "ts": ts,
                             "round": row["round"], "chosen": row["chosen"],
+                            "action": row.get("action"),
                             "chosen_title": chosen_detail.get("title", ""),
                             "chosen_skill": chosen_detail.get("skill", "")})
     with open(os.path.join(subq, "tick.log"), "a", encoding="utf-8") as fh:
         fh.write(f"{ts} round={row['round']} snapshot={snap['snapshot_id'][:12]} "
                  f"candidates={len(candidates)} chosen={row['chosen']} "
-                 f"p={row['chosen_probability']} conf={row['confidence']}\n")
+                 f"p={row['chosen_probability']} conf={row['confidence']} "
+                 f"action={row.get('action')}\n")
     brain = _write_brain_note(snap.get("vault_dir"), {**decision, "round": row["round"], "ts": ts},
                               survey, snap)
 
@@ -200,6 +218,12 @@ def run_tick(project, force=False, top=DEFAULT_TOP, timeout=None, quiet=False):
             print("SNAP DECISION: none - no candidates were proposed")
         esc = decision.get("escalate_best", {})
         print(f"escalate pick: {esc.get('choice')} (p={esc.get('probability')}) | top_ready: {decision.get('top_ready')}")
+        print(f"rule: confidence {row['confidence']} -> action {row.get('action')} "
+              f"(clear>={decision.get('clear_confidence')}, min>={decision.get('confidence_min')})"
+              + (f"; two-stage narrowed to {', '.join(row.get('narrowed', []))}" if row.get("stage2_used") else ""))
+        if row.get("action") == "needs_review":
+            print("ACTION: needs operator review (confidence below threshold) - do not auto-route")
+        print("advisory routing record, not evidence.")
         print(f"saved: {os.path.join(subq, 'decisions.jsonl')}")
         if brain:
             print(f"brain: {brain}")
@@ -208,6 +232,8 @@ def run_tick(project, force=False, top=DEFAULT_TOP, timeout=None, quiet=False):
             "chosen_probability": row["chosen_probability"], "confidence": row["confidence"],
             "chosen_detail": row["chosen_detail"], "escalate_best": row["escalate_best"],
             "top_ready": row["top_ready"], "ranking": row["ranking"],
+            "action": row.get("action"), "stage2_used": row.get("stage2_used"),
+            "narrowed": row.get("narrowed", []), "stage1": row.get("stage1"),
             "situation": row["situation"], "brain": brain}
 
 
