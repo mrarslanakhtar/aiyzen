@@ -38,12 +38,19 @@ the Savant names the exact skill for every candidate.
 
 ## WHEN TO RUN
 
-- the **hourly tick** (automation prompt, like the loop tick);
-- the operator says **"subq tick"** / "run the council" (`--now` forces a fresh round);
+- the **hourly tick** — a **headless background shell automation** (no prompt injected into the
+  active session, so the running agent's focus never drifts). It writes the block to
+  `<state>/subq/latest_tick.txt`, the decision to `decisions.jsonl`, and `Brain/SubQ Council.md`;
+- the operator says **"subq tick"** / "run the council" (`--now` forces a fresh round and prints
+  the block in the terminal);
 - a new confirmed finding or chain edge lands (the next tick sees the changed snapshot);
-- before choosing the next move when several leads compete.
+- before choosing the next move when several leads compete (read `latest_tick.txt` /
+  `Brain/SubQ Council.md`).
 
 A tick whose snapshot hash equals the last decision's is a **no-op** and makes no model call.
+**Delivery rule:** the hourly automation must run as a shell command, never as a prompt posted
+into an active session. The active agent reads the last result from `latest_tick.txt` or the
+Brain note only when it chooses to; a tick never interrupts work in progress.
 
 ## INPUTS — collect before the council
 

@@ -205,28 +205,38 @@ def run_tick(project, force=False, top=DEFAULT_TOP, timeout=None, quiet=False):
                               survey, snap)
 
     snap_short = snap["snapshot_id"][:12]
+    out_lines = [f"===== SUBQ COUNCIL TICK {ts} =====",
+                 f"snapshot {snap_short} changed ({snap['files']} files, {snap['chars']:,} chars) -> round {row['round']}",
+                 f"survey: {len(candidates)} candidates (top {len(short)} to Snap)"]
+    if chosen_detail:
+        out_lines.append(f"SNAP DECISION: pursue {row['chosen']} (p={row['chosen_probability']}, conf={row['confidence']}) - {chosen_detail.get('title', '')}")
+        out_lines.append(f"  kind: {chosen_detail.get('kind')} | impact: {chosen_detail.get('expected_impact')} | skill: {chosen_detail.get('skill')}")
+        out_lines.append(f"  next: {chosen_detail.get('next_test', '')[:400]}")
+        out_lines.append(f"  evidence: {', '.join(chosen_detail.get('evidence_refs', [])[:6])}")
+    else:
+        out_lines.append("SNAP DECISION: none - no candidates were proposed")
+    esc = decision.get("escalate_best", {})
+    out_lines.append(f"escalate pick: {esc.get('choice')} (p={esc.get('probability')}) | top_ready: {decision.get('top_ready')}")
+    out_lines.append(f"rule: confidence {row['confidence']} -> action {row.get('action')} "
+                     f"(clear>={decision.get('clear_confidence')}, min>={decision.get('confidence_min')})"
+                     + (f"; two-stage narrowed to {', '.join(row.get('narrowed', []))}" if row.get("stage2_used") else ""))
+    if row.get("action") == "needs_review":
+        out_lines.append("ACTION: needs operator review (confidence below threshold) - do not auto-route")
+    out_lines.append("advisory routing record, not evidence.")
+    out_lines.append(f"saved: {os.path.join(subq, 'decisions.jsonl')}")
+    if brain:
+        out_lines.append(f"brain: {brain}")
+    # The hourly automation runs headless: write the block to latest_tick.txt so the
+    # active session is never interrupted by a tick prompt; the operator/agent reads it
+    # when it chooses to.
+    try:
+        with open(os.path.join(subq, "latest_tick.txt"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(out_lines) + "\n")
+    except OSError:
+        pass
     if not quiet:
-        print(f"===== SUBQ COUNCIL TICK {ts} =====")
-        print(f"snapshot {snap_short} changed ({snap['files']} files, {snap['chars']:,} chars) -> round {row['round']}")
-        print(f"survey: {len(candidates)} candidates (top {len(short)} to Snap)")
-        if chosen_detail:
-            print(f"SNAP DECISION: pursue {row['chosen']} (p={row['chosen_probability']}, conf={row['confidence']}) - {chosen_detail.get('title', '')}")
-            print(f"  kind: {chosen_detail.get('kind')} | impact: {chosen_detail.get('expected_impact')} | skill: {chosen_detail.get('skill')}")
-            print(f"  next: {chosen_detail.get('next_test', '')[:400]}")
-            print(f"  evidence: {', '.join(chosen_detail.get('evidence_refs', [])[:6])}")
-        else:
-            print("SNAP DECISION: none - no candidates were proposed")
-        esc = decision.get("escalate_best", {})
-        print(f"escalate pick: {esc.get('choice')} (p={esc.get('probability')}) | top_ready: {decision.get('top_ready')}")
-        print(f"rule: confidence {row['confidence']} -> action {row.get('action')} "
-              f"(clear>={decision.get('clear_confidence')}, min>={decision.get('confidence_min')})"
-              + (f"; two-stage narrowed to {', '.join(row.get('narrowed', []))}" if row.get("stage2_used") else ""))
-        if row.get("action") == "needs_review":
-            print("ACTION: needs operator review (confidence below threshold) - do not auto-route")
-        print("advisory routing record, not evidence.")
-        print(f"saved: {os.path.join(subq, 'decisions.jsonl')}")
-        if brain:
-            print(f"brain: {brain}")
+        for ln in out_lines:
+            print(ln)
     return {"ok": True, "changed": True, "snapshot_id": snap["snapshot_id"], "round": row["round"],
             "candidates_total": len(candidates), "chosen": row["chosen"],
             "chosen_probability": row["chosen_probability"], "confidence": row["confidence"],
