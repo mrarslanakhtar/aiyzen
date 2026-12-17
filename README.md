@@ -77,6 +77,19 @@ AIYZEN ships **198 skills** in **6 categories**. Full list with a one-line purpo
 
 The per-category list, entry point and one-line purpose for every skill live in [`docs/SKILL-CATEGORIES.md`](docs/SKILL-CATEGORIES.md), generated from `categories.json`. `categories.json` is the machine view the loop dispatches from.
 
+## Adding or importing a skill
+
+A skill is integrated only when every derived surface matches its `SKILL.md`. One command does the whole wiring and one command proves it:
+
+```bash
+python3 scripts/harmonize_skills.py --apply    # regenerate every derived surface + commands
+python3 scripts/harmonize_skills.py --check    # prove zero drift in a throwaway copy
+```
+
+`--apply` regenerates `PARTS.md` and `parts/*.md`, `categories.json`, `docs/CATEGORIES.md`, `docs/routing-index*.md`, `route-skills`, `docs/SKILL-CATEGORIES.md`, README counts, the mandatory `HANDOFF` block and all OpenCode commands. If `part:` is missing or invalid in frontmatter, `--apply` stops and names the skill and allowed parts instead of guessing.
+
+`--check` fails with the exact file on any drift (including missing or stale commands and stale `N-skill` counts). CI and `scripts/pre_push_check.sh` run it on every push, so a new or imported skill cannot be committed half-wired.
+
 ## Reports
 
 Summary and Impact share one order: a C-level paragraph, a technical paragraph, then a navigable remainder. Severity follows proof, not label. The Bugcrowd description has a 25,000-character hard cap (24,100 to 24,500 is the working band, kept as headroom); CVSS lives in the base report only, never in the platform copy. Internals: [`docs/REPORT-STANDARDS.md`](docs/REPORT-STANDARDS.md).

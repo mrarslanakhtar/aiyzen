@@ -141,3 +141,21 @@ DB, logs, prompts, outputs and helper scripts. **Never mix projects.**
   `AGENTS.md` and `CLAUDE.md` in every new session, on every install, for every user.
 - Referenced from `RULES.md` and `AGENTS.md` so a reader who starts at either file is sent here.
 - If the file is missing from `instructions`, the install is **not ready**; re-run the installer.
+
+## 8. Skill integration is mechanical (hard)
+
+Adding, importing, renaming or deleting a skill is not finished when SKILL.md is written.
+Every derived surface must be regenerated and verified:
+
+- frontmatter `name`, `description` and `part:` (one of the seven lifecycle parts);
+- `categories.json`, `docs/CATEGORIES.md`, category commands and README counts;
+- `PARTS.md` and `parts/*.md`;
+- `docs/routing-index.md`, `docs/routing-index.min.md`, `route-skills`, `docs/SKILL-CATEGORIES.md`;
+- the mandatory `## HANDOFF (mandatory)` block with the `SUBQ COUNCIL` line;
+- one OpenCode command per skill in `~/.config/opencode/commands/` (categories included).
+
+Run `python3 scripts/harmonize_skills.py --apply` after any skill change, then
+`python3 scripts/harmonize_skills.py --check`. `--check` rebuilds every derived surface in a
+throwaway copy, fails on any drift with the exact file, and is enforced by CI and
+`scripts/pre_push_check.sh`. Never hand-edit generated files; fix the skill or the generator and
+re-run `--apply`. A skill that fails harmonize check is not integrated.
