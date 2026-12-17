@@ -3,7 +3,7 @@ name: bbot-recon
 part: recon
 platforms: [linux]
 license: MIT
-description: "Invoke this skill when a hunt task needs breadth-first recon on an authorized target: subdomain enumeration, subdomain-takeover surface, archived URLs, parameter mining, IP/ASN enrichment, or when one-shot tools (subfinder, httpx, nuclei) would need manual piping between steps. Runs bbot (recursive event-graph scanner, installed in the image) under hard program-policy gates: passive zero-touch mode when scanners are banned, active modules only when the program allows them."
+description: "Invoke this skill when a hunt task needs breadth-first recon on an authorized target: subdomain enumeration, subdomain-takeover surface, archived URLs, parameter mining, IP/ASN enrichment, or when one-shot tools (subfinder, httpx, nuclei) would need manual piping between steps. Runs bbot (recursive event-graph scanner, installed on the host) under hard program-policy gates: passive zero-touch mode when scanners are banned, active modules only when the program allows them."
 ---
 
 # bbot-recon: recursive recon under program-policy gates
@@ -141,7 +141,7 @@ rate control).
 ## Recipes
 
 Common tail for every run: `-om json,txt -o recon/bbot -n <intent-name> -y --no-deps`.
-`--no-deps` is mandatory: module dependencies are baked into the image, and a
+`--no-deps` is mandatory: module dependencies are preinstalled on the host, and a
 scan-time dependency check would run pip, which fails (or hangs) under a
 program's egress allowlist. One scan per intent, named after it
 (`passive-subdoms`, `takeover`, `params`).

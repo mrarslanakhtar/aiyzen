@@ -27,7 +27,7 @@ as not affected, using the vendored PoCs under `scripts/poc/php2shell/`
 
 ## Hard gates (read before touching any target)
 
-1. **Authorization**: the target must be inside the task's authorized scope.
+1. **Authorization**: the target must be inside the campaign's authorized scope (`state/scope.json`).
 2. **Program policy first**: many programs exclude or do not pay for
    recently-patched third-party/framework zero-days within ~14 days of the
    patch release. PHP patched these in 8.2.35/8.3.36/8.4.27/8.5.12

@@ -152,7 +152,7 @@ Check items off in order; **do not move to the next phase before the previous on
 5. [ ] **Gate B**: adjust the runtime scripts → [Phase 3](#phase-3--runtime)
 6. [ ] **Phase 3**: depth / coverage / both; confirm we are inside the shell; parameter trigger matrix → `param_samples.json`
 7. [ ] **Phase 4** (if needed): permission tree → patch stubs → rerun Phase 3 → [Phase 4](#phase-4--permission-tree-restoration)
-8. [ ] **Phase 5**: merge outputs + report + `insert_assets` → [Phase 5](#phase-5--merge-and-report)
+8. [ ] **Phase 5**: merge outputs + report + asset ledger (`state/recon/assets.jsonl`) → [Phase 5](#phase-5--merge-and-report)
 
 ---
 
