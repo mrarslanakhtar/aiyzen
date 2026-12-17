@@ -2,8 +2,10 @@
 """Normalize a workspace into a numbered, stable layout.
 
 Content directories get a two-digit prefix (00-89). Root files and .git stay
-put. Archives go last (09). Vaults live under 03_vaults and keep their
-<directory_name>_obsidian_vault name. A moved venv has its shebangs rewritten.
+put. Archives go last (09). THE VAULT IS THE ONE EXCEPTION: it is never
+numbered; its name is always <directory_name>_obsidian_vault under 03_vaults
+(a numbered vault like 08_vault is renamed to that name). A moved venv has its
+shebangs rewritten.
 
 Dry run by default; --apply performs the moves. --commit also commits the
 tracked renames with git.
@@ -50,6 +52,28 @@ def is_numbered(name):
     return re.match(r"^\d{2}_", name) is not None
 
 
+VAULT_SUFFIX = "_obsidian_vault"
+
+
+def is_vault_dir(d, name):
+    """True for a vault: *_obsidian_vault, *_vault, or a dir holding .obsidian."""
+    p = os.path.join(d, name)
+    if name.lower().endswith(VAULT_SUFFIX) or name.lower().endswith("_vault"):
+        return True
+    return os.path.isdir(os.path.join(p, ".obsidian"))
+
+
+def vault_name(project, name):
+    """Canonical vault name: <directory_name>_obsidian_vault - never numbered."""
+    core = re.sub(r"^\d{2}_", "", name)
+    if core.endswith(VAULT_SUFFIX):
+        return core
+    base = os.path.basename(os.path.abspath(project).rstrip("/")) or "project"
+    if core.lower().endswith("_vault"):
+        return core[: -len("_vault")] + VAULT_SUFFIX
+    return base + VAULT_SUFFIX
+
+
 
 def nested_reports(d):
     """Reports folders that are not directly under the project root."""
@@ -80,9 +104,20 @@ def plan(d, mapping):
         p = os.path.join(d, name)
         if not os.path.isdir(p) or os.path.islink(p) or name in SKIP:
             continue
-        # reports root is always 10_reports; any other name is normalized
         if name == "10_reports":
             continue
+        # THE ONE EXCEPTION: a vault is never numbered. It is <directory_name>_obsidian_vault
+        # under 03_vaults/ (a numbered vault like 08_vault is renamed to that name).
+        if is_vault_dir(d, name):
+            dest = os.path.join("03_vaults", vault_name(d, name))
+            if name == dest:
+                continue
+            if os.path.exists(os.path.join(d, dest)):
+                skipped.append((name, dest, "destination exists"))
+                continue
+            moves.append((name, dest))
+            continue
+        # reports root is always 10_reports; any other name is normalized
         if REPORTS_RE.match(name):
             dest = "10_reports"
         elif is_numbered(name):

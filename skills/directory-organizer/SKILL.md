@@ -27,10 +27,10 @@ This skill exists so the operator does not have to write the same "arrange this 
 ## IRON RULES
 
 1. **Numbers are stable.** A directory keeps its number for life. A new one takes the next free number. Never renumber to make room.
-2. **Content uses 00 to 89.** `90` and above are reserved. This is why the scheme is `00`, `01`, `02`, not `10`, `20`, `30`.
+2. **Content uses 00 to 89.** `90` and above are reserved. This is why the scheme is `00`, `01`, `02`, not `10`, `20`, `30`. **Numbering is for content only — the vault is the one exception and is NEVER numbered (see VAULT NAMING).**
 3. **Root files stay at the root.** `AGENTS.md`, `SOUL.md`, `USER.md`, `IDENTITY.md`, `MEMORY.md`, `README.md` and `PATH-MAP.md` are startup files. Moving them breaks the harness.
 4. **Infrastructure is not content.** `.git/` never moves. A local environment moves only into `07_env/`, with its shebangs repaired.
-5. **One project, one vault.** A vault is `<directory_name>_obsidian_vault` under `03_vaults/`. It never holds another project's target. Run `check_vault_isolation.py` after the move.
+5. **One project, one vault — and the vault is NEVER numbered.** The vault directory MUST be named `<directory_name>_obsidian_vault` (`03_vaults/<directory_name>_obsidian_vault/`, or the layout's vault slot) and its name never changes. `08_vault`, `vault`, `NN_vault` are **invalid** and refused by `check_vault_isolation.py`. The vault never holds another project's target. Run `check_vault_isolation.py` after the move.
 6. **Dry run first.** Every move is planned and printed before it happens.
 7. **Record the move.** `PATH-MAP.md` gets one old to new row per directory in the same change.
 8. **Never rewrite history.** Update live references (`AGENTS.md`, `MEMORY.md`, current docs, scripts). Do not edit archived evidence to match the new names.
@@ -45,7 +45,7 @@ This skill exists so the operator does not have to write the same "arrange this 
 | 00 | memory and admin | `00_memory/` |
 | 01 | active work | `01_working/` |
 | 02 | imported engagement data | `02_artex_task8/` |
-| 03 | vaults | `03_vaults/wrike_obsidian_vault/` |
+| 03 | vaults (wrapper only) | `03_vaults/wrike_obsidian_vault/` — the vault itself is never numbered |
 | 04 | separate corpora | `04_neo/` |
 | 05 | binaries and tool drops | `05_binary/` |
 | 06 | generated deliverables | `06_outputs/` |
@@ -62,7 +62,7 @@ The order is by lifecycle, not by size: memory, active work, imported data, vaul
 |---|---|---|
 | content | project material read by a human or a skill | numbered `NN_<name>` |
 | imported | another tool's export | numbered, name kept |
-| vault | has `.obsidian` or ends `_obsidian_vault` | `03_vaults/<name>_obsidian_vault` |
+| vault | has `.obsidian`, ends `_obsidian_vault`, or ends `_vault` | `03_vaults/<directory_name>_obsidian_vault` — **never numbered**, even if found as `08_vault` |
 | environment | `pyvenv.cfg` or `bin/python` | `07_env/venv` |
 | archive | cold, never edited | `09_archives` |
 | reports | `10_reports`, or any other `*_reports` / `reports` name | always `10_reports` at the project root |
@@ -156,9 +156,30 @@ git -C "$WS" add --pathspec-from-file=/tmp/newpaths.txt
 
 Never run `git add -A` after a move when the directory has large untracked content: it stages gigabytes. The script builds the new-path list from `HEAD` and stages only those.
 
+## VAULT NAMING — HARD RULE (the one exception to numbering)
+
+**Number every content folder sequentially — but NEVER number the vault.** The vault name is a
+hard contract with the rest of the engine, not a style choice:
+
+- The vault directory MUST be named **`<directory_name>_obsidian_vault`** — the exact suffix
+  `_obsidian_vault`, where `<directory_name>` is the project directory name. No number prefix,
+  no `08_vault`, no plain `vault`, no abbreviations.
+- It lives at **`03_vaults/<directory_name>_obsidian_vault/`** (a container, not a numbered
+  content folder). A vault already at the project root keeps `<directory_name>_obsidian_vault`.
+- `scripts/check_vault_isolation.py` **refuses** any vault whose last path segment does not end
+  in `_obsidian_vault` (`REFUSED: ... does not follow <directory_name>_obsidian_vault; rename it
+  before use`), and also refuses a shared, nested or multi-target vault. The check is the gate:
+  a vault that fails it is a defect and must be corrected — never bypassed.
+- **If you find a numbered vault (for example `08_vault` or `03_08_vault`), rename it to
+  `03_vaults/<directory_name>_obsidian_vault/` and update every reference** (PATH-MAP.md,
+  AGENTS.md, symlinks) before anything else. Do not preserve the number to match the other
+  folders; the vault is outside the numbering scheme.
+- `organize_workspace.py` enforces this: a vault-like directory that carries a number is moved
+  to `03_vaults/<directory_name>_obsidian_vault/` on `--apply`, never left numbered.
+
 ## VAULT HANDLING
 
-A vault moves to `03_vaults/<directory_name>_obsidian_vault`. The vault keeps its own name; the numbered parent provides the order. After the move:
+A vault moves to `03_vaults/<directory_name>_obsidian_vault` and **keeps its `<directory_name>_obsidian_vault` name — it is never numbered**; the numbered parent only provides the order. After the move:
 
 - run the isolation check, which refuses a nested, shared or multi-target vault;
 - run the vault graph, which must report `dangling=0 orphans=0 gaps=0`;
@@ -214,6 +235,7 @@ A stale `.pyc` from the old path shows up as `bad marshal data`; the recompile f
 | C | `.git` or `.gitignore` in the move list | remove it; infrastructure never moves |
 | D | a tracked directory has large untracked content | stage tracked renames only, never `git add -A` |
 | E | a vault would share a folder with another target | split into sibling vaults first |
+| E2 | a vault name does not end in `_obsidian_vault` (e.g. `08_vault`, `vault`) | rename to `03_vaults/<directory_name>_obsidian_vault/` first; the isolation check refuses it otherwise |
 | F | venv still reports `bad marshal data` | force the bytecode recompile |
 | G | `PATH-MAP.md` missing a move | add the row before handoff |
 | H | vault graph reports gaps after the move | fix the links, do not ignore them |
@@ -225,7 +247,7 @@ A stale `.pyc` from the old path shows up as `bad marshal data`; the recompile f
   00_memory/
   01_working/
   02_<imported>/
-  03_vaults/<directory_name>_obsidian_vault/
+  03_vaults/<directory_name>_obsidian_vault/   # never numbered
   04_<corpus>/
   05_binary/
   06_outputs/

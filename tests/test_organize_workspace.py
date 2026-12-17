@@ -70,11 +70,25 @@ def test_nested_reports_is_lifted_to_root(tmp_path):
 
 
 def test_vault_and_memory_reports_are_not_lifted(tmp_path):
-    (tmp_path / "08_vault" / "Reports").mkdir(parents=True)
-    (tmp_path / "08_vault" / ".obsidian").mkdir()
+    vault = tmp_path / f"{tmp_path.name}_obsidian_vault"
+    (vault / "Reports").mkdir(parents=True)
+    (vault / ".obsidian").mkdir()
     (tmp_path / "00_memory" / "reports").mkdir(parents=True)
     r = run(tmp_path, "--apply")
     assert r.returncode == 0, r.stderr
-    assert (tmp_path / "08_vault" / "Reports").is_dir()
+    assert (tmp_path / "03_vaults" / vault.name / "Reports").is_dir()
     assert (tmp_path / "00_memory" / "reports").is_dir()
     assert not (tmp_path / "10_reports").exists()
+
+
+def test_numbered_vault_is_never_numbered(tmp_path):
+    (tmp_path / "08_vault" / "Reports").mkdir(parents=True)
+    (tmp_path / "08_vault" / ".obsidian").mkdir()
+    (tmp_path / "working").mkdir()
+    r = run(tmp_path, "--apply")
+    assert r.returncode == 0, r.stderr
+    want = tmp_path / "03_vaults" / f"{tmp_path.name}_obsidian_vault"
+    assert want.is_dir(), r.stdout
+    assert (want / "Reports").is_dir()
+    assert not (tmp_path / "08_vault").exists()
+    assert "08_vault/" in (tmp_path / "PATH-MAP.md").read_text()
