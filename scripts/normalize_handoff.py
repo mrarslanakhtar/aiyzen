@@ -102,6 +102,8 @@ NAME_MAP = {
     "patch-diff": "verification-gate",
     "php2shell": "triage-validation",
     "playwright-cli": "browse-browser",
+    "rea": "verification-gate",
+    "scopesentry": "asset-harvest",
     "mcp-server-audit": "hunt-mcp-security",
     "bugcrowd_report_template": "bugcrowd-report",
     "escalation-ladders": "escalation-on-landing",

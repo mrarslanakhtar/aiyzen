@@ -1,18 +1,18 @@
 # AIYZEN skill categories and full skill list
 
-AIYZEN ships **196 skills** in **6 categories**:
+AIYZEN ships **198 skills** in **6 categories**:
 
 | # | Category | Skills | What it covers |
 |---|---|---|---|
-| 1 | **Recon and surface** (`recon`) | 33 | Map the estate before testing. |
+| 1 | **Recon and surface** (`recon`) | 34 | Map the estate before testing. |
 | 2 | **Testing** (`testing`) | 92 | Every vulnerability class hunt. |
 | 3 | **Findings, escalation, chain, kill** (`findings`) | 13 | Turn results into proven impact and kills. |
 | 4 | **Reporting and hostile gate** (`reporting`) | 13 | Base report, platform fields, hostile gate. |
 | 5 | **Orchestration** (`orchestration`) | 11 | Loop, roles, dispatch, category-loop. |
-| 6 | **Hub, memory and tooling** (`hub-tooling`) | 34 | Graph hub, notes, capture tooling. |
-| | **Total** | **196** | |
+| 6 | **Hub, memory and tooling** (`hub-tooling`) | 35 | Graph hub, notes, capture tooling. |
+| | **Total** | **198** | |
 
-## Recon and surface (33)
+## Recon and surface (34)
 
 Map the estate before testing.
 
@@ -49,6 +49,7 @@ Entry point: `asset-harvest`
 | [`redteam-mindset`](../skills/redteam-mindset/SKILL.md) | Red-team operator discipline — the mindset corrections that separate offensive testing from defensive WAPT. |
 | [`regression-hunting`](../skills/regression-hunting/SKILL.md) | Use when re-testing a target you've hunted before, on a retainer/continuous-scope program, or any time the question is "what changed since last time?" rather than "what's here?". |
 | [`scope-policy`](../skills/scope-policy/SKILL.md) | Ingest a scope or policy file and turn it into a deterministic engagement contract: in-scope assets, out-of-scope assets and paths, seeds, excluded bug classes, method and rate... |
+| [`scopesentry`](../skills/scopesentry/SKILL.md) | Manage the security scanning platform (projects, tasks, templates, assets, nodes) through the ScopeSentry MCP. |
 | [`supply-chain-attack-recon`](../skills/supply-chain-attack-recon/SKILL.md) | External recon for software supply-chain attack surface — package-namespace squatting candidates, dependency-confusion vulnerabilities, GitHub Actions injection openings, contai... |
 | [`url-js-harvest`](../skills/url-js-harvest/SKILL.md) | Aggressive recursive URL and JavaScript discovery across EVERY host and port: archives, live crawl with JS execution, sitemap/robots/well-known, forms, websockets, API docs, pat... |
 | [`url-normalization`](../skills/url-normalization/SKILL.md) | Aggressive URL canonicalization and parameter-surface mapping at every recursion round: role split, socket preservation, parameter typing, path templating, injectable-parameter... |
@@ -219,7 +220,7 @@ Entry point: `campaign-autopilot`
 | [`subq-council`](../skills/subq-council/SKILL.md) | Run the SubQ council on the whole campaign: the SubQ Savant 1.4 (4M-context chat model) reads the canonical snapshot of the entire Brain/HUB/vault/graph/state and the 188-skill... |
 | [`test-matrix`](../skills/test-matrix/SKILL.md) | Per-host, per-vulnerability-class test coverage matrix. |
 
-## Hub, memory and tooling (34)
+## Hub, memory and tooling (35)
 
 Graph hub, notes, capture tooling.
 
@@ -256,6 +257,7 @@ Entry point: `obsidian-memory`
 | [`password-spray-methodology`](../skills/password-spray-methodology/SKILL.md) | End-to-end password spray playbook. |
 | [`phpinfo-to-rce`](../skills/phpinfo-to-rce/SKILL.md) | Chain phpinfo to RCE via exec check when info.php exposed. |
 | [`pii-hunter`](../skills/pii-hunter/SKILL.md) | Elite PII (Personally Identifiable Information) leak hunting skill for authorized bug bounty and pentests. |
+| [`rea`](../skills/rea/SKILL.md) | Reverse-engineer binaries and application packages (ELF, PE, Mach-O, APK, IPA, HAP, WASM, ZIP/JAR containers, JavaScript bundles) through the rea MCP server running on the host. |
 | [`sandbox-triager-mock-run`](../skills/sandbox-triager-mock-run/SKILL.md) | Execution engine of the hostile gate. |
 | [`vmware-vcenter-attack`](../skills/vmware-vcenter-attack/SKILL.md) | VMware vSphere / vCenter Server external attack matrix — version fingerprinting, the high-impact CVE chain (CVE-2021-21972 vRealize unauth file upload, CVE-2021-21985 vSAN plugi... |
 | [`web3-audit`](../skills/web3-audit/SKILL.md) | Smart contract security audit — 10 DeFi bug classes (accounting desync, access control, incomplete path, off-by-one, oracle, ERC4626, reentrancy, flash loan, signature replay, p... |

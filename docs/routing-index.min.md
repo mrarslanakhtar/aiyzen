@@ -22,6 +22,7 @@ Full map: `ROUTING.md`.
 | the exact request/response must be captured and replayed | `caido-traffic` |
 | the edge is an identity-trust failure of any other shape | `identity-impersonation` |
 | the auth bypass is the entry to a full account takeover | `hunt-auth-bypass` |
+| a discovered asset must enter the campaign asset ledger | `asset-harvest` |
 | a chain link exists but the transition will not fire | `exploit-completion` |
 | the edge is federated identity, SSO or session trust | `hunt-ato`, `hunt-oauth-dcr`, `hunt-saml` |
 | the finding keeps failing and needs a different lens | `escalation-thinking` |
@@ -31,4 +32,3 @@ Full map: `ROUTING.md`.
 | thinking is exhausted, combine with another finding | `chain-hunt` |
 | the assertion grants a session and can be replayed | `hunt-session` |
 | the relation graph is ready for archived endpoints | `historical-sweep` |
-| suspect an untested surface is hiding the answer | `what-did-imiss` |

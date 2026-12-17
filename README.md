@@ -63,17 +63,17 @@ aiyzen gate --target acme
 
 ## Skill categories
 
-AIYZEN ships **196 skills** in **6 categories**. Full list with a one-line purpose for every skill: [`docs/SKILL-CATEGORIES.md`](docs/SKILL-CATEGORIES.md).
+AIYZEN ships **198 skills** in **6 categories**. Full list with a one-line purpose for every skill: [`docs/SKILL-CATEGORIES.md`](docs/SKILL-CATEGORIES.md).
 
 | Category | Skills |
 |---|---|
-| **Recon and surface** (`recon`) | 33 |
+| **Recon and surface** (`recon`) | 34 |
 | **Testing** (`testing`) | 92 |
 | **Findings, escalation, chain, kill** (`findings`) | 13 |
 | **Reporting and hostile gate** (`reporting`) | 13 |
 | **Orchestration** (`orchestration`) | 11 |
-| **Hub, memory and tooling** (`hub-tooling`) | 34 |
-| **Total** | **196** |
+| **Hub, memory and tooling** (`hub-tooling`) | 35 |
+| **Total** | **198** |
 
 The per-category list, entry point and one-line purpose for every skill live in [`docs/SKILL-CATEGORIES.md`](docs/SKILL-CATEGORIES.md), generated from `categories.json`. `categories.json` is the machine view the loop dispatches from.
 
