@@ -145,6 +145,17 @@ def main():
         for s in repo_skills:
             if s not in have:
                 d.append(f"skill not linked: {s}")
+    cmd_dir = os.path.join(CFG, "commands")
+    missing_cmds = [s for s in repo_skills if not os.path.isfile(os.path.join(cmd_dir, f"{s}.md"))]
+    if missing_cmds:
+        d.append(f"opencode skill commands missing: {len(missing_cmds)} (run scripts/opencode-commands.sh)")
+    try:
+        cats = json.load(open(os.path.join(REPO, "categories.json"), encoding="utf-8"))["categories"]
+        for c in cats:
+            if not os.path.isfile(os.path.join(cmd_dir, f"{c['id']}.md")):
+                d.append(f"category command missing: /{c['id']} (run scripts/build_categories.py)")
+    except Exception:
+        pass
     pg = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "project_guard.py")], capture_output=True, text=True)
     if pg.returncode != 0:
         d.append("project mixing: " + " ; ".join(x.strip()[2:] for x in pg.stdout.splitlines() if x.strip().startswith("- ")))

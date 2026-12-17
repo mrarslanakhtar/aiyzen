@@ -1,27 +1,42 @@
 # Install AIYZEN (fully automated, any harness)
 
-Paste this to an agent in any harness that can run shell, or run it yourself. The
-bootstrap is idempotent and sets up the engine, the **AIYZEN-HUB** stack
-(notes + mapper + grapher + Obsidian + hub app + HackMap + Neo4j), the vault, the
-autosync plugin and the CLI. Nothing is filed.
+Fresh-machine install: WSL/Linux + OpenCode installed + one model set. The
+engine installer is idempotent and sets up the engine, rules, plugins, skill
+catalogue, commands, the vault and the CLI. Nothing is filed.
 
-## One command
+## Option A - short install prompt for OpenCode (recommended)
+Copy the prompt from [`INSTALL-PROMPT.md`](INSTALL-PROMPT.md) or the README into
+OpenCode. It runs `install.sh`, enforces `ready.py`, asks once for a model key if
+needed and stops at READY. Full failure rules: [`docs/START-PROMPT.md`](docs/START-PROMPT.md).
+
+## Option B - manual install command
 ```bash
-git clone https://github.com/mrarslanakhtar/aiyzen && cd aiyzen
-bash bootstrap.sh
-# optional: Claw/ARTEX already running locally ->
+git clone https://github.com/mrarslanakhtar/aiyzen.git ~/aiyzen && cd ~/aiyzen && ./install.sh
+python3 ~/.aiyzen/scripts/ready.py
+```
+Non-interactive:
+```bash
+curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
+python3 ~/.aiyzen/scripts/ready.py
+```
+After READY, add model keys (`~/.aiyzen/env` or `opencode auth login`) and restart
+the harness once.
+
+## Optional extras: graph stack, ARTEX bridge, smoke test
+```bash
+# optional: Neo4j/Affine stack, ARTEX bridge, smoke test
+bash bootstrap.sh            # add --no-docker if docker is unavailable
 bash bootstrap.sh --artex-url http://127.0.0.1:8787/mcp
-# no docker:
-bash bootstrap.sh --no-docker
 ```
 
 ## What the agent should do
-1. Confirm `git`, `python3`, `pip3` exist; `docker` optional.
-2. Run `bash bootstrap.sh` (add `--artex-url` only if the user has ARTEX running,
-   add `--no-docker` if docker is unavailable).
-3. If pip fails under a PEP-668 error, rerun with `--break-system-packages`.
+1. Confirm `curl` and `git` exist; install them with the system package manager if missing.
+2. Run the manual command above (or Option A prompt). Use `bash bootstrap.sh`
+   only when the user also wants the optional graph stack/ARTEX bridge.
+3. Run `python3 ~/.aiyzen/scripts/ready.py` and fix every defect it names; rerun until
+   it prints `AIYZEN IS CONFIGURED AND READY TO USE`.
 4. Tell the user to **restart the harness** so MCP servers and the `Stop` plugin load.
-5. Verify: `aiyzen-hub status` and `bash apps/aiyzen-hub/tests/smoke.sh`.
+5. Verify: `aiyzen doctor`, then `aiyzen-hub status` and `bash apps/aiyzen-hub/tests/smoke.sh` (if bootstrapped).
 
 ## Manager the user gets: `aiyzen-hub`
 ```

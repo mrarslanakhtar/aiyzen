@@ -73,6 +73,7 @@ ensure_cmd() {
 
 install_deps() {
   ensure_cmd python3 python3
+  ensure_cmd pip3 python3-pip
   ensure_cmd git git
   ensure_cmd curl curl
   ensure_cmd jq jq
@@ -82,13 +83,15 @@ install_deps() {
   ensure_cmd npm npm
   if [ "$DO_DEPS" = "1" ] && command -v pip3 >/dev/null 2>&1; then
     python3 -c "import kuzu, duckdb, networkx, pyvis, neo4j" >/dev/null 2>&1 || \
+      pip3 install --quiet --user --break-system-packages kuzu duckdb networkx pyvis python-louvain graphviz neo4j >/dev/null 2>&1 || \
+      pip3 install --quiet --user kuzu duckdb networkx pyvis python-louvain graphviz neo4j >/dev/null 2>&1 || \
       pip3 install --quiet --break-system-packages kuzu duckdb networkx pyvis python-louvain graphviz neo4j >/dev/null 2>&1 || \
       pip3 install --quiet kuzu duckdb networkx pyvis python-louvain graphviz neo4j >/dev/null 2>&1 || \
-        echo "WARN: python deps install failed; install manually: pip3 install kuzu duckdb networkx pyvis python-louvain graphviz neo4j (use --break-system-packages or a venv)"
+        echo "WARN: python deps install failed; install manually: pip3 install --user --break-system-packages kuzu duckdb networkx pyvis python-louvain graphviz neo4j"
   fi
   if ! command -v obsidian-mcp >/dev/null 2>&1 && command -v npm >/dev/null 2>&1 && [ "$DO_DEPS" = "1" ]; then
     echo "installing Obsidian MCP"
-    npm install -g obsidian-mcp >/dev/null 2>&1 || true
+    npm install -g obsidian-mcp >/dev/null 2>&1 || sudo npm install -g obsidian-mcp >/dev/null 2>&1 || true
   fi
   if ! command -v opencode >/dev/null 2>&1; then
     echo "warning: opencode CLI not found; set the agent command with: aiyzen config agent_cmd '...'"
@@ -101,7 +104,7 @@ install_obsidian() {
   # MCP server is what the agent needs; the desktop app is best-effort
   if ! command -v obsidian-mcp >/dev/null 2>&1 && command -v npm >/dev/null 2>&1; then
     echo "installing obsidian-mcp"
-    npm install -g obsidian-mcp >/dev/null 2>&1 || echo "warning: npm install -g obsidian-mcp failed (hub notes still build; rerun: npm i -g obsidian-mcp)"
+    npm install -g obsidian-mcp >/dev/null 2>&1 || sudo npm install -g obsidian-mcp >/dev/null 2>&1 || echo "warning: npm install -g obsidian-mcp failed (hub notes still build; rerun: sudo npm i -g obsidian-mcp)"
   fi
   if command -v obsidian >/dev/null 2>&1; then return 0; fi
   case "$(uname -s)" in
@@ -230,8 +233,18 @@ if [ -z "$SOURCE_DIR" ]; then
   if [ -f "$(dirname "$0")/aiyzen/cli.py" ]; then
     SOURCE_DIR="$(cd "$(dirname "$0")" && pwd)"
   else
+    if ! command -v git >/dev/null 2>&1; then
+      ensure_cmd git git
+    fi
+    if ! command -v git >/dev/null 2>&1; then
+      echo "ERROR: git is required to install AIYZEN. Install git (for example: sudo apt-get update && sudo apt-get install -y git) and re-run." >&2
+      exit 1
+    fi
     tmp="$(mktemp -d)"
-    git clone --depth 1 "$REPO_URL" "$tmp/aiyzen" >/dev/null 2>&1
+    if ! git clone --depth 1 "$REPO_URL" "$tmp/aiyzen" >/dev/null 2>&1; then
+      echo "ERROR: could not clone $REPO_URL (check network access, then re-run)." >&2
+      exit 1
+    fi
     SOURCE_DIR="$tmp/aiyzen"
   fi
 fi
@@ -276,6 +289,7 @@ configure_obsidian
 if [ "$DO_SKILLS" = "1" ] && [ -x "$HOME_DIR/scripts/link.sh" ]; then
   "$HOME_DIR/scripts/link.sh" >/dev/null 2>&1 || true
 fi
+python3 "$HOME_DIR/scripts/build_categories.py" >/dev/null 2>&1 || true
 if [ -x "$HOME_DIR/scripts/opencode-commands.sh" ]; then
   "$HOME_DIR/scripts/opencode-commands.sh" >/dev/null 2>&1 || true
 fi

@@ -2,11 +2,51 @@
 
 An offensive security engine for AI coding agents. Give it a scope file and it runs the campaign: discovery, surface mapping, class testing, validation, chaining, audit, evidence and reporting, with the scope enforced before every request.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
+## Install on a fresh machine
+
+Requirements: Linux or WSL, OpenCode installed, and one model set in OpenCode.
+
+### Option A - let OpenCode install it (recommended)
+
+Copy this short prompt into OpenCode and send it:
+
+```text
+Install AIYZEN on this machine and stop.
+
+1. If curl or git is missing, install them with the system package manager
+   (for example: sudo apt-get update && sudo apt-get install -y curl git).
+2. Run: curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
+3. Run: python3 ~/.aiyzen/scripts/ready.py
+   Its exit code and output decide success, not install.sh's own messages.
+4. If ready.py lists defects, fix every one using the FIX hint printed beside it
+   and run ready.py again. After two identical failures, stop and report the exact
+   defect text plus what you already tried.
+5. If ready.py says no keys are set, ask me once for my model key, then put it in
+   ~/.aiyzen/env (or run `opencode auth login`). Never echo or commit the key.
+6. Only when ready.py itself prints `AIYZEN IS CONFIGURED AND READY TO USE`, tell
+   me to restart OpenCode once so the MCP servers and plugin load.
+7. Do not start a campaign, do not file anything. Stop at READY.
 ```
 
-One command installs the CLI, the rules, the plugins, the keepers and the skill catalogue; you add model keys afterwards.
+The same block lives in [`INSTALL-PROMPT.md`](INSTALL-PROMPT.md); the full failure rules and longer prompt are in [`docs/START-PROMPT.md`](docs/START-PROMPT.md).
+
+### Option B - manual install command
+
+Needs `curl` and `git`; if either is missing: `sudo apt-get update && sudo apt-get install -y curl git`.
+
+```bash
+git clone https://github.com/mrarslanakhtar/aiyzen.git ~/aiyzen && cd ~/aiyzen && ./install.sh
+python3 ~/.aiyzen/scripts/ready.py
+```
+
+Non-interactive equivalent:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/install.sh | bash
+python3 ~/.aiyzen/scripts/ready.py
+```
+
+One command installs the CLI, the rules, plugins, keepers, skill catalogue and commands; `ready.py` must print `AIYZEN IS CONFIGURED AND READY TO USE`. You add model keys afterwards (`cp ~/.aiyzen/env.example ~/.aiyzen/env`, or `opencode auth login`) and restart OpenCode once.
 
 **Doctrine:** `DOCTRINE.md` loads first in every session and wins on conflict. Anything owned, operated, affiliated or connected to the target is in scope (an out-of-scope label opens a scope question, never closes a lead); every finding escalates to Critical/P1; heavy compute runs on the GPU; browser work runs through `browse`. The escalation rule is enforced in code.
 
@@ -94,10 +134,11 @@ python3 scripts/harmonize_skills.py --check    # prove zero drift in a throwaway
 
 Summary and Impact share one order: a C-level paragraph, a technical paragraph, then a navigable remainder. Severity follows proof, not label. The Bugcrowd description has a 25,000-character hard cap (24,100 to 24,500 is the working band, kept as headroom); CVSS lives in the base report only, never in the platform copy. Internals: [`docs/REPORT-STANDARDS.md`](docs/REPORT-STANDARDS.md).
 
-## Install and keys
+## Install flags and keys
+
+After the install above (`ready.py` prints READY):
 
 ```bash
-git clone https://github.com/mrarslanakhtar/aiyzen.git && cd aiyzen && ./install.sh   # or the curl one-liner above
 cp ~/.aiyzen/env.example ~/.aiyzen/env     # only manual step: add your model keys (or: opencode auth login)
 python3 ~/.aiyzen/scripts/verify_install.py
 ```

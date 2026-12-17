@@ -1,6 +1,6 @@
 # Start prompt: install AIYZEN with your harness
 
-Give this prompt to OpenCode, Claude Code or Codex on the target machine. It is the only install prompt; `install.sh` does the work, `ready.py` decides success.
+Give this prompt to OpenCode, Claude Code or Codex on the target machine. The short copy-paste version is [`INSTALL-PROMPT.md`](../INSTALL-PROMPT.md) (also in README); this file has the full failure rules. `install.sh` does the work and `ready.py` decides success.
 
 Supported harnesses: **OpenCode** (primary), **Claude Code**, **Codex**. Hermes and ARTEX work only if already wired; do not advertise them.
 

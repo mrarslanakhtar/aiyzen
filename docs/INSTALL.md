@@ -1,8 +1,8 @@
-
-
 ## Full engine install
 
-One command installs the CLI, the rules, the plugins, the keepers and the skill catalogue, then runs the ready gate:
+Short OpenCode prompt: [`INSTALL-PROMPT.md`](../INSTALL-PROMPT.md). It runs the manual command below, enforces `ready.py`, and stops at READY.
+
+Manual install command (one command installs the CLI, the rules, the plugins, the keepers, the skill catalogue and the commands, then runs the ready gate):
 
 ```bash
 git clone https://github.com/mrarslanakhtar/aiyzen.git && cd aiyzen && ./install.sh
