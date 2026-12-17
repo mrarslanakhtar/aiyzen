@@ -1,18 +1,18 @@
 # AIYZEN skill categories and full skill list
 
-AIYZEN ships **188 skills** in **6 categories**:
+AIYZEN ships **196 skills** in **6 categories**:
 
 | # | Category | Skills | What it covers |
 |---|---|---|---|
-| 1 | **Recon and surface** (`recon`) | 30 | Map the estate before testing. |
-| 2 | **Testing** (`testing`) | 87 | Every vulnerability class hunt. |
+| 1 | **Recon and surface** (`recon`) | 33 | Map the estate before testing. |
+| 2 | **Testing** (`testing`) | 92 | Every vulnerability class hunt. |
 | 3 | **Findings, escalation, chain, kill** (`findings`) | 13 | Turn results into proven impact and kills. |
 | 4 | **Reporting and hostile gate** (`reporting`) | 13 | Base report, platform fields, hostile gate. |
 | 5 | **Orchestration** (`orchestration`) | 11 | Loop, roles, dispatch, category-loop. |
 | 6 | **Hub, memory and tooling** (`hub-tooling`) | 34 | Graph hub, notes, capture tooling. |
-| | **Total** | **188** | |
+| | **Total** | **196** | |
 
-## Recon and surface (30)
+## Recon and surface (33)
 
 Map the estate before testing.
 
@@ -20,9 +20,11 @@ Entry point: `asset-harvest`
 
 | Skill | Purpose |
 |---|---|
+| [`api-recon`](../skills/api-recon/SKILL.md) | Use when collecting a website's API endpoints and parameter surface: static JS harvest, credentialed-free runtime harvesting, permission-tree reconstruction and the merged API r... |
 | [`api-spec-recon`](../skills/api-spec-recon/SKILL.md) | Discover and pull every API specification an estate exposes - OpenAPI/Swagger (live + wayback), GraphQL introspection, gRPC server reflection, AsyncAPI for websockets - then dif... |
 | [`asset-harvest`](../skills/asset-harvest/SKILL.md) | Aggressive whole-estate asset acquisition, not the apex: CT logs, crt.sh, CertSpotter, OTX, ASN/CIDR, DNS brute, permutations, certificate SANs, PTR, vhosts, JS-derived hosts, O... |
 | [`bb-local-toolkit`](../skills/bb-local-toolkit/SKILL.md) | Use the full bug bounty workflow when you also need the local path of a tool, wordlist, or clone (SecLists, jhaddix, ffuf, dalfox, ghauri, trufflehog). |
+| [`bbot-recon`](../skills/bbot-recon/SKILL.md) | Invoke this skill when a hunt task needs breadth-first recon on an authorized target: subdomain enumeration, subdomain-takeover surface, archived URLs, parameter mining, IP/ASN... |
 | [`browse-browser`](../skills/browse-browser/SKILL.md) | Drive the operator's real browser through the browse MCP server: navigate, snapshot, click, fill, type, select, screenshot, eval, tabs and handoff. |
 | [`caido-traffic`](../skills/caido-traffic/SKILL.md) | Capture, read and replay HTTP traffic through the headless Caido instance (127.0.0.1:8081) without a human opening a proxy UI. |
 | [`historical-sweep`](../skills/historical-sweep/SKILL.md) | Historical and archived asset sweep across every related root, not just the main domain: aliases, parent company, subsidiaries, acquisitions and brand domains are all swept for... |
@@ -35,6 +37,7 @@ Entry point: `asset-harvest`
 | [`js-endpoint-mining`](../skills/js-endpoint-mining/SKILL.md) | Aggressive recursive mining of every JS bundle on every host: endpoints, route strings, parameters, GraphQL operations, websocket and cloud URLs, source maps, secrets with live... |
 | [`mobile-recon`](../skills/mobile-recon/SKILL.md) | Recon for mobile and desktop apps, not just the web. |
 | [`osint-footprint`](../skills/osint-footprint/SKILL.md) | Aggressive company, personnel and breach footprint: subsidiary and domain graph, email-pattern discovery, employee and username enumeration, document metadata, code-repo and clo... |
+| [`playwright-cli`](../skills/playwright-cli/SKILL.md) | Automate browser interactions with playwright-cli: navigate, snapshot, click, fill, sessions, storage state, tracing, video and request mocking; headless scripted browser work t... |
 | [`recon-ai-llm`](../skills/recon-ai-llm/SKILL.md) | Map the AI/LLM integration surface: model endpoints (OpenAI/Anthropic/self-hosted), API keys in JS/APK/config, chat/completion/embedding/assistant paths, MCP servers, RAG/vector... |
 | [`recon-binary-apps`](../skills/recon-binary-apps/SKILL.md) | Acquire and mine EVERY binary app surface - Android APK, iOS IPA, desktop (Electron/Tauri/native). |
 | [`recon-injection-mapping`](../skills/recon-injection-mapping/SKILL.md) | Map every injection-candidate endpoint and input BEFORE class hunts run: params, JSON body fields, headers, cookies, path segments, file/XML/template inputs, and where each reac... |
@@ -51,7 +54,7 @@ Entry point: `asset-harvest`
 | [`url-normalization`](../skills/url-normalization/SKILL.md) | Aggressive URL canonicalization and parameter-surface mapping at every recursion round: role split, socket preservation, parameter typing, path templating, injectable-parameter... |
 | [`visual-tech-recon`](../skills/visual-tech-recon/SKILL.md) | Fingerprint the surface visually and by stack: httpx tech-detect + whatweb stack, gowitness/aquatone screenshots clustered into app families, favicon-hash + Shodan/Censys origin... |
 
-## Testing (87)
+## Testing (92)
 
 Every vulnerability class hunt.
 
@@ -60,6 +63,9 @@ Entry point: `test-matrix`
 | Skill | Purpose |
 |---|---|
 | [`401-403-bypass`](../skills/401-403-bypass/SKILL.md) | Use when protected HTTP routes return 401 or 403. |
+| [`api-security`](../skills/api-security/SKILL.md) | Invoke this skill when the task is authorized offensive testing of a REST, GraphQL, WebSocket, or SOAP API beyond recon: authentication and authorization flaws (BOLA, IDOR, BFLA... |
+| [`codeaudit`](../skills/codeaudit/SKILL.md) | Invoke this skill when the task is a white-box audit of source code the operator provided or fetched (a plugin, an application, a repository). |
+| [`edr-bypass-re`](../skills/edr-bypass-re/SKILL.md) | Invoke this skill for authorized adversary-simulation work that must understand and evaluate endpoint defense telemetry: mapping what an EDR or AV actually monitors (user-mode h... |
 | [`hunt-ai-surface`](../skills/hunt-ai-surface/SKILL.md) | Exploit the AI integration surface found by recon-ai-llm: provider key abuse/quota, model endpoint open access, RAG/vector tenant IDOR, tool/function-call injection, SSE stream... |
 | [`hunt-api-misconfig`](../skills/hunt-api-misconfig/SKILL.md) | Hunt API security misconfiguration — mass assignment, prototype pollution, HTTP verb tampering. |
 | [`hunt-aspnet`](../skills/hunt-aspnet/SKILL.md) | Hunt ASP.NET-specific surface — ViewState deserialization (signed-only vs encrypted), machineKey recovery, dual-parser MAC-bypass anti-pattern, request-validator bypass, trace.a... |
@@ -144,6 +150,8 @@ Entry point: `test-matrix`
 | [`hunt-xxe`](../skills/hunt-xxe/SKILL.md) | Hunting skill for xxe vulnerabilities. |
 | [`llm-redteam`](../skills/llm-redteam/SKILL.md) | Pointer only. |
 | [`mcp-server-audit`](../skills/mcp-server-audit/SKILL.md) | Pointer only. |
+| [`patch-diff`](../skills/patch-diff/SKILL.md) | Invoke this skill when the task is recovering a vulnerability from a vendor fix: a CVE with a patch but no public PoC, Patch Tuesday triage, a distribution backport gap, or a cl... |
+| [`php2shell`](../skills/php2shell/SKILL.md) | Invoke this skill when a task holds an LFI/file-inclusion finding on a PHP target (or needs to assess one) and the target may run PHP 5.4-8.5.11 with default session.upload_prog... |
 | [`security-arsenal`](../skills/security-arsenal/SKILL.md) | Security payloads, bypass tables, wordlists, gf pattern names, always-rejected bug list, and conditionally-valid-with-chain table. |
 | [`web2-vuln-classes`](../skills/web2-vuln-classes/SKILL.md) | Complete reference for 26 web2 bug classes with root causes, detection patterns, bypass tables, exploit techniques, and real paid examples. |
 
