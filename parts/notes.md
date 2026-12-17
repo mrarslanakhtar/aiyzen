@@ -1,8 +1,9 @@
-# 07 - Notes
+# 07 - NOTES
 
-2 skills.
+3 skills.
 
 | Skill | Purpose |
 |---|---|
-| `total-kill` | Derive the next total-kill lead automatically from the Obsidian vault and state, instead of waiting for a hand |
-| `obsidian-memory` | Turn the whole ongoing engagement into an interconnected Obsidian work hub and graph: Work Hub map of content, |
+| `directory-organizer` | Normalize a project directory into a stable numbered layout: content in 00 to 89, archives last, root config files left in place, vaults isolated a... |
+| `kill-shot` | Pointer only. Superseded by total-kill, which now owns the terminal-asset taxonomy, the seven kill criteria, the kill score, depth-first sequencing... |
+| `obsidian-memory` | Turn the engagement into a finding-centric Obsidian hub where every node carries its provenance: type, engine id, source artifact, evidence path, r... |

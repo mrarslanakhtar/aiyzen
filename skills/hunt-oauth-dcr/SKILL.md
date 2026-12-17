@@ -42,10 +42,11 @@ a token with sensitive scope. Each hop evidenced; stop at the hop the server blo
 | consent identity | `hunt-ato`, `identity-impersonation` |
 | MCP token | `hunt-mcp-security` |
 | confirm | `escalation-on-landing` |
+| formal proof before report | `verification-gate` |
+| two findings should combine | `chain-hunt` |
 | a C1 path from these assets | `total-kill` |
 
 **Planner output:** `state/tests/hunt-oauth-dcr/results.jsonl` rows `surface,test,result,confidence,next_skill`.
-
 ## INPUTS
 | Source | Take | Why |
 |---|---|---|

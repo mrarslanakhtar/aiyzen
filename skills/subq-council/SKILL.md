@@ -1,7 +1,7 @@
 ---
 name: subq-council
 part: triager-audit
-description: "Run the SubQ council on the whole campaign: the SubQ Savant 1.4 (4M-context chat model) reads the canonical snapshot of the entire Brain/HUB/vault/graph/state and the 188-skill catalogue to identify candidate leads - chainable, escalateable, evidence gaps and missing graph edges - then the SubQ Snap 1.3 (decision model) scores the top 10 candidates and picks which one to pursue next with calibrated probabilities. Use on the hourly tick, on operator request ('subq tick'), after a new confirmed finding, or before choosing the next move in a campaign."
+description: "Run the SubQ council on the whole campaign: the SubQ Savant 1.4 (4M-context chat model) reads the canonical snapshot of the entire Brain/HUB/vault/graph/state and the full AIYZEN skill catalogue to identify candidate leads - chainable, escalateable, evidence gaps and missing graph edges - then the SubQ Snap 1.3 (decision model) scores the top 10 candidates and picks which one to pursue next with calibrated probabilities. Use on the hourly tick, on operator request ('subq tick'), after a new confirmed finding, or before choosing the next move in a campaign."
 author: Muhammad Arslan Akhtar
 license: MIT
 platforms: [linux]

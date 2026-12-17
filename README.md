@@ -68,10 +68,10 @@ AIYZEN ships **198 skills** in **6 categories**. Full list with a one-line purpo
 | Category | Skills |
 |---|---|
 | **Recon and surface** (`recon`) | 34 |
-| **Testing** (`testing`) | 92 |
+| **Testing** (`testing`) | 93 |
 | **Findings, escalation, chain, kill** (`findings`) | 13 |
 | **Reporting and hostile gate** (`reporting`) | 13 |
-| **Orchestration** (`orchestration`) | 11 |
+| **Orchestration** (`orchestration`) | 10 |
 | **Hub, memory and tooling** (`hub-tooling`) | 35 |
 | **Total** | **198** |
 

@@ -42,10 +42,11 @@ step-up). Test it directly: cross-user, cross-device, token exchange, MFA enforc
 | token/JWT | `hunt-jwt-crypto`, `hunt-ato` |
 | app entry | `hunt-binary-apps` |
 | confirm | `escalation-on-landing` |
+| formal proof before report | `verification-gate` |
+| two findings should combine | `chain-hunt` |
 | a C1 path from these assets | `total-kill` |
 
 **Planner output:** `state/tests/hunt-mobile-api/results.jsonl`, rows `surface,test,result,confidence,next_skill`.
-
 ## INPUTS
 | Source | Take | Why |
 |---|---|---|

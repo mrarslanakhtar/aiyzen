@@ -60,7 +60,7 @@
       ],
       "entry": "test-matrix",
       "description": "Every vulnerability class hunt.",
-      "count": 92,
+      "count": 93,
       "skills": [
         "401-403-bypass",
         "api-security",
@@ -153,6 +153,7 @@
         "patch-diff",
         "php2shell",
         "security-arsenal",
+        "test-matrix",
         "web2-vuln-classes"
       ]
     },
@@ -223,7 +224,7 @@
       ],
       "entry": "campaign-autopilot",
       "description": "Loop, roles, dispatch, category-loop.",
-      "count": 11,
+      "count": 10,
       "skills": [
         "advisor-consult",
         "agent-roles",
@@ -234,8 +235,7 @@
         "route-skills",
         "state-log",
         "steering-gate",
-        "subq-council",
-        "test-matrix"
+        "subq-council"
       ]
     },
     {

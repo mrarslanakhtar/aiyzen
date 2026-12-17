@@ -1,6 +1,6 @@
 ---
 name: lead-file
-part: state
+part: triager-audit
 description: "Durable per-finding file on disk, created the moment a hypothesis exists, so state survives compaction, restart and handoff. Encodes a fixed Status/Stage/Claim/Evidence/Dedup/Verdicts/Pipeline-log layout, a ref band per worker, the open/confirmed/ready/submitted plus parked/killed lifecycle, and a reopen condition for every killed lead. Use at first hypothesis, at every stage change, and whenever a campaign restarts or a surface is closed."
 author: Muhammad Arslan Akhtar
 license: MIT

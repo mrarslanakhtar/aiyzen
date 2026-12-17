@@ -3,7 +3,7 @@
 
 One deterministic text artifact from the whole campaign: the state files (leads, findings,
 escalations, chains, graphs), the vault (Brain notes, Work Hub, Targets, Leads, Findings,
-Chains, Escalation, Root Causes, Sessions), and the full 188-skill catalogue from
+Chains, Escalation, Root Causes, Sessions), and the full skill catalogue from
 categories.json. The same text and the same sha256 (`snapshot_id`) are what both SubQ
 models see: the long-context Savant reads it whole, and the Snap decision receives the
 candidate shortlist built from it, linked by the same snapshot_id.

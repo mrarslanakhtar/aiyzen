@@ -41,10 +41,11 @@ opens an authed screen, or an inbox that leaks another user's notifications.
 | inbox authz | `hunt-idor` |
 | key escalate | `hunt-secrets-config` |
 | confirm | `escalation-on-landing` |
+| formal proof before report | `verification-gate` |
+| two findings should combine | `chain-hunt` |
 | a C1 path from these assets | `total-kill` |
 
 **Planner output:** `state/tests/hunt-push-notifications/results.jsonl` rows `surface,test,result,confidence,next_skill`.
-
 ## INPUTS
 | Source | Take | Why |
 |---|---|---|

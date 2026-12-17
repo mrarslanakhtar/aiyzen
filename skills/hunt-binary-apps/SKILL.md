@@ -52,10 +52,10 @@ proves them.
 | mobile API authz | `hunt-mobile-api` |
 | runtime workflow | `mobile-pentest`, `apk-redteam-pipeline`, `ios-redteam-pipeline` |
 | confirm | `escalation-on-landing`, `chain-hunt` |
+| formal proof before report | `verification-gate` |
 | a C1 path from these assets | `total-kill` |
 
 **Planner output:** `state/tests/hunt-binary-apps/results.jsonl`, rows `surface,test,result,confidence,next_skill`.
-
 ## INPUTS
 | Source | Take | Why |
 |---|---|---|

@@ -1,5 +1,6 @@
 ---
 name: omni-killchain
+part: triager-audit
 description: "Elite end-to-end offensive bug-bounty hunting orchestrator. ALWAYS activate for: full-scope recon, killchain, bug hunting strategy, target triage, attack surface mapping, 'find me a bug', 'hunt on $target', high-payout vuln hunting, P1/P2 bug discovery, $10K+ bounty hunting, account takeover (ATO), authentication bypass, IDOR/BOLA, SSRF→cloud-metadata, RCE chains, file upload to RCE, dependency co"
 aiyzen: imported
 ---

@@ -64,8 +64,8 @@ state/tests/hunt-secrets-config/{report.md,report.json,results.jsonl,raw/}
 | confirmed access | `escalation-on-landing` |
 | chain to asset | `chain-hunt`, `total-kill` |
 
+| formal proof before report | `verification-gate` |
 **Planner output:** `state/tests/hunt-secrets-config/results.jsonl` with `surface`,`test`,`result`,`confidence`,`next_skill`.
-
 ## INPUTS
 | Source | Take | Why |
 |---|---|---|

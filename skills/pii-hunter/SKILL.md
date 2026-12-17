@@ -1,5 +1,6 @@
 ---
 name: pii-hunter
+part: test
 description: "Elite PII (Personally Identifiable Information) leak hunting skill for authorized bug bounty and pentests. ALWAYS activate for: mass PII exposure, data breach vectors, GDPR-reportable leaks, user data enumeration, unauth/cross-tenant PII read, API over-fetching, export/download PII bugs, search/autocomplete PII leaks, open datastores with user data, log/debug endpoints with PII, cache-based PII le"
 aiyzen: imported
 ---

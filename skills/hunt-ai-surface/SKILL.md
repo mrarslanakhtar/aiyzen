@@ -43,10 +43,11 @@ on attacker input. hunt-llm-ai owns prompt-injection taxonomy; this owns API/key
 | vector/RAG | `hunt-rag-vector` |
 | key escalate | `hunt-secrets-config`, `cloud-iam-deep` |
 | confirm | `escalation-on-landing` |
+| formal proof before report | `verification-gate` |
+| two findings should combine | `chain-hunt` |
 | a C1 path from these assets | `total-kill` |
 
 **Planner output:** `state/tests/hunt-ai-surface/results.jsonl`, rows `surface,test,result,confidence,next_skill`.
-
 ## INPUTS
 | Source | Take | Why |
 |---|---|---|

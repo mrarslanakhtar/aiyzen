@@ -91,7 +91,7 @@ for why in sorted(intent, key=lambda w: -len(w)):
     if len(mini) >= 30:
         break
 compact = "\n".join(mini) + "\n"
-OUT_MIN.write_text("# Routing index (compact)\n\nFull map: `ROUTING.md`.\n\n" + compact, encoding="utf-8")
+OUT_MIN.write_text("# Routing index (compact)\n\nFull map: `docs/routing-index.md`.\n\n" + compact, encoding="utf-8")
 
 fm = """---
 name: route-skills
@@ -110,7 +110,7 @@ If a result needs to be escalated, chained, proved or reported, the table names 
 
 ## MISSION
 
-Hold the dispatch map in one load, so no agent loads 147 bodies just to discover where to go.
+Hold the dispatch map in one load, so no agent loads every skill body just to discover where to go.
 
 ## IRON RULES
 

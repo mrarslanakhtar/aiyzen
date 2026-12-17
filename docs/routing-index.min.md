@@ -1,6 +1,6 @@
 # Routing index (compact)
 
-Full map: `ROUTING.md`.
+Full map: `docs/routing-index.md`.
 
 | Need | Load |
 |---|---|

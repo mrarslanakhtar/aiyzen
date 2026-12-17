@@ -4,13 +4,13 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 
 ## Parts
 
-- **01 - RECON** — `api-recon`, `api-spec-recon`, `asset-harvest`, `bb-local-toolkit`, `bbot-recon`, `browse-browser`, `caido-traffic`, `historical-sweep`, `host-coverage`, `hub-lead-nodes`, `hunt-metrics-exposure`, `hunt-shadow-api`, `info-disclosure`, `js-deobfuscation`, `js-endpoint-mining`, `mobile-recon`, `osint-footprint`, `playwright-cli`, `recon-ledger`, `recon-scope-triage`, `redteam-mindset`, `regression-hunting`, `scope-policy`, `scopesentry`, `supply-chain-attack-recon`, `url-js-harvest`, `url-normalization`, `visual-tech-recon`
-- **02 - TEST** — `401-403-bypass`, `api-security`, `apk-redteam-pipeline`, `cloud-iam-deep`, `codeaudit`, `edr-bypass-re`, `enterprise-vpn-attack`, `hunt-api-misconfig`, `hunt-aspnet`, `hunt-ato`, `hunt-auth-bypass`, `hunt-brute-force`, `hunt-business-logic`, `hunt-cache-deception`, `hunt-cache-poison`, `hunt-captcha-bypass`, `hunt-cicd`, `hunt-clickjacking`, `hunt-client-desync`, `hunt-cloud-misconfig`, `hunt-cors`, `hunt-crlf`, `hunt-csrf`, `hunt-css-injection`, `hunt-csv-injection`, `hunt-dependency-confusion`, `hunt-deserialization`, `hunt-dom`, `hunt-email-injection`, `hunt-exceptional-conditions`, `hunt-file-upload`, `hunt-fintech-graphql`, `hunt-firebase`, `hunt-forgot-password`, `hunt-graphql`, `hunt-grpc`, `hunt-host-header`, `hunt-hpp`, `hunt-html-injection`, `hunt-http-smuggling`, `hunt-idor`, `hunt-jwt-crypto`, `hunt-k8s`, `hunt-laravel`, `hunt-ldap`, `hunt-lfi`, `hunt-llm-ai`, `hunt-mass-assignment`, `hunt-mcp-security`, `hunt-mfa-bypass`, `hunt-nestjs`, `hunt-nextjs`, `hunt-nodejs`, `hunt-nosqli`, `hunt-ntlm-info`, `hunt-oauth`, `hunt-open-redirect`, `hunt-padding-oracle`, `hunt-prototype-pollution`, `hunt-race-condition`, `hunt-rag-vector`, `hunt-rce`, `hunt-saml`, `hunt-schema-enumeration`, `hunt-session`, `hunt-sharepoint`, `hunt-springboot`, `hunt-sqli`, `hunt-ssrf`, `hunt-ssti`, `hunt-subdomain`, `hunt-supabase`, `hunt-tls-network`, `hunt-variant`, `hunt-webhook`, `hunt-websocket`, `hunt-wordpress`, `hunt-write-gap`, `hunt-xpath`, `hunt-xs-leak`, `hunt-xss`, `hunt-xxe`, `identity-impersonation`, `ios-redteam-pipeline`, `m365-entra-attack`, `meme-coin-audit`, `okta-attack`, `password-spray-methodology`, `patch-diff`, `php2shell`, `rea`, `security-arsenal`, `test-matrix`, `vmware-vcenter-attack`, `web3-audit`, `wp-plugin-cve-hunt`, `zendesk-hunt`
-- **03 - ESCALATION** — `chain-hunt`, `cross-company-impact-matrix`, `escalation-attempts`, `escalation-ladders`, `escalation-on-landing`, `escalation-thinking`, `phpinfo-to-rce`, `route-skills`, `total-kill`
-- **04 - VERIFICATION** — `evidence-hygiene`, `evidence-pack`, `exploit-completion`, `triage-validation`, `verification-gate`
+- **01 - RECON** — `api-recon`, `api-spec-recon`, `asset-harvest`, `bb-local-toolkit`, `bbot-recon`, `browse-browser`, `caido-traffic`, `historical-sweep`, `host-coverage`, `hub-lead-nodes`, `hunt-metrics-exposure`, `hunt-shadow-api`, `info-disclosure`, `js-deobfuscation`, `js-endpoint-mining`, `mobile-recon`, `osint-footprint`, `playwright-cli`, `recon-ai-llm`, `recon-binary-apps`, `recon-injection-mapping`, `recon-ledger`, `recon-oauth-dcr`, `recon-push-notifications`, `recon-scope-triage`, `recon-secrets-config`, `redteam-mindset`, `regression-hunting`, `scope-policy`, `scopesentry`, `supply-chain-attack-recon`, `url-js-harvest`, `url-normalization`, `visual-tech-recon`
+- **02 - TEST** — `401-403-bypass`, `agentic-app-audit`, `api-security`, `apk-redteam-pipeline`, `argus`, `category-loop`, `cicd-security`, `client-reverse`, `cloud-iam-deep`, `cloud-pentest`, `codeaudit`, `credential-attack`, `edr-bypass-re`, `enterprise-vpn-attack`, `graphql-audit`, `hunt-ai-surface`, `hunt-api-misconfig`, `hunt-aspnet`, `hunt-ato`, `hunt-auth-bypass`, `hunt-binary-apps`, `hunt-brute-force`, `hunt-business-logic`, `hunt-cache-deception`, `hunt-cache-poison`, `hunt-captcha-bypass`, `hunt-cicd`, `hunt-clickjacking`, `hunt-client-desync`, `hunt-cloud-misconfig`, `hunt-cors`, `hunt-crlf`, `hunt-csrf`, `hunt-css-injection`, `hunt-csv-injection`, `hunt-dependency-confusion`, `hunt-deserialization`, `hunt-desktop-app`, `hunt-dom`, `hunt-email-injection`, `hunt-exceptional-conditions`, `hunt-file-upload`, `hunt-fintech-graphql`, `hunt-firebase`, `hunt-forgot-password`, `hunt-graphql`, `hunt-grpc`, `hunt-host-header`, `hunt-hpp`, `hunt-html-injection`, `hunt-http-smuggling`, `hunt-idor`, `hunt-jwt-crypto`, `hunt-k8s`, `hunt-laravel`, `hunt-ldap`, `hunt-lfi`, `hunt-llm-ai`, `hunt-mass-assignment`, `hunt-mcp-security`, `hunt-mfa-bypass`, `hunt-mobile-api`, `hunt-nestjs`, `hunt-nextjs`, `hunt-nodejs`, `hunt-nosqli`, `hunt-ntlm-info`, `hunt-oauth`, `hunt-oauth-dcr`, `hunt-open-redirect`, `hunt-padding-oracle`, `hunt-prototype-pollution`, `hunt-push-notifications`, `hunt-race-condition`, `hunt-rag-vector`, `hunt-rce`, `hunt-saml`, `hunt-schema-enumeration`, `hunt-secrets-config`, `hunt-session`, `hunt-sharepoint`, `hunt-springboot`, `hunt-sqli`, `hunt-ssrf`, `hunt-ssti`, `hunt-subdomain`, `hunt-supabase`, `hunt-tls-network`, `hunt-variant`, `hunt-webhook`, `hunt-websocket`, `hunt-wordpress`, `hunt-write-gap`, `hunt-xpath`, `hunt-xs-leak`, `hunt-xss`, `hunt-xxe`, `identity-impersonation`, `ios-redteam-pipeline`, `jsmax`, `llm-redteam`, `m365-entra-attack`, `mcp-server-audit`, `meme-coin-audit`, `mobile-pentest`, `okta-attack`, `password-spray-methodology`, `patch-diff`, `php2shell`, `pii-hunter`, `rea`, `security-arsenal`, `test-matrix`, `vmware-vcenter-attack`, `web2-vuln-classes`, `web3-audit`, `wp-plugin-cve-hunt`, `zendesk-hunt`
+- **03 - ESCALATION** — `bug-chaining`, `chain-hunt`, `cross-company-impact-matrix`, `escalation-attempts`, `escalation-ladders`, `escalation-on-landing`, `escalation-thinking`, `phpinfo-to-rce`, `route-skills`, `total-kill`
+- **04 - VERIFICATION** — `evidence-hygiene`, `evidence-pack`, `exploit-completion`, `steering-gate`, `triage-validation`, `verification-gate`
 - **05 - REPORT** — `bugcrowd-report`, `hackerone-report`, `redteam-report-template`, `report-director`, `report-lifecycle`, `zendesk-report`
-- **06 - TRIAGER-AUDIT** — `advisor-consult`, `agent-roles`, `campaign-autopilot`, `directory-organizer`, `expansion-loop`, `hostile-gate-judge`, `hostile-gate-runner`, `hostile-triager`, `hostile-triager-mock`, `impact-first`, `lead-watchdog`, `mid-engagement-ir-detection`, `sandbox-triager-mock-run`, `state-log`, `subq-council`, `triage-audit`, `what-did-imiss`
-- **07 - NOTES** — `kill-shot`, `obsidian-memory`, `total-kill`
+- **06 - TRIAGER-AUDIT** — `advisor-consult`, `agent-roles`, `artex-task-builder`, `campaign-autopilot`, `expansion-loop`, `hostile-gate-judge`, `hostile-gate-runner`, `hostile-triager`, `hostile-triager-mock`, `impact-first`, `johnwick`, `lead-file`, `lead-watchdog`, `mid-engagement-ir-detection`, `omni-killchain`, `sandbox-triager-mock-run`, `state-log`, `subq-council`, `triage-audit`, `what-did-imiss`
+- **07 - NOTES** — `directory-organizer`, `kill-shot`, `obsidian-memory`
 
 ## Intent to skill
 
@@ -139,6 +139,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | exploit the chain | `hunt-oauth-dcr` |
 | findings proof | `chain-hunt`, `escalation-on-landing`, `verification-gate` |
 | forge admin then hit admin-only | `hunt-ato`, `hunt-auth-bypass` |
+| formal proof before report | `verification-gate` |
 | found a variant, escalate it | `escalation-on-landing` |
 | front-end and back-end disagree | `hunt-client-desync`, `hunt-http-smuggling` |
 | gRPC testing | `hunt-grpc` |
@@ -479,12 +480,12 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **hostile-gate-judge** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `sandbox-triager-mock-run`, `total-kill`, `what-did-imiss`
 - **hostile-gate-runner** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `hostile-gate-judge`, `obsidian-memory`, `report-director`, `sandbox-triager-mock-run`, `total-kill`, `what-did-imiss`
 - **hub-lead-nodes** -> `chain-hunt`, `escalation-on-landing`, `obsidian-memory`, `total-kill`, `what-did-imiss`
-- **hunt-ai-surface** -> `cloud-iam-deep`, `escalation-on-landing`, `hunt-llm-ai`, `hunt-mcp-security`, `hunt-rag-vector`, `hunt-secrets-config`, `total-kill`
+- **hunt-ai-surface** -> `chain-hunt`, `cloud-iam-deep`, `escalation-on-landing`, `hunt-llm-ai`, `hunt-mcp-security`, `hunt-rag-vector`, `hunt-secrets-config`, `total-kill`, `verification-gate`
 - **hunt-api-misconfig** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-cors`, `hunt-prototype-pollution`, `hunt-variant`, `hunt-write-gap`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-aspnet** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-ato** -> `browse-browser`, `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-auth-bypass`, `hunt-forgot-password`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-auth-bypass** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-brute-force`, `hunt-variant`, `hunt-wordpress`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
-- **hunt-binary-apps** -> `apk-redteam-pipeline`, `chain-hunt`, `escalation-on-landing`, `hunt-mobile-api`, `hunt-oauth`, `hunt-secrets-config`, `identity-impersonation`, `ios-redteam-pipeline`, `mobile-pentest`, `total-kill`
+- **hunt-binary-apps** -> `apk-redteam-pipeline`, `chain-hunt`, `escalation-on-landing`, `hunt-mobile-api`, `hunt-oauth`, `hunt-secrets-config`, `identity-impersonation`, `ios-redteam-pipeline`, `mobile-pentest`, `total-kill`, `verification-gate`
 - **hunt-brute-force** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-business-logic** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `obsidian-memory`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-cache-deception** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
@@ -501,7 +502,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **hunt-csv-injection** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-dependency-confusion** -> `chain-hunt`, `escalation-on-landing`, `hunt-cicd`, `info-disclosure`, `supply-chain-attack-recon`, `verification-gate`
 - **hunt-deserialization** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
-- **hunt-desktop-app** -> `escalation-on-landing`, `hunt-oauth`, `hunt-open-redirect`, `hunt-secrets-config`, `total-kill`
+- **hunt-desktop-app** -> `chain-hunt`, `escalation-on-landing`, `hunt-oauth`, `hunt-open-redirect`, `hunt-secrets-config`, `total-kill`, `verification-gate`
 - **hunt-dom** -> `browse-browser`, `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-email-injection** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-exceptional-conditions** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
@@ -526,24 +527,24 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **hunt-mcp-security** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-metrics-exposure** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **hunt-mfa-bypass** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-brute-force`, `hunt-captcha-bypass`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
-- **hunt-mobile-api** -> `escalation-on-landing`, `hunt-ato`, `hunt-binary-apps`, `hunt-idor`, `hunt-jwt-crypto`, `hunt-mfa-bypass`, `total-kill`
+- **hunt-mobile-api** -> `chain-hunt`, `escalation-on-landing`, `hunt-ato`, `hunt-binary-apps`, `hunt-idor`, `hunt-jwt-crypto`, `hunt-mfa-bypass`, `total-kill`, `verification-gate`
 - **hunt-nestjs** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-nextjs** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-nodejs** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-nosqli** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-ntlm-info** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-oauth** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-csrf`, `hunt-open-redirect`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
-- **hunt-oauth-dcr** -> `escalation-on-landing`, `hunt-ato`, `hunt-jwt-crypto`, `hunt-mcp-security`, `hunt-oauth`, `identity-impersonation`, `total-kill`
+- **hunt-oauth-dcr** -> `chain-hunt`, `escalation-on-landing`, `hunt-ato`, `hunt-jwt-crypto`, `hunt-mcp-security`, `hunt-oauth`, `identity-impersonation`, `total-kill`, `verification-gate`
 - **hunt-open-redirect** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-padding-oracle** -> `chain-hunt`, `escalation-on-landing`, `hunt-ato`, `hunt-auth-bypass`, `total-kill`, `verification-gate`
 - **hunt-prototype-pollution** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
-- **hunt-push-notifications** -> `escalation-on-landing`, `hunt-binary-apps`, `hunt-idor`, `hunt-oauth`, `hunt-secrets-config`, `total-kill`
+- **hunt-push-notifications** -> `chain-hunt`, `escalation-on-landing`, `hunt-binary-apps`, `hunt-idor`, `hunt-oauth`, `hunt-secrets-config`, `total-kill`, `verification-gate`
 - **hunt-race-condition** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-rag-vector** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-rce** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `historical-sweep`, `hunt-deserialization`, `hunt-file-upload`, `hunt-lfi`, `hunt-ssti`, `hunt-variant`, `impact-first`, `obsidian-memory`, `report-director`, `report-lifecycle`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-saml** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-csrf`, `hunt-session`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-schema-enumeration** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
-- **hunt-secrets-config** -> `chain-hunt`, `cloud-iam-deep`, `escalation-on-landing`, `hunt-cloud-misconfig`, `hunt-idor`, `info-disclosure`, `total-kill`
+- **hunt-secrets-config** -> `chain-hunt`, `cloud-iam-deep`, `escalation-on-landing`, `hunt-cloud-misconfig`, `hunt-idor`, `info-disclosure`, `total-kill`, `verification-gate`
 - **hunt-session** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-csrf`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **hunt-shadow-api** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **hunt-sharepoint** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
@@ -628,8 +629,8 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 ## CATEGORIES
 
 - `recon` -> entry `asset-harvest` (34 skills)
-- `testing` -> entry `test-matrix` (92 skills)
+- `testing` -> entry `test-matrix` (93 skills)
 - `findings` -> entry `escalation-on-landing` (13 skills)
 - `reporting` -> entry `report-director` (13 skills)
-- `orchestration` -> entry `campaign-autopilot` (11 skills)
+- `orchestration` -> entry `campaign-autopilot` (10 skills)
 - `hub-tooling` -> entry `obsidian-memory` (35 skills)

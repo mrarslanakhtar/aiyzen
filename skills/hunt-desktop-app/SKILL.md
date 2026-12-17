@@ -41,10 +41,11 @@ IPC channels, protocol handlers, updater, and local file access. A weak `context
 | key/config | `hunt-secrets-config` |
 | deeplink/protocol | `hunt-open-redirect`, `hunt-oauth` |
 | confirm | `escalation-on-landing` |
+| formal proof before report | `verification-gate` |
+| two findings should combine | `chain-hunt` |
 | a C1 path from these assets | `total-kill` |
 
 **Planner output:** `state/tests/hunt-desktop-app/results.jsonl`, rows `surface,test,result,confidence,next_skill`.
-
 ## INPUTS
 | Source | Take | Why |
 |---|---|---|

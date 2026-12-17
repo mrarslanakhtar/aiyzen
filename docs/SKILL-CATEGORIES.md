@@ -5,10 +5,10 @@ AIYZEN ships **198 skills** in **6 categories**:
 | # | Category | Skills | What it covers |
 |---|---|---|---|
 | 1 | **Recon and surface** (`recon`) | 34 | Map the estate before testing. |
-| 2 | **Testing** (`testing`) | 92 | Every vulnerability class hunt. |
+| 2 | **Testing** (`testing`) | 93 | Every vulnerability class hunt. |
 | 3 | **Findings, escalation, chain, kill** (`findings`) | 13 | Turn results into proven impact and kills. |
 | 4 | **Reporting and hostile gate** (`reporting`) | 13 | Base report, platform fields, hostile gate. |
-| 5 | **Orchestration** (`orchestration`) | 11 | Loop, roles, dispatch, category-loop. |
+| 5 | **Orchestration** (`orchestration`) | 10 | Loop, roles, dispatch, category-loop. |
 | 6 | **Hub, memory and tooling** (`hub-tooling`) | 35 | Graph hub, notes, capture tooling. |
 | | **Total** | **198** | |
 
@@ -55,7 +55,7 @@ Entry point: `asset-harvest`
 | [`url-normalization`](../skills/url-normalization/SKILL.md) | Aggressive URL canonicalization and parameter-surface mapping at every recursion round: role split, socket preservation, parameter typing, path templating, injectable-parameter... |
 | [`visual-tech-recon`](../skills/visual-tech-recon/SKILL.md) | Fingerprint the surface visually and by stack: httpx tech-detect + whatweb stack, gowitness/aquatone screenshots clustered into app families, favicon-hash + Shodan/Censys origin... |
 
-## Testing (92)
+## Testing (93)
 
 Every vulnerability class hunt.
 
@@ -154,6 +154,7 @@ Entry point: `test-matrix`
 | [`patch-diff`](../skills/patch-diff/SKILL.md) | Invoke this skill when the task is recovering a vulnerability from a vendor fix: a CVE with a patch but no public PoC, Patch Tuesday triage, a distribution backport gap, or a cl... |
 | [`php2shell`](../skills/php2shell/SKILL.md) | Invoke this skill when a task holds an LFI/file-inclusion finding on a PHP target (or needs to assess one) and the target may run PHP 5.4-8.5.11 with default session.upload_prog... |
 | [`security-arsenal`](../skills/security-arsenal/SKILL.md) | Security payloads, bypass tables, wordlists, gf pattern names, always-rejected bug list, and conditionally-valid-with-chain table. |
+| [`test-matrix`](../skills/test-matrix/SKILL.md) | Per-host, per-vulnerability-class test coverage matrix. |
 | [`web2-vuln-classes`](../skills/web2-vuln-classes/SKILL.md) | Complete reference for 26 web2 bug classes with root causes, detection patterns, bypass tables, exploit techniques, and real paid examples. |
 
 ## Findings, escalation, chain, kill (13)
@@ -200,7 +201,7 @@ Entry point: `report-director`
 | [`report-lifecycle`](../skills/report-lifecycle/SKILL.md) | Move a report bundle through its real lifecycle only on evidence: draft, ready_for_operator_review after every gate passes, submitted/open after the operator files it, submitted... |
 | [`zendesk-report`](../skills/zendesk-report/SKILL.md) | Write a Zendesk identity-trust report in the advisory format proven on Handi Quilter, WAA and Gartenhaus. |
 
-## Orchestration (11)
+## Orchestration (10)
 
 Loop, roles, dispatch, category-loop.
 
@@ -217,8 +218,7 @@ Entry point: `campaign-autopilot`
 | [`route-skills`](../skills/route-skills/SKILL.md) | The dispatch map. |
 | [`state-log`](../skills/state-log/SKILL.md) | Shared state contract for every skill: one row per test, one row per finding, consistent fields, identity labels and evidence paths. |
 | [`steering-gate`](../skills/steering-gate/SKILL.md) | Read-only adversarial anti-quit gate. |
-| [`subq-council`](../skills/subq-council/SKILL.md) | Run the SubQ council on the whole campaign: the SubQ Savant 1.4 (4M-context chat model) reads the canonical snapshot of the entire Brain/HUB/vault/graph/state and the 188-skill... |
-| [`test-matrix`](../skills/test-matrix/SKILL.md) | Per-host, per-vulnerability-class test coverage matrix. |
+| [`subq-council`](../skills/subq-council/SKILL.md) | Run the SubQ council on the whole campaign: the SubQ Savant 1.4 (4M-context chat model) reads the canonical snapshot of the entire Brain/HUB/vault/graph/state and the full AIYZE... |
 
 ## Hub, memory and tooling (35)
 

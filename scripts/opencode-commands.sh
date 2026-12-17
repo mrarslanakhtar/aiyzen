@@ -30,7 +30,7 @@ Rules for this run:
 - Run the skill's pipeline, not a description of it.
 - Every claim needs a command + its output in the transcript.
 - Follow the skill's DEPTH CONTRACT and stop gates; do not stop at the apex host.
-- Write results under ~/recon/<target>/ as the skill's OUTPUT section specifies.
+- Write results under the campaign work dir the skill's OUTPUT section specifies (never another project).
 EOF
   echo "wrote $cmd_dir/$name.md"
 done

@@ -1,6 +1,6 @@
 ---
 name: artex-task-builder
-part: state
+part: triager-audit
 description: "Build a fully-seeded ARTEX task for any campaign or project (name, verifiable goal, strong 'Prove ...' goals, scope, assets, transferred evidence, checkpoint) through the real ARTEX API, then unblock it. Generic across projects: every campaign-specific value is an argument or placeholder. Encodes the exact steps and the pitfalls hit in practice (root-owned task dir, bearer token, goal style, leads-vs-assets coverage, thin host lists, OOS/pause blockers, container-root files, absolute symlinks, shell JSON limits). Use whenever work must be handed to ARTEX for testing."
 author: Muhammad Arslan Akhtar
 license: MIT

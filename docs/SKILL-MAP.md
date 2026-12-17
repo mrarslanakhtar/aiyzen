@@ -146,7 +146,7 @@ Planner linkage: each stage writes `state/...` and names `next_skill`; `plan_nex
 
 Native class skills added for coverage gaps: `hunt-crlf`, `hunt-xpath`, `hunt-csv-injection`, `hunt-email-injection`, `hunt-hpp`, `hunt-xs-leak`, `hunt-css-injection`, `hunt-cache-deception`, `hunt-webhook`, `hunt-client-desync`.
 
-Imported skills are catalogued in [`docs/imported-skills.md`](docs/imported-skills.md) and [`docs/imported-extras.md`](docs/imported-extras.md). Each carries an AIYZEN EXHAUSTION OVERLAY with identity and version ladders, an exhaustion contract, forced pivots and an evidence contract.
+Imported skills are catalogued in [`docs/imported-skills.md`](docs/imported-skills.md), [`docs/imported-extras.md`](docs/imported-extras.md) and [`docs/imported-artex.md`](docs/imported-artex.md). The ARTEX-imported skills are adapted to the AIYZEN contract directly (frontmatter, sections, planner row, routing, handoff).
 
 ### Entry points
 
