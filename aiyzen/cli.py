@@ -61,6 +61,13 @@ def cmd_init(args):
         tmp.replace(reg)
     except (OSError, ValueError):
         pass
+    try:
+        feeder = config.home() / "scripts" / "hub_feeder.py"
+        if feeder.is_file():
+            subprocess.run([sys.executable, str(feeder), "--auto", "--ensure"],
+                           capture_output=True, text=True, timeout=20)
+    except Exception:
+        pass
     print(f"initialized {args.target}")
     print(f"scope: {meta['scope']}")
     print(f"campaign: {config.target_dir(args.target, base)}")

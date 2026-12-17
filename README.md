@@ -40,7 +40,7 @@ curl -fsSL https://raw.githubusercontent.com/mrarslanakhtar/aiyzen/master/instal
 python3 ~/.aiyzen/scripts/ready.py
 ```
 
-One command installs the CLI, rules, plugins, keepers, skill catalogue, commands and the core recon toolchain (subfinder, dnsx, httpx, naabu, katana, tlsx, asnmap, mapcidr, gau, waybackurls); `ready.py` must print `AIYZEN IS CONFIGURED AND READY TO USE`. You add model keys afterwards (`cp ~/.aiyzen/env.example ~/.aiyzen/env`, or `opencode auth login`) and restart OpenCode once.
+One command installs the CLI, rules, plugins, keepers, skill catalogue, commands and the recon toolchain (subfinder, dnsx, httpx, naabu, katana, tlsx, asnmap, mapcidr, gau, waybackurls, cdncheck, uncover, nuclei, urlfinder, chaos, gospider, subjs, unfurl, findomain, gowitness, amass); `ready.py` must print `AIYZEN IS CONFIGURED AND READY TO USE`. You add model keys afterwards (`cp ~/.aiyzen/env.example ~/.aiyzen/env`, or `opencode auth login`) and restart OpenCode once.
 
 **Doctrine:** `DOCTRINE.md` loads first in every session and wins on conflict. Anything owned, operated, affiliated or connected to the target is in scope (an out-of-scope label opens a scope question, never closes a lead); every finding escalates to Critical/P1; heavy compute runs on the GPU; browser work runs through `browse`. The escalation rule is enforced in code.
 

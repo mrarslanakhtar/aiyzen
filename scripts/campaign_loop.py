@@ -68,7 +68,7 @@ def save_state(d, state):
 
 
 def ensure_dirs(d):
-    for sub in ("state", "urls", "mine", "deob", "disclosure", "osint", "identity", "audit", "findings", "evidence"):
+    for sub in ("state", "urls", "mine", "deob", "disclosure", "osint", "identity", "audit", "findings", "evidence", "notes"):
         os.makedirs(os.path.join(d, sub), exist_ok=True)
 
 

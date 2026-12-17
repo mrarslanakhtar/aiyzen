@@ -53,8 +53,12 @@ def test_installer_exports_root_and_sources_env_and_installs_tools():
     tools = (ROOT / "scripts" / "install_recon_tools.sh")
     assert tools.is_file()
     text = tools.read_text(encoding="utf-8")
-    for t in ("subfinder", "dnsx", "httpx", "naabu", "katana", "tlsx", "asnmap", "mapcidr", "waybackurls", "gau"):
+    for t in ("subfinder", "dnsx", "httpx", "naabu", "katana", "tlsx", "asnmap", "mapcidr", "waybackurls", "gau",
+              "cdncheck", "uncover", "nuclei", "urlfinder", "chaos", "gospider", "subjs", "unfurl", "findomain", "gowitness", "amass"):
         assert t in text, t
+    assert "crontab" in sh and "service cron start" in sh
+    cli = (ROOT / "aiyzen" / "cli.py").read_text(encoding="utf-8")
+    assert "hub_feeder.py" in cli and "--auto" in cli and "--ensure" in cli
     assert "install_recon_tools.sh" in (ROOT / "scripts" / "verify_install.py").read_text(encoding="utf-8")
 
 

@@ -23,7 +23,7 @@ def py(args: list[str], capture: bool = True) -> subprocess.CompletedProcess:
 def init_target(scope_file: str, target: str, platform: str,
                 max_rounds: int, max_minutes: int, base: str) -> dict:
     d = config.target_dir(target, base)
-    for sub in ("state", "urls", "mine", "deob", "disclosure", "osint", "identity", "audit", "findings", "evidence"):
+    for sub in ("state", "urls", "mine", "deob", "disclosure", "osint", "identity", "audit", "findings", "evidence", "notes"):
         (d / sub).mkdir(parents=True, exist_ok=True)
     scope_out = d / "state" / "scope.json"
     src = Path(scope_file).expanduser()

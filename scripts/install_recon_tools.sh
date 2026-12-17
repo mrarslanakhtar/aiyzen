@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install_recon_tools.sh - install the core recon toolchain before recon starts.
+# install_recon_tools.sh - install the recon toolchain before recon starts.
 # Downloads official GitHub release binaries into ~/.local/bin (or $AIYZEN_TOOLS_DIR).
 # Usage: bash scripts/install_recon_tools.sh [--check]
 set -u
@@ -15,13 +15,14 @@ case "$(uname -m)" in
   *) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;;
 esac
 
-REQUIRED="subfinder dnsx httpx naabu katana tlsx asnmap mapcidr waybackurls gau"
+CORE="subfinder dnsx httpx naabu katana tlsx asnmap mapcidr waybackurls gau"
+EXTRA="cdncheck uncover nuclei urlfinder chaos gospider subjs unfurl findomain gowitness amass"
 if [ "$CHECK" = 1 ]; then
   miss=""
-  for t in $REQUIRED; do
+  for t in $CORE $EXTRA; do
     if ! command -v "$t" >/dev/null 2>&1 && [ ! -x "$BIN/$t" ]; then miss="$miss $t"; fi
   done
-  [ -z "$miss" ] && { echo "recon tools: OK ($REQUIRED)"; exit 0; }
+  [ -z "$miss" ] && { echo "recon tools: OK ($CORE $EXTRA)"; exit 0; }
   echo "recon tools missing:$miss (run: bash scripts/install_recon_tools.sh)" >&2
   exit 1
 fi
@@ -50,25 +51,16 @@ for a in d.get("assets") or []:
 ' "$pat"
 }
 
-install_pd() {
-  local tool="$1"
-  if command -v "$tool" >/dev/null 2>&1 || [ -x "$BIN/$tool" ]; then
-    echo "  ok $tool"; return 0
-  fi
-  local url="$TMP/$tool.zip"
-  local dl
-  dl="$(asset_url "projectdiscovery/$tool" "_linux_${ARCH}\\.zip$")" || true
-  if [ -z "${dl:-}" ] || ! curl -fsSL --max-time 120 "$dl" -o "$url"; then
-    echo "  FAIL $tool download (projectdiscovery/$tool linux-$ARCH)" >&2; fail=1; return 1
-  fi
-  python3 - "$url" "$BIN/$tool" "$tool" <<'PY'
+present() { command -v "$1" >/dev/null 2>&1 || [ -x "$BIN/$1" ]; }
+
+unpack_zip() { # archive dst binary
+  python3 - "$1" "$2" "$3" <<'PY'
 import sys, zipfile, os, shutil
 z, dst, tool = sys.argv[1:4]
 tmp = dst + ".tmp"
 with zipfile.ZipFile(z) as fh:
-    name = next((n for n in fh.namelist() if os.path.basename(n) == tool), None)
-    if not name:
-        name = next((n for n in fh.namelist() if not n.endswith("/")), None)
+    names = [n for n in fh.namelist() if not n.endswith("/")]
+    name = next((n for n in names if os.path.basename(n) == tool), None) or (names[0] if names else None)
     if not name:
         sys.exit("no binary in archive")
     with fh.open(name) as src, open(tmp, "wb") as out:
@@ -76,44 +68,60 @@ with zipfile.ZipFile(z) as fh:
 os.chmod(tmp, 0o755)
 os.replace(tmp, dst)
 PY
-  if [ -x "$BIN/$tool" ]; then echo "  installed $tool"; else echo "  FAIL $tool unpack" >&2; fail=1; fi
 }
 
-install_gau() {
-  if command -v gau >/dev/null 2>&1 || [ -x "$BIN/gau" ]; then echo "  ok gau"; return 0; fi
-  local dl url="$TMP/gau.tar.gz"
-  dl="$(asset_url lc/gau "gau_.*_linux_${ARCH}\\.tar\\.gz$")" || true
-  if [ -z "${dl:-}" ] || ! curl -fsSL --max-time 120 "$dl" -o "$url"; then
-    echo "  FAIL gau download" >&2; fail=1; return 1
-  fi
-  tar -xzf "$url" -C "$TMP" 2>/dev/null || true
-  local bin
-  bin="$(find "$TMP" -type f -name gau -perm -u+x 2>/dev/null | head -1)"
-  if [ -n "$bin" ]; then cp "$bin" "$BIN/gau" && chmod +x "$BIN/gau" && echo "  installed gau"; else echo "  FAIL gau unpack" >&2; fail=1; fi
+unpack_tar() { # archive tmpdir dst binary
+  local arc="$1" dir="$2" dst="$3" tool="$4"
+  tar -xf "$arc" -C "$dir" 2>/dev/null || true
+  local found
+  found="$(find "$dir" -type f -name "$tool" 2>/dev/null | head -1)"
+  if [ -n "$found" ]; then cp "$found" "$dst" && chmod +x "$dst"; return 0; fi
+  return 1
 }
 
-install_waybackurls() {
-  if command -v waybackurls >/dev/null 2>&1 || [ -x "$BIN/waybackurls" ]; then echo "  ok waybackurls"; return 0; fi
-  local dl url="$TMP/wb.tar.gz"
-  dl="$(asset_url tomnomnom/waybackurls "waybackurls-linux-${ARCH}-.*\\.tgz$")" || true
-  if [ -z "${dl:-}" ] || ! curl -fsSL --max-time 120 "$dl" -o "$url"; then
-    echo "  FAIL waybackurls download" >&2; fail=1; return 1
+install_bin() { # tool repo asset-regex kind(core|extra)
+  local tool="$1" repo="$2" pat="$3" group="${4:-core}"
+  if present "$tool"; then echo "  ok $tool"; return 0; fi
+  local dl="" arc="$TMP/$tool.dl" dir="$TMP/$tool.d"
+  mkdir -p "$dir"
+  dl="$(asset_url "$repo" "$pat")" || true
+  if [ -z "${dl:-}" ] || ! curl -fsSL --max-time 180 "$dl" -o "$arc"; then
+    echo "  FAIL $tool download ($repo)" >&2; [ "$group" = core ] && fail=1; return 1
   fi
-  tar -xzf "$url" -C "$TMP" 2>/dev/null || true
-  local bin
-  bin="$(find "$TMP" -type f -name waybackurls -perm -u+x 2>/dev/null | head -1)"
-  if [ -n "$bin" ]; then cp "$bin" "$BIN/waybackurls" && chmod +x "$BIN/waybackurls" && echo "  installed waybackurls"; else echo "  FAIL waybackurls unpack" >&2; fail=1; fi
+  case "$dl" in
+    *.zip) unpack_zip "$arc" "$BIN/$tool" "$tool" ;;
+    *.tar.gz|*.tgz) unpack_tar "$arc" "$dir" "$BIN/$tool" "$tool" || { echo "  FAIL $tool unpack" >&2; [ "$group" = core ] && fail=1; return 1; } ;;
+    *) cp "$arc" "$BIN/$tool" && chmod +x "$BIN/$tool" ;;
+  esac
+  if [ -x "$BIN/$tool" ]; then echo "  installed $tool"; else echo "  FAIL $tool unpack" >&2; [ "$group" = core ] && fail=1; fi
 }
 
 echo "installing recon tools into $BIN (linux-$ARCH)"
+# core tools required by the recon phase
 for t in subfinder dnsx httpx naabu katana tlsx asnmap mapcidr; do
-  install_pd "$t" || true
+  install_bin "$t" "projectdiscovery/$t" "_linux_${ARCH}\\.zip$" core || true
 done
-install_gau || true
-install_waybackurls || true
+install_bin gau "lc/gau" "gau_.*_linux_${ARCH}\\.tar\\.gz$" core || true
+install_bin waybackurls "tomnomnom/waybackurls" "waybackurls-linux-${ARCH}-.*\\.tgz$" core || true
+
+# additional tools used by the deeper recon skills (best effort)
+for t in cdncheck uncover urlfinder; do
+  install_bin "$t" "projectdiscovery/$t" "_linux_${ARCH}\\.zip$" extra || true
+done
+install_bin nuclei "projectdiscovery/nuclei" "_linux_${ARCH}\\.zip$" extra || true
+install_bin chaos "projectdiscovery/chaos-client" "_linux_${ARCH}\\.zip$" extra || true
+GOSPIDER_ARCH=arm64
+[ "$ARCH" = amd64 ] && GOSPIDER_ARCH=x86_64
+install_bin gospider "jaeles-project/gospider" "gospider_.*_linux_${GOSPIDER_ARCH}\\.zip$" extra || true
+install_bin subjs "lc/subjs" "subjs_.*_linux_${ARCH}\\.tar\\.gz$" extra || true
+install_bin unfurl "tomnomnom/unfurl" "unfurl-linux-${ARCH}-.*\\.tgz$" extra || true
+install_bin findomain "Findomain/Findomain" "findomain-linux.*\\.zip$" extra || true
+install_bin gowitness "sensepost/gowitness" "gowitness-.*-linux-${ARCH}$" extra || true
+install_bin amass "owasp-amass/amass" "amass_linux_${ARCH}\\.tar\\.gz$" extra || true
+
 if [ "$fail" = 0 ]; then
   echo "recon tools installed: $BIN"
   exit 0
 fi
-echo "some recon tools failed; rerun: bash scripts/install_recon_tools.sh" >&2
+echo "some core recon tools failed; rerun: bash scripts/install_recon_tools.sh" >&2
 exit 1

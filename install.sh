@@ -81,6 +81,7 @@ install_deps() {
   ensure_cmd curl curl
   ensure_cmd jq jq
   ensure_cmd dig dnsutils
+  ensure_cmd crontab cron
   ensure_cmd openssl openssl
   ensure_cmd node nodejs
   ensure_cmd npm npm
@@ -309,6 +310,9 @@ if [ -f "$HOME_DIR/scripts/install_automations.py" ]; then
     AIYZEN_ROOT="$HOME_DIR" python3 "$HOME_DIR/scripts/install_automations.py" --root "$HOME_DIR" --no-skills >/dev/null 2>&1 || true
   fi
   python3 "$HOME_DIR/scripts/hub_feeder.py" --auto --ensure >/dev/null 2>&1 || true
+  if command -v service >/dev/null 2>&1; then
+    sudo service cron start >/dev/null 2>&1 || true
+  fi
   sleep 1
   if ! python3 "$HOME_DIR/scripts/ready.py"; then
     echo "install finished but AIYZEN is NOT ready - fix the defects above and run:"
