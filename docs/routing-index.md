@@ -9,7 +9,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **03 - ESCALATION** — `chain-hunt`, `cross-company-impact-matrix`, `escalation-attempts`, `escalation-ladders`, `escalation-on-landing`, `escalation-thinking`, `phpinfo-to-rce`, `route-skills`, `total-kill`
 - **04 - VERIFICATION** — `evidence-hygiene`, `evidence-pack`, `exploit-completion`, `triage-validation`, `verification-gate`
 - **05 - REPORT** — `bugcrowd-report`, `hackerone-report`, `redteam-report-template`, `report-director`, `report-lifecycle`, `zendesk-report`
-- **06 - TRIAGER-AUDIT** — `advisor-consult`, `agent-roles`, `campaign-autopilot`, `directory-organizer`, `expansion-loop`, `hostile-gate-judge`, `hostile-gate-runner`, `hostile-triager`, `hostile-triager-mock`, `impact-first`, `lead-watchdog`, `mid-engagement-ir-detection`, `sandbox-triager-mock-run`, `state-log`, `triage-audit`, `what-did-imiss`
+- **06 - TRIAGER-AUDIT** — `advisor-consult`, `agent-roles`, `campaign-autopilot`, `directory-organizer`, `expansion-loop`, `hostile-gate-judge`, `hostile-gate-runner`, `hostile-triager`, `hostile-triager-mock`, `impact-first`, `lead-watchdog`, `mid-engagement-ir-detection`, `sandbox-triager-mock-run`, `state-log`, `subq-council`, `triage-audit`, `what-did-imiss`
 - **07 - NOTES** — `kill-shot`, `obsidian-memory`, `total-kill`
 
 ## Intent to skill
@@ -32,6 +32,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | a C1 path from a surface | `total-kill` |
 | a C1 path from these assets | `total-kill` |
 | a C1 path from these specs | `total-kill` |
+| a candidate needs formal proof | `verification-gate` |
 | a chain link exists but the transition will not fire | `exploit-completion` |
 | a claim needs a reality check from the log | `state-log` |
 | a company profile is missing or thin | `asset-harvest`, `host-coverage`, `osint-footprint` |
@@ -97,6 +98,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | corpus too thin or roots missing | `asset-harvest`, `host-coverage` |
 | coverage doubt | `what-did-imiss` |
 | coverage doubt or a suspected skip | `recon-ledger`, `what-did-imiss` |
+| coverage doubt surfaced by the survey | `what-did-imiss` |
 | coverage gap suspected | `expansion-loop`, `what-did-imiss` |
 | coverage gaps, not just disposition | `what-did-imiss` |
 | coverage is thin | `expansion-loop`, `host-coverage`, `recon-ledger`, `test-matrix` |
@@ -243,6 +245,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | the client deliverable must survive the hostile gate | `hostile-gate-runner` |
 | the closure should be a node | `obsidian-memory` |
 | the cookie is accepted cross-site | `hunt-csrf` |
+| the decision must land in the hub/vault | `obsidian-memory` |
 | the description template and cap linter | `bugcrowd-report` |
 | the draft must survive the adversarial gate | `hostile-gate-runner` |
 | the edge is a shared helpdesk identity | `identity-impersonation`, `zendesk-hunt` |
@@ -340,6 +343,8 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | the verdict must be judged | `hostile-gate-judge` |
 | the verdict should be a node | `obsidian-memory` |
 | the whole set needs ranking before reporting | `triage-audit` |
+| the winning candidate is a chain | `chain-hunt` |
+| the winning candidate is an escalation move | `escalation-on-landing` |
 | the worklist needs more leads | `what-did-imiss` |
 | the workspace belongs to an active campaign | `campaign-autopilot` |
 | the write crosses to another user's object | `hunt-idor` |
@@ -353,6 +358,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 | token/JWT | `hunt-ato`, `hunt-jwt-crypto` |
 | too many misses to rank | `impact-first`, `total-kill` |
 | too many weak leads to rank | `impact-first` |
+| too many weak leads to rank, outside the council | `impact-first` |
 | two findings should combine | `chain-hunt` |
 | two findings, no chain | `chain-hunt` |
 | two variants should combine | `chain-hunt` |
@@ -539,6 +545,7 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - **security-arsenal** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **state-log** -> `agent-roles`, `campaign-autopilot`, `escalation-on-landing`, `escalation-thinking`, `expansion-loop`, `report-director`, `total-kill`, `what-did-imiss`
 - **steering-gate** -> `campaign-autopilot`, `escalation-on-landing`, `lead-watchdog`, `obsidian-memory`, `what-did-imiss`
+- **subq-council** -> `chain-hunt`, `escalation-on-landing`, `impact-first`, `obsidian-memory`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **supply-chain-attack-recon** -> `escalation-on-landing`, `info-disclosure`, `recon-ledger`, `recon-scope-triage`, `scope-policy`, `total-kill`, `what-did-imiss`
 - **test-matrix** -> `chain-hunt`, `escalation-on-landing`, `exploit-completion`, `hunt-variant`, `impact-first`, `total-kill`, `verification-gate`, `what-did-imiss`
 - **total-kill** -> `401-403-bypass`, `advisor-consult`, `apk-redteam-pipeline`, `asset-harvest`, `campaign-autopilot`, `chain-hunt`, `cloud-iam-deep`, `enterprise-vpn-attack`, `escalation-on-landing`, `evidence-hygiene`, `evidence-pack`, `expansion-loop`, `exploit-completion`, `host-coverage`, `hunt-api-misconfig`, `hunt-ato`, `hunt-auth-bypass`, `hunt-business-logic`, `hunt-cache-deception`, `hunt-cache-poison`, `hunt-cicd`, `hunt-client-desync`, `hunt-cloud-misconfig`, `hunt-cors`, `hunt-crlf`, `hunt-csrf`, `hunt-deserialization`, `hunt-dom`, `hunt-file-upload`, `hunt-fintech-graphql`, `hunt-graphql`, `hunt-grpc`, `hunt-http-smuggling`, `hunt-idor`, `hunt-jwt-crypto`, `hunt-k8s`, `hunt-lfi`, `hunt-llm-ai`, `hunt-mass-assignment`, `hunt-mcp-security`, `hunt-mfa-bypass`, `hunt-nosqli`, `hunt-oauth`, `hunt-race-condition`, `hunt-rag-vector`, `hunt-rce`, `hunt-saml`, `hunt-schema-enumeration`, `hunt-session`, `hunt-shadow-api`, `hunt-sqli`, `hunt-ssrf`, `hunt-ssti`, `hunt-subdomain`, `hunt-variant`, `hunt-websocket`, `hunt-write-gap`, `hunt-xss`, `hunt-xxe`, `identity-impersonation`, `info-disclosure`, `ios-redteam-pipeline`, `js-deobfuscation`, `js-endpoint-mining`, `m365-entra-attack`, `obsidian-memory`, `okta-attack`, `recon-ledger`, `security-arsenal`, `steering-gate`, `supply-chain-attack-recon`, `test-matrix`, `triage-audit`, `triage-validation`, `url-js-harvest`, `verification-gate`, `what-did-imiss`, `zendesk-hunt`
@@ -561,5 +568,5 @@ Generated from every skill's `ROUTING AND BOUNDARY` table. Read this once instea
 - `testing` -> entry `test-matrix` (87 skills)
 - `findings` -> entry `escalation-on-landing` (13 skills)
 - `reporting` -> entry `report-director` (13 skills)
-- `orchestration` -> entry `campaign-autopilot` (10 skills)
+- `orchestration` -> entry `campaign-autopilot` (11 skills)
 - `hub-tooling` -> entry `obsidian-memory` (34 skills)

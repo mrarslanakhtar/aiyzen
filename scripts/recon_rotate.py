@@ -30,8 +30,7 @@ FREE_MODELS = [
     "opencode/hy4-flash-free",
     "opencode/mimo-v2.6-flash-free",
     "opencode/nemotron-3.5-lightning-free",
-    "opencode/subq-savant-1.4-free",
-    "opencode-go/subq-savant-1.4-free",
+    "subq/subq-savant-1.4",
     "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free",
     "crowllm/nemotron-3-ultra-550b-a55b:free",
 ]

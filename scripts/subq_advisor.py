@@ -12,7 +12,7 @@ filesystem tools, so it can only see what this runner collected from that projec
 Output (project root, auto-increment, JSON is canonical and the only artifact):
     <project_name>_SUBQ_ADVISOR_ROUND_<n>.json
 
-Model: forced to opencode-go/subq-savant-1.4-free. Each attempt uses a unique
+Model: forced to subq/subq-savant-1.4. Each attempt uses a unique
 x-opencode-session header (provider headers via OPENCODE_CONFIG_CONTENT) and a matching
 `--session` id; the model recorded for the session is checked after the run. On failure
 it retries once with a fresh session, then fails loudly and writes NO round file.
@@ -29,8 +29,8 @@ import uuid
 from datetime import datetime, timezone
 
 HOME = os.path.expanduser("~")
-FORCED_MODEL = "opencode-go/subq-savant-1.4-free"
-FORCED_PROVIDER = "opencode-go"
+FORCED_MODEL = "subq/subq-savant-1.4"
+FORCED_PROVIDER = "subq"
 FORCED_AGENT = "subq-advisor"
 SESSION_HEADER = "x-opencode-session"
 DEFAULT_TIMEOUT = int(os.environ.get("ADVISOR_TIMEOUT", "600"))
@@ -528,7 +528,7 @@ def new_session_id():
 
 
 def session_env(sid):
-    """Per-run provider headers: the OpenCode Go endpoint sometimes needs x-opencode-session."""
+    """Per-run provider headers: the session header is attached to the forced provider."""
     cfg = {"provider": {FORCED_PROVIDER: {"options": {"headers": {SESSION_HEADER: sid}}}}}
     return json.dumps(cfg)
 

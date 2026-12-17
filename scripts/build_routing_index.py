@@ -74,7 +74,8 @@ core = [("a finding is confirmed and needs to get stronger", "escalation-on-land
         ("two findings should combine", "chain-hunt"),
         ("it needs formal proof", "verification-gate"),
         ("the campaign needs one path to an asset", "total-kill"),
-        ("coverage doubt, something untested", "what-did-imiss")]
+        ("coverage doubt, something untested", "what-did-imiss"),
+        ("the next move needs the SubQ council (Savant survey + Snap decision over the whole state)", "subq-council")]
 mini = ["| Need | Load |", "|---|---|"]
 for a, b in core:
     mini.append(f"| {a} | `{b}` |")

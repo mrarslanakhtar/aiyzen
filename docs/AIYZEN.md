@@ -81,6 +81,7 @@ Deterministic scripts own the numbers:
 - `report_pack.py` hashes the package and runs the platform linter.
 - `browse` (MCP) drives the operator's real browser for SPA routes, logged-in flows, clicks and downloads; pairing is the only human step (`scripts/install_browse.sh`).
 - Caido on `127.0.0.1:8081` is the traffic layer: `scripts/caido_up.sh` starts it, selects a project and proves capture; history and replay come through the `caido` MCP server (`scripts/install_caido.sh`).
+- The SubQ council (`subq-council`, `scripts/subq_sync.py`) syncs the official SubQ models with the whole campaign: `subq/subq-savant-1.4` (4M) reads the canonical snapshot of state + vault + hub + graph + skill catalogue and proposes candidates; `subq/subq-snap-1.3` (decision) scores the top 10 and picks the next move. Hourly tick with a snapshot-hash gate (no model call when unchanged).
 
 The model decides the next test. The scripts decide when the test is missing or the reasoning has become a yes-man.
 

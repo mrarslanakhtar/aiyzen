@@ -10,6 +10,7 @@ Full map: `ROUTING.md`.
 | it needs formal proof | `verification-gate` |
 | the campaign needs one path to an asset | `total-kill` |
 | coverage doubt, something untested | `what-did-imiss` |
+| the next move needs the SubQ council (Savant survey + Snap decision over the whole state) | `subq-council` |
 | the proof needs a real browser: SPA route, login flow, click, or download | `browse-browser` |
 | the GraphQL layer sits in front of a ledger, wallet or payment backend | `hunt-fintech-graphql` |
 | the response is cached under a static path and served to another user | `hunt-cache-deception` |
@@ -30,5 +31,4 @@ Full map: `ROUTING.md`.
 | the relation graph is ready for archived endpoints | `historical-sweep` |
 | suspect an untested surface is hiding the answer | `what-did-imiss` |
 | the platform already holds a matching submission | `triage-audit` |
-| the surface is mapped and the class needs tests | `test-matrix` |
-| the same shape should be checked on other pages | `hunt-variant` |
+| too many weak leads to rank, outside the council | `impact-first` |

@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "subq_advisor.py"
-FORCED = "opencode-go/subq-savant-1.4-free"
+FORCED = "subq/subq-savant-1.4"
 
 STUB = """#!/bin/bash
 for a in "$@"; do last="$a"; done
@@ -34,8 +34,8 @@ inner = {"targets": [{"target": "a.example.com", "state": "exhausted", "skills":
                     "skills": ["hunt-idor", "chain-hunt"], "evidence_refs": ["state/ok", "/etc/passwd", "../projB/x"],
                     "next_action": "chain F-1 and re-gate"}],
          "questions_answers": {"model_analysis": "the api lead chains with F-1"}}
-print(json.dumps({"type": "step_start", "modelID": "opencode-go/subq-savant-1.4-free",
-                  "providerID": "opencode-go", "part": {}}))
+print(json.dumps({"type": "step_start", "modelID": "subq-savant-1.4",
+                  "providerID": "subq", "part": {}}))
 body = json.dumps(inner)
 print(json.dumps({"type": "text", "part": {"text": body}}))
 print(json.dumps({"type": "step_finish", "part": {"type": "step-finish", "cost": 0,
@@ -141,14 +141,14 @@ def test_model_forced_and_header_proven(tmp_path):
     assert r.returncode == 0, r.stderr
     data = json.loads((d / "p_SUBQ_ADVISOR_ROUND_1.json").read_text())
     assert data["model"] == FORCED
-    assert data["model_provider"] == "opencode-go"
+    assert data["model_provider"] == "subq"
     assert data["session_header"] == "x-opencode-session"
     assert data["session"].startswith("ses_advisor")
     assert data["model_verified"] == "event-stream"
     assert data["tokens"].get("input") == 1234
     # the per-run header really is in the provider config handed to the agent command
     cfg = json.loads((tmp_path / "config.txt").read_text())
-    assert cfg["provider"]["opencode-go"]["options"]["headers"]["x-opencode-session"] == data["session"]
+    assert cfg["provider"]["subq"]["options"]["headers"]["x-opencode-session"] == data["session"]
     # model output refs are sanitized to project-relative paths
     lead = next(l for l in data["leads"] if l["id"] == "https://a.example.com/api")
     assert lead["evidence_refs"] == ["state/ok"]

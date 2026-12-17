@@ -28,7 +28,7 @@ The rule is global (RULES.md section 25 / AGENTS.md) and applies to every task.
 
 ## Model and session header
 
-- The model is forced: `opencode-go/subq-savant-1.4-free`. `--model` is accepted only for that
+- The model is forced: `subq/subq-savant-1.4`. `--model` is accepted only for that
   exact id; anything else is refused. The `auto-fallback` plugin is disabled for the run
   (`AIYZEN_NO_FALLBACK=1`) so no silent model switch can happen.
 - The OpenCode Go endpoint sometimes needs `x-opencode-session`. Every attempt gets a unique

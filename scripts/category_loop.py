@@ -41,18 +41,18 @@ except Exception:  # keep the loop usable even if the package cannot be imported
     aiyzen_config = None
 MODELS = {
     "recon_r1": "opencode/big-pickle",
-    "recon_r2": "opencode-go/subq-savant-1.4-free",
+    "recon_r2": "subq/subq-savant-1.4",
     "test_r1": "opencode/big-pickle",
     "test_r2": "refuseless/deepseek-v4.1-flash-abliterated",
     "test_r3": "opencode-go/deepseek-v4.1-flash",
 }
 CHAIN_PAIR = [
-    "opencode-go/subq-savant-1.4-free",
+    "subq/subq-savant-1.4",
     "refuseless/deepseek-v4.1-flash-abliterated-fast",
 ]
 # diverse family pool: long-context + aggressive uncensored + a rotating free family
 CHAIN_CORE = [
-    "opencode-go/subq-savant-1.4-free",                 # long context, synthesis
+    "subq/subq-savant-1.4",                          # long context, synthesis
     "refuseless/deepseek-v4.1-flash-abliterated-fast",  # aggression, proof
     "refuseless/qwen4-35b-abliterated",                 # uncensored, second family
 ]
@@ -71,7 +71,7 @@ R3_FREE = [
     "opencode/hy4-flash-free",
     "opencode/mimo-v2.6-flash-free",
     "opencode/nemotron-3.5-lightning-free",
-    "opencode/subq-savant-1.4-free",
+    "subq/subq-savant-1.4",
 ]
 RECON = ["asset-harvest", "historical-sweep", "osint-footprint", "host-coverage", "url-js-harvest",
          "js-endpoint-mining", "js-deobfuscation", "info-disclosure", "api-spec-recon", "visual-tech-recon",

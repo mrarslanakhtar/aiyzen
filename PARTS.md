@@ -28,7 +28,7 @@ Seven lifecycle parts. Each skill carries a `part:` field.
 `bugcrowd-report`, `hackerone-report`, `redteam-report-template`, `report-director`, `report-lifecycle`, `zendesk-report`
 
 ### 06 - TRIAGER-AUDIT
-`advisor-consult`, `agent-roles`, `campaign-autopilot`, `expansion-loop`, `lead-watchdog`, `directory-organizer`, `hostile-gate-runner`, `hostile-gate-judge`, `hostile-triager` (pointer), `hostile-triager-mock` (pointer), `impact-first`, `mid-engagement-ir-detection`, `sandbox-triager-mock-run`, `state-log`, `triage-audit`, `what-did-imiss`
+`advisor-consult`, `agent-roles`, `campaign-autopilot`, `expansion-loop`, `lead-watchdog`, `directory-organizer`, `hostile-gate-runner`, `hostile-gate-judge`, `hostile-triager` (pointer), `hostile-triager-mock` (pointer), `impact-first`, `mid-engagement-ir-detection`, `sandbox-triager-mock-run`, `state-log`, `subq-council`, `triage-audit`, `what-did-imiss`
 
 ### 07 - NOTES
 `kill-shot` (pointer to `total-kill`), `obsidian-memory`

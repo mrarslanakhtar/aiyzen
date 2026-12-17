@@ -214,7 +214,7 @@
       ],
       "entry": "campaign-autopilot",
       "description": "Loop, roles, dispatch, category-loop.",
-      "count": 10,
+      "count": 11,
       "skills": [
         "advisor-consult",
         "agent-roles",
@@ -225,6 +225,7 @@
         "route-skills",
         "state-log",
         "steering-gate",
+        "subq-council",
         "test-matrix"
       ]
     },

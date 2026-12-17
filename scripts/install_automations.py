@@ -89,7 +89,7 @@ def main():
         d2.setdefault("agent", {}).setdefault("subq-advisor", {
             "description": "One-shot advisor: inline context only, no tools",
             "mode": "primary",
-            "model": "opencode-go/subq-savant-1.4-free",
+            "model": "subq/subq-savant-1.4",
             "tools": {"read": False, "grep": False, "glob": False, "list": False, "bash": False,
                       "edit": False, "write": False, "patch": False, "webfetch": False, "task": False,
                       "todowrite": False, "todoread": False},

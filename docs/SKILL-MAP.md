@@ -16,6 +16,7 @@ build when two skills own the same job without a boundary that explains the spli
 | Harvest URLs and JS | `url-js-harvest`, `js-endpoint-mining` | `jsmax` |
 | Drive a real browser (SPA, login, click, download) | `browse-browser` | headless clone |
 | Capture, read and replay proxied traffic | `caido-traffic` | UI-bound proxy |
+| Run the SubQ council (Savant 4M survey + Snap decision) on the whole campaign | `subq-council` | manual triage |
 | Decide what to test | `test-matrix`, `security-arsenal`, `web2-vuln-classes` | |
 | Test a class | the matching `hunt-*` | `llm-redteam`, `mcp-server-audit` |
 | Make the payload land | `exploit-completion` | |

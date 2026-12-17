@@ -14,6 +14,8 @@ Operator plan: **OpenCode Go Plus subscription**. Bulk work runs on the free tie
 | `opencode-go/hy4-flash` | works, high limit |
 | `opencode-go/subq-savant-1.4-free` | works, 4M context |
 | `opencode/subq-savant-1.4-free` | works, 4M context |
+| `subq/subq-savant-1.4` | works, chat, 4M context (official SubQ, default long-context) |
+| `subq/subq-snap-1.3` | works, decision model (official SubQ; model entry needs `package: "@opencode/ai/providers/openai-compatible/decisions"`) |
 | `opencode/big-pickle` | works, free |
 | `refuseless/qwen4-35b-abliterated` | works, paid |
 | `opencode-go/gpt-6-luna-decision` | works |
@@ -53,10 +55,10 @@ Removed after live test: `opencode/tidepool-alpha-free` (model unavailable), `ru
 
 ## Model categories (which lane for what)
 
-- **LONG CONTEXT** (whole-corpus reads, vault/engine-wide analysis, anything above ~300k tokens): `opencode-go/subq-savant-1.4-free` (4M) -> `opencode/subq-savant-1.4-free` -> `crowllm/nemotron-3-ultra-550b-a55b:free` (1M, last resort). Never feed subq small mechanical jobs.
+- **LONG CONTEXT** (whole-corpus reads, vault/engine-wide analysis, anything above ~300k tokens): `subq/subq-savant-1.4` (4M) -> `opencode-go/subq-savant-1.4-free` (4M) -> `opencode/subq-savant-1.4-free` -> `crowllm/nemotron-3-ultra-550b-a55b:free` (1M, last resort). Never feed subq small mechanical jobs.
 - **FAST AND AGGRESSIVE** (offensive work, uncensored, kill-shot pushes, high-volume probing): the DeepSeek trio `opencode-go/deepseek-v4.1-flash` (1214), `runcomputer/deepseek-v4.1-flash-1214-free`, `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`; plus `refuseless/qwen4-35b-abliterated` (dedicated uncensored) and the CrowLLM uncensored family (`crowllm/nemotron-3-ultra-550b-a55b-uncensored:free`, `crowllm/k2-horizon-375b-a23b-uncensored:free`, `crowllm/gemma-4-31b-uncensored:free`, `crowllm/particle-1-uncensored:free`, `crowllm/nemotron-3.5-lightning-30b-a3b-uncensored:free`).
 - **GENERAL** (everything else: ordinary work, parsing, writing, config, long lists, small mechanical jobs): all remaining free models - `opencode/big-pickle`, `opencode/flint-v1.1-free`, `opencode/hy4-flash-free`, `opencode/iceman-free`, `opencode/mimo-v2.6-flash-free`, `opencode/muse-ember-1.1-free`, `opencode/nemotron-3.5-lightning-free`, `opencode/nemotron-3.5-super-vl-free`, `opencode-go/muse-ember-1.1-free`, `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor`, and the CrowLLM free non-uncensored set.
-- **PRIORITY (hard):** free models first. FREE models: `opencode-go/subq-savant-1.4-free`, `opencode-go/muse-ember-1.1-free`, `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor`, `runcomputer/deepseek-v4.1-flash-1214-free`, `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`, and the CrowLLM free family. A paid lane (`refuseless/*` paid, or a METERED `opencode-go` model outside the free set) is used only when the free lanes fail - rate limit, refusal, or unavailability - and the switch is stated in the session.
+- **PRIORITY (hard):** free models first. FREE models: `subq/subq-savant-1.4`, `subq/subq-snap-1.3`, `opencode-go/subq-savant-1.4-free`, `opencode-go/muse-ember-1.1-free`, `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor`, `runcomputer/deepseek-v4.1-flash-1214-free`, `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`, and the CrowLLM free family. A paid lane (`refuseless/*` paid, or a METERED `opencode-go` model outside the free set) is used only when the free lanes fail - rate limit, refusal, or unavailability - and the switch is stated in the session.
 
 
 ## Think, execute, prove, demonstrate
@@ -75,6 +77,7 @@ Maximum 5 subagents in parallel at any moment. Each subagent handles at most 2 s
 
 Use for whole-engine reads, AIYZEN-HUB analysis, vault audits, and anything above roughly 300k tokens:
 
+0. `subq/subq-savant-1.4` (4,000,000 tokens, official SubQ chat)
 1. `opencode-go/subq-savant-1.4-free` (4,194,304 tokens, free on Go Plus)
 2. `opencode/subq-savant-1.4-free`
 3. `crowllm/nemotron-3-ultra-550b-a55b:free` (1M, last resort)
@@ -103,9 +106,10 @@ On 429 from a CrowLLM model: retry once, then next number.
 
 Pass the model explicitly:
 
-1. `opencode-go/gpt-6-luna-decision`
-2. `opencode-go/gemini-decision-1`
-3. `opencode/jev-1.13-free`
+1. `subq/subq-snap-1.3`
+2. `opencode-go/gpt-6-luna-decision`
+3. `opencode-go/gemini-decision-1`
+4. `opencode/jev-1.13-free`
 
 ## Images
 
@@ -142,7 +146,7 @@ The Go Plus plan meters every paid model separately, and all of them draw on the
 ## Advisor is operator-invoked only (global: every task and project)
 
 ONE on-demand advisor, never a daemon:
-- `aiyzen advisor --project <dir>` (or `python3 <aiyzen root>/scripts/subq_advisor.py --project <dir>`), model `opencode-go/subq-savant-1.4-free` (4M context, long-context lane fallback).
+- `aiyzen advisor --project <dir>` (or `python3 <aiyzen root>/scripts/subq_advisor.py --project <dir>`), model `subq/subq-savant-1.4` (4M context, official SubQ chat).
 - Launch ONLY when the operator asks ("launch advisor", "advisor launch", "run advisor"). Never auto-start it for a project, never run it in the background, never keep a daemon alive.
 - GLOBAL scope: it works for the current task and for ANY future task/project, not only AIYZEN. It studies the whole project directory (scope, resources, targets, surface, findings, leads, logs/tests, vault, graphs), extracts and maps leads, writes `<PROJECT>_SUBQ_ADVISOR_ROUND_<n>.json` (auto-increment, JSON only, the sole artifact) and exits.
 - After a round: consume the .json `actionable_leads` and run the relevant skills/automations on them.
@@ -169,9 +173,9 @@ Working note from earlier campaigns: DeepSeek is the broad first pass, an uncens
   - heavy class testing: `refuseless/deepseek-v4.1-flash-abliterated`
   - escalation / total-kill: `refuseless/deepseek-v4.1-flash-abliterated` (max effort)
   - chain-hunt: `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s, same price)
-  - report draft: 1017-free; gate: `opencode-go/subq-savant-1.4-free`
+  - report draft: 1017-free; gate: `subq/subq-savant-1.4`
 - Switch rule: escalate to 1214 when a finding reaches High, a primitive is live, or two premises have failed. Never sweep 200k leads on it (~$75-117 per full sweep).
-- **Chain-hunt (hard):** always two parallel independent workers: `opencode-go/subq-savant-1.4-free` (4M context, cross-finding chains) + `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s, aggressive). No shared notes; merge = union of candidates with evidence, then chain-hunt scoring/dedupe. Launch: `category_loop.py chain --target <t>`.
+- **Chain-hunt (hard):** always two parallel independent workers: `subq/subq-savant-1.4` (4M context, cross-finding chains) + `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s, aggressive). No shared notes; merge = union of candidates with evidence, then chain-hunt scoring/dedupe. Launch: `category_loop.py chain --target <t>`.
 - **Chain synthesis:** DeepSeek 1214-fast = aggressive candidate generation + proof pass; subq (4M) = second opinion / synthesis (merge both sets, reject weak edges, rank cross-finding chains, name required evidence).
 - **Model diversity rotation:** never ask the same model twice for the same question or finding. Chain-hunt pool = subq (4M) + deepseek-1214-fast + qwen4-35b-abliterated + one rotating free-family model (`opencode/mimo-v2.6-flash-free`, `nemotron-3.5-lightning-free`, `deepseek-v4.1-flash-free`, `flint-v1.1-free`, `big-pickle`). Record the model id with every candidate/verdict so the brain keeps multi-model opinions; new information only counts when it is not a repeat of the same model.
 - **Advisor is one-shot and operator-invoked:** the runner (`aiyzen advisor --project <dir>`) studies the whole project directory and may use tools scoped to it; it writes the round .md/.json and exits. When tools are unavailable, embed the context inline. Never claim to have inspected files it was not given.

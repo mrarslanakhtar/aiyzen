@@ -18,6 +18,7 @@ One command installs the CLI, the rules, the plugins, the keepers and the skill 
 - **Findings arrive with proof.** Request, response, redaction, hashes and a reproduction that runs without your machine.
 - **It drives a real browser.** `browse` (MCP) walks SPA routes, logged-in flows, clicks and downloads in the operator's own Chrome; pairing is the only human step.
 - **It records and replays every request.** A headless Caido instance (`127.0.0.1:8081`) captures what the engine sends and exposes history, replay and race tools through the `caido` MCP server, with no UI and no human.
+- **Two SubQ models counsel the engine.** `subq/subq-savant-1.4` (4M context) reads the whole campaign snapshot and proposes candidates; `subq/subq-snap-1.3` (decision model) picks the next move from the top 10 with calibrated probabilities. Unchanged state = no model call.
 - **The agent drafts, the operator files.** Every skill stops at `READY_FOR_OPERATOR_REVIEW`.
 
 > After install, restart your harness once so MCP servers and plugins load.
@@ -62,7 +63,7 @@ aiyzen gate --target acme
 
 ## Skill categories
 
-AIYZEN ships **187 skills** in **6 categories**. Full list with a one-line purpose for every skill: [`docs/SKILL-CATEGORIES.md`](docs/SKILL-CATEGORIES.md).
+AIYZEN ships **188 skills** in **6 categories**. Full list with a one-line purpose for every skill: [`docs/SKILL-CATEGORIES.md`](docs/SKILL-CATEGORIES.md).
 
 | Category | Skills |
 |---|---|
@@ -70,9 +71,9 @@ AIYZEN ships **187 skills** in **6 categories**. Full list with a one-line purpo
 | **Testing** (`testing`) | 87 |
 | **Findings, escalation, chain, kill** (`findings`) | 13 |
 | **Reporting and hostile gate** (`reporting`) | 13 |
-| **Orchestration** (`orchestration`) | 10 |
+| **Orchestration** (`orchestration`) | 11 |
 | **Hub, memory and tooling** (`hub-tooling`) | 34 |
-| **Total** | **187** |
+| **Total** | **188** |
 
 The per-category list, entry point and one-line purpose for every skill live in [`docs/SKILL-CATEGORIES.md`](docs/SKILL-CATEGORIES.md), generated from `categories.json`. `categories.json` is the machine view the loop dispatches from.
 

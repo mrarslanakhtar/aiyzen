@@ -1,6 +1,6 @@
 # AIYZEN skill categories and full skill list
 
-AIYZEN ships **187 skills** in **6 categories**:
+AIYZEN ships **188 skills** in **6 categories**:
 
 | # | Category | Skills | What it covers |
 |---|---|---|---|
@@ -8,9 +8,9 @@ AIYZEN ships **187 skills** in **6 categories**:
 | 2 | **Testing** (`testing`) | 87 | Every vulnerability class hunt. |
 | 3 | **Findings, escalation, chain, kill** (`findings`) | 13 | Turn results into proven impact and kills. |
 | 4 | **Reporting and hostile gate** (`reporting`) | 13 | Base report, platform fields, hostile gate. |
-| 5 | **Orchestration** (`orchestration`) | 10 | Loop, roles, dispatch, category-loop. |
+| 5 | **Orchestration** (`orchestration`) | 11 | Loop, roles, dispatch, category-loop. |
 | 6 | **Hub, memory and tooling** (`hub-tooling`) | 34 | Graph hub, notes, capture tooling. |
-| | **Total** | **187** | |
+| | **Total** | **188** | |
 
 ## Recon and surface (30)
 
@@ -191,7 +191,7 @@ Entry point: `report-director`
 | [`report-lifecycle`](../skills/report-lifecycle/SKILL.md) | Move a report bundle through its real lifecycle only on evidence: draft, ready_for_operator_review after every gate passes, submitted/open after the operator files it, submitted... |
 | [`zendesk-report`](../skills/zendesk-report/SKILL.md) | Write a Zendesk identity-trust report in the advisory format proven on Handi Quilter, WAA and Gartenhaus. |
 
-## Orchestration (10)
+## Orchestration (11)
 
 Loop, roles, dispatch, category-loop.
 
@@ -208,6 +208,7 @@ Entry point: `campaign-autopilot`
 | [`route-skills`](../skills/route-skills/SKILL.md) | The dispatch map. |
 | [`state-log`](../skills/state-log/SKILL.md) | Shared state contract for every skill: one row per test, one row per finding, consistent fields, identity labels and evidence paths. |
 | [`steering-gate`](../skills/steering-gate/SKILL.md) | Read-only adversarial anti-quit gate. |
+| [`subq-council`](../skills/subq-council/SKILL.md) | Run the SubQ council on the whole campaign: the SubQ Savant 1.4 (4M-context chat model) reads the canonical snapshot of the entire Brain/HUB/vault/graph/state and the 188-skill... |
 | [`test-matrix`](../skills/test-matrix/SKILL.md) | Per-host, per-vulnerability-class test coverage matrix. |
 
 ## Hub, memory and tooling (34)
