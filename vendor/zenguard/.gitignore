@@ -1,0 +1,8 @@
+campaign.env
+*.bak-*
+*.orig-*
+__pycache__/
+*.pyc
+*.log
+state/
+node_modules/

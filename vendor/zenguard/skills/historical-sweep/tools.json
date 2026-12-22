@@ -1,0 +1,220 @@
+{
+  "tools": [
+    {
+      "name": "subfinder",
+      "kind": "binary",
+      "role": "subdomain enumeration for every related root",
+      "required": true,
+      "check": "subfinder -version",
+      "install": "go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest"
+    },
+    {
+      "name": "amass",
+      "kind": "binary",
+      "role": "passive/active asset discovery and org mapping",
+      "required": false,
+      "check": "amass -version",
+      "install": "go install github.com/owasp-amass/amass/v4/...@master"
+    },
+    {
+      "name": "assetfinder",
+      "kind": "binary",
+      "role": "secondary subdomain source",
+      "required": false,
+      "check": "assetfinder --help",
+      "install": "go install github.com/tomnomnom/assetfinder@latest"
+    },
+    {
+      "name": "chaos",
+      "kind": "binary",
+      "role": "ProjectDiscovery chaos dataset",
+      "required": false,
+      "check": "chaos -version",
+      "install": "go install github.com/projectdiscovery/chaos-client/cmd/chaos@latest"
+    },
+    {
+      "name": "waymore",
+      "kind": "python",
+      "role": "historical URLs and response bodies from Wayback, Common Crawl, OTX, URLScan, VirusTotal",
+      "required": true,
+      "check": "waymore --help",
+      "install": "python3 -m pip install --user waymore"
+    },
+    {
+      "name": "waybackurls",
+      "kind": "binary",
+      "role": "Wayback CDX URL sweep",
+      "required": true,
+      "check": "waybackurls -h",
+      "install": "go install github.com/tomnomnom/waybackurls@latest"
+    },
+    {
+      "name": "waybackpack",
+      "kind": "python",
+      "role": "download archived responses for a URL or domain",
+      "required": false,
+      "check": "waybackpack --help",
+      "install": "python3 -m pip install --user waybackpack"
+    },
+    {
+      "name": "gau",
+      "kind": "binary",
+      "role": "get all URLs from Wayback, Common Crawl, OTX and URLScan",
+      "required": true,
+      "check": "gau --help",
+      "install": "go install github.com/lc/gau/v2/cmd/gau@latest"
+    },
+    {
+      "name": "katana",
+      "kind": "binary",
+      "role": "crawl live hosts, JS-aware, for current routes",
+      "required": true,
+      "check": "katana -version",
+      "install": "go install github.com/projectdiscovery/katana/cmd/katana@latest"
+    },
+    {
+      "name": "xnLinkFinder",
+      "kind": "python",
+      "role": "extract endpoint, parameter and path links from archived responses",
+      "required": true,
+      "check": "xnLinkFinder --help",
+      "install": "python3 -m pip install --user xnLinkFinder"
+    },
+    {
+      "name": "jsfetch",
+      "kind": "python",
+      "role": "render and fetch JavaScript-bearing pages for link extraction",
+      "required": true,
+      "check": "jsfetch --help",
+      "install": "python3 -m pip install --user jsfetch"
+    },
+    {
+      "name": "urlscan",
+      "kind": "python",
+      "role": "URLScan search and result API (needs URLSCAN_API_KEY)",
+      "required": false,
+      "check": "urlscan --help",
+      "install": "python3 -m pip install --user urlscan"
+    },
+    {
+      "name": "httpx",
+      "kind": "binary",
+      "role": "probe live status, title, tech for every historical host",
+      "required": true,
+      "check": "httpx -version",
+      "install": "go install github.com/projectdiscovery/httpx/cmd/httpx@latest"
+    },
+    {
+      "name": "anew",
+      "kind": "binary",
+      "role": "dedupe append for every list",
+      "required": true,
+      "check": "anew -h",
+      "install": "go install github.com/tomnomnom/anew@latest"
+    },
+    {
+      "name": "unfurl",
+      "kind": "binary",
+      "role": "split URLs into keys, paths and values",
+      "required": false,
+      "check": "unfurl --help",
+      "install": "go install github.com/tomnomnom/unfurl@latest"
+    },
+    {
+      "name": "qsreplace",
+      "kind": "binary",
+      "role": "parameter value substitution for queued tests",
+      "required": false,
+      "check": "qsreplace -h",
+      "install": "go install github.com/tomnomnom/qsreplace@latest"
+    },
+    {
+      "name": "gf",
+      "kind": "binary",
+      "role": "classify URLs into idor, ssrf, redirect, sqli and similar patterns",
+      "required": false,
+      "check": "gf -h",
+      "install": "go install github.com/tomnomnom/gf@latest"
+    },
+    {
+      "name": "ffuf",
+      "kind": "binary",
+      "role": "path and parameter fuzzing on historical endpoints",
+      "required": false,
+      "check": "ffuf -V",
+      "install": "go install github.com/ffuf/ffuf/v2@latest"
+    },
+    {
+      "name": "dnsx",
+      "kind": "binary",
+      "role": "resolve every related host and wildcard",
+      "required": false,
+      "check": "dnsx -version",
+      "install": "go install github.com/projectdiscovery/dnsx/cmd/dnsx@latest"
+    },
+    {
+      "name": "gospider",
+      "kind": "binary",
+      "role": "secondary crawler for archived and live pages",
+      "required": false,
+      "check": "gospider -h",
+      "install": "go install github.com/jaeles-project/gospider@latest"
+    },
+    {
+      "name": "getJS",
+      "kind": "binary",
+      "role": "extract JavaScript file URLs from pages",
+      "required": false,
+      "check": "getJS -h",
+      "install": "go install github.com/003random/getJS@latest"
+    },
+    {
+      "name": "urlscan.io",
+      "kind": "api",
+      "role": "historical scans and DOM snapshots (API key)",
+      "required": false,
+      "check": "test -n \"$URLSCAN_API_KEY\" || test -f ~/.config/urlscan/api_key",
+      "install": "set URLSCAN_API_KEY in ~/.config/urlscan/api_key"
+    },
+    {
+      "name": "VirusTotal",
+      "kind": "api",
+      "role": "historical URL/domain observations (API key, waymore source)",
+      "required": false,
+      "check": "grep -qE '^VIRUSTOTAL_API_KEY:[[:space:]]*[^[:space:]]' ~/.config/waymore/config.yml",
+      "install": "add VIRUSTOTAL_API_KEY to ~/.config/waymore/config.yml"
+    },
+    {
+      "name": "AlienVault OTX",
+      "kind": "api",
+      "role": "passive URL/domain intelligence (waymore source)",
+      "required": false,
+      "check": "true",
+      "install": "built into waymore"
+    },
+    {
+      "name": "Common Crawl",
+      "kind": "api",
+      "role": "historical crawl index (waymore and gau source)",
+      "required": false,
+      "check": "true",
+      "install": "built into waymore and gau"
+    },
+    {
+      "name": "Maigret",
+      "kind": "python",
+      "role": "username and identity footprint across services",
+      "required": false,
+      "check": "maigret --help",
+      "install": "python3 -m pip install --user maigret"
+    },
+    {
+      "name": "holehe",
+      "kind": "python",
+      "role": "email registration footprint",
+      "required": false,
+      "check": "holehe --help",
+      "install": "python3 -m pip install --user holehe"
+    }
+  ]
+}

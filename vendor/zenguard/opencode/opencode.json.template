@@ -1,0 +1,288 @@
+{
+  "$schema": "https://opencode.ai",
+  "agent": {
+    "subq-advisor": {
+      "description": "One-shot advisor: inline context only, no tools",
+      "mode": "primary",
+      "model": "subq/subq-savant-1.4",
+      "tools": {
+        "bash": false,
+        "edit": false,
+        "glob": false,
+        "grep": false,
+        "list": false,
+        "patch": false,
+        "read": false,
+        "task": false,
+        "todoread": false,
+        "todowrite": false,
+        "webfetch": false,
+        "write": false
+      }
+    }
+  },
+  "instructions": [
+    "~/.config/opencode/DOCTRINE.md",
+    "~/.config/opencode/RULES.md",
+    "~/.config/opencode/AGENTS.md",
+    "~/.claude/CLAUDE.md"
+  ],
+  "mcp": {
+    "artex": {
+      "command": [
+        "python3",
+        "{{HOME}}/work/artex-mcp-bridge/artex_readonly.py"
+      ],
+      "type": "local"
+    },
+    "obsidian": {
+      "command": [
+        "obsidian-mcp",
+        "serve",
+        "--vault",
+        "{{TARGET}}={{CAMPAIGN}}/03_vaults/{{TARGET}}_obsidian_vault"
+      ],
+      "enabled": true,
+      "type": "local"
+    },
+    "servers": {
+      "burp": {
+        "enabled": false,
+        "type": "remote",
+        "url": "http://127.0.0.1:9876/mcp"
+      },
+      "browse": {
+        "type": "local",
+        "command": [
+          "{{HOME}}/.npm-global/bin/browse",
+          "mcp"
+        ],
+        "cwd": "{{HOME}}",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        },
+        "enabled": false
+      }
+    },
+    "silverbullet": {
+      "enabled": true,
+      "headers": {
+        "Authorization": "Bearer ${SILVERBULLET_MCP_TOKEN}"
+      },
+      "oauth": false,
+      "type": "remote",
+      "url": "http://127.0.0.1:3000/.mcp"
+    }
+  },
+  "model": "tokenrouter/deepseek/deepseek-v4.1-flash-1017-free",
+  "providers": {
+    "coarena": {
+      "models": {
+        "deepseek-v4-1-flash-1017": {
+          "capabilities": {
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "temperature": true,
+            "tools": true
+          },
+          "modelID": "deepseek-v4-1-flash-1017",
+          "name": "DeepSeek V4.1 Flash 1017 (Coarena Free)"
+        },
+        "ergo-1-0": {
+          "capabilities": {
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "temperature": true,
+            "tools": true
+          },
+          "modelID": "ergo-1-0",
+          "name": "Coarena Ergo 1.0 (Free)"
+        }
+      },
+      "name": "Coarena",
+      "package": "@ai-sdk/openai-compatible",
+      "settings": {
+        "apiKey": "${COARENA_API_KEY}",
+        "baseURL": "https://coarena.ai"
+      }
+    },
+    "runcomputer": {
+      "models": {
+        "deepseek-v4.1-flash-1214-free": {
+          "capabilities": {
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "temperature": true,
+            "tools": true
+          },
+          "cost": [
+            {
+              "cache": {
+                "read": 0,
+                "write": 0
+              },
+              "input": 0,
+              "output": 0
+            }
+          ],
+          "family": "deepseek-flash-free",
+          "limit": {
+            "context": 1000000,
+            "output": 131072
+          },
+          "modelID": "deepseek-v4.1-flash-1214-free",
+          "name": "DeepSeek V4.1 Flash 1214 (RunComputer Free)",
+          "type": "chat"
+        }
+      },
+      "name": "RunComputer",
+      "package": "@ai-sdk/openai-compatible",
+      "settings": {
+        "apiKey": "${RUNCOMPUTER_API_KEY}",
+        "baseURL": "https://api.runcomputer.id/v1"
+      }
+    },
+    "subq": {
+      "models": {
+        "subq-savant-1.4": {
+          "capabilities": {
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ],
+            "temperature": true,
+            "tools": true
+          },
+          "cost": [
+            {
+              "cache": {
+                "read": 0,
+                "write": 0
+              },
+              "input": 0,
+              "output": 0
+            }
+          ],
+          "family": "subq-savant",
+          "limit": {
+            "context": 4000000,
+            "output": 65536
+          },
+          "modelID": "subq-savant-1.4",
+          "name": "SubQ Savant 1.4 (Free, long context)",
+          "type": "chat"
+        },
+        "subq-snap-1.3": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "temperature": false,
+            "tools": false
+          },
+          "cost": [
+            {
+              "cache": {
+                "read": 0,
+                "write": 0
+              },
+              "input": 0,
+              "output": 0
+            }
+          ],
+          "family": "subq-snap",
+          "limit": {
+            "context": 200000,
+            "output": 4096
+          },
+          "modelID": "subq-snap-1.3",
+          "name": "SubQ Snap 1.3 (Free, decision)",
+          "type": "decision",
+          "package": "@opencode/ai/providers/openai-compatible/decisions"
+        }
+      },
+      "name": "SubQ",
+      "package": "@ai-sdk/openai-compatible",
+      "settings": {
+        "apiKey": "${SUBQ_API_KEY}",
+        "baseURL": "https://api.subq.ai/v1"
+      }
+    },
+    "tokenrouter": {
+      "models": {
+        "deepseek/deepseek-v4.1-flash-1017-free": {
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "temperature": true,
+            "tools": true
+          },
+          "compatibility": {
+            "reasoningField": "reasoning_content"
+          },
+          "cost": [
+            {
+              "cache": {
+                "read": 0,
+                "write": 0
+              },
+              "input": 0,
+              "output": 0
+            }
+          ],
+          "family": "deepseek-flash-free",
+          "limit": {
+            "context": 1000000,
+            "output": 131072
+          },
+          "modelID": "deepseek/deepseek-v4.1-flash-1017-free",
+          "name": "DeepSeek V4.1 Flash 1017 (Free)",
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
+            },
+            {
+              "id": "high",
+              "settings": {
+                "reasoningEffort": "high"
+              }
+            },
+            {
+              "id": "max",
+              "settings": {
+                "reasoningEffort": "max"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Regenerate the Obsidian hubs for every campaign registered in the vault-sync registry.
+set -u
+REG="$HOME/.local/share/opencode/vault-sync.json"
+if [ -f "$REG" ]; then
+  python3 - "$REG" <<'PY'
+import json, subprocess, sys
+reg = json.load(open(sys.argv[1]))
+for target, v in sorted((reg or {}).items()):
+    base, camp = v.get("base"), v.get("campaign")
+    if not base or not camp or not __import__("os").path.isdir(camp):
+        continue
+    cmd = ["python3", __import__("os").path.expanduser("~/.aiyzen/scripts/obsidian_sync.py"),
+           "--target", target, "--base", base]
+    vault = v.get("vault")
+    if vault:
+        cmd += ["--vault", vault]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    print(("synced " if r.returncode == 0 else "FAILED ") + target, (r.stderr or "").strip()[:120])
+PY
+else
+  echo "no vault-sync registry; nothing to sync" >&2
+fi

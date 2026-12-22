@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Launch the portable Brave build with the OpenCode browse extension and Caido proxy.
+set -u
+PORT="${CAIDO_PORT:-8081}"
+DATA="$HOME/.local/share/caido"
+BRAVE="$HOME/.local/brave/opt/brave.com/brave/brave"
+EXT="$HOME/.local/share/opencode-browse-extension"
+PROFILE="$HOME/.config/brave-browse-r3"
+
+if ! curl -sf -m 3 --noproxy '*' "http://127.0.0.1:$PORT/" >/dev/null 2>&1; then
+  mkdir -p "$DATA"
+  nohup /usr/bin/caido-cli --no-open --listen "127.0.0.1:$PORT" --allow-guests --data-path "$DATA" \
+    >> "$HOME/.local/share/caido.log" 2>&1 &
+  sleep 6
+fi
+
+if ! curl -sf -m 3 --noproxy '*' "http://127.0.0.1:19988/" >/dev/null 2>&1; then
+  nohup browse serve >> "$HOME/.local/state/browse-serve.log" 2>&1 &
+  sleep 3
+fi
+
+exec "$BRAVE" --user-data-dir="$PROFILE" --load-extension="$EXT" \
+  --proxy-server="http://127.0.0.1:$PORT" --no-sandbox --no-first-run \
+  --no-default-browser-check "$@"

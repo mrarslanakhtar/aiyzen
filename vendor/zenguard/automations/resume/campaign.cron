@@ -1,0 +1,18 @@
+# host-level helpers (safe on any machine with the tools installed)
+*/20 * * * * AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ /usr/bin/python3 @HOME@/tools/sb2/refresh_mcp_token.py >> @HOME@/tools/sb2/refresh.log 2>&1 # silverbullet-mcp-token
+30 4 * * * AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ @HOME@/.local/bin/rotate_logs.sh >/dev/null 2>&1 # rotate-logs
+# Campaign cron lines (append to the AIYZEN managed block; install with
+# install_campaign_cron.sh). @CAMPAIGN@ @TARGET@ @HOME@ are substituted.
+@reboot AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ @HOME@/.local/bin/ensure_services.sh >/dev/null 2>&1 # ensure-services-reboot
+*/5 * * * * AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ @HOME@/.local/bin/ensure_services.sh >/dev/null 2>&1 # ensure-services
+*/10 * * * * AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ @CAMPAIGN@/01_working/loop/recon_governor.sh >> @CAMPAIGN@/00_memory/loop/governor.log 2>&1 # recon-governor
+*/5 * * * * AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ /usr/bin/python3 @CAMPAIGN@/01_working/loop/supervisor.py --apply >> @CAMPAIGN@/00_memory/loop/supervisor.log 2>&1 # recon-supervisor
+*/10 * * * * AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ /usr/bin/python3 @CAMPAIGN@/01_working/loop/process_guard.py --apply >> @CAMPAIGN@/00_memory/loop/process-guard.log 2>&1 # process-guard
+*/5 * * * * cd @CAMPAIGN@ && AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ /usr/bin/python3 01_working/loop/feed_daemon.py --daemon >> 00_memory/loop/feed-daemon.log 2>&1 # feed-daemon
+17 * * * * AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ python3 @HOME@/.aiyzen/scripts/subq_sync.py --project @CAMPAIGN@ --quiet >> @CAMPAIGN@/00_memory/loop/subq-tick.log 2>&1 # subq-council
+*/15 * * * * cd @CAMPAIGN@ && AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ bash 01_working/loop/finalize.sh --ensure >> 00_memory/loop/finalize.log 2>&1 # finalize-watcher
+*/30 * * * * cd @CAMPAIGN@ && AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ /usr/bin/python3 01_working/loop/advisor_loop.py --tick --apply >> 00_memory/loop/advisor_loop.cron.log 2>&1 # advisor-loop
+0 */6 * * * AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ /usr/bin/python3 @CAMPAIGN@/01_working/loop/source_fetch.py --campaign @CAMPAIGN@ retry >> @CAMPAIGN@/00_memory/loop/source-retry.log 2>&1 # source-retry
+*/10 * * * * cd @CAMPAIGN@ && AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ python3 @HOME@/.aiyzen/scripts/loop_monitor.py --target @TARGET@ --base @CAMPAIGN_PARENT@ >> 00_memory/loop/loop-monitor.log 2>&1 # loop-monitor
+*/10 * * * * cd @CAMPAIGN@ && AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ python3 @HOME@/.aiyzen/scripts/escalation_autostart.py --target @TARGET@ --base @CAMPAIGN_PARENT@ >> 00_memory/loop/escalation.log 2>&1 # escalation-autostart
+*/30 * * * * cd @CAMPAIGN@ && AIYZEN_CAMPAIGN=@CAMPAIGN@ AIYZEN_TARGET=@TARGET@ AIYZEN_BASE=@CAMPAIGN_PARENT@ /usr/bin/python3 01_working/loop/redact_logs.py --campaign . --apply >> 00_memory/loop/log-redact.log 2>&1 # log-redact

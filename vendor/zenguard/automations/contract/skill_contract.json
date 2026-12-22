@@ -1,0 +1,527 @@
+{
+  "scope-policy": {
+    "produces": [
+      "state/scope.json"
+    ],
+    "consumes": []
+  },
+  "estate-discovery": {
+    "produces": [
+      "state/cookie_pivots.json",
+      "state/cookie_scope.tsv",
+      "state/estate.json",
+      "state/ns_mx.tsv",
+      "state/ns_mx_groups.json",
+      "state/saas_surface.tsv",
+      "state/tracking_dorks.md",
+      "state/tracking_groups.json",
+      "state/tracking_ids.tsv"
+    ],
+    "consumes": [
+      "state/scope.json"
+    ]
+  },
+  "osint-footprint": {
+    "produces": [
+      "osint/relations.jsonl",
+      "state/whois_groups.json",
+      "state/whois_pivot.tsv"
+    ],
+    "consumes": [
+      "state/estate.json"
+    ]
+  },
+  "asset-harvest": {
+    "produces": [
+      "state/asn_ptr.tsv",
+      "urls/asn_ptr.txt",
+      "urls/subs_all.txt"
+    ],
+    "consumes": [
+      "osint/relations.jsonl",
+      "state/bbot_events.jsonl",
+      "state/estate.json",
+      "state/scopesentry.json"
+    ]
+  },
+  "host-coverage": {
+    "produces": [
+      "state/axfr.tsv",
+      "state/dnssec_walk.tsv",
+      "state/httpx.jsonl",
+      "state/live.txt",
+      "state/method_surface.tsv",
+      "state/method_surface_flags.json",
+      "state/protocol_diff.tsv",
+      "state/protocol_diff_flags.json",
+      "state/tech.txt",
+      "state/timing_oracle.tsv",
+      "state/timing_oracle_flags.json",
+      "state/tls_fingerprints.jsonl",
+      "state/vhost_cert_pivot.json",
+      "state/vhost_cert_pivot.tsv",
+      "urls/dnssec_names.txt"
+    ],
+    "consumes": [
+      "urls/asn_ptr.txt",
+      "urls/subs_all.txt"
+    ]
+  },
+  "historical-sweep": {
+    "produces": [
+      "osint/dns-history/history.tsv",
+      "state/robots_history.tsv",
+      "state/robots_new_paths.txt",
+      "urls/archive.txt"
+    ],
+    "consumes": [
+      "urls/subs_all.txt",
+      "osint/relations.jsonl"
+    ]
+  },
+  "url-js-harvest": {
+    "produces": [
+      "state/csp_hosts.tsv",
+      "state/csp_hosts.txt",
+      "urls/clean.txt",
+      "urls/js_urls.txt"
+    ],
+    "consumes": [
+      "state/browser_tabs.json",
+      "state/caido_history.jsonl",
+      "state/live.txt",
+      "state/playwright_tabs.json",
+      "urls/archive.txt"
+    ]
+  },
+  "url-normalization": {
+    "produces": [
+      "state/path_variants.tsv",
+      "state/path_variants_flags.json",
+      "state/redirect_chains.tsv",
+      "state/redirect_external.txt",
+      "urls/normalized.txt"
+    ],
+    "consumes": [
+      "urls/clean.txt"
+    ]
+  },
+  "js-endpoint-mining": {
+    "produces": [
+      "state/endpoints.tsv"
+    ],
+    "consumes": [
+      "deob/manifest.json",
+      "urls/js_urls.txt",
+      "urls/normalized.txt"
+    ]
+  },
+  "js-deobfuscation": {
+    "produces": [
+      "deob/manifest.json",
+      "state/sourcemaps_archive.tsv"
+    ],
+    "consumes": [
+      "state/chunks_candidates.txt",
+      "state/js-diff/manifest.tsv",
+      "urls/js_urls.txt"
+    ]
+  },
+  "api-recon": {
+    "produces": [
+      "state/api_versions.tsv",
+      "state/api_versions_alive.txt",
+      "state/auth_state_diff.tsv",
+      "state/auth_state_diffs.json",
+      "state/recon/assets.jsonl"
+    ],
+    "consumes": [
+      "state/ast_diff.tsv",
+      "state/endpoints.tsv",
+      "state/gated_routes.txt",
+      "state/graphql_ops.tsv",
+      "state/graphql_surface.tsv",
+      "state/grpc_surface.tsv",
+      "state/js-diff/ext/live_endpoints.txt",
+      "state/js-diff/ranked_alive.tsv",
+      "state/js-diff/zombie_candidates.txt",
+      "state/method_surface_flags.json",
+      "state/params_wordlist.txt",
+      "state/path_variants_flags.json",
+      "state/protocol_diff_flags.json",
+      "state/spec_removed_ops.txt",
+      "state/specs/",
+      "state/tech.txt",
+      "state/whatweb.json",
+      "state/ws_surface.tsv"
+    ]
+  },
+  "api-spec-recon": {
+    "produces": [
+      "state/spec_history.tsv",
+      "state/spec_removed_ops.txt",
+      "state/specs/"
+    ],
+    "consumes": [
+      "state/endpoints.tsv",
+      "state/live.txt"
+    ]
+  },
+  "info-disclosure": {
+    "produces": [
+      "findings/disclosures.jsonl",
+      "state/error_disclosures.txt",
+      "state/error_triggers.tsv"
+    ],
+    "consumes": [
+      "state/live.txt",
+      "state/saas_surface.tsv"
+    ],
+    "terminal": true
+  },
+  "visual-tech-recon": {
+    "produces": [
+      "state/app_clusters.tsv",
+      "state/app_families.json",
+      "state/whatweb.json"
+    ],
+    "consumes": [
+      "state/httpx.jsonl",
+      "state/tech.txt",
+      "state/tls_fingerprints.jsonl"
+    ]
+  },
+  "recon-ledger": {
+    "produces": [
+      "recon/ledger.tsv",
+      "recon/gaps.tsv"
+    ],
+    "consumes": [
+      "state/disposition.tsv",
+      "state/recon/assets.jsonl"
+    ]
+  },
+  "recon-scope-triage": {
+    "produces": [
+      "state/disposition.tsv"
+    ],
+    "consumes": [
+      "osint/dns-history/history.tsv",
+      "osint/takeover/probe.tsv",
+      "state/code_search_hosts.txt",
+      "state/csp_hosts.txt",
+      "state/error_disclosures.txt",
+      "state/estate.json",
+      "state/gh_emails.txt",
+      "state/js-diff/ext/hist_endpoints.txt",
+      "state/redirect_external.txt",
+      "state/timing_oracle.tsv",
+      "state/vhost_cert_pivot.json",
+      "state/whois_groups.json",
+      "urls/dnssec_names.txt",
+      "urls/subs_all.txt"
+    ]
+  },
+  "recon-secrets-config": {
+    "produces": [
+      "findings/secrets.jsonl",
+      "state/sentry_probe.tsv"
+    ],
+    "consumes": [
+      "osint/code/verified.tsv",
+      "state/live.txt"
+    ],
+    "terminal": true
+  },
+  "recon-oauth-dcr": {
+    "produces": [
+      "state/oauth_surface.json"
+    ],
+    "consumes": [
+      "state/live.txt"
+    ],
+    "terminal": true
+  },
+  "recon-push-notifications": {
+    "produces": [
+      "state/push_surface.json"
+    ],
+    "consumes": [
+      "state/live.txt"
+    ],
+    "terminal": true
+  },
+  "recon-ai-llm": {
+    "produces": [
+      "state/ai_surface.json"
+    ],
+    "consumes": [
+      "urls/js_urls.txt"
+    ],
+    "terminal": true
+  },
+  "recon-injection-mapping": {
+    "produces": [
+      "state/injection_queue.tsv",
+      "state/params_diff.txt",
+      "state/params_wordlist.txt"
+    ],
+    "consumes": [
+      "state/endpoints.tsv",
+      "state/js-diff/param_candidates.txt",
+      "state/tech.txt",
+      "urls/normalized.txt"
+    ],
+    "terminal": true
+  },
+  "mobile-recon": {
+    "produces": [
+      "state/apps/"
+    ],
+    "consumes": [
+      "state/estate.json"
+    ]
+  },
+  "recon-binary-apps": {
+    "produces": [
+      "state/apps/binaries.json"
+    ],
+    "consumes": [
+      "state/apps/"
+    ],
+    "terminal": true
+  },
+  "supply-chain-attack-recon": {
+    "produces": [
+      "state/supply_chain.json"
+    ],
+    "consumes": [
+      "state/estate.json",
+      "urls/js_urls.txt"
+    ],
+    "terminal": true
+  },
+  "hunt-shadow-api": {
+    "produces": [
+      "state/shadow_api.json"
+    ],
+    "consumes": [
+      "state/endpoints.tsv"
+    ],
+    "handover": true,
+    "terminal": true
+  },
+  "hunt-metrics-exposure": {
+    "produces": [
+      "findings/metrics.jsonl"
+    ],
+    "consumes": [
+      "state/live.txt"
+    ],
+    "terminal": true
+  },
+  "regression-hunting": {
+    "produces": [
+      "recon/regression.tsv"
+    ],
+    "consumes": [
+      "recon/ledger.tsv"
+    ],
+    "terminal": true
+  },
+  "bb-local-toolkit": {
+    "produces": [
+      "state/tooling.json"
+    ],
+    "consumes": [],
+    "terminal": true
+  },
+  "browse-browser": {
+    "produces": [
+      "state/browser_tabs.json"
+    ],
+    "consumes": [
+      "state/live.txt"
+    ]
+  },
+  "caido-traffic": {
+    "produces": [
+      "state/caido_history.jsonl"
+    ],
+    "consumes": [
+      "state/live.txt"
+    ]
+  },
+  "playwright-cli": {
+    "produces": [
+      "state/playwright_tabs.json"
+    ],
+    "consumes": [
+      "state/live.txt"
+    ]
+  },
+  "scopesentry": {
+    "produces": [
+      "state/scopesentry.json"
+    ],
+    "consumes": [
+      "state/estate.json"
+    ]
+  },
+  "hub-lead-nodes": {
+    "produces": [
+      "state/leads.jsonl"
+    ],
+    "consumes": [
+      "osint/cloud/probe.tsv",
+      "osint/code/hosts.txt",
+      "state/api_versions.tsv",
+      "state/api_versions_alive.txt",
+      "state/app_clusters.tsv",
+      "state/app_families.json",
+      "state/asn_ptr.tsv",
+      "state/ast_diff_candidates.json",
+      "state/auth_state_diff.tsv",
+      "state/auth_state_diffs.json",
+      "state/axfr.tsv",
+      "state/chunks_manifest.tsv",
+      "state/code_search.tsv",
+      "state/cookie_pivots.json",
+      "state/cookie_scope.tsv",
+      "state/csp_hosts.tsv",
+      "state/dnssec_walk.tsv",
+      "state/error_triggers.tsv",
+      "state/flag_mine.tsv",
+      "state/gh_history.tsv",
+      "state/gh_internal_refs.txt",
+      "state/graphql_ops.json",
+      "state/js-diff/probed.tsv",
+      "state/js-diff/probed.txt",
+      "state/method_surface.tsv",
+      "state/ns_mx.tsv",
+      "state/ns_mx_groups.json",
+      "state/params_diff.txt",
+      "state/path_variants.tsv",
+      "state/protocol_diff.tsv",
+      "state/redirect_chains.tsv",
+      "state/robots_history.tsv",
+      "state/saas_surface.tsv",
+      "state/sentry_probe.tsv",
+      "state/sourcemaps_archive.tsv",
+      "state/spec_history.tsv",
+      "state/tests/",
+      "state/tests/content-discovery/hits.tsv",
+      "state/tests/tech-cve-triage/ranked.tsv",
+      "state/timing_oracle_flags.json",
+      "state/tracking_dorks.md",
+      "state/tracking_groups.json",
+      "state/tracking_ids.tsv",
+      "state/vhost_cert_pivot.tsv",
+      "state/whois_pivot.tsv"
+    ]
+  },
+  "bbot-recon": {
+    "produces": [
+      "state/bbot_events.jsonl"
+    ],
+    "consumes": [
+      "state/estate.json"
+    ]
+  },
+  "redteam-mindset": {
+    "produces": [],
+    "consumes": [],
+    "terminal": true
+  },
+  "js-bundle-diffing": {
+    "produces": [
+      "state/ast_diff.tsv",
+      "state/ast_diff_candidates.json",
+      "state/chunks_candidates.txt",
+      "state/chunks_manifest.tsv",
+      "state/flag_mine.tsv",
+      "state/gated_routes.txt",
+      "state/js-diff/ext/hist_endpoints.txt",
+      "state/js-diff/ext/live_endpoints.txt",
+      "state/js-diff/manifest.tsv",
+      "state/js-diff/param_candidates.txt",
+      "state/js-diff/probed.tsv",
+      "state/js-diff/probed.txt",
+      "state/js-diff/ranked_alive.tsv",
+      "state/js-diff/zombie_candidates.txt"
+    ],
+    "consumes": [
+      "urls/archive.txt",
+      "urls/clean.txt",
+      "urls/js_urls.txt"
+    ]
+  },
+  "content-discovery": {
+    "produces": [
+      "state/tests/content-discovery/hits.tsv"
+    ],
+    "consumes": [
+      "state/live.txt",
+      "state/robots_new_paths.txt",
+      "state/tech.txt"
+    ]
+  },
+  "takeover-recon": {
+    "produces": [
+      "osint/takeover/probe.tsv"
+    ],
+    "consumes": [
+      "osint/dns-history/history.tsv",
+      "state/live.txt",
+      "urls/subs_all.txt"
+    ]
+  },
+  "cloud-recon": {
+    "produces": [
+      "osint/cloud/probe.tsv"
+    ],
+    "consumes": [
+      "state/estate.json",
+      "state/endpoints.tsv",
+      "state/tech.txt"
+    ]
+  },
+  "code-leak-recon": {
+    "produces": [
+      "osint/code/hosts.txt",
+      "osint/code/verified.tsv",
+      "state/code_search.tsv",
+      "state/code_search_hosts.txt",
+      "state/gh_emails.txt",
+      "state/gh_history.tsv",
+      "state/gh_internal_refs.txt"
+    ],
+    "consumes": [
+      "osint/relations.jsonl",
+      "urls/js_urls.txt"
+    ]
+  },
+  "graphql-ws-grpc-recon": {
+    "produces": [
+      "state/graphql_ops.json",
+      "state/graphql_ops.tsv",
+      "state/graphql_surface.tsv",
+      "state/grpc_surface.tsv",
+      "state/ws_surface.tsv"
+    ],
+    "consumes": [
+      "urls/js_urls.txt",
+      "state/endpoints.tsv",
+      "state/specs/"
+    ]
+  },
+  "tech-cve-triage": {
+    "produces": [
+      "state/tests/tech-cve-triage/ranked.tsv"
+    ],
+    "consumes": [
+      "state/tech.txt",
+      "state/httpx.jsonl"
+    ]
+  }
+}

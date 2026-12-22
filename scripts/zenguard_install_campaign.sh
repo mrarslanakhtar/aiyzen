@@ -14,6 +14,7 @@ set -euo pipefail
 SELF="$(cd "$(dirname "$0")" && pwd)"
 AIYZEN_HOME="${AIYZEN_HOME:-$(cd "$SELF/.." && pwd)}"
 SRC="${ZENGUARD_HOME:-$AIYZEN_HOME/zenguard}"
+[ -d "$SRC/automations/loop" ] || [ ! -d "$AIYZEN_HOME/vendor/zenguard/automations/loop" ] || SRC="$AIYZEN_HOME/vendor/zenguard"
 
 CAMP="${1:?usage: zenguard_install_campaign.sh <campaign-dir> [--target name] [--cron] [--init]}"
 shift || true

@@ -258,9 +258,21 @@ install_deps
 if [ "$SOURCE_DIR" != "$HOME_DIR" ]; then
   mkdir -p "$HOME_DIR"
   tar -C "$SOURCE_DIR" \
-    --exclude='.git' --exclude='recon' --exclude='dist' \
+    --exclude='.git' --exclude='recon' --exclude='dist' --exclude='vendor' \
     --exclude='__pycache__' --exclude='*.pyc' \
     -cf - . | tar -C "$HOME_DIR" -xf -
+fi
+
+# Zenguard recon layer: vendored at vendor/zenguard in the master repo, installed
+# to the historical runtime path $HOME_DIR/zenguard. A leftover clone's .git is
+# moved (never deleted) to $HOME_DIR/.stale so the runtime is not a second working copy.
+if [ -d "$SOURCE_DIR/vendor/zenguard" ]; then
+  mkdir -p "$HOME_DIR/zenguard"
+  tar -C "$SOURCE_DIR/vendor/zenguard" --exclude='.git' --exclude='__pycache__' -cf - . | tar -C "$HOME_DIR/zenguard" -xf -
+  if [ -d "$HOME_DIR/zenguard/.git" ]; then
+    mkdir -p "$HOME_DIR/.stale"
+    mv "$HOME_DIR/zenguard/.git" "$HOME_DIR/.stale/zenguard-git-$(date +%Y%m%d%H%M%S)" 2>/dev/null || true
+  fi
 fi
 
 # Prune stale root-level files that have moved into docs/ or parts/. Move
