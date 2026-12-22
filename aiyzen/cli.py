@@ -61,6 +61,15 @@ def cmd_init(args):
         tmp.replace(reg)
     except (OSError, ValueError):
         pass
+    # install the recon loop into THIS campaign only (no cron, no matrix init)
+    loop = config.home() / "scripts" / "recon_loop.py"
+    if not loop.exists():
+        loop = Path(__file__).resolve().parent.parent / "scripts" / "recon_loop.py"
+    if loop.exists():
+        r = subprocess.run([sys.executable, str(loop), "install", "--campaign", str(tdir)],
+                           capture_output=True, text=True)
+        print("recon loop: installed" if r.returncode == 0
+              else f"recon loop: install failed rc={r.returncode} {(r.stderr or '').strip()[-160:]}")
     try:
         feeder = config.home() / "scripts" / "hub_feeder.py"
         if feeder.is_file():
@@ -176,6 +185,16 @@ def cmd_skills(args):
         print(path.parent.name)
     print(f"total={len(skills)}")
     return 0
+
+
+def cmd_recon(args):
+    script = config.home() / "scripts" / "recon_loop.py"
+    if not script.exists():
+        script = Path(__file__).resolve().parent.parent / "scripts" / "recon_loop.py"
+    if not script.exists():
+        print("recon: engine loop wrapper not installed (scripts/recon_loop.py)", file=sys.stderr)
+        return 2
+    return subprocess.call([sys.executable, str(script)] + list(args.recon_args))
 
 
 def cmd_fetch_scope(args):
@@ -354,6 +373,11 @@ def build_parser():
 
     p = sub.add_parser("skills", help="list installed skills")
     p.set_defaults(func=cmd_skills)
+
+    p = sub.add_parser("recon", help="recon automation loop (install, matrix, probe, bounded run, stop, green)")
+    p.add_argument("recon_args", nargs=argparse.REMAINDER,
+                   help="subcommand and flags, e.g. status --campaign ~/kraken")
+    p.set_defaults(func=cmd_recon)
 
     p = sub.add_parser("update", help="pull and relink")
     p.set_defaults(func=cmd_update)

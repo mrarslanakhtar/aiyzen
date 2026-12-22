@@ -15,7 +15,6 @@ const GENERAL: Ref[] = [
   { providerID: "opencode", id: "nemotron-3.5-super-vl-free" },
   { providerID: "opencode", id: "subq-savant-1.4-free" },
   { providerID: "opencode-go", id: "subq-savant-1.4-free" },
-  { providerID: "tokenrouter", id: "deepseek/deepseek-v4.1-flash-1017-free" },
   { providerID: "crowllm", id: "nemotron-3-ultra-550b-a55b:free" },
   { providerID: "crowllm", id: "nemotron-3.5-lightning-30b-a3b:free" },
 ]
@@ -107,6 +106,8 @@ export default Plugin.define({
           message,
         )
       if (!retryable) return
+      // A model probe must see the real model answer, never a fallback model.
+      if (process.env.AIYZEN_NO_FALLBACK === "1" || process.env.OPENCODE_NO_FALLBACK === "1") return
 
       const sessionID = String(event.sessionID)
       const entry = entryFor(sessionID)

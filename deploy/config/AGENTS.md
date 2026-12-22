@@ -21,14 +21,15 @@ Operator plan: **OpenCode Go Plus subscription**. Bulk work runs on the free tie
 | `opencode-go/gpt-6-luna-decision` | works |
 | `opencode-go/gemini-decision-1` | works |
 | `opencode/jev-1.13-free` | works, free |
-| `tokenrouter/deepseek/deepseek-v4.1-flash` | removed from routing: 403 Forbidden |
-| `opencode-ai/*` and non-free `opencode/*` models | removed from routing: billed from API balance, balance empty |
+| `tokenrouter/deepseek/deepseek-v4.1-flash` | works (live 2026-12-22) |
+| `opencode-ai/deepseek-v4.1-flash-free` | works, cost 0 (live 2026-12-22); other `opencode-ai/*` and non-free `opencode/*` models bill the API balance |
 | `opencode/tidepool-alpha-free` | removed: model unavailable |
-| `runcomputer/deepseek-v4.1-flash-1017`, `runcomputer/subq-savant-1.4-free` | removed: insufficient balance |
-| `malibu/glm-5.3-flash-uncensored` | removed: timeouts on two attempts |
-| `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor` | blocked: needs data-training consent in settings |
-| `opencode-go/muse-ember-1.1-free` | blocked: region error |
-| `openrouter/*` | blocked: stored key is rejected by OpenRouter |
+| `runcomputer/deepseek-v4.1-flash-1017` | not available on Runcomputer |
+| `runcomputer/subq-savant-1.4-free` | insufficient balance |
+| `malibu/glm-5.3-flash-uncensored` | works (live 2026-12-22) |
+| `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor` | work (live-probed 2026-12-22); training-consent terms apply while the setting is off |
+| `opencode-go/muse-ember-1.1-free` | not in the current model list (unavailable) |
+| `openrouter/*` | works: the stored key answers free models (live 2026-12-22) |
 
 ## Ordinary / general purpose work
 
@@ -47,11 +48,11 @@ Free first. Order (all live-tested 2026-12-14):
 11. `opencode/nemotron-3.5-super-vl-free`
 12. `opencode/subq-savant-1.4-free`
 13. `opencode-go/subq-savant-1.4-free`
-14. `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free`
+14. `runcomputer/deepseek-v4.1-flash-1214-free`
 15. `crowllm/nemotron-3-ultra-550b-a55b:free`
 16. `crowllm/nemotron-3.5-lightning-30b-a3b:free`
 
-Removed after live test: `opencode/tidepool-alpha-free` (model unavailable), `runcomputer/deepseek-v4.1-flash-1017` and `runcomputer/subq-savant-1.4-free` (insufficient balance; `runcomputer/deepseek-v4.1-flash-1214-free` is live-tested working). Paid lanes are not part of this ladder: reach them only through the paid discipline section.
+Removed after live test: `opencode/tidepool-alpha-free` (model unavailable), `runcomputer/deepseek-v4.1-flash-1017` (not available on Runcomputer), `runcomputer/subq-savant-1.4-free` (insufficient balance), `opencode-go/muse-ember-1.1-free` (not in the model list). Re-tested 2026-12-22 and usable: `tokenrouter/deepseek/deepseek-v4.1-flash`, `opencode-ai/deepseek-v4.1-flash-free`, OpenRouter free models, `malibu/glm-5.3-flash-uncensored`. Paid lanes are not part of this ladder: reach them only through the paid discipline section.
 
 ## Model categories (which lane for what)
 
@@ -98,7 +99,7 @@ Order. Qwen4 is the operator-approved paid primary for this lane:
 8. `refuseless/deepseek-v4.1-flash-abliterated`
 9. `refuseless/glm-5.3-abliterated`
 
-Removed after live test: `malibu/glm-5.3-flash-uncensored` (two timeouts, not usable).
+Re-tested 2026-12-22: `malibu/glm-5.3-flash-uncensored` works; the earlier timeouts no longer reproduce.
 
 On 429 from a CrowLLM model: retry once, then next number.
 
@@ -118,7 +119,7 @@ Pass the model explicitly:
 3. `opencode/gemini-nano-banana-3`
 4. Any free image model from `opencode` or `openrouter` that tests with a live call
 
-Reality on 2026-12-14: the Go group exposes no image models (tested `opencode-go/grok-imagine-image-2.0` and `opencode-go/gemini-nano-banana-3`; both unavailable), the API group needs balance, and the OpenRouter key is rejected. Image generation stays blocked until balance is added at https://opencode.ai/console or a valid OpenRouter or Google key is supplied. Do not burn retries on it; tell the operator.
+Reality on 2026-12-22: the Go group exposes no image models (tested `opencode-go/grok-imagine-image-2.0` and `opencode-go/gemini-nano-banana-3`; both unavailable), the API group needs balance, and the OpenRouter key works for chat models. Image generation stays blocked until balance is added at https://opencode.ai/console or a valid OpenRouter or Google key is supplied. Do not burn retries on it; tell the operator.
 
 ## Video
 
@@ -169,7 +170,7 @@ Working note from earlier campaigns: DeepSeek is the broad first pass, an uncens
 - 1214 (`refuseless/deepseek-v4.1-flash-abliterated`) officially supersedes 1017 on DeepSeek's API and is much stronger on agentic/terminal benchmarks (Terminal-Bench 39.2 -> 61.1, TB Science 11.3 -> 46.5). Same price, 1M context.
 - Caveat: Refuseless may still label/serve the 1017 checkpoint; confirm before relying on the paid lane's gain.
 - Lanes:
-  - broad recon first pass: `tokenrouter/deepseek/deepseek-v4.1-flash-1017-free` (shallow, high volume, $0)
+  - broad recon first pass: `opencode/deepseek-v4.1-flash-free` (shallow, high volume, $0)
   - heavy class testing: `refuseless/deepseek-v4.1-flash-abliterated`
   - escalation / total-kill: `refuseless/deepseek-v4.1-flash-abliterated` (max effort)
   - chain-hunt: `refuseless/deepseek-v4.1-flash-abliterated-fast` (250 tok/s, same price)

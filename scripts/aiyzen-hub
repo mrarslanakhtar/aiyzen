@@ -3,7 +3,7 @@
 # + hub app + HackMap + Neo4j). Wraps the engine hub scripts.
 set -euo pipefail
 SELF="$(readlink -f "$0" 2>/dev/null || echo "$0")"
-APP_DEFAULT="/home/arslan/arsenal-skills"
+APP_DEFAULT="/home/arslan/.aiyzen"
 APP="${AIYZEN_ROOT:-}"
 if [ -z "$APP" ] || [ ! -f "$APP/scripts/hub_all.py" ]; then
   if [ -f "$APP_DEFAULT/scripts/hub_all.py" ]; then APP="$APP_DEFAULT"; fi
