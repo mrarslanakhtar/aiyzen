@@ -168,3 +168,40 @@ re-run `--apply`. A skill that fails harmonize check is not integrated.
 - Zenguard is part of the master at `vendor/zenguard` (upstream `mnadeem2074/zenguard-engine`, MIT; pinned commit and update steps in `PROVENANCE.md`, local patches in `PATCHES.md`). `install.sh` installs it to `~/.aiyzen/zenguard`; a leftover clone's `.git` is moved to `~/.aiyzen/.stale/`, never deleted.
 - Every engine change: fix in the master, run `python3 scripts/harmonize_skills.py --check` and `python3 -m pytest tests/ -q`, commit and push, then refresh the install with `./install.sh`.
 - Never let a generated or installed copy become the only place where a fix exists.
+
+## 10. Periodic monitor / operator intimation (part of the automation)
+
+A long matrix or loop run is not complete unless the operator is kept informed. Every campaign
+running a recon matrix or a multi-hour loop carries exactly ONE periodic monitor automation:
+
+    aiyzen recon monitor --campaign <dir> --session <ses_...>   # install/update (30 min)
+    aiyzen recon monitor --campaign <dir> --status | --off | --on
+
+Rules:
+- **Cadence:** every 30 minutes by default (configurable), timezone Asia/Karachi.
+- **Content:** the monitor runs the read-only progress script
+  (`scripts/matrix_progress.py --campaign <dir>`), prints its output VERBATIM as a tight code
+  block, then adds ONE interpretation line vs the previous reminder (MATRIX done delta, STATE
+  CHANGED fields, VAULT delta).
+- **Presentation format (fixed - do not restyle):**
+
+      MONITOR TICK (HH:MM):
+      1. MATRIX: <done+failed>/<total> terminal (<done> done, <failed> failed-with-reason),
+         <running> running, <workers> workers (<cap>). Lanes <working>/<total> primary working,
+         <fresh> fresh probes. Sirf <pending> cells baqi.
+      2. COMPARISON TABLE (checkpoint <sha16>, <cp time> -> now <HH:MM>):
+         | Metric | Before | Now | Delta |
+         | ... | ... | ... | ... |
+      Removed: <n> (nothing lost | vault files decreased - investigate)
+      <verdict>
+
+- **MONITOR + INTERVENE:** on a STALLED verdict, kuzu=0M, a runner absent while pending cells
+  remain, or no MATRIX progress across two reminders while the runner claims alive: investigate
+  (recon_matrix.pid, runner processes, hub_feeder log tail, matrix lock mtimes), fix what is
+  safely fixable (bounded `aiyzen recon run --campaign <dir> --minutes 180`, a stale lock only
+  when no process holds it, hub_feeder restart), and report what was done.
+- **Boundary:** a monitor tick never edits escalation_ladder or findings. It reports and repairs
+  the run, nothing else.
+- **Isolation:** one monitor per campaign, bound to that campaign's session; never shared. The
+  OpenCode DB is reached through `scripts/recon_monitor.py`'s single schema adapter, which fails
+  loudly if the schema changes.

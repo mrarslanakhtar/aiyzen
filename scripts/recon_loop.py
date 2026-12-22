@@ -269,6 +269,19 @@ def cmd_green(args):
     return run_loop_script("green_gate.py", camp, target_of(args, camp), [])
 
 
+def cmd_monitor(args):
+    camp = resolve(args)
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recon_monitor.py")
+    argv = [sys.executable, script, "--campaign", camp, "--every", args.every, "--tz", args.tz]
+    for flag in ("session",):
+        if getattr(args, flag):
+            argv += [f"--{flag}", getattr(args, flag)]
+    for flag in ("off", "on", "status", "dry_run"):
+        if getattr(args, flag):
+            argv.append("--" + flag.replace("_", "-"))
+    return subprocess.call(argv)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="aiyzen recon", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -317,6 +330,17 @@ def main(argv=None):
     p = sub.add_parser("green", help="run the green gate")
     common(p)
     p.set_defaults(fn=cmd_green)
+
+    p = sub.add_parser("monitor", help="install/update/off/status the periodic matrix monitor automation")
+    common(p)
+    p.add_argument("--session", help="OpenCode session id (default: latest for the campaign dir)")
+    p.add_argument("--every", default="30m", help="cadence: 30m, 15m, 2h")
+    p.add_argument("--tz", default="Asia/Karachi")
+    p.add_argument("--off", action="store_true", help="pause the monitor")
+    p.add_argument("--on", action="store_true", help="resume the monitor")
+    p.add_argument("--status", action="store_true", help="print the monitor row")
+    p.add_argument("--dry-run", action="store_true", help="print the prompt, write nothing")
+    p.set_defaults(fn=cmd_monitor)
 
     a = ap.parse_args(argv)
     return a.fn(a)
