@@ -77,11 +77,12 @@ def delta(before, now):
 
 
 def state_dir(campaign):
-    for sub in ("state", "01_recon/state", "07_state"):
-        d = os.path.join(campaign, sub)
-        if os.path.isdir(d) and (os.path.isfile(os.path.join(d, "recon_matrix.json"))
-                                or os.path.isfile(os.path.join(d, "model_pool.json"))):
-            return d
+    cands = [os.path.join(campaign, s) for s in ("state", "01_recon/state", "07_state")]
+    cands = [d for d in cands if os.path.isdir(d)]
+    for marker in ("recon_matrix.json", "model_pool.json"):
+        have = [d for d in cands if os.path.isfile(os.path.join(d, marker))]
+        if have:
+            return max(have, key=lambda d: os.path.getmtime(os.path.join(d, marker)))
     return os.path.join(campaign, "state")
 
 

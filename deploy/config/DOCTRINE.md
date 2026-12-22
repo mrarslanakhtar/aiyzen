@@ -180,9 +180,9 @@ running a recon matrix or a multi-hour loop carries exactly ONE periodic monitor
 Rules:
 - **Cadence:** every 30 minutes by default (configurable), timezone Asia/Karachi.
 - **Content:** the monitor runs the read-only progress script
-  (`scripts/matrix_progress.py --campaign <dir>`), prints its output VERBATIM as a tight code
-  block, then adds ONE interpretation line vs the previous reminder (MATRIX done delta, STATE
-  CHANGED fields, VAULT delta).
+  (`scripts/matrix_progress.py --campaign <dir>`) and presents its output as RENDERED Markdown
+  (never inside a code fence, so the operator UI shows the table), then adds ONE interpretation
+  line vs the previous reminder (MATRIX done delta, STATE CHANGED fields, VAULT delta).
 - **Presentation format (fixed - do not restyle):**
 
       MONITOR TICK (HH:MM):

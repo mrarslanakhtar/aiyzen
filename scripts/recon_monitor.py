@@ -132,7 +132,7 @@ def every_ms(trigger):
 # ---- prompt: presentation guide is part of the product ----
 PROMPT = """MATRIX PROGRESS REMINDER ({every} min).
 Run exactly: python3 {progress} --campaign {campaign}
-Print its output verbatim as a tight code block (MONITOR TICK format, no edits, no extra sections).
+Present its output as RENDERED Markdown, never inside a code fence: keep the "MONITOR TICK" heading, section 1 as plain bold text, and the comparison table as a real Markdown table (header row, |---:| alignment row, one row per metric) so the operator's UI renders it. No edits, no extra sections.
 Then one line of interpretation vs the previous reminder: MATRIX done delta, STATE CHANGED fields, VAULT delta.
 MONITOR + INTERVENE: compare with {checkpoint} in {state}. If the VERDICT is STALLED, or kuzu=0M, or the runner is absent while pending cells remain, or MATRIX done has not increased since the last two reminders while the runner claims alive: investigate immediately (check {state}/recon_matrix.pid, the runner processes, hub_feeder log tail, matrix lock mtimes), fix what is safely fixable (relaunch the bounded run aiyzen recon run --campaign {campaign} --minutes 180, remove a stale lock only if no process holds it, restart hub_feeder), and report what you did. Otherwise just report.
 Do not edit escalation_ladder or findings in this reminder; it is a monitor.
@@ -147,11 +147,12 @@ Removed: <n> (nothing lost | vault files decreased - investigate)
 
 
 def state_dir(campaign):
-    for sub in ("state", "01_recon/state", "07_state"):
-        d = os.path.join(campaign, sub)
-        if os.path.isdir(d) and (os.path.isfile(os.path.join(d, "recon_matrix.json"))
-                                or os.path.isfile(os.path.join(d, "model_pool.json"))):
-            return d
+    cands = [os.path.join(campaign, s) for s in ("state", "01_recon/state", "07_state")]
+    cands = [d for d in cands if os.path.isdir(d)]
+    for marker in ("recon_matrix.json", "model_pool.json"):
+        have = [d for d in cands if os.path.isfile(os.path.join(d, marker))]
+        if have:
+            return max(have, key=lambda d: os.path.getmtime(os.path.join(d, marker)))
     return os.path.join(campaign, "state")
 
 

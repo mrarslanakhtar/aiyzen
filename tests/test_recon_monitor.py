@@ -55,7 +55,7 @@ def test_idempotent_install(tmp_path):
     action = row["action"]
     for needle in ("MONITOR TICK (HH:MM)", "| Metric | Before | Now | Delta |",
                    "matrix_progress.py --campaign /tmp/camp", "MONITOR + INTERVENE",
-                   "Do not edit escalation_ladder or findings"):
+                   "never inside a code fence", "Do not edit escalation_ladder or findings"):
         assert needle in action, needle
 
 
