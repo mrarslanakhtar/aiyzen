@@ -74,6 +74,7 @@ if [ "$DRY" = "1" ]; then
 fi
 mkdir -p "$CAMP/00_memory/loop"
 echo "$(date -Is) keepalive: runner absent, pending=$PENDING -> launching ${CMD[*]}"
+# 9>&- : the child must NOT inherit the flock fd, or it deadlocks on its own lock
 AIYZEN_CAMPAIGN="$CAMP" AIYZEN_TARGET="$(basename "$CAMP")" AIYZEN_BASE="$(dirname "$CAMP")" \
-  setsid nohup "${CMD[@]}" >> "$CAMP/00_memory/loop/keepalive.log" 2>&1 &
+  setsid nohup "${CMD[@]}" 9>&- >> "$CAMP/00_memory/loop/keepalive.log" 2>&1 &
 echo "$(date -Is) keepalive: launched pid $!"
