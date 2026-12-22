@@ -4,8 +4,10 @@
 Runs every few minutes (cron, project-scoped) and never trusts a subagent:
 
   - ensures the detached runner is alive while work is pending
-  - retries a failed cell whose reason looks transient (limit, timeout, 5xx,
-    provider block) at most twice per cell
+  - retries a failed cell (bounded, lane-aware): transient reasons (limit,
+    timeout, 5xx, provider block) always, any other reason while a lane (own or
+    fallback) can actually run it - at most twice per cell. A cell whose lane is
+    gone is parked as "lane unavailable" and reopens by itself when a lane returns.
   - terminalises cells of a model that has not been live for N ticks, so
     coverage cannot hang on a dead lane forever (reason is recorded)
   - resets cells stuck in "running" whose runner is gone
@@ -39,6 +41,8 @@ MAX_RETRY = 2
 TRANSIENT = ("timeout", "rate", "limit", "502", "503", "504", "provider blocked",
              "maintenance", "connection", "econnreset", "overloaded", "go is active",
              "usage limit", "quota")
+HARD_STOP = ("forbidden", "not authorized", "unauthorized", "401", "403", "scope violation",
+             "prohibited", "destructive testing")
 
 
 def now():
@@ -267,26 +271,36 @@ def _tick_locked(apply):
     for s2 in skills:
         for m2 in models:
             row = d.get("matrix", {}).get(s2, {}).get(m2, {})
-            if row.get("status") == "failed" and str(row.get("reason", "")).startswith("lane unavailable") and m2 in live:
+            if (row.get("status") == "failed" and str(row.get("reason", "")).startswith("lane unavailable")
+                    and RM._run_model(m2, live, d.get("fallback") or []) is not None):
                 row["status"] = "pending"
-                row["reason"] = "reopened: lane is live again"
+                row["reason"] = "reopened: a lane can run it again"
                 actions.append(f"reopen {s2} @ {m2}")
 
-    # 2. retry transient failures (bounded)
+    # 2. retry failures (bounded, lane-aware): transient reasons always; any other
+    # reason only while a lane (own or fallback) can actually run it. Auth/scope
+    # stops are never retried, and a cell with no lane is parked for 1b to reopen.
     for s in skills:
         for m in models:
             row = d.get("matrix", {}).get(s, {}).get(m, {})
             if row.get("status") != "failed":
                 continue
             key = f"{s}|{m}"
-            reason = (row.get("reason") or "").lower()
-            if not any(t in reason for t in TRANSIENT):
+            reason = str(row.get("reason") or "")
+            low = reason.lower()
+            if any(t in low for t in HARD_STOP):
+                continue
+            run_model = RM._run_model(m, live, d.get("fallback") or [])
+            if run_model is None:
+                if not reason.startswith("lane unavailable"):
+                    row["reason"] = f"lane unavailable: {reason[:140]}"
+                    actions.append(f"park {key} (no live lane)")
                 continue
             if sup["retries"].get(key, 0) >= MAX_RETRY:
                 continue
             sup["retries"][key] = sup["retries"].get(key, 0) + 1
             row["status"] = "pending"
-            row["reason"] = f"supervisor retry {sup['retries'][key]}/{MAX_RETRY}: {row.get('reason','')[:120]}"
+            row["reason"] = f"supervisor retry {sup['retries'][key]}/{MAX_RETRY} on {run_model}: {reason[:120]}"
             actions.append(f"retry {key} ({sup['retries'][key]}/{MAX_RETRY})")
 
     # 3. stuck running rows with no runner

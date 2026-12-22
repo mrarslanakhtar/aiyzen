@@ -74,3 +74,14 @@ Vendored at `~/.aiyzen/zenguard/automations/loop/`.
     and left 3 of the 5 parallel slots idle while many models were live. The
     primary columns and the fallback order still share one rotation list by
     design; only the selection is now load-aware.
+
+## Supervisor: self-managing failed cells (2026-12-22)
+
+13. A failed cell used to stay failed forever unless its reason matched the
+    TRANSIENT list, so the operator had to reset cells by hand. The supervisor
+    now retries any failed cell while a lane (own or fallback) can actually run
+    it, still bounded by MAX_RETRY per cell. Auth/scope stops (`HARD_STOP`: 401,
+    403, forbidden, unauthorized, scope violation, prohibited, destructive
+    testing) are never retried. A cell whose lane is gone is parked as
+    "lane unavailable: ..." and reopens by itself (section 1b now checks the
+    effective run lane, not only the cell's own model) when a lane returns.
