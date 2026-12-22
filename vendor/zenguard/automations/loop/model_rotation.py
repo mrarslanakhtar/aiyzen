@@ -46,6 +46,7 @@ SHORTLIST = [
     {"id": "tokenrouter/z-ai/glm-5.3-free", "lane": ["general"], "free": True},
     {"id": "opencode/deepseek-v4.1-flash-free", "lane": ["general"], "free": True},
     {"id": "subq/subq-savant-1.4", "lane": ["long", "general"], "free": True},
+    {"id": "flyrouter/deepseek-v4.1-flash-1214-free", "lane": ["general", "aggressive"], "free": True},
     {"id": "coarena/deepseek-v4-1-flash-1017", "lane": ["general", "aggressive"], "free": True},
     {"id": "coarena/ergo-1-0", "lane": ["general"], "free": True},
 ]
@@ -74,6 +75,7 @@ RESERVE_DEAD = {
 # limited lane stays last until it recovers; dead lanes are removed.
 TOP_FREE = [
     "opencode-go/subq-savant-1.4-free",
+    "flyrouter/deepseek-v4.1-flash-1214-free",
     "subq/subq-savant-1.4",
     "sandbase/deepseek/deepseek-v4.1-flash:free",
     "sandbase/deepseek/deepseek-v4.1-flash-1214:free",
