@@ -4,14 +4,17 @@
 Prints the operator format (fixed presentation - do not restyle):
 
     MONITOR TICK (HH:MM):
-    1. MATRIX: <done+failed>/<total> terminal (<done> done, <failed> failed-with-reason),
-       <running> running, <workers> workers (<cap>). Lanes <working>/<total> primary
-       working, <fresh> fresh probes. Sirf <pending> cells baqi.
-    2. COMPARISON TABLE (checkpoint <sha16>, <cp time> -> now <HH:MM>):
-       | Metric | Before | Now | Delta |
-       ...
-    Removed: <n> (nothing lost | vault files decreased - investigate)
-    <verdict>
+    1. MATRIX: <done+failed>/<total> cells finished (<done> passed, <failed> failed), <pending> PENDING.
+    2. CURRENT RUNNING <running>/5
+    3. Model lanes <working>/<total> available (last probe status).
+
+    COMPARISON TABLE (checkpoint <sha16>, <cp time> -> now <HH:MM>):
+
+    | Metric | Before | Now | Delta |
+    | ... | ... | ... | ... |
+
+    Removed: <n>.
+    Briefing: <runner alive / anomaly / complete>
 
 Usage: python3 matrix_progress.py [--campaign DIR] [--checkpoint FILE]
                                   [--hub-target NAME] [--no-brain]
@@ -21,7 +24,6 @@ import datetime
 import hashlib
 import json
 import os
-import re
 import subprocess
 import sys
 
@@ -115,20 +117,24 @@ def main():
     T = a.hub_target or os.path.basename(C)
     S = state_dir(C)
     V = vault_dir(C, T)
-
-    cp, cp_ts = {}, "-"
+    cp, cp_ts, files_before = {}, "-", None
     cpp = a.checkpoint or newest_checkpoint(S)
     if cpp and os.path.isfile(cpp):
         try:
             c = json.load(open(cpp))
             cp = c.get("state_files", {})
             cp_ts = (c.get("ts") or "-")
+            _vf = c.get("vault_files", cp.get("vault_files") or {})
+            if isinstance(_vf, int):
+                files_before = _vf
+            elif isinstance(_vf, dict):
+                files_before = _vf.get("files")
         except (OSError, ValueError):
             pass
 
     # ---- MATRIX ----
     done = failed = running = pending = 0
-    m_sha, cp_m_sha = "-", ((cp.get("recon_matrix.json") or {}).get("sha256") or "-")[:16]
+    cp_m_sha = ((cp.get("recon_matrix.json") or {}).get("sha256") or "-")[:16]
     total = 210
     try:
         mp = os.path.join(S, "recon_matrix.json")
@@ -137,11 +143,10 @@ def main():
               for mods in m["matrix"].values() for c in mods.values()]
         done, failed, running, pending = (st.count("done"), st.count("failed"),
                                           st.count("running"), st.count("pending"))
-        m_sha = sha16(mp)
         total = len(st)
     except Exception:
         pass
-    lanes_work, lanes_tot, fresh = 0, 0, 0
+    lanes_work, lanes_tot = 0, 0
     try:
         pool = json.load(open(os.path.join(S, "model_pool.json")))
         models = pool.get("models") or {}
@@ -149,15 +154,11 @@ def main():
         for _k, v in models.items():
             if isinstance(v, dict) and str(v.get("status")) == "working":
                 lanes_work += 1
-                if v.get("probed_at") or v.get("last_probe"):
-                    fresh += 1
     except Exception:
         pass
-    workers = running
-    cap = "cap full" if workers >= 5 else "cap partial"
 
     # ---- BRAIN ----
-    leads = edges = findings = gaps = blast = chains = 0
+    leads = edges = findings = gaps = 0
     hs = None if a.no_brain else next((p for p in HUB_STORE_CANDIDATES if os.path.isfile(p)), None)
     if hs:
         try:
@@ -172,11 +173,8 @@ def main():
             edges = int(v.get("edges", 0) or 0)
             findings = int(v.get("findings", 0) or 0)
             gaps = int(v.get("escalation_gaps", 0) or 0)
-            blast = int(v.get("blast_radius", 0) or 0)
-            chains = int(v.get("chain_candidates", 0) or 0)
         except Exception:
             pass
-    leads_rows = line_count(os.path.join(S, "leads.jsonl"))
     live_hosts = (line_count(os.path.join(C, "01_recon", "hosts.txt"))
                   or line_count(os.path.join(C, "hosts.txt"))
                   or line_count(os.path.join(S, "..", "hosts.txt")))
@@ -191,17 +189,16 @@ def main():
     lines = []
     lines.append(f"MONITOR TICK ({now.strftime('%H:%M')}):")
     lines.append("")
-    lines.append(f"1. MATRIX: {b(f'{done+failed}/{total}')} terminal ({b(done)} done, {b(failed)} failed-with-reason), {b(running)} running, {b(workers)} workers ({cap}). "
-                 f"Lanes {b(f'{lanes_work}/{lanes_tot or '?'}')} primary working, {b(fresh)} fresh probes. Sirf {b(pending)} cells baqi.")
+    lines.append(f"1. MATRIX: {b(f'{done+failed}/{total}')} cells finished ({b(done)} passed, {b(failed)} failed), {pending} PENDING.")
+    lines.append(f"2. CURRENT RUNNING {b(f'{running}/5')}")
+    lines.append(f"3. Model lanes {b(f'{lanes_work}/{lanes_tot or '?'}')} available (last probe status).")
     lines.append("")
-    lines.append("")
-    lines.append(f"2. COMPARISON TABLE (checkpoint {cp_m_sha}, {cp_ts[:16].replace('T',' ')}Z -> now {now.strftime('%H:%M')}):")
+    lines.append(f"COMPARISON TABLE (checkpoint {cp_m_sha}, {cp_ts[:16].replace('T', ' ')}Z -> now {now.strftime('%H:%M')}):")
     lines.append("")
     files_now = dir_files(V)
     size_now = dir_size(V)
     leads_before = (cp.get("leads.jsonl") or {}).get("rows")
     find_before = (cp.get("findings.jsonl") or {}).get("rows")
-    files_before = cp.get("vault_files")
     rows = [
         ("Leads (brain)", fmt_n(leads_before) if leads_before is not None else "-", fmt_n(leads), delta(leads_before, leads)),
         ("Edges (brain)", "-", fmt_n(edges), "-"),
@@ -212,30 +209,32 @@ def main():
         ("Files (vault)", fmt_n(files_before) if files_before is not None else "-", fmt_n(files_now),
          delta(files_before, files_now) if files_before is not None else "-"),
         ("Added size", "-", f"{size_now/1e6:.1f} MB", "-"),
-        ("**Escalation gaps (key marker)**", "-", str(gaps), "-"),
+        ("**Escalation gaps (WE SHOULD TRY THEM URGENTLY)**", "-", str(gaps), "-"),
     ]
     lines.append("| Metric | Before | Now | Delta |")
     lines.append("|---|---:|---:|---:|")
     for r in rows:
-        lines.append(f"| {r[0]} | {r[1]} | {b(r[2])} | {b(r[3])} |")
+        _key = "Escalation" in r[0]
+        lines.append(f"| {r[0]} | {r[1]} | {b(r[2]) if _key else r[2]} | {b(r[3])} |")
+    lines.append("")
     if files_before is not None:
         _removed = max(0, files_before - files_now)
-        lines.append("")
-        lines.append(f"Removed: {_removed}" + (" (nothing lost)" if _removed == 0
-                                              else " (vault files decreased - investigate)"))
-        lines.append("")
+        lines.append(f"Removed: {_removed}." + ("" if _removed == 0 else " (vault files decreased - investigate)"))
+    else:
+        lines.append("Removed: - (no file baseline in the checkpoint).")
+    brief = []
     try:
         pg = subprocess.run(["pgrep", "-f", "recon_loop.py run|recon_matrix.py run"],
                             capture_output=True, text=True).stdout.split()
     except Exception:
         pg = []
-    if pg:
-        verdict = "Koi stall ya backend mismatch nahi - runner alive, cells advance ho rahe hain."
-    elif pending:
-        verdict = "ATTENTION: runner band hai magar pending cells bache hain - bounded run relaunch karo."
+    if not pg and pending:
+        brief.append("ANOMALY: runner absent but pending cells remain - relaunch the bounded run.")
+    elif not pg:
+        brief.append("Matrix complete.")
     else:
-        verdict = "Matrix complete - koi pending cell nahi."
-    lines.append(verdict)
+        brief.append("Runner alive, cells advancing.")
+    lines.append("Briefing: " + " ".join(brief))
     print("\n".join(lines))
     return 0
 

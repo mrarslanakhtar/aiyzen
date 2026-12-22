@@ -132,19 +132,21 @@ def every_ms(trigger):
 # ---- prompt: presentation guide is part of the product ----
 PROMPT = """MATRIX PROGRESS REMINDER ({every} min).
 Run exactly: python3 {progress} --campaign {campaign}
-Present its output as RENDERED Markdown, never inside a code fence: keep the "MONITOR TICK" heading, section 1 as plain bold text, and the comparison table as a real Markdown table (header row, |---:| alignment row, one row per metric) so the operator's UI renders it. No edits, no extra sections.
+Present its output as RENDERED Markdown, never inside a code fence: keep the "MONITOR TICK" heading, sections 1-3 as plain bold text, the comparison table as a real Markdown table (header row, |---:| alignment row, one row per metric) and the Briefing line, so the operator's UI renders it. No edits, no extra sections.
 Then one line of interpretation vs the previous reminder: MATRIX done delta, STATE CHANGED fields, VAULT delta.
 MONITOR + INTERVENE: compare with {checkpoint} in {state}. If the VERDICT is STALLED, or kuzu=0M, or the runner is absent while pending cells remain, or MATRIX done has not increased since the last two reminders while the runner claims alive: investigate immediately (check {state}/recon_matrix.pid, the runner processes, hub_feeder log tail, matrix lock mtimes), fix what is safely fixable (relaunch the bounded run aiyzen recon run --campaign {campaign} --minutes 1440, remove a stale lock only if no process holds it, restart hub_feeder), and report what you did. Otherwise just report.
 KEEP-ALIVE: if the runner is absent and pending cells remain, relaunch immediately: aiyzen recon run --campaign {campaign} --minutes 1440 (skip when PAUSE_TESTING or PAUSE_MATRIX exists), then report the relaunch pid.
 Do not edit escalation_ladder or findings in this reminder; it is a monitor.
 PRESENTATION GUIDE (fixed, do not restyle):
 MONITOR TICK (HH:MM):
-1. MATRIX: <done+failed>/<total> terminal (<done> done, <failed> failed-with-reason), <running> running, <workers> workers (<cap>). Lanes <working>/<total> primary working, <fresh> fresh probes. Sirf <pending> cells baqi.
-2. COMPARISON TABLE (checkpoint <sha16>, <cp time> -> now <HH:MM>):
-   | Metric | Before | Now | Delta |
-   | ... | ... | ... | ... |
-Removed: <n> (nothing lost | vault files decreased - investigate)
-<verdict: stall / attention / complete>"""
+1. MATRIX: <done+failed>/<total> cells finished (<done> passed, <failed> failed), <pending> PENDING.
+2. CURRENT RUNNING <running>/5
+3. Model lanes <working>/<total> available (last probe status).
+COMPARISON TABLE (checkpoint <sha16>, <cp time> -> now <HH:MM>):
+| Metric | Before | Now | Delta |
+| ... | ... | ... | ... |
+Removed: <n>.
+Briefing: <runner alive / anomaly / complete>"""
 
 
 def state_dir(campaign):
