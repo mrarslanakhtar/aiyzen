@@ -90,6 +90,25 @@ state/tests/recon-secrets-config/{report.md,report.json,raw/}
 ## FILING RULE (hard)
 - The agent drafts. The operator files. Never submit or share. Stop at READY_FOR_OPERATOR_REVIEW.
 
+
+## Executor (2026-12-21): `01_working/loop/sentry_probe.py` (backlog C31)
+
+A Sentry DSN in a bundle is a write capability into the target's error tracker.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/sentry_probe.py" --campaign "$C"
+# -> state/sentry_probe.tsv   dsn_host, project, key_last4, status, accepts_events, event_id, source
+```
+
+Classes: ACCEPTS_EVENTS (200), KEY_VALID_BAD_PAYLOAD (400), REJECTED (401/403), UNREACHABLE.
+
+Rules:
+- One minimal empty event per DSN is the proof; no bulk and no data touched.
+- A DSN that accepts events is a lead for `hunt-metrics-exposure`/`hunt-secrets-config` (event injection into the tracker), not a data read.
+- Scan the WHOLE corpus (state, osint, urls) - the DSN lived in state/tracking_ids.tsv, not under tests/.
+- Measured 2026-12-21: `sen.example.net` project 1 accepts events (200, event id recorded).
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "${AIYZEN_ROOT:-$( [ -d $HOME/arsenal-skills/scripts ] && echo $HOME/arsenal-skills || echo $HOME/.aiyzen )}"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.

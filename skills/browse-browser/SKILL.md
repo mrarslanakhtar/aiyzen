@@ -11,7 +11,7 @@ platforms: [linux]
 
 > **Tooling path.** The MCP server is `browse` (tools appear as `browse.*`). The binary is
 > `~/.local/bin/browse`; the relay listens on `127.0.0.1:19988`. Setup helper:
-> `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/arsenal-skills/scripts ] && echo $HOME/arsenal-skills || echo $HOME/.aiyzen )}"`, then `bash "$AIYZEN_ROOT/scripts/install_browse.sh"`.
+> `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/.aiyzen/scripts ] && echo $HOME/.aiyzen || echo $HOME/arsenal-skills )}"`, then `bash "$AIYZEN_ROOT/scripts/install_browse.sh"`.
 
 ## INPUTS — collect before you drive the browser
 

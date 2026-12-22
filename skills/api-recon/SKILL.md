@@ -8,7 +8,7 @@ description: "Use when collecting a website's API endpoints and parameter surfac
 
 # API Recon (frontend API reconnaissance)
 
-> **Tooling path.** `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/arsenal-skills/scripts ] && echo $HOME/arsenal-skills || echo $HOME/.aiyzen )}"`. This skill ships reference
+> **Tooling path.** `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/.aiyzen/scripts ] && echo $HOME/.aiyzen || echo $HOME/arsenal-skills )}"`. This skill ships reference
 > scripts at `$AIYZEN_ROOT/skills/api-recon/scripts/` and the recipe book at
 > `$AIYZEN_ROOT/skills/api-recon/reference.md`. Copy scripts into the campaign work dir
 > (`recon/api-recon/OUTDIR/`) before adapting and running them.
@@ -462,7 +462,7 @@ More fields and grep recipes in [reference.md](reference.md).
 6. Grep output limited (`| head -20` / `-m 5`); keep path summaries, not bundle fragments.
 7. Record every discovered service/endpoint in the asset ledger (`state/recon/assets.jsonl`) and the final merge report.
 8. Every phase output is an artifact under OUTDIR; no silent coverage gaps (definition-of-done checklist).
-9. Follow the target's authorized scope only; out-of-scope hosts are recorded as intel, not probed.
+9. Every asset associated with the target is in scope (operator rule). An out-of-scope label expands scope, never closes a lead: record the association proof and continue. Shared third-party infrastructure stays authorization-blocked, never dead.
 
 ## DEPTH CONTRACT
 
@@ -511,6 +511,53 @@ state/tests/api-recon/results.jsonl            result row (surface, test, result
 | the mapped API surface needs the next path to a terminal asset | `total-kill` |
 | a discovered endpoint could complete a chain | `chain-hunt` |
 | host-level asset inventory | `asset-harvest` |
+
+
+## Executor (2026-12-21): `01_working/loop/auth_state_diff.py` (backlog C21)
+
+The same endpoint answered as anon, user A and admin: the differences are the authorization boundaries.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/auth_state_diff.py" --campaign "$C" --limit 30
+# identity files, one per identity: state/identities/<label>.env
+#   COOKIE="name=value; other=value"   or   HEADER="Authorization: Bearer ..."
+# -> state/auth_state_diff.tsv   identity, endpoint, status, size, body_sha
+# -> state/auth_state_diffs.json  differing endpoints + blocked identities
+```
+
+Rules:
+- Only the identities that exist are run; the rest are recorded `BLOCKED_MISSING_AUTHORIZATION` (user_a, user_b, admin), never guessed.
+- Cross-account testing needs two dedicated accounts and written permission (D7) - ARTEX runs it.
+- A difference is a lead (auth boundary), never a finding: it needs the request, the response and the control.
+- GET only, 1 request/second per host, no state change.
+- Measured 2026-12-21: anon only, 12 endpoints baselined, 0 diffs possible.
+
+
+## Executor (2026-12-21): `01_working/loop/api_version_enum.py` (backlog C23)
+
+Old and internal API families stay mounted after the UI moves on.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/api_version_enum.py" --campaign "$C" --hosts 25 [--variants]
+# -> state/api_versions.tsv        host, path, status, size, location, class
+# -> state/api_versions_alive.txt  every non-dead answer
+```
+
+Families: api, api/v1..v3, api/v0, api/beta, api/internal, api/private, api/admin, api/legacy,
+api/old, api/next, api/dev, api/test, api/staging, v1..v4, internal, private, admin, beta,
+legacy, old, next, dev, API, Api, api/V1, api/V2, api/1, api/2, api/current, api/latest.
+`--variants` adds `//api`, `/api/`, `/./api`, `/api/./v1`, `/api//v1`, `/api/v1/;`, `/%76%31`.
+
+Classes: ALIVE (2xx), REDIRECT (3xx with Location), AUTH (401/403/407), METHOD (405),
+VALIDATED (400/422 = the route parsed the request), SERVER_ERR (5xx), DEAD (404/410 or the
+per-host random baseline), ERROR.
+
+Rules:
+- The random baseline runs first; anything equal to it is DEAD (SPA catch-all trap).
+- AUTH/VALIDATED/METHOD are as valuable as ALIVE: the route exists.
+- 1 request/second per host, 2 hosts in parallel, GET only.
 
 ## HANDOFF (mandatory)
 

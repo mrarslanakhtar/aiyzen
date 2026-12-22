@@ -46,7 +46,7 @@ Keep one canonical URL corpus whose size is honest, so depth work is measured in
 
 ## PIPELINE
 ```bash
-D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/urls" "$O/state"
+D=target.tld; O="${AIYZEN_CAMPAIGN:-$HOME/work/$D}"; mkdir -p "$O/urls" "$O/state"
 
 # 1 append-only union from every producer
 cat "$O"/urls/*.crawl "$O"/urls/*.arch "$O"/urls/*.ferox "$O"/urls/*.meta 2>/dev/null | anew "$O/urls/all.txt" >/dev/null
@@ -226,6 +226,45 @@ Mapping is not progress until a primitive exists. A host list, a path list and a
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If another section says submit, send or share, read it as prepare for the operator.
 - Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
+
+
+## AYZEN EXPANSION (2026-12-21): path-normalisation matrix (backlog C8)
+
+WAF and backend can disagree about what a path means: `//admin`, `/admin/.`, `/%2e/admin`, `/admin;`, `/ADMIN`, `/admin%2f`. The matrix asks each protected path for its canonical answer, then every variant, and compares the FINAL response (redirects followed).
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/path_variants.py" --campaign "$C" --hosts 20
+# -> state/path_variants.tsv        host, base, variant, status, size, body_sha, baseline_status
+# -> state/path_variants_flags.json host+base -> flagged variants
+```
+
+Rules:
+- Baseline first; only mutate a path whose baseline is 401/403/404/405 (protected-looking).
+- Follow redirects and compare the FINAL answer. A 200 that is the login page is NOT a bypass: record the final URL.
+- A final 2xx inside the API namespace (not `/login`) is the real signal: escalate with the exact request.
+- Same-class size differences are notes, not flags.
+- One request at a time per host, 2 hosts in parallel, GET only.
+
+
+## Executor (2026-12-21): `01_working/loop/redirect_chain.py` (backlog C26)
+
+Every hop is evidence: a redirect that leaves the host, changes the scheme, or lands on a login page tells you where the app really lives.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/redirect_chain.py" --campaign "$C" --hosts 60 --max-hops 8
+# -> state/redirect_chains.tsv      host, path, hop, url, status, location, cross_domain
+# -> state/redirect_external.txt    unique external domains reached
+```
+
+Rules:
+- Follow the chain manually, hop by hop (no `-L`): each hop is a row.
+- A cross-domain hop is an estate edge: record it, then check the owner with `recon-scope-triage`.
+- A loop is flagged, never followed.
+- A 302 to `/login?next=...` is a login gate, not a handler (record the final URL).
+- 1 request/second per host, 2 hosts in parallel.
+- Measured 2026-12-21: 60 hosts, 369 rows, 69 extra hops, 4 cross-domain targets (example-spy demo/apex, example-health test, example-studio www).
 
 ## HANDOFF (mandatory)
 

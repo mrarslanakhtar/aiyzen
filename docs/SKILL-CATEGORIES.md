@@ -1,18 +1,18 @@
 # AIYZEN skill categories and full skill list
 
-AIYZEN ships **198 skills** in **6 categories**:
+AIYZEN ships **206 skills** in **6 categories**:
 
 | # | Category | Skills | What it covers |
 |---|---|---|---|
-| 1 | **Recon and surface** (`recon`) | 34 | Map the estate before testing. |
+| 1 | **Recon and surface** (`recon`) | 42 | Map the estate before testing. |
 | 2 | **Testing** (`testing`) | 93 | Every vulnerability class hunt. |
 | 3 | **Findings, escalation, chain, kill** (`findings`) | 13 | Turn results into proven impact and kills. |
 | 4 | **Reporting and hostile gate** (`reporting`) | 13 | Base report, platform fields, hostile gate. |
 | 5 | **Orchestration** (`orchestration`) | 10 | Loop, roles, dispatch, category-loop. |
 | 6 | **Hub, memory and tooling** (`hub-tooling`) | 35 | Graph hub, notes, capture tooling. |
-| | **Total** | **198** | |
+| | **Total** | **206** | |
 
-## Recon and surface (34)
+## Recon and surface (42)
 
 Map the estate before testing.
 
@@ -27,12 +27,18 @@ Entry point: `asset-harvest`
 | [`bbot-recon`](../skills/bbot-recon/SKILL.md) | Invoke this skill when a hunt task needs breadth-first recon on an authorized target: subdomain enumeration, subdomain-takeover surface, archived URLs, parameter mining, IP/ASN... |
 | [`browse-browser`](../skills/browse-browser/SKILL.md) | Drive the operator's real browser through the browse MCP server: navigate, snapshot, click, fill, type, select, screenshot, eval, tabs and handoff. |
 | [`caido-traffic`](../skills/caido-traffic/SKILL.md) | Capture, read and replay HTTP traffic through the headless Caido instance (127.0.0.1:8081) without a human opening a proxy UI. |
+| [`cloud-recon`](../skills/cloud-recon/SKILL.md) | Discover the target's cloud storage and static hosting: S3, GCS, Azure Blob, DigitalOcean Spaces, Backblaze, R2 and Firebase Storage, from brand/subdomain permutations and JS/co... |
+| [`code-leak-recon`](../skills/code-leak-recon/SKILL.md) | Mine public code and package registries for the target's internals: GitHub orgs/users/gists, npm/PyPI/RubyGems/Maven/Go namespaces, Docker Hub and GHCR images, Postman workspaces. |
+| [`content-discovery`](../skills/content-discovery/SKILL.md) | Find the files nobody links: directories, backups, config and source leftovers, admin panels and virtual hosts on every live host, with a calibrated 404 baseline so a soft-404 o... |
+| [`estate-discovery`](../skills/estate-discovery/SKILL.md) | Step 0 of every campaign: turn the scope file into the full target estate before any other skill runs. |
+| [`graphql-ws-grpc-recon`](../skills/graphql-ws-grpc-recon/SKILL.md) | Map the non-REST API surface: GraphQL (introspection, schema from JS operations, field suggestions), WebSocket endpoints (handshake, subprotocols, message schemas), and gRPC (se... |
 | [`historical-sweep`](../skills/historical-sweep/SKILL.md) | Historical and archived asset sweep across every related root, not just the main domain: aliases, parent company, subsidiaries, acquisitions and brand domains are all swept for... |
 | [`host-coverage`](../skills/host-coverage/SKILL.md) | Aggressive completeness audit that proves NO host was skipped: per-host CT recursion, wildcard algebra, SAN mining, PTR/vhost/port surface, origin discovery, disposition ledger... |
 | [`hub-lead-nodes`](../skills/hub-lead-nodes/SKILL.md) | The hub/leads engine that runs every 5 test rounds and is called at every skill handoff. |
 | [`hunt-metrics-exposure`](../skills/hunt-metrics-exposure/SKILL.md) | Hunt public /metrics, /health, and actuator endpoints leaking AI usage, DB pools, and operational intelligence. |
 | [`hunt-shadow-api`](../skills/hunt-shadow-api/SKILL.md) | Hunt shadow / zombie / undocumented API surface (OWASP API9 Improper Inventory Management) — enumerate the full API version history (v1/v2/beta/legacy paths, header- and subdoma... |
 | [`info-disclosure`](../skills/info-disclosure/SKILL.md) | Aggressive sensitive-data exposure hunt across every host: VCS repos, sourcemaps, backups, env files, CI/IaC, debug and actuator endpoints, API docs, directory listings, logs, c... |
+| [`js-bundle-diffing`](../skills/js-bundle-diffing/SKILL.md) | Diff historical against live JavaScript bundles to recover endpoint, parameter, header and GraphQL drift: routes that left the UI but still exist server-side (zombies), dropped... |
 | [`js-deobfuscation`](../skills/js-deobfuscation/SKILL.md) | Aggressive source recovery from every bundle: eight-rung sourcemap ladder, webpack/vite/rollup unpacking, beautify, AST rename, string-table extraction, chunk-graph recursion, d... |
 | [`js-endpoint-mining`](../skills/js-endpoint-mining/SKILL.md) | Aggressive recursive mining of every JS bundle on every host: endpoints, route strings, parameters, GraphQL operations, websocket and cloud URLs, source maps, secrets with live... |
 | [`mobile-recon`](../skills/mobile-recon/SKILL.md) | Recon for mobile and desktop apps, not just the web. |
@@ -51,6 +57,8 @@ Entry point: `asset-harvest`
 | [`scope-policy`](../skills/scope-policy/SKILL.md) | Ingest a scope or policy file and turn it into a deterministic engagement contract: in-scope assets, out-of-scope assets and paths, seeds, excluded bug classes, method and rate... |
 | [`scopesentry`](../skills/scopesentry/SKILL.md) | Manage the security scanning platform (projects, tasks, templates, assets, nodes) through the ScopeSentry MCP. |
 | [`supply-chain-attack-recon`](../skills/supply-chain-attack-recon/SKILL.md) | External recon for software supply-chain attack surface — package-namespace squatting candidates, dependency-confusion vulnerabilities, GitHub Actions injection openings, contai... |
+| [`takeover-recon`](../skills/takeover-recon/SKILL.md) | Find dangling DNS that can be claimed: CNAME/NS/MX records pointing at deprovisioned third-party services, with provider fingerprint matching and claim-proof discipline (never c... |
+| [`tech-cve-triage`](../skills/tech-cve-triage/SKILL.md) | Turn disclosed product versions into ranked CVE leads without exploiting anything: collect versions from headers, JS, health endpoints, sourcemaps, mobile and error pages, map t... |
 | [`url-js-harvest`](../skills/url-js-harvest/SKILL.md) | Aggressive recursive URL and JavaScript discovery across EVERY host and port: archives, live crawl with JS execution, sitemap/robots/well-known, forms, websockets, API docs, pat... |
 | [`url-normalization`](../skills/url-normalization/SKILL.md) | Aggressive URL canonicalization and parameter-surface mapping at every recursion round: role split, socket preservation, parameter typing, path templating, injectable-parameter... |
 | [`visual-tech-recon`](../skills/visual-tech-recon/SKILL.md) | Fingerprint the surface visually and by stack: httpx tech-detect + whatweb stack, gowitness/aquatone screenshots clustered into app families, favicon-hash + Shodan/Censys origin... |

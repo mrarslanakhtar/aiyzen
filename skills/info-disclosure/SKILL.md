@@ -64,7 +64,7 @@ Find data the target did not mean to publish, prove it is real rather than place
 
 ## PIPELINE (per host, all classes)
 ```bash
-D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/disclosure" "$O/state"
+D=target.tld; O="${AIYZEN_CAMPAIGN:-$HOME/work/$D}"; mkdir -p "$O/disclosure" "$O/state"
 
 # baseline soft-404 for honest comparison
 mkdir -p "$O/disclosure"
@@ -255,6 +255,28 @@ Verified credentials → `expansion-loop` (auth cell) and validation ladder; rep
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If another section says submit, send or share, read it as prepare for the operator.
 - Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
+
+
+## Executor (2026-12-21): `01_working/loop/error_trigger.py` (backlog C24)
+
+Malformed input makes frameworks talk: stack traces, file paths, SQL errors, template names.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/error_trigger.py" --campaign "$C" --hosts 30
+# -> state/error_triggers.tsv      host, payload, status, size, indicator
+# -> state/error_disclosures.txt   hosts that leaked something
+# -> state/tests/error-trigger/raw/ bodies of indicative or 5xx responses
+```
+
+Payloads: null byte, array and malformed bracket params, quote, traversal shape, invalid UTF-8, long path, broken JSON/array/XML POST.
+
+Rules:
+- Always compare with the normal baseline; a different 200 is not automatically a leak.
+- Indicators are language families (python/java/node/php/sql/ruby/dotnet), real filesystem paths and generic stack words. Generic `app/` or `src/` strings in HTML are noise and are not counted.
+- 415/400/302 answers are recorded but are not disclosure.
+- 1 request/second per host, 2 hosts in parallel, no state change.
+- Measured 2026-12-21 on 30 hosts: 154 notable answers, no real stack trace; `api.example-spy.at` returns a generic Apache 500 on broken JSON/XML.
 
 ## HANDOFF (mandatory)
 

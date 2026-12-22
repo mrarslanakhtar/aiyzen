@@ -60,7 +60,7 @@ python3 "$S"/hub_all.py --target "$T"
 # 2 graph audit + missing links
 python3 "$S"/vault_graph.py --vault "$HOME/$T/03_vaults/${T}_obsidian_vault" --check || true
 # 3 digest + top leads
-jq -r '.top[:40][]|"\(.priority)\t\(.kind)\t\(.value)\t\(.owner)"' "$HOME/recon/$T/state/hub_digest.json" 2>/dev/null
+jq -r '.top[:40][]|"\(.priority)\t\(.kind)\t\(.value)\t\(.owner)"' "${AIYZEN_CAMPAIGN:-$HOME/work/$T}/state/hub_digest.json" 2>/dev/null
 ```
 
 ## CHASE SWARM (free models, one lead per worker)

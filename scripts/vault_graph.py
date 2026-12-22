@@ -26,7 +26,9 @@ NODE_TYPES = {"hub", "target", "finding", "report", "root-cause", "chain",
               "lead", "brain", "health",
               # asset-surface nodes (asset_graph.py -> obsidian_sync.py write_assets)
               "asset", "host", "service", "endpoint", "tech", "auth-surface",
-              "data-class", "app", "api", "cloud"}
+              "data-class", "app", "api", "cloud",
+              # subagent test notes (obsidian_sync.py Tests Index / per-test notes)
+              "test", "test-index"}
 REPORTED = {"confirmed", "ready", "reported", "submitted", "paid"}
 
 
@@ -51,7 +53,9 @@ def frontmatter(text):
 
 
 def links(text):
-    return re.findall(r"\[\[([^\]|#]+)", text)
+    # In Obsidian tables the alias separator is written "\|" to escape the
+    # table pipe; the trailing backslash is not part of the link target.
+    return [m.rstrip("\\") for m in re.findall(r"\[\[([^\]|#]+)", text)]
 
 
 def slugify(name):

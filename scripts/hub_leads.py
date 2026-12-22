@@ -294,16 +294,12 @@ def map_graph(d, target, vault, leads, want_html=False):
               open(os.path.join(d, "state", "lead_clusters.json"), "w"), indent=2)
     if want_html:
         try:
-            from pyvis.network import Network
-            net = Network(height="900px", width="100%", directed=True, notebook=False)
-            for n in nodes.values():
-                col = {"lead": "#e74c3c", "owner": "#7f8c8d", "asset": "#2e6da4", "target": "#d4ac0d"}.get(n["kind"], "#95a5a6")
-                net.add_node(n["id"], label=(n["label"] or "")[:40], color=col, title=n["kind"])
-            for e in edges:
-                net.add_edge(e["from"], e["to"], title=e["rel"])
-            net.write_html(os.path.join(d, "state", "lead_graph.html"), notebook=False)
-        except Exception:
-            pass
+            from hub_graph_app import gpu_lead_hub_html, assert_gpu_html
+            html = gpu_lead_hub_html({"nodes": list(nodes.values()), "edges": edges}, target, vault)
+            assert_gpu_html("lead_graph.html", html)
+            open(os.path.join(d, "state", "lead_graph.html"), "w", encoding="utf-8").write(html)
+        except Exception as exc:
+            print(f"[hub-leads] GPU graph html skipped: {exc}", file=sys.stderr)
     # vault lead notes for the top 300 so the Obsidian graph shows them as nodes
     ldir = os.path.join(vault, "Targets", target, "Leads")
     os.makedirs(ldir, exist_ok=True)
@@ -414,7 +410,7 @@ def main():
     ap.add_argument("--auto", action="store_true")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--round-bump", action="store_true")
-    ap.add_argument("--graph", action="store_true", help="also write the interactive pyvis HTML graph")
+    ap.add_argument("--graph", action="store_true", help="also write the interactive WebGL GPU HTML graph")
     ap.add_argument("--every", type=int, default=5)
     a = ap.parse_args()
 

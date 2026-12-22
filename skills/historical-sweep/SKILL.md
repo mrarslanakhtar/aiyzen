@@ -9,7 +9,7 @@ platforms: [linux]
 
 # historical-sweep
 
-> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/arsenal-skills/scripts ] && echo $HOME/arsenal-skills || echo $HOME/.aiyzen )}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/.aiyzen/scripts ] && echo $HOME/.aiyzen || echo $HOME/arsenal-skills )}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
 
 ## MISSION
 
@@ -271,6 +271,57 @@ is swept, not just the main domain. Add these before closing:
 - **Tech-era diff:** group CDX by year; old API generation (`/v1`, `/legacy`, `/beta`) that still serves -> hunt-shadow-api.
 - **Host resurrection:** archived subdomains now dangling -> subdomain-takeover; every recovered host -> asset-harvest.
 - **Feed:** `aiyzen-hub feed` so historical leads land in the hub + vault.
+
+
+## AYZEN EXPANSION (2026-12-18): archive sources fail too
+
+Wayback CDX answers 000/503 in stretches, Common Crawl is often unreachable, OTX is 403. Use a ladder and record each rung:
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+waymore -i <root> -mode U -oU "$C/urls/waymore.txt"          # wayback + otx + urlscan, skips dead sources
+gau <root> --threads 1 >> "$C/urls/gau.txt"                  # multiple archive providers
+waybackpack <url> -d "$C/state/historical/waybackpack"       # archived versions of one page when CDX is up
+curl -s "https://web.archive.org/cdx/search/cdx?url=<root>&matchType=domain&collapse=urlkey&limit=20000" >> "$C/urls/cdx.txt"
+python3 "$C/01_working/loop/source_fetch.py" --campaign "$C" harvest --domain <root> --out osint/harvest   # CT fallback
+```
+
+Rules: a rung that returns zero is recorded with its HTTP status in `recon/sources.tsv`; never treat "archive down" as "nothing archived". Retry the failed rungs on the next pass (the source retry queue covers the API sources).
+
+
+## AYZEN EXPANSION (2026-12-21): passive-DNS history diff (backlog C1)
+
+The archive shows what was PUBLISHED; passive DNS shows what a name POINTED AT over time. A gone value is either an old CDN edge or a former origin IP - both are leads.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/source_fetch.py" --campaign "$C" dns-history --domain example.com --out osint/dns-history
+# output: osint/dns-history/history.tsv  value, first_seen, last_seen, occurrences, state(current|GONE)
+```
+
+Rules:
+- Source: mnemonic passive DNS (free) plus the live resolver. One bounded query; mnemonic rejects `limit` above 1000 with HTTP 412.
+- A GONE hostname is a takeover candidate (owner `takeover-recon`); a GONE IP is an origin-history lead (owner `host-coverage`, verify with a Host-header request before claiming).
+- A value that is current is not a lead; record it anyway so the next diff is honest.
+- Never assume a GONE IP is still the target's: verify the vhost, or keep it as an unproven lead.
+
+
+## Executor (2026-12-21): `01_working/loop/archive_robots.py` (backlog C13)
+
+Today's robots hides what was once public; the archived copy still lists it.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/archive_robots.py" --campaign "$C" --roots 8 --max-snaps 3
+# -> state/robots_history.tsv    host, snapshot_ts, source(archive|live), kind, path
+# -> state/robots_new_paths.txt  paths only the archive knows
+```
+
+Rules:
+- Wayback CDX first (`collapse=digest`), then a bounded number of unique snapshots plus the live copy.
+- 1 request/second; never crawl the whole archive.
+- An archive-only path is a candidate for `content-discovery`, not a finding.
+- Parse `Disallow`, `Allow` and `Sitemap`; keep the snapshot timestamp on every row.
 
 ## HANDOFF (mandatory)
 

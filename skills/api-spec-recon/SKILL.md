@@ -48,20 +48,20 @@ while read -r h; do
   for p in openapi.json swagger.json swagger/v1/swagger.json api-docs v3/api-docs \
            .well-known/openapi.json redoc graphql graphiql; do
     code=$(curl -sk -o /dev/null -m 5 -w '%{http_code}' "https://$h/$p")
-    [ "$code" = 200 ] && echo "https://$h/$p" >> "$HOME/recon/$D/urls/specs.txt"
+    [ "$code" = 200 ] && echo "https://$h/$p" >> "${AIYZEN_CAMPAIGN:-$HOME/work/$D}/urls/specs.txt"
   done
-done < "$HOME/recon/$D/hosts.txt"
+done < "${AIYZEN_CAMPAIGN:-$HOME/work/$D}/hosts.txt"
 # historical specs (a spec removed from the live site still describes the backend)
-gau --threads 5 "$D" 2>/dev/null | grep -iE 'openapi|swagger|api-docs|graphql|asyncapi' >> "$HOME/recon/$D/urls/specs.txt"
-sort -u "$HOME/recon/$D/urls/specs.txt" -o "$HOME/recon/$D/urls/specs.txt"
+gau --threads 5 "$D" 2>/dev/null | grep -iE 'openapi|swagger|api-docs|graphql|asyncapi' >> "${AIYZEN_CAMPAIGN:-$HOME/work/$D}/urls/specs.txt"
+sort -u "${AIYZEN_CAMPAIGN:-$HOME/work/$D}/urls/specs.txt" -o "${AIYZEN_CAMPAIGN:-$HOME/work/$D}/urls/specs.txt"
 ```
 
 ## PULL + PARSE
 ```bash
-O="$HOME/recon/$D/state/specs"; mkdir -p "$O"
+O="${AIYZEN_CAMPAIGN:-$HOME/work/$D}/state/specs"; mkdir -p "$O"
 while read -r u; do
   curl -sk "$u" -o "$O/$(echo "$u" | tr '/:?' '___').json"
-done < "$HOME/recon/$D/urls/specs.txt"
+done < "${AIYZEN_CAMPAIGN:-$HOME/work/$D}/urls/specs.txt"
 # OpenAPI: emit paths + params + auth schemes
 jq -r '.paths|to_entries[]|.key as $p|(.value|to_entries[])|"\(.key|ascii_upcase) \($p) params=\((.value.parameters//[])|length) security=\((.value.security//[])|length)"' "$O"/*.json 2>/dev/null | sort -u > "$O/endpoints.txt"
 jq -r '.components.securitySchemes // .securityDefinitions // {}' "$O"/*.json 2>/dev/null > "$O/auth.txt"
@@ -139,6 +139,25 @@ state/specs/diff.txt            version diff (removed ops, auth drift)
 ## FILING RULE (hard)
 - The agent drafts. The operator files. Never submit or share.
 - Prepare the package and exact fields, then stop at READY_FOR_OPERATOR_REVIEW.
+
+
+## Executor (2026-12-21): `01_working/loop/spec_history_diff.py` (backlog C18)
+
+An operation that existed in an archived spec and is gone from today's is a removed-but-maybe-live candidate.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/spec_history_diff.py" --campaign "$C" --max-snaps 3
+# -> state/spec_history.tsv       host, kind, snapshot_ts, state(removed|added|no_snapshots|source_unavailable), op
+# -> state/spec_removed_ops.txt   operations only the archive has
+```
+
+Rules:
+- Targets: `uts.example.net/openapi.json`, `lb.example.app/graphql`, `intranetbackend.example.net/graphql` (only when the current spec is on disk).
+- Wayback CDX first, then at most N unique snapshots, 1 request/second.
+- **An archive outage is recorded as `source_unavailable`, never as "no snapshots"** - the two were conflated once and fixed.
+- GraphQL introspection is a POST; a GET snapshot that has no schema is recorded `unreadable`, never invented.
+- Measured 2026-12-21: no archived snapshots for any of the three spec URLs (real zero after the archive came back), 0 removed operations.
 
 ## HANDOFF (mandatory)
 

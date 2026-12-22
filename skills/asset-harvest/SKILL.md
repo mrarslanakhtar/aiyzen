@@ -66,7 +66,7 @@ Map every name, address and port that belongs to the target before any other ski
 
 ## PIPELINE (run per root, then recurse)
 ```bash
-D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/state"
+D=target.tld; O="${AIYZEN_CAMPAIGN:-$HOME/work/$D}"; mkdir -p "$O/state"
 : > "$O/state/known.txt"
 
 # pass 1: certificate transparency + passive DNS
@@ -290,6 +290,48 @@ Hand `hosts.txt`, `ports.txt`, `edge.txt` and `ips.txt` to `host-coverage` for t
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If another section says submit, send or share, read it as prepare for the operator.
 - Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
+
+
+## AYZEN EXPANSION (2026-12-18): sources fail, recon must not
+
+CT search APIs and reverse-IP lookups go down constantly (crt.sh 502, CertSpotter 429, OTX 403, hackertarget quota, threatminer timeout). Never let one source own the answer.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"; SF="$C/01_working/loop/source_fetch.py"
+python3 "$SF" --campaign "$C" harvest --domain <root> --out osint/harvest   # 10 CT/name sources, cached, unioned
+python3 "$SF" --campaign "$C" reverse --ip <origin-ip> --out osint/revip     # reverse-IP sources + local PTR /24
+python3 "$SF" --campaign "$C" netblock --ip <origin-ip> --asn AS<number>     # ASN -> prefixes (cymru + peeringdb)
+python3 "$SF" --campaign "$C" live-ct --domain <root> --minutes 10          # live CT stream when every API is down
+python3 "$SF" --campaign "$C" health                                         # per-source ok/fail table
+python3 "$SF" --campaign "$C" retry                                          # retry the queued failures
+```
+
+Rules:
+- Every answer is cached 7 days. A source outage returns its last good answer instead of nothing.
+- The local PTR sweep (`mapcidr` + `dnsx`) is the strongest fallback for reverse-IP because it depends on no third party. Measured on 203.0.113.99: hackertarget failed, rapiddns 2, Shodan InternetDB 7, local PTR 154 -> 163 unique names.
+- The output table must show every source, including zeros. A zero is data.
+- Failed sources queue in `state/source_queue.jsonl`; the 6-hour cron retries them.
+- Brute and permutation stay local (`puredns`, `alterx`, `gotator`, `dnsgen`) so name discovery never depends on an API.
+
+
+## Executor (2026-12-21): `01_working/loop/asn_ptr_sweep.py` (backlog C12)
+
+Names on the target's own netblocks without any CT log:
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/asn_ptr_sweep.py" --campaign "$C" --max-ips 512
+# -> state/asn_ptr.tsv   ip, asn, prefix, ptr_names
+# -> urls/asn_ptr.txt    every name found (feeds host-coverage)
+```
+
+How it stays honest and polite:
+- ASN and BGP prefix from Team Cymru whois (`asnmap` needs a PDCP key, whois does not).
+- One /24 sampled once, every seed IP of that /24 first, then a fair round-robin quota.
+- CDN netblocks (Cloudflare, Amazon, Google, Fastly, Akamai) are sampled last: a CDN /24 belongs to the CDN, not the target.
+- PTR through `dnsx -rl 50`, bounded by `--max-ips`.
+
+Measured 2026-12-21: 30 seed IPs, 500 PTR targets, 143 names, including `mail.example.com` and `mail.example.io`.
 
 ## HANDOFF (mandatory)
 

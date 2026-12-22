@@ -313,7 +313,9 @@ def write_findings(vault, target, d, findings):
             "## Evidence",
             "",
             f"- capture: `{ev}`" if ev else "- none recorded",
-            f"- index: [[Targets/{target}/Evidence/Evidence Index|Evidence Index]]",
+            (f"- index: [[Targets/{target}/Evidence/Evidence Index|Evidence Index]]"
+             if os.path.exists(os.path.join(vault, "Targets", target, "Evidence", "Evidence Index.md"))
+             else "- index: not created yet"),
             "",
             "## Links",
             "",
@@ -624,13 +626,19 @@ def write_reports(vault, target, d):
             if _f.get(_k):
                 _ids.add(str(_f[_k]))
     _fdir = os.path.join(vault, "Targets", target, "Findings")
+    _idmap = {}
     if os.path.isdir(_fdir):
         for _fn in os.listdir(_fdir):
-            _ids.add(os.path.splitext(_fn)[0].split("-")[0])
+            _stem = os.path.splitext(_fn)[0]
+            _sid = _stem.split("-")[0]
+            _ids.add(_sid)
+            _idmap.setdefault(_sid, _stem)
     for name in sorted(os.listdir(reports)):
         p = os.path.join(reports, name)
         if not os.path.isdir(p):
             continue
+        if not any(fs for _r, _d, fs in os.walk(p)):
+            continue  # empty report folder: not a report yet
         items.append(name)
         # a report is a leaf: it must name the findings it covers, never replace them
         _corpus = name + " " + " ".join(os.listdir(p) if os.path.isdir(p) else [])
@@ -647,7 +655,7 @@ def write_reports(vault, target, d):
             "",
             f"# {name}",
             "",
-            "Findings covered: " + (", ".join(f"- [[{x}]]" for x in covered) if covered else "NONE RECORDED (this is a graph gap)"),
+            "Findings covered: " + (", ".join(f"- [[{_idmap.get(x, x)}]]" for x in covered) if covered else "NONE RECORDED (this is a graph gap)"),
             "",
             f"Target: {target_link(target)}",
             "",

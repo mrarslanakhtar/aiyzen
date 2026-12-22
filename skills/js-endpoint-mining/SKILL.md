@@ -56,7 +56,7 @@ Turn every bundle into five artifacts: endpoints, route families, parameters, Gr
 
 ## PIPELINE
 ```bash
-D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/mine" "$O/state"
+D=target.tld; O="${AIYZEN_CAMPAIGN:-$HOME/work/$D}"; mkdir -p "$O/mine" "$O/state"
 
 # 0 repository check on EVERY host, parallel track from here on
 while read -r H; do

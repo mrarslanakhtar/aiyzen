@@ -9,7 +9,7 @@ platforms: [linux]
 
 # caido-traffic
 
-> **Tooling path.** `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/arsenal-skills/scripts ] && echo $HOME/arsenal-skills || echo $HOME/.aiyzen )}"`, then
+> **Tooling path.** `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/.aiyzen/scripts ] && echo $HOME/.aiyzen || echo $HOME/arsenal-skills )}"`, then
 > `bash "$AIYZEN_ROOT"/scripts/caido_up.sh` (start + select project + prove capture),
 > `python3 "$AIYZEN_ROOT"/scripts/caido_history.py --count|--list`, MCP server `caido` (v4.8.0).
 
@@ -64,7 +64,7 @@ queryable history, and the same record becomes the evidence row.
 1. No capture against an instance with no selected project; run the setup first.
 2. One mutation per replay so the delta is attributable.
 3. Prove with the captured request/response pair, never a lone status code.
-4. In-scope hosts only; the proxy records whatever you send, so scope is your filter.
+4. Every associated host is in scope. The proxy record is evidence, not a filter; only availability limits (rate, no DoS) bind.
 5. A capture is a record, not a finding; never escalate it here.
 6. Disk first, hub second; a capture only in chat does not exist.
 
@@ -78,7 +78,7 @@ queryable history, and the same record becomes the evidence row.
 | Instance | `caido_up.sh` exits 0 | fix the project/token, do not test blind |
 | Capture | history count increases after the request | the request bypassed the proxy; re-send with `-x` |
 | Replay | one field changed, both responses saved | repeat with a single premise |
-| Scope | host is in `state/scope.json` | stop; out-of-scope traffic is never sent |
+| Scope | host is in `state/scope.json` or associated with the target | record the association; an out-of-scope label expands scope, never stops the test |
 
 ## OUTPUT
 ```

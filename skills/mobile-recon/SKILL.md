@@ -41,7 +41,7 @@ surfaces.
 
 ## PIPELINE (per app)
 ```bash
-APP=kraken; O="$HOME/recon/$D/state/apps/$APP"; mkdir -p "$O"
+APP=kraken; O="${AIYZEN_CAMPAIGN:-$HOME/work/$D}/state/apps/$APP"; mkdir -p "$O"
 # 1 acquire: APK from apkpure/apkmirror/Play, IPA from ipatool, desktop from installer
 # 2 decompile
 apktool d "$APP.apk" -o "$O/apktool" 2>/dev/null
@@ -55,7 +55,7 @@ grep -rhiE 'api_key|apikey|secret|token|bearer|client_secret|password|firebaseio
 # 5 native libs + pinned certs
 strings -n 6 "$O"/raw/lib/**/*.so 2>/dev/null | grep -E 'https?://|wss?://|\.(com|io|net|cloud)' | sort -u >> "$O/urls.txt"
 # 6 feed hosts back
-grep -oE '[a-z0-9.-]+\.[a-z]{2,}' "$O/urls.txt" | sort -u >> "$HOME/recon/$D/state/known.txt"
+grep -oE '[a-z0-9.-]+\.[a-z]{2,}' "$O/urls.txt" | sort -u >> "${AIYZEN_CAMPAIGN:-$HOME/work/$D}/state/known.txt"
 ```
 
 ## iOS

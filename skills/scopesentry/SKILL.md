@@ -8,7 +8,7 @@ description: "Manage the security scanning platform (projects, tasks, templates,
 
 # ScopeSentry MCP usage guide
 
-> **Tooling path.** `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/arsenal-skills/scripts ] && echo $HOME/arsenal-skills || echo $HOME/.aiyzen )}"`. This skill drives the
+> **Tooling path.** `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/.aiyzen/scripts ] && echo $HOME/.aiyzen || echo $HOME/arsenal-skills )}"`. This skill drives the
 > **ScopeSentry MCP** server (tools such as `list_projects`, `list_assets`, `count_assets`,
 > `create_scan_task`, `create_scan_template`, `list_nodes`). The MCP endpoint and API key are
 > deployment-specific; if the server is not configured in the harness, report the gap and stop.

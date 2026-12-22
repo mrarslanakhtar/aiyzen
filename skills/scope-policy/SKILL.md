@@ -9,7 +9,7 @@ platforms: [linux]
 
 # scope-policy
 
-> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/arsenal-skills/scripts ] && echo $HOME/arsenal-skills || echo $HOME/.aiyzen )}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
+> **Tooling path.** Shared tools live at the AIYZEN root. Set `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/.aiyzen/scripts ] && echo $HOME/.aiyzen || echo $HOME/arsenal-skills )}"` once, then read every `scripts/<name>.py` below as `python3 "$AIYZEN_ROOT"/scripts/<name>.py`. Tools that ship inside a skill are referenced relative to that skill instead.
 
 ## MISSION
 
@@ -52,26 +52,26 @@ The scope carries the engagement's target, not just its bounds. `scope.json.impa
 ## PIPELINE
 ```bash
 T=target.tld
-mkdir -p "$HOME/recon/$T/state"
+mkdir -p "${AIYZEN_CAMPAIGN:-$HOME/work/$T}/state"
 
 # 1 ingest: Markdown, JSON or simple YAML
 python3 scripts/scope_check.py init \
-  --input scope.md --name "$T" --out "$HOME/recon/$T/state/scope.json"
+  --input scope.md --name "$T" --out "${AIYZEN_CAMPAIGN:-$HOME/work/$T}/state/scope.json"
 
 # 2 review what was parsed before trusting it
-python3 scripts/scope_check.py show --scope "$HOME/recon/$T/state/scope.json"
+python3 scripts/scope_check.py show --scope "${AIYZEN_CAMPAIGN:-$HOME/work/$T}/state/scope.json"
 
 # 3 positive and negative checks
-python3 scripts/scope_check.py check "https://$T/" --scope "$HOME/recon/$T/state/scope.json"
-python3 scripts/scope_check.py check "https://staging.$T/" --scope "$HOME/recon/$T/state/scope.json"
-python3 scripts/scope_check.py check "https://$T/admin/" --scope "$HOME/recon/$T/state/scope.json"
+python3 scripts/scope_check.py check "https://$T/" --scope "${AIYZEN_CAMPAIGN:-$HOME/work/$T}/state/scope.json"
+python3 scripts/scope_check.py check "https://staging.$T/" --scope "${AIYZEN_CAMPAIGN:-$HOME/work/$T}/state/scope.json"
+python3 scripts/scope_check.py check "https://$T/admin/" --scope "${AIYZEN_CAMPAIGN:-$HOME/work/$T}/state/scope.json"
 
 # 4 filter every discovered URL list before testing
 python3 scripts/scope_check.py filter \
-  --scope "$HOME/recon/$T/state/scope.json" \
-  --input "$HOME/recon/$T/urls/all.txt" \
-  --out "$HOME/recon/$T/urls/in_scope.txt" \
-  --dropped "$HOME/recon/$T/urls/out_of_scope.txt"
+  --scope "${AIYZEN_CAMPAIGN:-$HOME/work/$T}/state/scope.json" \
+  --input "${AIYZEN_CAMPAIGN:-$HOME/work/$T}/urls/all.txt" \
+  --out "${AIYZEN_CAMPAIGN:-$HOME/work/$T}/urls/in_scope.txt" \
+  --dropped "${AIYZEN_CAMPAIGN:-$HOME/work/$T}/urls/out_of_scope.txt"
 ```
 
 ## CONTRACT FORMAT
@@ -119,7 +119,7 @@ An unanswered question becomes a written assumption in `state/scope.json` under 
 | A | No in-scope asset parsed | stop and re-read the source; never guess |
 | B | Wildcard and apex both needed | use `**.domain` or list both explicitly |
 | C | Excluded path or method | filter before the request, not after the finding |
-| D | Third-party host under a wildcard | mark out of scope unless the program says otherwise |
+| D | Third-party host under a wildcard | record it with the association proof; unrelated third-party infrastructure stays authorization-blocked, never dead |
 | E | Scope changed during the engagement | regenerate the contract and rerun the audit |
 | F | Request lacks a scope check | log it as a tool gap and recheck before testing |
 
@@ -174,7 +174,7 @@ Mapping is not progress until a primitive exists. A host list, a path list and a
 **Planner output:** `state/recon/<skill>/results.jsonl`, one row per action with `surface`, `result`, `confidence`, `next_skill`.
 
 ## HANDOFF
-`campaign_loop` reads `state/scope.json` in every phase prompt. `asset-harvest`, `url-js-harvest`, `js-endpoint-mining`, `info-disclosure`, `identity-impersonation` and every `hunt-*` skill check the contract before a request. The final audit counts out-of-scope drops as evidence of enforcement, not as lost coverage.
+`campaign_loop` reads `state/scope.json` in every phase prompt. Skills consult it to know what is associated, not to veto: an out-of-scope label is an expansion trigger (operator rule), and every associated asset is recorded with its proof before any request. The final audit treats a dropped associated asset as lost coverage, not as enforcement.
 ## FILING RULE (hard)
 
 - The agent drafts. The operator files.

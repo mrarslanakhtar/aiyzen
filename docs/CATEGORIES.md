@@ -5,7 +5,7 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 
 | Category | Entry | Count | Triggers |
 |---|---|---|---|
-| `recon` | `asset-harvest` | 34 | recon, surface, assets |
+| `recon` | `asset-harvest` | 42 | recon, surface, assets |
 | `testing` | `test-matrix` | 93 | test, hunt, class |
 | `findings` | `escalation-on-landing` | 13 | finding, escalation, chain, kill, proof |
 | `reporting` | `report-director` | 13 | report, submission, hostile |
@@ -16,7 +16,7 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 
 ### Recon and surface (`recon`)
 
-`api-recon`, `api-spec-recon`, `asset-harvest`, `bb-local-toolkit`, `bbot-recon`, `browse-browser`, `caido-traffic`, `historical-sweep`, `host-coverage`, `hub-lead-nodes`, `hunt-metrics-exposure`, `hunt-shadow-api`, `info-disclosure`, `js-deobfuscation`, `js-endpoint-mining`, `mobile-recon`, `osint-footprint`, `playwright-cli`, `recon-ai-llm`, `recon-binary-apps`, `recon-injection-mapping`, `recon-ledger`, `recon-oauth-dcr`, `recon-push-notifications`, `recon-scope-triage`, `recon-secrets-config`, `redteam-mindset`, `regression-hunting`, `scope-policy`, `scopesentry`, `supply-chain-attack-recon`, `url-js-harvest`, `url-normalization`, `visual-tech-recon`
+`api-recon`, `api-spec-recon`, `asset-harvest`, `bb-local-toolkit`, `bbot-recon`, `browse-browser`, `caido-traffic`, `cloud-recon`, `code-leak-recon`, `content-discovery`, `estate-discovery`, `graphql-ws-grpc-recon`, `historical-sweep`, `host-coverage`, `hub-lead-nodes`, `hunt-metrics-exposure`, `hunt-shadow-api`, `info-disclosure`, `js-bundle-diffing`, `js-deobfuscation`, `js-endpoint-mining`, `mobile-recon`, `osint-footprint`, `playwright-cli`, `recon-ai-llm`, `recon-binary-apps`, `recon-injection-mapping`, `recon-ledger`, `recon-oauth-dcr`, `recon-push-notifications`, `recon-scope-triage`, `recon-secrets-config`, `redteam-mindset`, `regression-hunting`, `scope-policy`, `scopesentry`, `supply-chain-attack-recon`, `takeover-recon`, `tech-cve-triage`, `url-js-harvest`, `url-normalization`, `visual-tech-recon`
 
 ### Testing (`testing`)
 

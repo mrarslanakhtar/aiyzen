@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "engine": "aiyzen",
   "kind": "app",
-  "summary": "Multi-backend lead hub: one lead set synchronized across Obsidian, a custom Cytoscape graph app, HackMap and Neo4j, with dual-model AI mapping and attack-path queries.",
+  "summary": "Multi-backend lead hub: one lead set synchronized across Obsidian, a custom WebGL GPU graph app (Three.js / 3d-force-graph), HackMap and Neo4j, with dual-model AI mapping and attack-path queries.",
   "entry": "hubctl",
   "skill": "hub-lead-nodes",
   "backends": [

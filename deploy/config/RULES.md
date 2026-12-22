@@ -417,3 +417,7 @@ Subagents (rotation workers, defect identifiers, auditors, advisors) never run `
 - Defect identification / code audit: long-context frontier (`opencode-go/kimi-k3`, alternate `qwen3.8-max`); whole-engine review uses subq (4M).
 - Background loops / high-volume recon: free lanes first (`opencode/*-free`, `opencode-go/deepseek-v4.1-flash`).
 - Never claim a model is "best" without live evidence; choose by task fit and adjust when a run proves otherwise.
+
+## 37. Graph rendering — GPU (WebGL) only
+
+Every graph render produced by the AIYZEN engine must be rendered on the GPU with WebGL (Three.js / `3d-force-graph` is the standard renderer). CPU graph renderers are forbidden: no Cytoscape canvas, no pyvis/vis-network canvas, no `getContext("2d")` graph drawing. `hub_graph_app.py` and `hub_leads.py --graph` enforce this with `assert_gpu_html` and fail rather than emit a CPU graph view. Every hub view (`index.html`, `lead_hub.html`, `lead_hub_3d.html`, `lead_hub_neo4j.html`, `lead_graph.html`) carries the WebGL renderer marker.

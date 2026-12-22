@@ -87,6 +87,24 @@ state/tests/recon-injection-mapping/{report.md,report.json,raw/}
 ## FILING RULE (hard)
 - The agent drafts. The operator files. Never submit or share. Stop at READY_FOR_OPERATOR_REVIEW.
 
+
+## Executor (2026-12-21): `01_working/loop/param_diff.py` (backlog C14)
+
+Offline: a parameter the old frontend sent and the new one does not is a backend assumption worth testing (mass assignment, ignored filter, legacy flag).
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/param_diff.py" --campaign "$C"
+# -> state/params_live.txt  params_hist.txt  params_diff.txt (historical only)
+# -> state/params_wordlist.txt   name<TAB>sources(live,hist)
+```
+
+Rules:
+- Historical-only parameters rank first in the wordlist.
+- Pure hex build ids and tracking params (`utm_*`, `fbclid`, `gclid`) are filtered; they are noise.
+- A historical-only parameter is a hypothesis for the class hunt, never a finding: pair it with an endpoint that still exists.
+- Measured 2026-12-21: historical-only set is dominated by OAuth/redirect names (redirect_uri, state, nonce, code_challenge, scope, resource, callbackUrl) - feed those to the OAuth hunt.
+
 ## HANDOFF (mandatory)
 
 1. **Hub / Obsidian (auto-synced)** - the hub must reflect this skill's result before you yield. Run `python3 "${AIYZEN_ROOT:-$( [ -d $HOME/arsenal-skills/scripts ] && echo $HOME/arsenal-skills || echo $HOME/.aiyzen )}"/scripts/skill_sync.py --target <t>` (the `vault-autosync` plugin also runs it on stop/session-idle, so it updates without being told). It writes the node to [[Work Hub]] and [[Targets/<target>/...]] with provenance (source + evidence). If a run ends without this, the NEXT skill's start gate `vault_guard.py` fails with an ERROR and a HINT to run skill_sync.

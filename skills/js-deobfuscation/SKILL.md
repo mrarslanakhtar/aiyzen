@@ -49,7 +49,7 @@ Convert opaque bundles into module trees and readable code, per host, then feed 
 
 ## PIPELINE
 ```bash
-D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/deob"
+D=target.tld; O="${AIYZEN_CAMPAIGN:-$HOME/work/$D}"; mkdir -p "$O/deob"
 : > "$O/state/deob.tsv"
 
 while read -r U; do
@@ -236,6 +236,24 @@ Recovered source → `js-endpoint-mining` (routes, params, secrets) and `info-di
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If another section says submit, send or share, read it as prepare for the operator.
 - Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
+
+
+## Executor (2026-12-21): `01_working/loop/sourcemap_archive.py` (backlog C35)
+
+A historical build often shipped its `.map` once and fixed it in the next build; Wayback still has it.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/sourcemap_archive.py" --campaign "$C" --max 40
+# -> state/sourcemaps_archive.tsv            js_url, map_url, snapshot_ts, status, sources
+# -> state/tests/sourcemap-archive/src/<sha>/ expanded original sources
+```
+
+Rules:
+- CDX first for `<js-url>.map`, then the newest 200 snapshot, 1 request/second.
+- A map must have `mappings`; `sourcesContent` is expanded to real files under the campaign.
+- `archive unavailable` is not `no map`: the two are recorded separately.
+- Measured 2026-12-21: 40 archived JS URLs, 0 maps expanded (26 no archived map, 14 archive unavailable).
 
 ## HANDOFF (mandatory)
 

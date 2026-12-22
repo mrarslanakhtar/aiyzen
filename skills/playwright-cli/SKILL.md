@@ -8,7 +8,7 @@ description: "Automate browser interactions with playwright-cli: navigate, snaps
 
 # Browser Automation with playwright-cli
 
-> **Tooling path.** `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/arsenal-skills/scripts ] && echo $HOME/arsenal-skills || echo $HOME/.aiyzen )}"`. Run `playwright-cli` commands
+> **Tooling path.** `AIYZEN_ROOT="${AIYZEN_ROOT:-$( [ -d $HOME/.aiyzen/scripts ] && echo $HOME/.aiyzen || echo $HOME/arsenal-skills )}"`. Run `playwright-cli` commands
 > in the campaign work dir; snapshots/output land under `.playwright-cli/` (session data stays
 > with the session). Reference files live at
 > `$AIYZEN_ROOT/skills/playwright-cli/references/`.

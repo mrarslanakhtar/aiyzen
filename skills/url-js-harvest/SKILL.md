@@ -56,7 +56,7 @@ For **each** live host and port in scope, collect every reachable URL and every 
 
 ## PIPELINE
 ```bash
-D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/state" "$O/urls"
+D=target.tld; O="${AIYZEN_CAMPAIGN:-$HOME/work/$D}"; mkdir -p "$O/state" "$O/urls"
 : > "$O/urls/all.txt"; : > "$O/state/hosts.tsv"; : > "$O/state/new_hosts.txt"
 
 # build the host:port list from every surface
@@ -226,6 +226,67 @@ The harvest is not a file drop; it feeds the engine/hub so the chase continues b
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If another section says submit, send or share, read it as prepare for the operator.
 - Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
+
+
+## AYZEN EXPANSION (2026-12-18): the full JS ladder, ruthlessly
+
+One pass over one bundle is not harvesting. The ladder below runs top to bottom on every host, and a rung is only skipped when it is written down as a miss.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"; O="$C/state/tests/url-js-harvest/raw"; mkdir -p "$O/js" "$O/maps"
+# 1 archives (union, then dedupe)
+waymore -i "$T" -mode U -oU "$O/waymore.txt"
+gau "$T" --threads 1 >> "$O/gau.txt"
+cat "$O"/*.txt | unfurl -u path,domain | anew "$O/archive_urls.txt"
+# 2 live crawl (JS executed, forms, websockets)
+katana -list "$C/state/live.txt" -jc -d 3 -rl 5 -kf all -o "$O/katana.txt"
+# 3 JS urls + download
+cat "$O/katana.txt" "$O/archive_urls.txt" | grep -Ei '\.js(\?|$)' | anew "$O/js_urls.txt"
+while read -r u; do n=$(echo "$u" | sha1sum | cut -c1-12); curl -sS -m 20 "$u" -o "$O/js/$n.js"; done < "$O/js_urls.txt"
+# 4 mine: endpoints, params, secrets, cloud, ws, graphql
+jsluice urls "$O/js" -R "." > "$O/jsluice_urls.json"
+jsluice secrets "$O/js" -R "." > "$O/jsluice_secrets.json"
+trufflehog filesystem "$O/js" --json > "$O/trufflehog.json" 2>/dev/null || true
+gitleaks detect --source "$O/js" -r "$O/gitleaks.json" --no-git 2>/dev/null || true
+# 5 sourcemaps (recover the original tree)
+grep -rhoE 'sourceMappingURL=[^ */]+' "$O/js" | sed 's/sourceMappingURL=//' | sort -u | while read -r m; do
+  base=$(grep -rl "$m" "$O/js" | head -1); url="$(dirname "$(cat "$O/js_urls.txt" | grep -F "$(basename "$base" .js)")")/$m"
+  curl -sS -m 30 "$url" -o "$O/maps/$(basename "$m")"; done
+sourcemapper -url <map-url> -output "$O/src" 2>/dev/null || true
+# 6 unpack minified bundles when no map exists
+npx --yes webcrack "$O/js"/*.js -o "$O/unpacked" 2>/dev/null || true
+# 7 normalize the endpoint surface
+cat "$O"/jsluice_urls.json | jq -r '.url' 2>/dev/null | sort -u > "$O/urls_from_js.txt"
+```
+
+### What to extract into endpoints.tsv
+`host, path, method (if known), params, auth hint (bearer/cookie/none), source file, confidence`.
+Every `/api/`, `/v1/`, `/v2/`, graphql, ws/wss, s3/gcs, firebase, supabase, internal host and feature flag gets a row. A host that only appears in JS gets a `hosts_from_js.txt` row and goes to `asset-harvest`.
+
+### Iron rules
+- Sourcemap 200 is the jackpot: recover, then re-mine the recovered source, not the minified file.
+- A secret pattern is a lead until verified with one live call. Never paste a key into a report unverified and unredacted.
+- Demo/mock values (`demo-token`, `vienna.example.com`, RFC 1918 IPs) are recorded as fixtures, not findings.
+- No count cap: keep crawling while the frontier grows.
+
+
+## Executor (2026-12-21): `01_working/loop/csp_hosts.py` (backlog C22)
+
+A CSP and its report endpoints name hosts the app talks to but never links.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/csp_hosts.py" --campaign "$C"
+# -> state/csp_hosts.tsv   host, source(header|meta|report-to), directive, value
+# -> state/csp_hosts.txt   unique hosts named by a policy
+```
+
+Rules:
+- Directives that matter: report-uri, report-to, connect-src, frame-src, form-action, script-src, img-src, worker-src.
+- `Report-To:` is JSON and names its own endpoints; parse it too.
+- A named host is a lead: a first-party one goes to `host-coverage`, a third party is recorded as an integration.
+- 1 request/second per host, 2 hosts in parallel.
+- Measured 2026-12-21: 218 hosts, 78 unique hosts; report endpoints are Cloudflare NEL; first-party names include account.example.com, cs.example.org, editor.nova.example.org; integrations include Stripe, Chargebee, Revolut, FriendlyCaptcha, Vimeo, OpenProject.
 
 ## HANDOFF (mandatory)
 

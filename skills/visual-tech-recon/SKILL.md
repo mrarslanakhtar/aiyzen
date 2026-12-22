@@ -37,7 +37,7 @@ the CDN edge, not the app. Favicon hashing is the cheapest origin finder.
 
 ## PIPELINE
 ```bash
-D=$1; O="$HOME/recon/$D"; mkdir -p "$O/state" "$O/screens"
+D=$1; O="${AIYZEN_CAMPAIGN:-$HOME/work/$D}"; mkdir -p "$O/state" "$O/screens"
 # 1 tech + status + title
 httpx -l "$O/hosts.txt" -td -title -sc -json -o "$O/state/httpx.jsonl" 2>/dev/null
 whatweb -i "$O/hosts.txt" --log-json "$O/state/whatweb.json" 2>/dev/null
@@ -129,6 +129,25 @@ screens/              gowitness/aquatone screenshots
 ## FILING RULE (hard)
 - The agent drafts. The operator files. Never submit or share.
 - Prepare the package and exact fields, then stop at READY_FOR_OPERATOR_REVIEW.
+
+
+## AYZEN EXPANSION (2026-12-21): body-hash and header-order clustering (backlog C3)
+
+Favicon says "maybe the same"; the normalized body says "the same app", and the header ORDER says "the same proxy/stack" even when the pages differ.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/app_cluster.py" --campaign "$C" --paths /
+# -> state/app_clusters.tsv (host, path, status, title, body_sha, hdr_order_sha)
+# -> state/app_families.json (multi-host body clusters and header stacks)
+```
+
+Rules:
+- Two hosts with one body hash are one app family: a sibling host with a different certificate is an origin-sharing lead, not a coincidence.
+- One header-order hash across brands means one front proxy: check which IPs and certs sit behind it.
+- A singleton body and header is a unique app: spend the deep budget there first.
+- The normaliser collapses nonces, CSRF tokens, timestamps, hex ids and digits, so the hash reflects structure, not time.
+- 2 hosts in parallel, one request per host (doctrine).
 
 ## HANDOFF (mandatory)
 

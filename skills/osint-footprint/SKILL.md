@@ -61,7 +61,7 @@ Convert a company name into a defensible identity graph: domains, subsidiaries, 
 
 ## PIPELINE
 ```bash
-D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/osint" "$O/state"
+D=target.tld; O="${AIYZEN_CAMPAIGN:-$HOME/work/$D}"; mkdir -p "$O/osint" "$O/state"
 : > "$O/osint/emails.txt"; : > "$O/osint/users.txt"; : > "$O/state/identities.jsonl"
 
 # 1 org and domain surface
@@ -264,6 +264,60 @@ Emails → `identity-impersonation` (signup/reset tests); hosts → `asset-harve
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If another section says submit, send or share, read it as prepare for the operator.
 - Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
+
+
+## AYZEN EXPANSION (2026-12-18): the company graph, ruthlessly
+
+Identity work is not a domain list. It is a graph: legal entity -> brands -> domains -> ASN/IP -> apps/packages -> people/mail. Every node needs a proof and every edge a source. No count cap: keep expanding while a source yields.
+
+### Node types and where to get them
+| Node | Sources (run all, record every yield) |
+|---|---|
+| Legal entity | WHOIS registrant, RDAP, national registry (Firmenbuch/northdata, OpenCorporates), VIES VAT, sanctions lists, trademark (EUIPO/USPTO) |
+| Parent / subsidiary / acquisition | registry filings, press releases, annual reports, Wayback of the company site, logo/brand pages, Wikipedia, Crunchbase, job ads |
+| Brand / product | marketing pages, OIDC scope names, product subdomains, app-store listings, npm/PyPI package names, favicon clusters |
+| Domain | CT (crt.sh, CertSpotter), aggregators, mail records (MX/SPF/DMARC), certificate SANs, archive URLs, code references |
+| ASN / netblock | `asnmap -ip`, whois, PeeringDB, BGP lookups, reverse DNS on the range |
+| IP | resolve the estate, PTR records, reverse-IP sources, origin discovery (default vhost cert, favicon pivot) |
+| App / package | Play/App Store, GitHub org, npm/PyPI/RubyGems namespaces, APK/IPA download hosts |
+| Person / mail | role addresses (security@, admin@, support@), commit authors, mail pattern, MX tenants |
+
+### Commands
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"; mkdir -p "$C/osint/raw" "$C/state"
+subfinder -d "$T" -all -silent
+curl -s "https://api.certspotter.com/v1/issuances?domain=$T&include_subdomains=true&expand=dns_names"
+theHarvester -d "$T" -b all -l 300 -f "$C/osint/raw/harvester"
+asnmap -ip <origin-ip> -silent
+# store the graph with proof, one JSON row per edge
+printf '{"from":"%s","rel":"subsidiary_of","to":"%s","proof":"%s","source":"%s"}\n' \
+  "child.example" "parent.example" "firmenbuch FN 123" "registry" >> "$C/osint/relations.jsonl"
+```
+Then run `python3 "$C/01_working/loop/estate_map.py" --campaign "$C" --online` so the graph lands in `state/estate.json` and the gap list names what is still unknown.
+
+### Iron rules for this expansion
+- A brand without a domain is an open question, not a zero: search CT by brand name, by favicon hash, by tracking id and by mail tenant.
+- A domain without a company is a lead for `recon-scope-triage`, never a discard.
+- Registrant privacy is not a dead end: pivot on NS, MX, TXT verification ids, favicon, analytics ids, TLS org fields and shared origin.
+- Out-of-scope labels expand, they never close the node (operator master rule).
+
+
+## Executor (2026-12-21): `01_working/loop/whois_pivot.py` (backlog C33)
+
+WHOIS/RDAP is redacted for many TLDs, but when it answers it names the owner - and a mismatch is the real find.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/whois_pivot.py" --campaign "$C"
+# -> state/whois_pivot.tsv     domain, registrar, registrant, email, created, expires, ns
+# -> state/whois_groups.json   registrant/email groups
+```
+
+Rules:
+- A domain in the estate whose registrant differs from the operator's family is a **namesake**, not an affiliate: demote it to pending-proof before testing.
+- Redaction ("redacted for privacy", "not disclosed") is recorded as empty, never guessed.
+- A true reverse-WHOIS service (Whoxy/ViewDNS) needs a key: recorded gap, not faked.
+- Measured 2026-12-21: 26 domains, 3 registrant groups, 7 email groups, 15 fully redacted; `dnsbox.us` registered to an unrelated person, `lefty.io` to a different agency - both now pending-proof.
 
 ## HANDOFF (mandatory)
 

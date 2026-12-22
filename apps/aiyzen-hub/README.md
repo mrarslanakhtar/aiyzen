@@ -20,14 +20,14 @@ blind spot is caught.
 |---|---|---|---|
 | 0 | SiYuan / Affine / Trilium | notes apps (docker) |
 | 1 | Obsidian vault | `Targets/<t>/Leads Hub.md` + lead notes | readable, linked note mirror |
-| 2 | Custom graph app | `state/lead_hub.html` (Cytoscape) | filters, clusters, click-inspect |
+| 2 | Custom graph app | `state/lead_hub.html` (WebGL GPU / 3d-force-graph) | filters, clusters, click-inspect |
 | 3 | HackMap | `state/hackmap_workspace.json` | offensive node map + per-node shell logs |
 | 4 | Neo4j | Cypher ingest + `state/neo4j_paths.json` | shortest attack paths, hub degree, bridges |
 | — | Lead graph core | `state/lead_graph.json/.graphml` + louvain clusters | the shared data every backend reads |
 
 ## Requirements
 - Python 3.10+, `git`, Docker (for Neo4j), a browser.
-- Python libs: `networkx python-louvain pyvis graphviz neo4j kuzu` (see `install.sh`).
+- Python libs: `networkx python-louvain graphviz neo4j kuzu` (see `install.sh`; graph views load Three.js/3d-force-graph in the browser over WebGL).
 - HackMap checkout (optional): `git clone https://github.com/SquidSec/hackmap`.
 
 ## Quickstart
@@ -78,9 +78,11 @@ Core logic lives in the engine at `scripts/hub_all.py`, `hub_leads.py`,
 ## Viewing the hub (UX) — one command
 `aiyzen-hub open <t>` starts every server, seeds HackMap automatically and opens the
 browser. Then:
-- **Knowledge-graph canvas** (index): `index.html` — dark canvas, colored cluster halos, hub+satellite nodes, dashed relationship links, top command palette; click a node opens its Obsidian note. `dashboard.html` is the card view. — glowing nodes, animated links, orbit/zoom, click-to-focus.
-- **3D from Neo4j**: `lead_hub_neo4j.html` — same animation, data pulled live from Neo4j over a local proxy.
-- **2D filterable graph**: `lead_hub.html`.
+- **Knowledge-graph (GPU WebGL)**: `index.html` — dark WebGL/Three.js force graph (GPU-rendered), colored cluster/kind nodes, search, click a node to open its Obsidian note. `dashboard.html` is the card view.
+- **3D WebGL (GPU)**: `lead_hub_3d.html` — Three.js/WebGL force graph, filters + search.
+- **3D from Neo4j (GPU WebGL)**: `lead_hub_neo4j.html` — data pulled live from Neo4j over a local proxy.
+- **2D filterable graph (GPU WebGL)**: `lead_hub.html` — WebGL renderer in 2D layout mode.
+- **Engine rule**: every graph render produced by the AIYZEN engine must use a GPU WebGL renderer; CPU canvas graph views (Cytoscape, pyvis, Canvas 2D) are forbidden.
 - **HackMap** `:5000` — auto-loaded workspace (no import), per-node shell logs, PDF.
 - **Obsidian** note mirror: `Work Hub` → `Leads Hub`; **Neo4j Browser** `:7474` (neo4j/$NEO4J_PASSWORD).
 Every view shares one `state/leads.jsonl`; none hand-edited.
@@ -102,4 +104,4 @@ directly; without it, point at the Windows host IP and enable LAN access in the 
 → consensus + conflict leads. See `docs/MAPPING.md`.
 
 ## License
-MIT. Neo4j, HackMap, Cytoscape keep their own licenses.
+MIT. Neo4j, HackMap, Three.js/3d-force-graph keep their own licenses.

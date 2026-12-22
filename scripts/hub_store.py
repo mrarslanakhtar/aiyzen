@@ -470,10 +470,19 @@ def _build_locked(target, st, vault, bdir, lp, cap):
 
     # ---- Kuzu ----
     kp = os.path.join(bdir, "hub.kuzu")
-    tmpk = kp + ".new"
-    _n = 0
-    while os.path.exists(tmpk) and _n < 10:
-        shutil.rmtree(tmpk, ignore_errors=True); _n += 1
+    tmpk = f"{kp}.new.{os.getpid()}"
+
+    def _rm_path(path):
+        """Kuzu stores the DB as a file or a directory depending on version."""
+        try:
+            if os.path.isdir(path) and not os.path.islink(path):
+                shutil.rmtree(path, ignore_errors=True)
+            elif os.path.lexists(path):
+                os.remove(path)
+        except OSError:
+            pass
+
+    _rm_path(tmpk)
     try:
         import kuzu
         con = kuzu.Connection(kuzu.Database(tmpk))
@@ -496,9 +505,7 @@ def _build_locked(target, st, vault, bdir, lp, cap):
             if os.path.getsize(p) > 5:
                 con.execute(f"COPY {tbl} FROM '{p}' (HEADER=true)")
         del con
-        shutil.rmtree(kp, ignore_errors=True)
-        if os.path.exists(kp):
-            shutil.rmtree(kp, ignore_errors=True)
+        _rm_path(kp)
         os.replace(tmpk, kp)
         res["kuzu"] = len(rows)
     except Exception as e:
@@ -693,7 +700,8 @@ def render_notes(bdir, target, findings, esc, blast, chains, gaps, missed):
         "SELECT * FROM v_miss LIMIT 20;", "SELECT severity,count(*) FROM findings GROUP BY 1;", "```"])
     w("Brain Index", "Brain index", ["- [[Brain/Dashboard|Dashboard (SQLite)]]", "- [[Brain/Findings|Findings]]", "- [[Brain/Escalation Gaps|Escalation gaps]]",
                                     "- [[Brain/Blast Radius|Blast radius]]", "- [[Brain/Chain Candidates|Chain candidates]]",
-                                    "- [[Brain/Coverage Gaps|Coverage gaps]]", "- [[Brain/What Did I Miss|What did I miss]]", "- [[Brain/Tests|Tests]]"])
+                                    "- [[Brain/Coverage Gaps|Coverage gaps]]", "- [[Brain/What Did I Miss|What did I miss]]", "- [[Brain/Tests|Tests]]",
+                                    "- [[Brain/Health|Health]]", "- [[Brain/SubQ Council|SubQ Council]]"])
 
 
 def _db(target, base, name):

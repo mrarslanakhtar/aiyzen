@@ -53,7 +53,7 @@ Take `hosts.txt` and answer one question with evidence: **which target assets ar
 
 ## PIPELINE
 ```bash
-D=target.tld; O="$HOME/recon/$D"; mkdir -p "$O/state"
+D=target.tld; O="${AIYZEN_CAMPAIGN:-$HOME/work/$D}"; mkdir -p "$O/state"
 sort -u "$O/hosts.txt" -o "$O/hosts.txt" 2>/dev/null
 
 # 1 per-host CT recursion (two levels, cached per host)
@@ -225,6 +225,139 @@ Mapping is not progress until a primitive exists. A host list, a path list and a
 - Prepare the package and the exact submission fields, then stop at READY_FOR_OPERATOR_REVIEW.
 - If another section says submit, send or share, read it as prepare for the operator.
 - Test actions defined by the skill, such as registering an account or receiving mail in a mailbox you control, are not filing.
+
+
+## AYZEN EXPANSION (2026-12-21): TLS fingerprint clustering (backlog C2)
+
+Two hosts with the same JARM hash share a TLS stack: same software, often the same origin. Cluster first, then look for the outlier.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+tlsx -l "$C/state/live.txt" -p 443 -jarm -ja3s -silent -json -c 2 -o "$C/state/tls_fingerprints.jsonl"
+python3 - "$C" <<'PYJ'
+import json, collections, sys
+rows=[json.loads(l) for l in open(sys.argv[1]+'/state/tls_fingerprints.jsonl') if l.strip()]
+cl=collections.Counter(r.get('jarm_hash') for r in rows if r.get('jarm_hash'))
+for h,n in cl.most_common(): print(h, n, [r['host'] for r in rows if r.get('jarm_hash')==h][:4])
+PYJ
+```
+
+Rules:
+- A cluster of one is an outlier: check its IP, cert and vhost first (example-example-host.example.com is the canonical example).
+- The same JARM on different IPs means the same stack somewhere else - cross-check with the cert and body hash before claiming a shared origin.
+- `mismatched: true` or `expired: true` in the JSON is itself a lead (default vhost, stale certs).
+- Fingerprints are recorded per host; the tech cluster goes to `visual-tech-recon`.
+
+
+## AYZEN EXPANSION (2026-12-21): HTTP/1.1 vs HTTP/2 differential (backlog C6)
+
+The same URL can reach a different backend per protocol (an h1-only origin, a WAF that inspects one version, an internal vhost on the h2 listener).
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/protocol_diff.py" --campaign "$C" --paths /
+# -> state/protocol_diff.tsv        host, proto, status, size, body_sha, server
+# -> state/protocol_diff_flags.json flags per host (+ http3_available)
+```
+
+Rules:
+- Always run the H1-vs-H1 control: a body that differs from itself is dynamic, not a protocol difference.
+- A status/server/header difference between H1 and H2 is a real backend split: route it to api-recon with the exact evidence.
+- A size difference with a dynamic control is a load-balancer lead (two backends), not a protocol claim.
+- HTTP/3 is a recorded gap when curl lacks `--http3`; never claim it was checked.
+
+
+## AYZEN EXPANSION (2026-12-21): default-vhost certificate pivot (backlog C7)
+
+Name nothing (no SNI) or a random SNI and the box answers with its DEFAULT vhost: the certificate usually names a different brand on the same IP.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/vhost_cert_pivot.py" --campaign "$C"
+# -> state/vhost_cert_pivot.tsv   ip, mode(nosni|random), subject_cn, sans
+# -> state/vhost_cert_pivot.json  per-IP both handshakes
+```
+
+Rules:
+- Every SAN on a default vhost cert is an association lead with proof (`osint/relations.jsonl` row), never a silent addition and never an immediate test.
+- A Cloudflare/CloudFront default cert names the CDN, not the target: label it third-party and move on.
+- `default CN` that matches a known host confirms the origin; one that names an unknown brand is the real find.
+- Record both modes: some stacks answer differently with and without SNI.
+
+
+## Executor (2026-12-21): `01_working/loop/dnssec_walk.py` (backlog C19)
+
+An NSEC-signed zone hands out its whole name space; NSEC3 does not.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/dnssec_walk.py" --campaign "$C" --max-names 500
+# -> state/dnssec_walk.tsv   domain, state(unsigned|nsec|nsec3|no-nsec|error), names_found
+# -> urls/dnssec_names.txt
+```
+
+Rules:
+- DNSKEY first: no key means unsigned, and that is recorded as such.
+- Walk the NSEC chain from the apex, bounded, one resolver, sequential.
+- An NSEC3 zone yields **no names** (hashed): record `nsec3`, never claim enumeration.
+- Measured 2026-12-21 on 26 domains: example.com and example.edu are signed with NSEC3, the rest unsigned, 0 names walked.
+
+
+## Executor (2026-12-21): `01_working/loop/timing_oracle.py` (backlog C25)
+
+When every answer is the same 404, timing still separates "checked and said no" from "nothing there".
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/timing_oracle.py" --campaign "$C" --hosts 10 --samples 3
+# -> state/timing_oracle.tsv         host, path, kind(control|known|candidate), status, ms_median
+# -> state/timing_oracle_flags.json  slow candidates with median/control/ratio
+```
+
+Rules:
+- Five random controls per host first; a candidate needs median > 1.5x control AND +60 ms.
+- A timing difference is a lead, never a finding: confirm the path with a real request before claiming existence.
+- Network jitter is noise: the ratio and the absolute delta must both hold.
+- 1 request/second per host, 2 hosts in parallel.
+- Measured 2026-12-21 on 10 hosts: 66 samples, 0 slow candidate (no oracle today).
+
+
+## Executor (2026-12-21): `01_working/loop/method_surface.py` (backlog C29)
+
+A route that answers GET may also accept PUT/PATCH/DELETE, or advertise TRACE.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/method_surface.py" --campaign "$C" --hosts 60
+# -> state/method_surface.tsv        host, path, options_status, allow, head_status, trace_status
+# -> state/method_surface_flags.json  interesting paths with write methods or TRACE
+```
+
+Rules:
+- OPTIONS first, read `Allow`; then HEAD; then TRACE (recorded, never abused - no echo of request).
+- PUT/PATCH/DELETE in Allow is a write surface: hand it to the matching hunt skill, never send a write during recon.
+- TRACE enabled is a low finding: record it.
+- Paths come from the version sweep (ALIVE/AUTH/VALIDATED/REDIRECT) plus `/`, capped at 3 per host.
+- 1 request/second per host, 2 hosts in parallel.
+- Measured 2026-12-21: 60 hosts, 64 probes, 44 interesting, 0 with write methods or TRACE.
+
+
+## Executor (2026-12-21): `01_working/loop/zone_transfer.py` (backlog C38)
+
+A zone transfer is rare but total: every name at once.
+
+```bash
+C="${AIYZEN_CAMPAIGN:-$PWD}"
+python3 "$C/01_working/loop/zone_transfer.py" --campaign "$C"
+# -> state/axfr.tsv               domain, ns, status(ok|refused|failed|timeout), records
+# -> state/axfr/<domain>.zone.txt only when a transfer really succeeded
+```
+
+Rules:
+- One AXFR per nameserver, 10 s timeout, no retry storm.
+- `failed` (Transfer failed) and `timeout` are distinct and both recorded.
+- A transferred zone is parsed like any other name source and fed to asset-harvest.
+- Measured 2026-12-21: 26 domains, 120 NS queries, 0 transfers (86 failed, 34 timeout).
 
 ## HANDOFF (mandatory)
 
