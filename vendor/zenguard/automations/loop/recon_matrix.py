@@ -102,12 +102,18 @@ def ordered(skills):
     return sorted(skills, key=lambda s: (rank.get(s, 10 ** 6), skills.index(s)))
 
 
-def _run_model(for_model, live, fallback):
-    """The model that will execute this cell: its own when live, else the next live fallback.
+def _run_model(for_model, live, fallback, counts=None):
+    """The model that will execute this cell: its own when live, else the least-loaded live
+    fallback (so five workers spread over five lanes instead of stacking on the first one).
     The cell key never changes, so the matrix stays 5 columns and the ledger keeps its identity."""
     if for_model in live:
         return for_model
-    return next((x for x in fallback if x in live), None)
+    cands = [x for x in fallback if x in live]
+    if not cands:
+        return None
+    if counts:
+        return min(enumerate(cands), key=lambda t: (counts.get(t[1], 0), t[0]))[1]
+    return cands[0]
 
 
 def fresh_artifact(outdir, started_iso):
@@ -545,13 +551,13 @@ def daemon_loop(d):
                 counts = running_children(d, procs)
                 while (not paused) and (not draining) and pending and len(procs) < PARALLEL:
                     s, m = pending.pop(0)
-                    _rm = _run_model(m, live, d.get("fallback") or [])
+                    _rm = _run_model(m, live, d.get("fallback") or [], counts)
                     if not _rm:
                         continue  # no live lane at all: the cell waits
                     if counts.get(_rm, 0) >= PER_MODEL:
                         pending.append((s, m))
                         def _at_cap(cell):
-                            r = _run_model(cell[1], live, d.get("fallback") or [])
+                            r = _run_model(cell[1], live, d.get("fallback") or [], counts)
                             return (not r) or counts.get(r, 0) >= PER_MODEL
                         if all(_at_cap(x) for x in pending):
                             break

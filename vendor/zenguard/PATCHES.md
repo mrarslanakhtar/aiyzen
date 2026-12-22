@@ -68,3 +68,9 @@ Vendored at `~/.aiyzen/zenguard/automations/loop/`.
 11. The per-model cap (`PER_MODEL`) now applies to the model that actually runs
     (`_rm`), and `running_children()` counts it too, so a fallback cannot stack
     past its cap.
+12. `_run_model()` now picks the LEAST-LOADED live fallback (ties keep the
+    rotation order) instead of always the first live one. Before, every cell
+    whose own lane was down resolved to the same lane, hit its per-model cap
+    and left 3 of the 5 parallel slots idle while many models were live. The
+    primary columns and the fallback order still share one rotation list by
+    design; only the selection is now load-aware.
