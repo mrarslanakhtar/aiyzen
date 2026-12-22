@@ -16,6 +16,7 @@ CFG = os.path.join(HOME, ".config", "opencode")
 
 MAP = [
     (os.path.join(CFG, "RULES.md"), "deploy/config/RULES.md"),
+    (os.path.join(CFG, "DOCTRINE.md"), "deploy/config/DOCTRINE.md"),
     (os.path.join(CFG, "AGENTS.md"), "deploy/config/AGENTS.md"),
     (os.path.join(HOME, ".claude", "CLAUDE.md"), "deploy/config/CLAUDE.md"),
     (os.path.join(CFG, "plugins", "vault-autosync.ts"), "deploy/plugins/vault-autosync.ts"),

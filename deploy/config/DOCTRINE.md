@@ -77,6 +77,8 @@ GPU-capable tool go to the GPU first.
 If the GPU stack is missing or regressed, **fix it before falling back to CPU**, and say so in
 the session. A CPU-only run of a GPU-capable job is a defect, not a default.
 
+**Graph rendering is GPU-only.** Every graph render produced by the AIYZEN engine must use WebGL (Three.js / `3d-force-graph`); CPU canvas graph renderers (Cytoscape, pyvis/vis-network, `getContext("2d")`) are forbidden. `hub_graph_app.py` enforces this with `assert_gpu_html`.
+
 ## 4. Browser automation is `browse`, traffic capture is Caido
 
 The engine drives the operator's **real browser** through `browse` (MCP server `browse`, binary
@@ -159,3 +161,10 @@ Run `python3 scripts/harmonize_skills.py --apply` after any skill change, then
 throwaway copy, fails on any drift with the exact file, and is enforced by CI and
 `scripts/pre_push_check.sh`. Never hand-edit generated files; fix the skill or the generator and
 re-run `--apply`. A skill that fails harmonize check is not integrated.
+
+## 9. Single source of truth (AIYZEN product)
+
+- The master source is the `aiyzen` repo at `~/arsenal-skills` (GitHub `mrarslanakhtar/aiyzen`). `~/.aiyzen` is its INSTALL target, never a second source: an installed copy is not where a fix lives.
+- Zenguard is part of the master at `vendor/zenguard` (upstream `mnadeem2074/zenguard-engine`, MIT; pinned commit and update steps in `PROVENANCE.md`, local patches in `PATCHES.md`). `install.sh` installs it to `~/.aiyzen/zenguard`; a leftover clone's `.git` is moved to `~/.aiyzen/.stale/`, never deleted.
+- Every engine change: fix in the master, run `python3 scripts/harmonize_skills.py --check` and `python3 -m pytest tests/ -q`, commit and push, then refresh the install with `./install.sh`.
+- Never let a generated or installed copy become the only place where a fix exists.
