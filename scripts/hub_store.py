@@ -698,10 +698,13 @@ def render_notes(bdir, target, findings, esc, blast, chains, gaps, missed):
         "- `v_miss` (what-did-i-miss, count desc)", "",
         "Quick SQL:", "```sql", "SELECT * FROM v_category_counts;", "SELECT * FROM v_findings;",
         "SELECT * FROM v_miss LIMIT 20;", "SELECT severity,count(*) FROM findings GROUP BY 1;", "```"])
-    w("Brain Index", "Brain index", ["- [[Brain/Dashboard|Dashboard (SQLite)]]", "- [[Brain/Findings|Findings]]", "- [[Brain/Escalation Gaps|Escalation gaps]]",
-                                    "- [[Brain/Blast Radius|Blast radius]]", "- [[Brain/Chain Candidates|Chain candidates]]",
-                                    "- [[Brain/Coverage Gaps|Coverage gaps]]", "- [[Brain/What Did I Miss|What did I miss]]", "- [[Brain/Tests|Tests]]",
-                                    "- [[Brain/Health|Health]]", "- [[Brain/SubQ Council|SubQ Council]]"])
+    _brain_links = ["- [[Brain/Dashboard|Dashboard (SQLite)]]", "- [[Brain/Findings|Findings]]", "- [[Brain/Escalation Gaps|Escalation gaps]]",
+                    "- [[Brain/Blast Radius|Blast radius]]", "- [[Brain/Chain Candidates|Chain candidates]]",
+                    "- [[Brain/Coverage Gaps|Coverage gaps]]", "- [[Brain/What Did I Miss|What did I miss]]", "- [[Brain/Tests|Tests]]",
+                    "- [[Brain/Health|Health]]"]
+    if os.path.exists(os.path.join(bdir, "SubQ Council.md")):
+        _brain_links.append("- [[Brain/SubQ Council|SubQ Council]]")
+    w("Brain Index", "Brain index", _brain_links)
 
 
 def _db(target, base, name):
