@@ -298,10 +298,10 @@ CT search APIs and reverse-IP lookups go down constantly (crt.sh 502, CertSpotte
 
 ```bash
 C="${AIYZEN_CAMPAIGN:-$PWD}"; SF="$C/01_working/loop/source_fetch.py"
-python3 "$SF" --campaign "$C" harvest --domain <root> --out osint/harvest   # 10 CT/name sources, cached, unioned
-python3 "$SF" --campaign "$C" reverse --ip <origin-ip> --out osint/revip     # reverse-IP sources + local PTR /24
-python3 "$SF" --campaign "$C" netblock --ip <origin-ip> --asn AS<number>     # ASN -> prefixes (cymru + peeringdb)
-python3 "$SF" --campaign "$C" live-ct --domain <root> --minutes 10          # live CT stream when every API is down
+python3 "$SF" --campaign "$C" harvest --domain "<root>" --out osint/harvest   # 10 CT/name sources, cached, unioned
+python3 "$SF" --campaign "$C" reverse --ip "<origin-ip>" --out osint/revip     # reverse-IP sources + local PTR /24
+python3 "$SF" --campaign "$C" netblock --ip "<origin-ip>" --asn "AS<number>"    # ASN -> prefixes (cymru + peeringdb)
+python3 "$SF" --campaign "$C" live-ct --domain "<root>" --minutes 10          # live CT stream when every API is down
 python3 "$SF" --campaign "$C" health                                         # per-source ok/fail table
 python3 "$SF" --campaign "$C" retry                                          # retry the queued failures
 ```
