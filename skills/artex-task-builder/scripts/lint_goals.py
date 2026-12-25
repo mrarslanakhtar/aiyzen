@@ -11,6 +11,8 @@ Flags the shapes that slipped in practice:
   - missing/unknown skill marker (vulnclass)
   - duplicate texts
 
+The [URGENT] prefix (reward-anchor goals) is accepted before the verb.
+
 Usage:
   python3 lint_goals.py --task 9 [--url http://127.0.0.1:8787] \
       [--token-file ~/.artex/token] [--skills-root <dir>]... [--json out.json]
@@ -24,6 +26,7 @@ import re
 import urllib.request
 
 VERB = re.compile(r"(?i)^(prove|deliver|triage|chain|close|rebuild|inventory|map|rank|drive|build|turn|convert|hunt|enumerate|trace|replay|break|extract|test|normalize)\b")
+URGENT_PREFIX = re.compile(r"^\[URGENT\]\s*")
 BOOK = re.compile(r"(?i)close or escalate every urgent|sample the next|verdict row|per tested surface|typed row per|triage the \d|rebuild the \w+ ledger(?!.*success)|monitor the")
 ROUTE = re.compile(r"(/[\w.\-/*{}\[\]:]+|wss?://\S+/\S+|\?[a-z_]+=|\.json|\.apk|\.ipa|/mcp\b|:[0-9]{2,5}\b"
                    r"|\beth_[a-zA-Z]+|\b(query|mutation|subscription)\s+\w+|\b(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b)")
@@ -71,7 +74,7 @@ def main():
         t = (g.get("text") or "").strip()
         vc = g.get("vulnclass")
         flags = []
-        if not VERB.match(t):
+        if not VERB.match(URGENT_PREFIX.sub("", t, count=1)):
             flags.append("no-verb")
         if BOOK.search(t):
             flags.append("bookkeeping")

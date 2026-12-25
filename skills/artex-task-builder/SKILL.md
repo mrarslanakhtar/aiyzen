@@ -162,7 +162,7 @@ A goal is a final, verifiable deliverable, not a to-do note. One goal = one prov
 
 Every goal must pass all six checks. `scripts/lint_goals.py --task <id>` enforces them and exits non-zero on any violation.
 
-1. **Verb-led**: starts with Prove, Deliver, Triage, Chain, Close, Rebuild, Inventory, Map, Rank, Drive, Build, Normalize, Enumerate, Trace, Replay, Break, Extract, Test.
+1. **Verb-led**: starts with Prove, Deliver, Triage, Chain, Close, Rebuild, Inventory, Map, Rank, Drive, Build, Normalize, Enumerate, Trace, Replay, Break, Extract, Test. Reward-anchor goals may be prefixed with the exact marker `[URGENT] ` (see URGENT FOCUS below); the verb follows the marker.
 2. **Concrete surface**: the text contains a real route, path, parameter, file or port from a lead row (`/api/...`, `?p=`, `.json`, `.apk`, `.ipa`, `/mcp`, `:port`, `wss://host/path`). A host name alone fails this check.
 3. **One outcome**: no alternatives ("authz, replay or attestation", "unsigned or replayable", "mass assignment, verb tampering or BOLA"). Pick the single strongest test.
 4. **Control**: the text names a benign or owner control ("with a control", "owner control", "without the attacker capability", "benign control").
@@ -179,6 +179,20 @@ Every goal text ends with this exact sentence:
 - A settled goal (state `met`) is immutable through the API: `PATCH` answers 409 "only an open goal can be edited". Rewrite before it settles, never fight the sign-off.
 - The generator that seeds goals must add the suffix itself (do not rely on the author remembering it).
 - If a goal cannot reach High/Critical, its text names the hard gate and the reopen condition - the suffix already demands both.
+
+### URGENT FOCUS: reward anchors from the program policy PDF (hard, every task build)
+
+Whenever a task's goals are built, the FIRST goals come from the program's own reward anchors/categories, read from the exact verbatim policy copy in `uploads/program_policy/` (the original PDF/text, never a summary):
+
+1. Read the policy's reward / severity table (impact categories, payout anchors, the Critical and High examples). List every anchor the program actually pays for.
+2. Launch one DEDICATED goal per anchor, with the literal marker `[URGENT]` as the first word of the goal text:
+
+   `[URGENT] Prove <anchor outcome> on <named surface> with <exact test>, a <benign control>; success = <evidenced outcome>. <DOCTRINE SUFFIX>`
+
+3. The marker is exact: `[URGENT] ` - square brackets, capital letters, followed by the verb. The planner reads the goal list; this marker is how it is told to pick these goals first.
+4. One anchor = one goal. Never bundle two anchors in one goal, and never skip an anchor because the surface looks hard: when it cannot be proven now, the goal text names the hard gate and the reopen condition (the doctrine suffix already demands both).
+5. After the `[URGENT]` anchors, add the remaining goals (per-class tests, coverage, deliverables, chains) in normal form.
+6. `lint_goals.py` accepts the `[URGENT] ` prefix before the verb. A task whose reward anchors do not each have a `[URGENT]` goal is an incomplete task build.
 
 Banned shapes, all seen in practice:
 
@@ -265,6 +279,7 @@ Rules for filling it:
 4. `control` is mandatory: no finding without it.
 5. `gate` is mandatory when blocked; never leave a goal silently stuck.
 6. Family coverage: at least one goal per family that the project can support, and never two goals with the same text.
+7. Reward-anchor goals (one per anchor in the program policy PDF's reward table) start with the exact marker `[URGENT] ` in `text`; the planner picks them first. See URGENT FOCUS above.
 
 Lint before adding:
 - starts with a verb (Prove/Deliver/Triage/Close/Rebuild/Chain)?
