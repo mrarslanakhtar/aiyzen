@@ -229,6 +229,11 @@ curl -s -X PUT -H "Authorization: Bearer $TOK" -H 'Content-Type: application/jso
 - Install a guard (cron, e.g. every 30 min) that checks both markers on every enabled agent prompt and re-appends when missing: a concurrent UI save based on an older version silently drops the appended block.
 - Keep the same block at `/app/skill-sync/ARTEX_REWARD_ANCHOR_DOCTRINE.md` with a pointer in `/app/skill-sync/ARTEX_DOCTRINE.md` (host source `$ARTEX_ROOT/skill-sync/`).
 
+**Keep the task context files live (all agents, all tasks).** CONTEXT.md and GOALS.md go stale immediately after task creation (they describe the transfer snapshot). Install a host-side refresh (cron every 5 min) that regenerates, read-only from the task DB:
+- a `<!-- LIVE-STATE:BEGIN -->` ... `<!-- LIVE-STATE:END -->` block at the top of CONTEXT.md: findings total + latest id, severity/status counts, goals total/met/open, `[URGENT]` total/met/open + open ids, open/running intents, report file count, latest planner round summary;
+- GOALS.md from the live goal list (all goals, `[URGENT]` first, met marked `[x]`), keeping the original transfer snapshot once as `GOALS.md.transfer-snapshot`.
+Append a prompt block (`ARTEX-CONTEXT-LIVE-V1`) to all enabled agents telling them: read the LIVE STATE block first every round, never edit it, never treat the transfer snapshot as the goal list, and always trust the DB/API for current state. Reference implementation: `refresh_context.py` (campaign admin), cron `*/5 * * * * python3 refresh_context.py --task <id>`, guard re-adds the marker if a UI save drops it.
+
 Banned shapes, all seen in practice:
 
 - `Close or escalate every urgent <class> lead (urgency>=60): each needs a verdict row.` (bookkeeping)
