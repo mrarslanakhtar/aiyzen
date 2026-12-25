@@ -184,15 +184,42 @@ Every goal text ends with this exact sentence:
 
 Whenever a task's goals are built, the FIRST goals come from the program's own reward anchors/categories, read from the exact verbatim policy copy in `uploads/program_policy/` (the original PDF/text, never a summary):
 
-1. Read the policy's reward / severity table (impact categories, payout anchors, the Critical and High examples). List every anchor the program actually pays for.
+**IN-SCOPE ASSET = REWARD ANCHOR.** The policy may never literally use the words "reward anchor" - never conclude "there are no reward anchors". A reward anchor is:
+- every asset, host, URL, app, API or product in the policy's in-scope / eligible-asset list;
+- every security mechanism, feature or surface the policy names directly (e.g. client-side crypto, ZK, federation, E2EE);
+- every impact category in the policy's payout scale and severity ratings (highest paying band first).
+- **Ownership catch-all:** policies often end the in-scope list with a row such as "any host verified to be owned and maintained by the target" (or "all assets owned by the company"). Every asset verified to be owned, operated or maintained by the target is an anchor with the same priority; cite the ownership evidence (DNS, TLS cert, WHOIS/RDAP, redirect chain, app publisher, parent/subsidiary/acquired relationship).
+- **Exclusions apply exactly as written:** a third-party-hosted property excluded unless it leads to a main-website vulnerability is chain-only, never a standalone anchor; state the main-site consequence instead.
+
+1. Read the policy's payout scale / severity ratings (impact categories, the top-band and next-band examples). List every anchor the program actually pays for, ranked highest payout band first (the policy's top-severity examples first, then the next band).
 2. Launch one DEDICATED goal per anchor, with the literal marker `[URGENT]` as the first word of the goal text:
 
    `[URGENT] Prove <anchor outcome> on <named surface> with <exact test>, a <benign control>; success = <evidenced outcome>. <DOCTRINE SUFFIX>`
 
 3. The marker is exact: `[URGENT] ` - square brackets, capital letters, followed by the verb. The planner reads the goal list; this marker is how it is told to pick these goals first.
 4. One anchor = one goal. Never bundle two anchors in one goal, and never skip an anchor because the surface looks hard: when it cannot be proven now, the goal text names the hard gate and the reopen condition (the doctrine suffix already demands both).
-5. After the `[URGENT]` anchors, add the remaining goals (per-class tests, coverage, deliverables, chains) in normal form.
-6. `lint_goals.py` accepts the `[URGENT] ` prefix before the verb. A task whose reward anchors do not each have a `[URGENT]` goal is an incomplete task build.
+5. **Broad anchor goals, slow to close.** Write a reward-anchor goal to cover the WHOLE anchor - every asset, endpoint, parameter, identity, method, state, timing, encoding and host/asset variant the policy names - not one request. One negative result on one premise NEVER closes an anchor goal: mutate the premise (actor, tenant, parameter, method, endpoint, state, timing, encoding, host/asset) and test again. Park an anchor goal only after at least two distinct-premise loops, a named hard gate, a gate owner and a reopen condition.
+6. **Non-anchor findings pivot to anchors, never dropped.** Turn each non-anchor finding into a path to a reward anchor through shared infrastructure/identity (origin IP/ASN/hosting, Cloudflare/DNS/certificates, IdP/SSO/OAuth/JWT secret, codebase/API/CI-CD, DB/storage, parent/subsidiary/acquired/partner relationship, any credential/token/session leaked on one asset replayed against an anchor). Record every pivot attempt with link, test, observed result and gate.
+7. After the `[URGENT]` anchors, add the remaining goals (per-class tests, coverage, deliverables, chains) in normal form.
+8. `lint_goals.py` accepts the `[URGENT] ` prefix before the verb. A task whose reward anchors do not each have a `[URGENT]` goal is an incomplete task build.
+
+**Global prompt enforcement (all agents, all tasks).** The `[URGENT] ` marker is only text until the agents' prompts carry the rule (ARTEX code has no special `[URGENT]` handler). Append the reward-anchor doctrine block (marker `ARTEX-REWARD-ANCHOR-DOCTRINE-V1`, including the ownership catch-all paragraph `ARTEX-REWARD-ANCHOR-OWNERSHIP-CATCHALL-V1`) to ALL enabled agent prompts through the ARTEX API:
+
+```bash
+TOK=$(cat ~/.artex/token 2>/dev/null || cat ~/.config/artex/token)
+curl -s -H "Authorization: Bearer $TOK" http://localhost:8787/api/agents                 # 13 agents
+curl -s -H "Authorization: Bearer $TOK" http://localhost:8787/api/agents/planner/prompts # backup versions first
+curl -s -X PUT -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' \
+  -d '{"template":"<old + block>","note":"ARTEX-REWARD-ANCHOR-DOCTRINE-V1"}' \
+  http://localhost:8787/api/agents/planner/prompt
+```
+
+- The block must be idempotent: skip an agent whose current prompt already contains the marker.
+- Templates are Go `text/template` with a variable allowlist: any `{{...}}` in the block fails the PUT with 400.
+- Backup every current prompt to disk (version, sha256, text) before editing; record the new version numbers.
+- The prompts are GLOBAL (one `agents` table serves every task on the ARTEX install).
+- Install a guard (cron, e.g. every 30 min) that checks both markers on every enabled agent prompt and re-appends when missing: a concurrent UI save based on an older version silently drops the appended block.
+- Keep the same block at `/app/skill-sync/ARTEX_REWARD_ANCHOR_DOCTRINE.md` with a pointer in `/app/skill-sync/ARTEX_DOCTRINE.md` (host source `$ARTEX_ROOT/skill-sync/`).
 
 Banned shapes, all seen in practice:
 
@@ -279,7 +306,7 @@ Rules for filling it:
 4. `control` is mandatory: no finding without it.
 5. `gate` is mandatory when blocked; never leave a goal silently stuck.
 6. Family coverage: at least one goal per family that the project can support, and never two goals with the same text.
-7. Reward-anchor goals (one per anchor in the program policy PDF's reward table) start with the exact marker `[URGENT] ` in `text`; the planner picks them first. See URGENT FOCUS above.
+7. Reward-anchor goals (one per anchor: every in-scope asset from the policy's in-scope list, including the ownership catch-all, plus every mechanism and payout band) start with the exact marker `[URGENT] ` in `text`; the planner picks them first. Write them BROAD (the whole anchor - every asset/premise the policy names), never one request, so one negative premise does not close them. See URGENT FOCUS above.
 
 Lint before adding:
 - starts with a verb (Prove/Deliver/Triage/Close/Rebuild/Chain)?
@@ -411,6 +438,9 @@ ID="<task id>"
 | 7 | Agent tooling | SQL below | every agent `web_search=t`, `interactive_shell=t`, and one `agent_visibility` row for the MCP it needs |
 | 8 | Reporter disk-first + template pointer | `select position('/app/data/report-template.md' in template_text) ...` | > 0 |
 | 9 | Planner anchor-first | `select position('ANCHOR EXHAUSTION' in template_text) ...` | > 0 |
+| 9b | Reward-anchor doctrine in EVERY enabled agent prompt | `docker exec artex-postgres-1 psql -U artex -d artex -t -A -c "select count(*) from agents a join agent_prompts p on p.id=a.current_prompt_id where a.enabled and position('ARTEX-REWARD-ANCHOR-DOCTRINE-V1' in p.template_text)>0 and position('ARTEX-REWARD-ANCHOR-OWNERSHIP-CATCHALL-V1' in p.template_text)>0;"` | equals `select count(*) from agents where enabled;` |
+| 9c | `[URGENT] ` goals exist per reward anchor | `curl -s -H "Authorization: Bearer $TOK" $API/api/tasks/$ID/goals` | every reward anchor has a goal whose text starts with `[URGENT] ` |
+| 9d | Prompt guard cron installed | `crontab -l | grep ensure_reward_anchor_doctrine` | present (re-appends markers if a UI save/reset drops them) |
 | 10 | P1 enforcer armed | `select agent_key, tool_names from agent_triggers;` | `p1enforcer` on `update_finding_report` |
 | 11 | Doctor / readiness | `ready.py`, `loop_monitor.py --target <t>` | rc 0 |
 | 12 | Checkpoint | `CHECKPOINT.json` with bytes + sha256 | present |
@@ -426,7 +456,9 @@ SELECT a.id, 'mcp', <mcp server id>, '', true FROM agents a ON CONFLICT DO NOTHI
 Known platform facts (do not rediscover them):
 
 - The task **description and goal are immutable through the API** (`task_metadata.go`): PATCH accepts name, pinned, plan_quiet_mode, target_gate, turbo. Update the name; if the operator insists on a new description, update the DB row and restart `artex-artex-1`.
-- Agent prompts and tool grants are DB-backed: `agents`, `agent_prompts` (versioned; `current_prompt_id`), `agent_triggers`, `tools.agents` (jsonb list of agent keys), `agent_visibility` (MCP per agent).
+- Agent prompts and tool grants are DB-backed: `agents`, `agent_prompts` (versioned; `current_prompt_id`), `agent_triggers`, `tools.agents` (jsonb list of agent keys), `agent_visibility` (MCP per agent). `PUT /api/agents/{key}/prompt` with `{"template","note"}` saves a new version and sets `current_prompt_id`; `POST /api/agents/{key}/prompt/preview` renders it. Prompts are global across tasks.
+- Operation constraints: `POST /api/tasks/{id}/constraints` `{"kind":"allow"|"deny","text":"..."}` appends a highest-priority `[Operation constraints ...]` block to the planner system prompt (`constraints_inject_planner` default true; `constraints_inject_worker` default false). They are prompt context only and do not notify the planner.
+- `/app/skill-sync` is baked into the image; host source is `$ARTEX_ROOT/skill-sync/`.
 - The report template lives at `/app/data/report-template.md` (host `$ARTEX_ROOT/data/report-template.md`), not embedded in the prompt.
 - `~/.artex/token` may be absent; the MCP bridge keeps the same token at `~/.config/artex/token`.
 - The task directory is root-owned: `sudo mkdir` + `sudo chown $USER` (passwordless sudo on this host).
