@@ -5,10 +5,11 @@ this repository so that AIYZEN installs from one master source instead of a
 second git clone.
 
 - Upstream: https://github.com/mnadeem2074/zenguard-engine
-- Upstream commit: aa7fe47 (`main`) - "skill: artex-task-builder - policy lives in uploads/program_policy/"
-- Previous pin: d5c4efc (`main`) - "zenguard-engine: recon-focused engine (42 skills, contract graph, loop automation, green gate, ARTEX handoff)"
+- Upstream commit: fcc0361 (`main`) - "skill: artex-campaign-workflow - inputs, routing, depth contract, iron rules, output, handoff"
+- Previous pin: aa7fe47 (`main`) - "skill: artex-task-builder - policy lives in uploads/program_policy/"
+- Earlier pin: d5c4efc (`main`) - "zenguard-engine: recon-focused engine (42 skills, contract graph, loop automation, green gate, ARTEX handoff)"
 - License: MIT (see `LICENSE`; AIYZEN notices kept, see `NOTICE.md`)
-- Vendored: 2026-12-22 from the operator's working tree; skills synced to aa7fe47 on 2026-12-25 (6 upstream commits: ONLY `skills/artex-task-builder/SKILL.md` changed; +116 lines in the product copy, HANDOFF normalized by harmonize). Product copy (`skills/artex-task-builder/SKILL.md`) also carries 3 validator fixes on top of upstream: `ID="<task id>"` quoted in two bash blocks and the `200` expected value written without backticks (validate-skills.py otherwise counts it as a routing row).
+- Vendored: 2026-12-22 from the operator's working tree; skills synced to aa7fe47 on 2026-12-25 (6 upstream commits: ONLY `skills/artex-task-builder/SKILL.md` changed; +116 lines in the product copy, HANDOFF normalized by harmonize); synced to fcc0361 on 2026-12-25 (2 upstream commits: new skill `artex-campaign-workflow`, added to `skills/` and `vendor/zenguard/skills/`). Product copy (`skills/artex-task-builder/SKILL.md`) also carries 3 validator fixes on top of upstream: `ID="<task id>"` quoted in two bash blocks and the `200` expected value written without backticks (validate-skills.py otherwise counts it as a routing row).
 
 ## Local patches
 

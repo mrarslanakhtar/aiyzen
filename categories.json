@@ -258,11 +258,12 @@
       ],
       "entry": "obsidian-memory",
       "description": "Graph hub, notes, capture tooling.",
-      "count": 35,
+      "count": 36,
       "skills": [
         "agentic-app-audit",
         "apk-redteam-pipeline",
         "argus",
+        "artex-campaign-workflow",
         "artex-task-builder",
         "bug-chaining",
         "cicd-security",

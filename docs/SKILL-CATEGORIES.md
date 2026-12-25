@@ -1,6 +1,6 @@
 # AIYZEN skill categories and full skill list
 
-AIYZEN ships **206 skills** in **6 categories**:
+AIYZEN ships **207 skills** in **6 categories**:
 
 | # | Category | Skills | What it covers |
 |---|---|---|---|
@@ -9,8 +9,8 @@ AIYZEN ships **206 skills** in **6 categories**:
 | 3 | **Findings, escalation, chain, kill** (`findings`) | 13 | Turn results into proven impact and kills. |
 | 4 | **Reporting and hostile gate** (`reporting`) | 13 | Base report, platform fields, hostile gate. |
 | 5 | **Orchestration** (`orchestration`) | 10 | Loop, roles, dispatch, category-loop. |
-| 6 | **Hub, memory and tooling** (`hub-tooling`) | 35 | Graph hub, notes, capture tooling. |
-| | **Total** | **206** | |
+| 6 | **Hub, memory and tooling** (`hub-tooling`) | 36 | Graph hub, notes, capture tooling. |
+| | **Total** | **207** | |
 
 ## Recon and surface (42)
 
@@ -228,7 +228,7 @@ Entry point: `campaign-autopilot`
 | [`steering-gate`](../skills/steering-gate/SKILL.md) | Read-only adversarial anti-quit gate. |
 | [`subq-council`](../skills/subq-council/SKILL.md) | Run the SubQ council on the whole campaign: the SubQ Savant 1.4 (4M-context chat model) reads the canonical snapshot of the entire Brain/HUB/vault/graph/state and the full AIYZE... |
 
-## Hub, memory and tooling (35)
+## Hub, memory and tooling (36)
 
 Graph hub, notes, capture tooling.
 
@@ -239,6 +239,7 @@ Entry point: `obsidian-memory`
 | [`agentic-app-audit`](../skills/agentic-app-audit/SKILL.md) | Black-box security audit of a DEPLOYED AI agent (not the MCP server behind it) — tool-call hijacking, cross-session memory poisoning, confused-deputy via connected tools, agent-... |
 | [`apk-redteam-pipeline`](../skills/apk-redteam-pipeline/SKILL.md) | End-to-end Android APK red-team pipeline — automated APK acquisition (Play Store + apkpure + apkmirror fallback), jadx decompilation, secret/URL/JWT/Firebase grep, pinned-cert e... |
 | [`argus`](../skills/argus/SKILL.md) | Argus — the all-seeing scanner suite. |
+| [`artex-campaign-workflow`](../skills/artex-campaign-workflow/SKILL.md) | Canonical end-to-end workflow for any project that combines AIYZEN/ZenGuard recon with ARTEX testing. |
 | [`artex-task-builder`](../skills/artex-task-builder/SKILL.md) | Build a fully-seeded ARTEX task for any campaign or project (name, verifiable goal, strong 'Prove ...' goals, scope, assets, transferred evidence, checkpoint) through the real A... |
 | [`bug-chaining`](../skills/bug-chaining/SKILL.md) | Standalone bug chaining skill — synthesized from omni-killchain, omni-references/chaining-impact, triage-validation, apex-hunter, web2-vuln-classes, bug-bounty, and bb-methodology. |
 | [`cicd-security`](../skills/cicd-security/SKILL.md) | CI/CD pipeline security hunting — GitHub Actions workflow injection, secret exfiltration, self-hosted runner poisoning, dependency confusion, OIDC token theft, and supply chain... |

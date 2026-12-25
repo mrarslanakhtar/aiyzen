@@ -1,11 +1,12 @@
 # 06 - TRIAGER-AUDIT
 
-20 skills.
+21 skills.
 
 | Skill | Purpose |
 |---|---|
 | `advisor-consult` | Hire an independent advisor subagent at checkpoints to challenge the campaign: what did we miss, which findings share a root cause, which chain is... |
 | `agent-roles` | Explicit role hierarchy for the campaign so one controller does not try to be everything: a planner decomposes and prioritises, workers execute one... |
+| `artex-campaign-workflow` | Canonical end-to-end workflow for any project that combines AIYZEN/ZenGuard recon with ARTEX testing. Covers: AIYZEN/ZenGuard recon and lossless ha... |
 | `artex-task-builder` | Build a fully-seeded ARTEX task for any campaign or project (name, verifiable goal, strong 'Prove ...' goals, scope, assets, transferred evidence,... |
 | `campaign-autopilot` | End-to-end campaign controller: read the scope contract, sequence recon, rank, surface, hunt, validate, chain, audit, advisor, report and hostile g... |
 | `expansion-loop` | Aggressive campaign orchestrator that refuses surface-level testing: breadth x depth frontier state machine, 21-cell per-host matrix, mandatory ver... |

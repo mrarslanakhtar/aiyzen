@@ -7,7 +7,7 @@ Seven lifecycle parts. Each skill carries a `part:` field.
 - **03 - ESCALATION** (10): parts/escalation.md
 - **04 - VERIFICATION** (6): parts/verification.md
 - **05 - REPORT** (7): parts/report.md
-- **06 - TRIAGER-AUDIT** (20): parts/triager-audit.md
+- **06 - TRIAGER-AUDIT** (21): parts/triager-audit.md
 - **07 - NOTES** (3): parts/notes.md
 
 ## Assignment
@@ -28,7 +28,7 @@ Seven lifecycle parts. Each skill carries a `part:` field.
 `bugcrowd-report`, `bugcrowd_report_template`, `hackerone-report`, `redteam-report-template`, `report-director`, `report-lifecycle`, `zendesk-report`
 
 ### 06 - TRIAGER-AUDIT
-`advisor-consult`, `agent-roles`, `artex-task-builder`, `campaign-autopilot`, `expansion-loop`, `hostile-gate-judge`, `hostile-gate-runner`, `hostile-triager`, `hostile-triager-mock`, `impact-first`, `johnwick`, `lead-file`, `lead-watchdog`, `mid-engagement-ir-detection`, `omni-killchain`, `sandbox-triager-mock-run`, `state-log`, `subq-council`, `triage-audit`, `what-did-imiss`
+`advisor-consult`, `agent-roles`, `artex-campaign-workflow`, `artex-task-builder`, `campaign-autopilot`, `expansion-loop`, `hostile-gate-judge`, `hostile-gate-runner`, `hostile-triager`, `hostile-triager-mock`, `impact-first`, `johnwick`, `lead-file`, `lead-watchdog`, `mid-engagement-ir-detection`, `omni-killchain`, `sandbox-triager-mock-run`, `state-log`, `subq-council`, `triage-audit`, `what-did-imiss`
 
 ### 07 - NOTES
 `directory-organizer`, `kill-shot`, `obsidian-memory`

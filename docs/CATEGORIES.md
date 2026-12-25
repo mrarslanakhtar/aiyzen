@@ -10,7 +10,7 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 | `findings` | `escalation-on-landing` | 13 | finding, escalation, chain, kill, proof |
 | `reporting` | `report-director` | 13 | report, submission, hostile |
 | `orchestration` | `campaign-autopilot` | 10 | campaign, loop, roles, route |
-| `hub-tooling` | `obsidian-memory` | 35 | hub, notes, tooling, arsenal, mcp |
+| `hub-tooling` | `obsidian-memory` | 36 | hub, notes, tooling, arsenal, mcp |
 
 ## Skill membership
 
@@ -36,4 +36,4 @@ A category is a launch shortcut, not a skill. It names a set and an entry point,
 
 ### Hub, memory and tooling (`hub-tooling`)
 
-`agentic-app-audit`, `apk-redteam-pipeline`, `argus`, `artex-task-builder`, `bug-chaining`, `cicd-security`, `client-reverse`, `cloud-iam-deep`, `cloud-pentest`, `credential-attack`, `cross-company-impact-matrix`, `directory-organizer`, `enterprise-vpn-attack`, `exploit-completion`, `graphql-audit`, `identity-impersonation`, `ios-redteam-pipeline`, `johnwick`, `jsmax`, `m365-entra-attack`, `meme-coin-audit`, `mid-engagement-ir-detection`, `mobile-pentest`, `obsidian-memory`, `okta-attack`, `omni-killchain`, `password-spray-methodology`, `phpinfo-to-rce`, `pii-hunter`, `rea`, `sandbox-triager-mock-run`, `vmware-vcenter-attack`, `web3-audit`, `wp-plugin-cve-hunt`, `zendesk-hunt`
+`agentic-app-audit`, `apk-redteam-pipeline`, `argus`, `artex-campaign-workflow`, `artex-task-builder`, `bug-chaining`, `cicd-security`, `client-reverse`, `cloud-iam-deep`, `cloud-pentest`, `credential-attack`, `cross-company-impact-matrix`, `directory-organizer`, `enterprise-vpn-attack`, `exploit-completion`, `graphql-audit`, `identity-impersonation`, `ios-redteam-pipeline`, `johnwick`, `jsmax`, `m365-entra-attack`, `meme-coin-audit`, `mid-engagement-ir-detection`, `mobile-pentest`, `obsidian-memory`, `okta-attack`, `omni-killchain`, `password-spray-methodology`, `phpinfo-to-rce`, `pii-hunter`, `rea`, `sandbox-triager-mock-run`, `vmware-vcenter-attack`, `web3-audit`, `wp-plugin-cve-hunt`, `zendesk-hunt`
