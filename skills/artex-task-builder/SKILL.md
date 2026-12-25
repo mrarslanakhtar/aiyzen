@@ -169,6 +169,17 @@ Every goal must pass all six checks. `scripts/lint_goals.py --task <id>` enforce
 5. **Oracle**: the text states `success = <observable evidence>` (200 vs 403 with data, differential body, OOB callback, state change).
 6. **Skill marker**: `vulnclass` is present and exists in the skill catalogue (`arsenal-skills/skills`, `~/.config/opencode/skills`, `huntai/.claude/skills`).
 
+### DOCTRINE SUFFIX (hard, every goal)
+
+Every goal text ends with this exact sentence:
+
+> In the end only High/Critical is acceptable for the operator: a Medium/Low result is escalated or parked with a named hard gate and a reopen condition.
+
+- The lint runs on the final text (suffix included): a goal without the suffix is incomplete, not merely weaker.
+- A settled goal (state `met`) is immutable through the API: `PATCH` answers 409 "only an open goal can be edited". Rewrite before it settles, never fight the sign-off.
+- The generator that seeds goals must add the suffix itself (do not rely on the author remembering it).
+- If a goal cannot reach High/Critical, its text names the hard gate and the reopen condition - the suffix already demands both.
+
 Banned shapes, all seen in practice:
 
 - `Close or escalate every urgent <class> lead (urgency>=60): each needs a verdict row.` (bookkeeping)
@@ -301,6 +312,109 @@ Reading rules: no absolute symlinks (materialize them as real files); plain host
 | P16 | Whole multi-GB campaign copied; reading budget wasted on raw junk | copy only the consumed set, archive the rest (`TRANSFER_MANIFEST.md`) |
 | P17 | Absolute symlinks pointed outside the container -> unreadable | materialize as real files (or relative links inside the task) |
 | P18 | Decorated host lists (`host [a] [IP]`) poison ledgers | strip annotations/ports; one plain host per line |
+
+## ATTACK SURFACE = ASSETS (operator rule, hard)
+
+**Every surface is an asset.** ARTEX tests what is registered in `/api/assets`; anything not registered is invisible to the tester no matter how rich the material is. A task with 645 assets against 120k discovered endpoints is a failed transfer, not a thin target.
+
+### The rule
+
+1. **Extract from EVERYTHING, raw included.** Structured state is the floor, not the ceiling: union `urls/*`, specs (`METHOD path`), api-version sweeps, zombie/redirect/JS-mined rows, vault endpoint notes, `results.jsonl`, and every URL-shaped string inside `state/tests/**/raw/*` (bounded per file). One deduplicated set of `host + path`.
+2. **Normalize, then dedupe.** `https://host/path` with the path stripped of query and trailing slash; one row per `(host, path)`. Count the result and write it down before registering.
+3. **Ownership filter, never silent discard.** Keep hosts that are the target's (`estate.json` domains, `subs_all.txt`, `live.txt`, any subdomain of them). Third-party hosts referenced inside responses (Google, Cloudflare, GitHub, analytics) go to a recorded `third_party_endpoints.txt`, not into the asset library - and never into the bin unseen.
+4. **Register in batches of 1,500** (`POST /api/assets {"task_id": N, "assets": [...]}`), services for every live host, IPs, root domains and apps in the same pass. An endpoint with a known method carries it.
+5. **Verify the denominator.** Re-fetch `/coverage` and require that it matches the registered inventory (`endpoint + subdomain + service + root_domain + ip`). A denominator smaller than what you sent means silent drops: fix before handing over.
+6. **Urgent assets map to goals.** Every asset that is urgent (auth surface, admin plane, token exchange, file sink, money, identity) must appear in at least one goal's `surface`. No urgent asset without a goal.
+7. **Top/urgent leads go to `CONTEXT.md`.** A ranked "start here" list (host, route, why, owner skill) so the tester reads the best 20 rows first instead of the 6,940-lead file.
+8. **Scope policy goes into the task description** (and `CONTEXT.md` when the API will not accept a description change): in-scope, out-of-scope classes, rate rules, third-party rule, submission rule. The tester must not have to re-derive policy.
+
+### Measured example (example)
+
+| Step | Number |
+|---|---:|
+| Structured state only | 645 assets |
+| Raw evidence scanned (91,828 files) | 120,588 deduplicated host+path |
+| After the ownership filter (24 in-scope families) | 24,639 endpoints on 564 hosts |
+| Registered denominator | 24,832 |
+
+The 96k drop was third-party references, recorded - not assets of the target.
+
+### Pre-handover checklist
+
+- [ ] endpoint inventory written (`ENDPOINTS.json`) and counted
+- [ ] denominator equals the inventory (re-fetched)
+- [ ] every live host has a service asset
+- [ ] every urgent asset appears in a goal
+- [ ] CONTEXT.md has the ranked urgent list
+- [ ] policy text in the task description and CONTEXT.md
+- [ ] `CHECKPOINT.json` covers the material
+
+## UPLOADS: THE POLICY LIVES IN THE TASK (mandatory)
+
+The tester must never have to guess the policy. Every task carries it inside `/app/data/tasks/<ID>/uploads/program_policy/` (host: `<ARTEX_ROOT>/data/tasks/<ID>/uploads/program_policy/`):
+
+```bash
+ID="<task id>"
+UP="${ARTEX_ROOT:-$HOME/ARTEX}/data/tasks/$ID/uploads/program_policy"
+sudo mkdir -p "$UP" && sudo chown "$(id -un):$(id -gn)" "$UP"
+cp "$CAMPAIGN/scope.md"          "$UP/scope.md"           # the human scope
+cp "$CAMPAIGN/state/scope.json"  "$UP/scope.json"         # the machine contract
+cp "$CAMPAIGN/02_program/"*      "$UP/" 2>/dev/null       # the program brief (txt/pdf)
+cp "$CAMPAIGN/00_memory/DECISIONS.md" "$UP/" 2>/dev/null  # the settled operator decisions
+# the RAW policy exactly as the operator gave it at kick-off (PDF, HTML, TXT - verbatim)
+cp "$CAMPAIGN"/02_program/* "$UP/" 2>/dev/null
+cp "$CAMPAIGN"/02_program/raw/* "$UP/" 2>/dev/null
+```
+
+Rules:
+- Always: `scope.md`, `state/scope.json`, the program brief and `DECISIONS.md` (when present).
+- **The raw policy verbatim**: whatever the operator handed over at kick-off (the program page PDF, the policy HTML/text, the engagement letter). Never summarise, never reformat - the tester must read the original words. Keep the original file type and name (`program_brief.pdf` stays a PDF).
+- If the raw policy is only a URL, fetch and store it verbatim (`curl -L <url> -o uploads/policy.html`) and note the fetch date.
+- Anything else the operator ruled on (exclusions, rate rules, disclosure) goes there too.
+- `CONTEXT.md` points to `/app/data/tasks/<ID>/uploads/program_policy/` ("read the policy first").
+- Verify from inside the container: `docker exec artex-artex-1 ls -la /app/data/tasks/<ID>/uploads/program_policy/`.
+- Keep it in sync: if the scope changes after the task exists, re-copy and say so in `UNBLOCKED.md`.
+
+## AUTOMATIC ENFORCEMENT CHECKLIST (never rely on memory)
+
+Every task build runs these; each line has a command and an expected result.
+
+```bash
+API=${ARTEX_URL:-http://127.0.0.1:8787}; ARTEX_ROOT=${ARTEX_ROOT:-$HOME/ARTEX}
+TOK=$(cat ~/.artex/token 2>/dev/null || cat ~/.config/artex/token)
+ID="<task id>"
+```
+
+| # | Check | Command | Expected |
+|---|---|---|---|
+| 1 | API answers | `curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOK" $API/api/tasks` | 200 OK |
+| 2 | Task exists | `curl -s -H "Authorization: Bearer $TOK" $API/api/tasks/$ID` | the task JSON |
+| 3 | Goals lint | `lint_goals.py --task $ID --url $API --token-file ~/.artex/token` | `violations=0` |
+| 4 | Scope + assets registered | `curl -s ... $API/api/tasks/$ID/coverage` | denominator equals the registered inventory |
+| 5 | Policy uploaded | `docker exec artex-artex-1 ls /app/data/tasks/$ID/uploads/program_policy/` | scope.md, scope.json, brief, DECISIONS.md |
+| 6 | Reports dir writable | `docker exec artex-artex-1 sh -c "mkdir -p /app/data/tasks/$ID/reports && touch /app/data/tasks/$ID/reports/.t && rm /app/data/tasks/$ID/reports/.t"` | no error |
+| 7 | Agent tooling | SQL below | every agent `web_search=t`, `interactive_shell=t`, and one `agent_visibility` row for the MCP it needs |
+| 8 | Reporter disk-first + template pointer | `select position('/app/data/report-template.md' in template_text) ...` | > 0 |
+| 9 | Planner anchor-first | `select position('ANCHOR EXHAUSTION' in template_text) ...` | > 0 |
+| 10 | P1 enforcer armed | `select agent_key, tool_names from agent_triggers;` | `p1enforcer` on `update_finding_report` |
+| 11 | Doctor / readiness | `ready.py`, `loop_monitor.py --target <t>` | rc 0 |
+| 12 | Checkpoint | `CHECKPOINT.json` with bytes + sha256 | present |
+
+Agent tooling SQL (run in the container DB):
+
+```sql
+UPDATE agents SET web_search=true, interactive_shell=true;
+INSERT INTO agent_visibility (agent_id, resource_kind, resource_id, mcp_tool_name, enabled)
+SELECT a.id, 'mcp', <mcp server id>, '', true FROM agents a ON CONFLICT DO NOTHING;
+```
+
+Known platform facts (do not rediscover them):
+
+- The task **description and goal are immutable through the API** (`task_metadata.go`): PATCH accepts name, pinned, plan_quiet_mode, target_gate, turbo. Update the name; if the operator insists on a new description, update the DB row and restart `artex-artex-1`.
+- Agent prompts and tool grants are DB-backed: `agents`, `agent_prompts` (versioned; `current_prompt_id`), `agent_triggers`, `tools.agents` (jsonb list of agent keys), `agent_visibility` (MCP per agent).
+- The report template lives at `/app/data/report-template.md` (host `$ARTEX_ROOT/data/report-template.md`), not embedded in the prompt.
+- `~/.artex/token` may be absent; the MCP bridge keeps the same token at `~/.config/artex/token`.
+- The task directory is root-owned: `sudo mkdir` + `sudo chown $USER` (passwordless sudo on this host).
 
 ## GATES
 
