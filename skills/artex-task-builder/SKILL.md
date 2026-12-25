@@ -167,7 +167,7 @@ Every goal must pass all six checks. `scripts/lint_goals.py --task <id>` enforce
 3. **One outcome**: no alternatives ("authz, replay or attestation", "unsigned or replayable", "mass assignment, verb tampering or BOLA"). Pick the single strongest test.
 4. **Control**: the text names a benign or owner control ("with a control", "owner control", "without the attacker capability", "benign control").
 5. **Oracle**: the text states `success = <observable evidence>` (200 vs 403 with data, differential body, OOB callback, state change).
-6. **Skill marker**: `vulnclass` is present and exists in the skill catalogue (`arsenal-skills/skills`, `~/.config/opencode/skills`, `huntai/.claude/skills`).
+6. **Skill marker**: `vulnclass` is present and exists in the skill catalogue (`arsenal-skills/skills`, `~/.config/opencode/skills`, `huntai/.claude/skills`). For `[URGENT]` goals, `vulnclass` is the primary owner skill and the text also names additional owner skills (`Owner skills: <primary> (primary), <skill2>, <skill3>`).
 
 ### DOCTRINE SUFFIX (hard, every goal)
 
@@ -199,10 +199,17 @@ Whenever a task's goals are built, the FIRST goals come from the program's own r
 
 3. The marker is exact: `[URGENT] ` - square brackets, capital letters, followed by the verb. The planner reads the goal list; this marker is how it is told to pick these goals first.
 4. One anchor = one goal. Never bundle two anchors in one goal, and never skip an anchor because the surface looks hard: when it cannot be proven now, the goal text names the hard gate and the reopen condition (the doctrine suffix already demands both).
-5. **Broad anchor goals, slow to close - a `[URGENT]` goal must never close quickly as a closed-negative.** Write a reward-anchor goal to cover the WHOLE anchor - every asset, endpoint, parameter, identity, method, state, timing, encoding and host/asset variant the policy names - not one request. One negative result on one premise NEVER closes an anchor goal: mutate the premise (actor, tenant, parameter, method, endpoint, state, timing, encoding, host/asset) and test again. Every named asset and every premise gets its own attempt before the goal is parked; park it only after at least two distinct-premise loops, a named hard gate, a gate owner and a reopen condition. A closed-negative on a single premise is a defect, not a result.
+4b. **Name MULTIPLE owner skills, not one.** The `vulnclass` field is only the PRIMARY skill; the goal text must also name 2-4 additional owner skills so the planner can switch skill per premise: `Owner skills: <primary> (primary), <skill2>, <skill3>, <skill4>`. A goal with a single skill and a single test is too narrow - the planner has no room to adjust and the goal dies after one negative.
+5. **Broad anchor goals, slow to close - a `[URGENT]` goal must never close quickly as a closed-negative.** Write a reward-anchor goal as an UMBRELLA over the WHOLE anchor - every asset, endpoint, parameter, identity, method, state, timing, encoding and host/asset variant the policy names - not one request. Include this breadth line in the goal text: "Broad anchor scope: umbrella goal over the whole anchor - test every asset, endpoint, parameter, identity, method, state, timing, encoding and host/asset variant the policy names; this named test is only the first premise and one negative result never closes the goal." One negative result on one premise NEVER closes an anchor goal: mutate the premise (actor, tenant, parameter, method, endpoint, state, timing, encoding, host/asset) and test again. Every named asset and every premise gets its own attempt before the goal is parked; park it only after at least two distinct-premise loops, a named hard gate, a gate owner and a reopen condition. A closed-negative on a single premise is a defect, not a result.
 6. **Non-anchor findings pivot to anchors, never dropped.** Turn each non-anchor finding into a path to a reward anchor through shared infrastructure/identity (origin IP/ASN/hosting, Cloudflare/DNS/certificates, IdP/SSO/OAuth/JWT secret, codebase/API/CI-CD, DB/storage, parent/subsidiary/acquired/partner relationship, any credential/token/session leaked on one asset replayed against an anchor). Record every pivot attempt with link, test, observed result and gate.
 7. After the `[URGENT]` anchors, add the remaining goals (per-class tests, coverage, deliverables, chains) in normal form.
 8. `lint_goals.py` accepts the `[URGENT] ` prefix before the verb. A task whose reward anchors do not each have a `[URGENT]` goal is an incomplete task build.
+
+Example `[URGENT]` goal shape (note the multiple skills and the breadth line):
+
+`[URGENT] Prove <anchor> returns private account data without a valid token: <exact primary test>; control = <benign control>; success = <evidenced outcome>. Reward anchor: Critical (<policy category>), $A-$B.`
+`Broad anchor scope: umbrella goal over the whole anchor - test every asset, endpoint, parameter, identity, method, state, timing, encoding and host/asset variant the policy names; this named test is only the first premise and one negative result never closes the goal. Owner skills: <primary> (primary), <skill2>, <skill3>, <skill4>.`
+`In the end only High/Critical is acceptable for the operator: a Medium/Low result is escalated or parked with a named hard gate and a reopen condition.`
 
 **Global prompt enforcement (all agents, all tasks).** The `[URGENT] ` marker is only text until the agents' prompts carry the rule (ARTEX code has no special `[URGENT]` handler). Append the reward-anchor doctrine block (marker `ARTEX-REWARD-ANCHOR-DOCTRINE-V1`, including the ownership catch-all paragraph `ARTEX-REWARD-ANCHOR-OWNERSHIP-CATCHALL-V1`) to ALL enabled agent prompts through the ARTEX API:
 
@@ -236,12 +243,13 @@ Ledger and coverage work is allowed only in Deliver shape with an evidenced outc
 
 A detailed goal, not a one-liner. Measured against a mature task (71 goals, average 380 characters, median 330) and a task repaired to that bar (123 goals, average 383, median 370, zero under 200 characters):
 
-- Target length 250 to 450 characters per goal.
+- Target length 250 to 450 characters per goal for ordinary goals; `[URGENT]` reward-anchor goals are longer (typically 700-1,100 characters) because they carry the breadth line and the owner-skill list.
 - Name the surface with its route, parameter, operation or app artifact.
 - Name the exact test: identity, method, payload or sequence.
 - Name the oracle precisely: status pair, differential body, schema change, OOB callback, state change.
 - Name at least one benign control and what it isolates.
 - One outcome per goal; depth comes from precision, not from bundling alternatives.
+- For `[URGENT]` goals: name 2-4 owner skills (`Owner skills: <primary> (primary), <skill2>, <skill3>`) and add the broad anchor scope line (umbrella over the whole anchor; one negative premise never closes it).
 
 Exemplar (mature task):
 
@@ -307,7 +315,7 @@ Rules for filling it:
 4. `control` is mandatory: no finding without it.
 5. `gate` is mandatory when blocked; never leave a goal silently stuck.
 6. Family coverage: at least one goal per family that the project can support, and never two goals with the same text.
-7. Reward-anchor goals (one per anchor: every in-scope asset from the policy's in-scope list, including the ownership catch-all, plus every mechanism and payout band) start with the exact marker `[URGENT] ` in `text`; the planner picks them first. Write them BROAD (the whole anchor - every asset/premise the policy names), never one request, so one negative premise does not close them. See URGENT FOCUS above.
+7. Reward-anchor goals (one per anchor: every in-scope asset from the policy's in-scope list, including the ownership catch-all, plus every mechanism and payout band) start with the exact marker `[URGENT] ` in `text`; the planner picks them first. Write them BROAD (the whole anchor - every asset/premise the policy names), name 2-4 owner skills in the text, never one request, so one negative premise does not close them. See URGENT FOCUS above.
 
 Lint before adding:
 - starts with a verb (Prove/Deliver/Triage/Close/Rebuild/Chain)?
