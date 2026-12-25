@@ -159,6 +159,7 @@ def build_prompt(state, d):
         f"In scope: {', '.join(scope.get('in_scope', [])[:20])}.\n"
         f"Out of scope: {', '.join(scope.get('out_of_scope', [])[:20])}.\n"
         f"Excluded classes: {', '.join(scope.get('excluded_classes', []))}.\n"
+        f"POLICY FIRST: read the program's verbatim policy copy - the exact PDF/text the operator was given, never a summary ({d}/02_scope/ plus {d}/state/scope.json). List the program's reward anchors / paid categories and test those anchors and their assets FIRST. In ARTEX tasks the reward-anchor goals carry the marker [URGENT] - find them (GET /api/tasks/<ID>/goals) and pursue them urgently before everything else.\n"
         "Use the AIYZEN skills. Every test must write one row with:\n"
         f"  python3 {SCRIPT_DIR}/state_log.py append --target {target} --host H --endpoint E "
         "--class C --identity anon|user_a|user_b|admin|tenant_b --result CODE --level L3 --score N --evidence PATH\n"

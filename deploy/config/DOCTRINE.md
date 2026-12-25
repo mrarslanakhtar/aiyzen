@@ -205,3 +205,15 @@ Rules:
 - **Isolation:** one monitor per campaign, bound to that campaign's session; never shared. The
   OpenCode DB is reached through `scripts/recon_monitor.py`'s single schema adapter, which fails
   loudly if the schema changes.
+
+## 11. Policy first: reward anchors before everything else (hard)
+
+At the very start of every task, before any recon or testing:
+
+- Read the program's verbatim policy copy - the exact PDF/text the operator was given, never a summary:
+  ARTEX tasks: `/app/data/tasks/<ID>/uploads/program_policy/`;
+  local campaigns: `<campaign>/02_scope/` plus `state/scope.json`.
+- List the program's reward anchors / paid categories (the policy's severity and reward table) and
+  test those anchors and their assets FIRST.
+- In ARTEX tasks the reward-anchor goals carry the marker `[URGENT]`; find them
+  (`GET /api/tasks/<ID>/goals`) and pursue them urgently before everything else.

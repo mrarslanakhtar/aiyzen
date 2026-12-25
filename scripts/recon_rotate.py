@@ -150,6 +150,7 @@ def make_prompt(target, campaign, b):
     lines = [
         f"RECON ROTATION RUN - target {target}, model {model}.",
         f"Work dir: {campaign} (campaign state in {campaign}/state). You are ONE worker in a matrix; DO NOT touch other runs' files.",
+        f"POLICY FIRST: read the program's verbatim policy copy - the exact PDF/text the operator was given, never a summary ({campaign}/02_scope/ plus {campaign}/state/scope.json). List the program's reward anchors / paid categories and test those anchors and their assets FIRST. In ARTEX tasks the reward-anchor goals carry the marker [URGENT] - find them (GET /api/tasks/<ID>/goals) and pursue them urgently before everything else.",
         "",
         "RULES (hard):",
         "- Disk-first: write every result under the per-run dir given below BEFORE anything else.",

@@ -42,6 +42,7 @@ while [ "$attempt" -lt 3 ]; do
 PROMPT=$(cat <<EOF
 You are a recon worker on the AIYZEN campaign at $CAMP (round $ROUND).
 1. Read $CAMP/AGENTS.md and $CAMP/01_working/recon-brief.md and obey them: RECON ONLY, 1 request/second per host, scope state/scope.json, disk-first.
+POLICY FIRST: read the program's verbatim policy copy - the exact PDF/text the operator was given, never a summary ($CAMP/02_scope/ plus $CAMP/state/scope.json). List the program's reward anchors / paid categories and test those anchors and their assets FIRST. In ARTEX tasks the reward-anchor goals carry the marker [URGENT] - find them (GET /api/tasks/<ID>/goals) and pursue them urgently before everything else.
 2. Load and execute the skill $AIYZEN/skills/$SKILL/SKILL.md for target $TARGET. Use the seed data already on disk (state/live.txt, state/httpx.jsonl, urls/subs_all.txt, recon/ledger.tsv).
 3. Write $OUT/report.md, $OUT/report.json and every raw response/download under $OUT/raw/ BEFORE finishing, then append leads to $OUT/leads.jsonl.
 4. Finish with: aiyzen-hub feed $TARGET ; python3 $AIYZEN/scripts/skill_sync.py --target $TARGET

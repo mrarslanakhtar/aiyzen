@@ -456,6 +456,7 @@ def _probe_once(d):
 def prompt_for(skill, model, round_dir):
     return f"""You are a recon worker on the AIYZEN campaign at {CAMP}.
 1. Read {CAMP}/AGENTS.md, {CAMP}/00_memory/DOCTRINE.md and {CAMP}/01_working/recon-brief.md and obey them: RECON ONLY, 1 request/second per host, scope state/scope.json, disk-first.
+POLICY FIRST: read the program's verbatim policy copy - the exact PDF/text the operator was given, never a summary ({CAMP}/02_scope/ plus {CAMP}/state/scope.json). List the program's reward anchors / paid categories and test those anchors and their assets FIRST. In ARTEX tasks the reward-anchor goals carry the marker [URGENT] - find them (GET /api/tasks/<ID>/goals) and pursue them urgently before everything else.
 2. Load and execute the skill {AIYZEN}/skills/{skill}/SKILL.md for target {TARGET}.
 3. EXPAND, do not restart: read any earlier reports for this skill under state/tests (round1 archive in 09_archives/recon-round1_tests, round2, round3, and state/tests/matrix/*/{skill}) and push every open thread one level deeper. Use the seed data on disk (state/live.txt, state/httpx.jsonl, urls/subs_all.txt, recon/ledger.tsv, state/tech.txt).
 4. Write {round_dir}/report.md, {round_dir}/report.json and every raw response/download under {round_dir}/raw/ BEFORE finishing, then append leads to {round_dir}/leads.jsonl.
