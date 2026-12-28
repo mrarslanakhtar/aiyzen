@@ -258,7 +258,9 @@ class Linter:
             if not scoring:
                 self.error("metadata", "missing a scoring line: CVSS 3.1, Engagement score, or 'score N / 10' in Severity")
             # One metadata field per line, as a Markdown list item: consecutive
-            # plain lines collapse into one paragraph when rendered.
+            # plain lines collapse into one paragraph when rendered. Keep the
+            # block to 6 bullets or fewer.
+            meta_lines = 0
             for i, line in enumerate(self.r.lines, 1):
                 if re.match(r"^##\s+", line):
                     break
@@ -266,10 +268,14 @@ class Linter:
                     continue
                 found = [f for f in BASE_META_FIELDS
                          if re.search(rf"\*\*{re.escape(f)}:\*\*", line)]
+                if found:
+                    meta_lines += 1
                 if len(found) > 1:
                     self.error("metadata", f"line {i}: metadata fields share one line ({', '.join(found)}); put one field per line")
                 elif found and not re.match(r"^\s*[-*+]\s+\*\*", line):
                     self.error("metadata", f"line {i}: **{found[0]}:** must be a Markdown list item on its own line")
+            if meta_lines > 6:
+                self.error("metadata", f"metadata block has {meta_lines} field lines; keep to at most 6 bullets (merge Class into Severity and Report date with Prepared for)")
             return
         target = re.search(r"\*\*Target:\*\*\s*([^\n]+)", text)
         vrt = re.search(r"\*\*VRT:\*\*\s*([^\n]+)", text)
