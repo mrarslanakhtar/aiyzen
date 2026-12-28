@@ -1,7 +1,7 @@
 ---
 name: triage-validation
 part: verification
-description: Finding validation before writing any report — 7-Question Gate (all 7 questions), Hostile Pre-Filing Questionnaire (10 strict triager questions), 4 pre-submission gates, always-rejected list, conditionally valid with chain table, CVSS 3.1 quick reference, severity decision guide, report title formula, 60-second pre-submit checklist. Use BEFORE writing any report. One wrong answer = kill the finding and move on. Saves N/A ratio.
+description: Finding validation before writing any report — 7-Question Gate (all 7 questions), Hostile Pre-Filing Questionnaire (12 strict triager questions), 4 pre-submission gates, always-rejected list, conditionally valid with chain table, CVSS 3.1 quick reference, severity decision guide, report title formula, 60-second pre-submit checklist. Use BEFORE writing any report. One wrong answer = kill the finding and move on. Saves N/A ratio.
 sources: community, operator_experience
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: CC-BY-4.0
@@ -231,6 +231,23 @@ honest, demonstrated, and complete.
 10. **Can a stranger replay it?** Exact request, exact response, negative control, clean
     session, no author context. If a triager cannot reproduce it from the report alone, it
     is not ready.
+
+11. **Does the report sound like a human expert wrote it?** Use **we/our** for executed work
+    (never `I/my/mine/me/myself`), direct wording, active voice, neutral and confident
+    (no offensive framing, no defensive justification, no apology, no marketing language),
+    **no hedge words** (could, might, may, possibly, probably, seems, appears, arguably,
+    presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically), no AI
+    tell phrases. Does the Summary open with the single most powerful sentence, and does the
+    Impact section too?
+
+12. **Is it a triager-facing single document?** Everything needed to verify every claim is
+    embedded in the report body: exact request, exact response (status line, headers, body
+    excerpt), negative control, numbers and reproduction steps. There are zero references to
+    internal files, internal state, other findings, task/campaign ids, internal tools or
+    internal process words (`state/tests/...`, `01_recon/...`, `/home/...`, `evidence/...`,
+    `F123`, `finding #123`, `PoE level`, `binding 1234`, `ARTEX`, `AIYZEN`, `hostile gate`,
+    `ready_for_operator_review`), no internal-memo feel, and no dependency on any external
+    file, attachment or link.
 
 ---
 ## THE LAYER-ORDERING TRAP — read before claiming any auth bypass

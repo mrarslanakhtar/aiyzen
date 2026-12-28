@@ -40,14 +40,15 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 2. Title: root cause first, affected surface second, impact third, worst case last, 150 characters or fewer.
 3. The first 200 words carry the verdict. Summary starts with the consequence, not the background.
 4. Summary and Impact keep the order C-level, technical, remainder, with the pattern chosen from the table below. No wall of text.
-5. Humanized voice. No emojis, no em dashes, no arrows, no section signs, no decorative symbols.
-6. Every claim carries an evidence level and an artifact.
-7. Impact is actor-specific and numeric: who loses what, how much, how often, under which precondition.
-8. Reproduction runs from the package alone, with a negative control and expected output.
-9. Severity states the demonstrated vector and the unconditional floor when impact is conditional.
-10. The duplicate and out-of-scope checks happen inside the engine, not in the report. Do not name a sibling or argue scope in the prose; it invites a rejection.
-11. Claim only what is proven. Keep "what is not claimed", latent or lab-only caveats and self-doubt out of the report body.
-12. Stop at ready for operator review. Filing belongs to the operator.
+5. Humanized voice and language (hard): use **we/our** for executed work, never `I/my/mine/me/myself`; direct wording, active voice; neutral and confident (no offensive framing, no defensive justification, no apology, no marketing language); **no hedge words** (could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically); no AI tell phrases. No emojis, no em dashes, no arrows, no section signs, no decorative symbols. **Start Summary and Impact with the single most powerful sentence.**
+6. Triager-facing single document: one self-contained document with everything embedded - no internal file/state/other-finding references, no dependency on any external file or attachment.
+7. Every claim carries an evidence level and an artifact.
+8. Impact is actor-specific and numeric: who loses what, how much, how often, under which precondition.
+9. Reproduction runs from the package alone, with a negative control and expected output.
+10. Severity states the demonstrated vector and the unconditional floor when impact is conditional.
+11. The duplicate and out-of-scope checks happen inside the engine, not in the report. Do not name a sibling or argue scope in the prose; it invites a rejection.
+12. Claim only what is proven. Keep "what is not claimed", latent or lab-only caveats and self-doubt out of the report body.
+13. Stop at ready for operator review. Filing belongs to the operator.
 
 ## NO REJECTION EXCUSE (self-killers)
 
@@ -173,7 +174,9 @@ The Summary and Impact must answer five questions without requiring another sect
 If a decision maker needs the reproduction section to answer question 3, the Impact section is not finished.
 
 ## VOICE
-Engineer to engineer, neutral throughout. Short sentences. Active voice. Concrete nouns and numbers. First person for executed work ("We ran", "The test returns"). One idea per paragraph. Vary sentence length. No rhetorical questions, no exclamation marks, no "imagine", no "in today's landscape".
+Engineer to engineer, neutral and confident throughout. Short sentences. Active voice (name the actor and the object). Concrete nouns and numbers. Use **we/our** for executed work ("We ran", "We observed"), never `I/my/mine/me/myself`. No hedge words (could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically). No offensive framing, no defensive justification, no apology, no marketing language, no AI tell phrases. One idea per paragraph. Vary sentence length. **The first sentence of the Summary and of the Impact section is the single most powerful sentence**: the worst concrete consequence or what the attacker walks away with, first. No rhetorical questions, no exclamation marks, no "imagine", no "in today's landscape".
+
+The report is a triager-facing single document: embed every request, response, status line, body excerpt, control and number. Never reference internal files, internal state, other findings, task/campaign ids, internal tools or internal process words, and never depend on an external file, attachment or link.
 
 Build an anchor lexicon: four to eight nouns specific to this finding (a token type, a batch job, a tenant id, a header, a table). Use them naturally so the report cannot be confused with a sibling.
 
@@ -217,7 +220,7 @@ Run three passes:
 | E | Severity assumes an unstated precondition | add the floor and the sensitivity table |
 | F | the report argues duplicates or scope | move that argument to the engine ledger, keep the report clean |
 | G | Lint fails | fix the error; justify every warning in the handoff |
-| H | the HOSTILE PRE-FILING QUESTIONNAIRE (`triage-validation`, 10 questions) is not answered with evidence | answer all 10 in the audit notes, fix every "no", then re-check before drafting |
+| H | the HOSTILE PRE-FILING QUESTIONNAIRE (`triage-validation`, 12 questions) is not answered with evidence | answer all 12 in the audit notes, fix every "no", then re-check before drafting |
 
 ## OUTPUT
 

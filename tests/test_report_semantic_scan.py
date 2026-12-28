@@ -1,0 +1,34 @@
+"""report_semantic_scan: voice (we/our only) and internal-reference metrics."""
+import importlib.util
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("report_semantic_scan", ROOT / "skills/report-director/scripts/report_semantic_scan.py")
+scan = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(scan)
+
+
+def test_first_person_singular_counted(tmp_path):
+    p = tmp_path / "r.md"
+    p.write_text("I ran the request and my response returned the data. We ran the control.")
+    r = scan.audit(p)
+    assert r["voice"]["first_person_singular"] == 2
+    assert r["voice"]["first_person_plural"] == 1
+    assert r["hard"] == 2
+
+
+def test_internal_refs_flagged(tmp_path):
+    p = tmp_path / "r.md"
+    p.write_text("See state/tests/x and F123 and PoA. The report references ARTEX.")
+    r = scan.audit(p)
+    assert r["internal_refs"].get("state/tests/") == 1
+    assert r["internal_refs"].get("finding_Fnnn") == 1
+    assert r["internal_refs"].get("ARTEX") == 1
+
+
+def test_cvss_vector_not_flagged_as_first_person(tmp_path):
+    p = tmp_path / "r.md"
+    p.write_text("| I, Integrity | Low |\n\nCVSS 3.1: 7.5 base, `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`\nWe ran the test.")
+    r = scan.audit(p)
+    assert r["voice"]["first_person_singular"] == 0
+    assert r["voice"]["first_person_plural"] == 1

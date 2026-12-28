@@ -27,6 +27,33 @@ ABS_PATH = re.compile(r"(/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|[A-Za-z]
 CVSS_VEC = re.compile(r"AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR]/S:[UC]/C:[NLH]/I:[NLH]/A:[NLH]")
 CVSS_SCORE = re.compile(r"CVSS[: ]*(?:3\.1)?[^0-9\n]{0,25}?(\d+(?:\.\d+)?)", re.I)
 CONTROL = re.compile(r"\bcontrol\b", re.I)
+FIRST_SINGULAR = re.compile(r"\b(I|I'm|I've|I'll|I'd|my|mine|me|myself)\b")
+FIRST_PLURAL = re.compile(r"\b(we|we're|we've|we'll|we'd|our|ours|us|ourselves)\b", re.I)
+VOICE_HEDGES = re.compile(r"\b(could|might|may|possibly|probably|seems|appears|arguably|presumably|likely|maybe|perhaps|potentially|somewhat|generally|typically)\b", re.I)
+INTERNAL_PATTERNS = {
+    "state/tests/": r"state/tests/",
+    "01_recon/": r"01_recon/",
+    "home_path": r"/home/[A-Za-z0-9._-]+/",
+    "evidence/": r"evidence/",
+    "finding_Fnnn": r"\bF\d{3}\b",
+    "finding_number": r"(?i)\bfinding\s*#?\s*\d+\b",
+    "PoE": r"\bPoE\b",
+    "binding_number": r"(?i)\bbinding\s+\d+\b",
+    "ARTEX": r"\bARTEX\b",
+    "AIYZEN": r"\bAIYZEN\b",
+    "hostile_gate": r"(?i)hostile[\s-]?gate",
+    "ready_for_operator_review": r"ready_for_operator_review",
+    "task_number": r"(?i)\btask\s+\d+\b",
+}
+
+
+def prose_only(text):
+    """Strip fenced code, inline code, table rows and CVSS vectors before voice checks."""
+    t = re.sub(r"```.*?```", " ", text, flags=re.S)
+    t = re.sub(r"`[^`\n]*`", " ", t)
+    t = "\n".join(l for l in t.splitlines() if not l.lstrip().startswith("|"))
+    t = re.sub(r"AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR]/S:[UC]/C:[NLH]/I:[NLH]/A:[NLH]", " ", t)
+    return t
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
@@ -109,6 +136,29 @@ def check_report(report, package, defects):
     # negative control must be referenced (a finding is a request, a response and a control)
     if not CONTROL.search(text):
         defects.append({"level": "P1", "code": "no-control", "message": "report has no control / negative-control reference"})
+
+    # voice: we/our only, never I/my/mine/me in the report body
+    prose = prose_only(text)
+    sing = FIRST_SINGULAR.findall(prose)
+    plur = FIRST_PLURAL.findall(prose)
+    if sing:
+        defects.append({"level": "P2", "code": "voice-first-person-singular",
+                        "message": f"first-person singular in report body ({len(sing)}): "
+                                   + ", ".join(dict.fromkeys(sing))[:80] + " - use we/our"})
+    if not plur:
+        defects.append({"level": "P3", "code": "voice-no-we",
+                        "message": "report body never uses we/our for executed work"})
+    hh = len(VOICE_HEDGES.findall(prose))
+    if hh:
+        defects.append({"level": "P3", "code": "hedge-words",
+                        "message": f"{hh} hedge word(s) in report body"})
+
+    # internal references: report must be a triager-facing single document, not an internal memo
+    ints = {k: len(re.findall(p, text)) for k, p in INTERNAL_PATTERNS.items() if re.search(p, text)}
+    if ints:
+        defects.append({"level": "P2", "code": "internal-reference",
+                        "message": "internal references present: "
+                                   + ", ".join(f"{k}={v}" for k, v in sorted(ints.items()))})
 
     # CVSS vector must recompute to the claimed score when a CVSS line is present
     vec = CVSS_VEC.search(text)

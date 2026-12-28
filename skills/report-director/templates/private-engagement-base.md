@@ -36,6 +36,25 @@ The checker fails a report whose sections run together.
 
 INSTRUCTION BLOCKS. The HTML comments in this template are guidance for the author. The checker lives at scripts/base_template_check.py inside this skill. They are removed
 or left unrendered in the delivered file; they are never part of the client-facing prose.
+
+VOICE AND LANGUAGE (hard). Use we/our for executed work, never I/my/mine/me/myself. Direct wording,
+active voice: name the actor and the object. Neutral and confident: no aggressive framing, no
+defensive justification, no apology, no marketing language. No hedge words (could, might, may,
+possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially,
+somewhat, generally, typically). Humanized language: plain words, varied sentence length, concrete
+nouns and numbers; no AI tell phrases (delve, robust, leverage, seamless, comprehensive, holistic,
+crucial, pivotal, landscape, tapestry, furthermore, moreover, in conclusion, it is important to
+note). Start the TLDR and the Impact section with the single most powerful sentence: the worst
+concrete consequence or what the attacker walks away with, first.
+
+TRIAGER-FACING SINGLE DOCUMENT (hard). This is one self-contained document for a triager who has
+never seen our project, chat or files - never an internal memo. Embed every exact request, exact
+response (status line, headers, body excerpt), the negative control, the numbers and the
+reproduction steps. Never reference internal files, internal state, other findings, task/campaign
+ids, internal tools or internal process words (no state/tests/..., 01_recon/..., /home/...,
+evidence/..., F123, finding #123, PoE level, binding 1234, ARTEX, AIYZEN, hostile gate,
+ready_for_operator_review). No dependency on any external file, attachment or link: if printed
+alone, a stranger can verify every claim.
 -->
 
 ---
@@ -43,6 +62,8 @@ or left unrendered in the delivered file; they are never part of the client-faci
 ## TLDR
 
 <!-- FLOOR 600 characters. TLDR for a decision maker. 3 to 4 lines.
+     FIRST SENTENCE MUST BE THE SINGLE MOST POWERFUL SENTENCE: the worst concrete consequence or
+     what the attacker walks away with, first.
      Answer: what does the client lose, who can reach it, which control is missing, what to fix.
      Do not include endpoint paths, request syntax, hashes, byte counts or mechanism.
      Do not reuse a sentence from Technical summary. Write this section last. -->
@@ -134,8 +155,10 @@ or left unrendered in the delivered file; they are never part of the client-faci
 
 ## Impact
 
-<!-- FLOOR 3,200 characters. THE STRONGEST SECTION IN THE REPORT. Choose one Impact pattern and
-     name it in audit/report_gate.tsv:
+<!-- FLOOR 3,200 characters. THE STRONGEST SECTION IN THE REPORT.
+     FIRST SENTENCE MUST BE THE SINGLE MOST POWERFUL SENTENCE: the worst concrete consequence or
+     what the attacker walks away with, first.
+     Choose one Impact pattern and name it in audit/report_gate.tsv:
        Consequence stack (default): C-level impact in 3 to 5 lines, the mechanism and precondition,
          then one subheading per consequence, each with actor, amount or scope, repeatability and
          precondition.

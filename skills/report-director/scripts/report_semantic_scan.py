@@ -8,13 +8,17 @@ Checks the directives that can be detected mechanically:
   meta talk ("this report", "this section")
   duplicated sentences
   sentence-length outliers
+  voice: first-person singular (I/my/mine/me) versus plural (we/our/us)
+  internal references (state/tests/, 01_recon/, /home/..., evidence/, F123, finding #123,
+  PoE, binding N, ARTEX, AIYZEN, hostile gate, ready_for_operator_review, task N)
 
 Usage:
     python3 scripts/report_semantic_scan.py --report <path>
     python3 scripts/report_semantic_scan.py --root <reports dir> [--json]
 
-Exit code 0 when no hard violation (symbols, hedges, emoji) exists, 1 otherwise.
-Long sentences, meta talk and duplicate sentences are reported as warnings.
+Exit code 0 when no hard violation (symbols, hedges, emoji, first-person singular) exists,
+1 otherwise. Long sentences, meta talk, AI tells, internal references and duplicate
+sentences are reported as warnings.
 """
 import argparse
 import json
@@ -26,8 +30,9 @@ import sys
 SYMBOLS = {"em dash": "\u2014", "en dash": "\u2013", "arrow": "\u2192",
            "left arrow": "\u2190", "ellipsis": "\u2026", "section": "\u00a7",
            "bullet dot": "\u2022"}
-HEDGES = ["could", "might", "possibly", "probably", "seems", "appears",
-          "conditional", "arguably", "presumably"]
+HEDGES = ["could", "might", "may", "possibly", "probably", "seems", "appears",
+          "conditional", "arguably", "presumably", "likely", "maybe", "perhaps",
+          "potentially", "somewhat", "generally", "typically"]
 AI_TELLS = ["it is important to note", "it is worth noting", "delve",
             "moreover", "furthermore", "in conclusion", "comprehensive",
             "robust", "leverage", "seamless", "holistic", "landscape",
@@ -36,6 +41,24 @@ AI_TELLS = ["it is important to note", "it is worth noting", "delve",
 META = ["this report", "this document", "this section", "in this write-up",
         "below, we", "we will now", "as mentioned above"]
 
+FIRST_SINGULAR = re.compile(r"\b(I|I'm|I've|I'll|I'd|my|mine|me|myself)\b")
+FIRST_PLURAL = re.compile(r"\b(we|we're|we've|we'll|we'd|our|ours|us|ourselves)\b", re.I)
+INTERNAL_REFS = {
+    "state/tests/": r"state/tests/",
+    "01_recon/": r"01_recon/",
+    "home_path": r"/home/[A-Za-z0-9._-]+/",
+    "evidence/": r"evidence/",
+    "finding_Fnnn": r"\bF\d{3}\b",
+    "finding_number": r"(?i)\bfinding\s*#?\s*\d+\b",
+    "PoE": r"\bPoE\b",
+    "binding_number": r"(?i)\bbinding\s+\d+\b",
+    "ARTEX": r"\bARTEX\b",
+    "AIYZEN": r"\bAIYZEN\b",
+    "hostile_gate": r"(?i)hostile[\s-]?gate",
+    "ready_for_operator_review": r"ready_for_operator_review",
+    "task_number": r"(?i)\btask\s+\d+\b",
+}
+
 
 def sentences(text):
     text = re.sub(r"```.*?```", " ", text, flags=re.S)
@@ -43,18 +66,36 @@ def sentences(text):
     return [p.strip() for p in re.split(r"(?<=[.!?])\s+", text) if len(p.strip()) > 25]
 
 
+def prose_only(text):
+    """Strip fenced code, inline code, table rows and CVSS vectors before voice checks."""
+    t = re.sub(r"```.*?```", " ", text, flags=re.S)
+    t = re.sub(r"`[^`\n]*`", " ", t)
+    t = "\n".join(l for l in t.splitlines() if not l.lstrip().startswith("|"))
+    t = re.sub(r"AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR]/S:[UC]/C:[NLH]/I:[NLH]/A:[NLH]", " ", t)
+    return t
+
+
 def audit(path):
     body = path.read_text()
     low = body.lower()
     out = {"report": str(path), "symbols": {}, "emoji": 0, "hedges": {},
            "ai_tells": {}, "meta": {}, "duplicate_sentences": [],
-           "sentences": 0, "avg_words": 0, "long_sentences": 0}
+           "sentences": 0, "avg_words": 0, "long_sentences": 0,
+           "voice": {}, "internal_refs": {}}
     out["symbols"] = {k: body.count(v) for k, v in SYMBOLS.items() if body.count(v)}
     out["emoji"] = len(re.findall(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", body))
     out["hedges"] = {w: len(re.findall(rf"\b{w}\b", low)) for w in HEDGES
                      if re.search(rf"\b{w}\b", low)}
     out["ai_tells"] = {p: low.count(p) for p in AI_TELLS if p in low}
     out["meta"] = {p: low.count(p) for p in META if p in low}
+
+    prose = prose_only(body)
+    sing = [m.group(0) for m in FIRST_SINGULAR.finditer(prose)]
+    plur = [m.group(0) for m in FIRST_PLURAL.finditer(prose)]
+    out["voice"] = {"first_person_singular": len(sing), "first_person_plural": len(plur),
+                     "singular_examples": sing[:10]}
+    out["internal_refs"] = {k: len(re.findall(pat, body))
+                             for k, pat in INTERNAL_REFS.items() if re.search(pat, body)}
 
     sents = sentences(body)
     out["sentences"] = len(sents)
@@ -72,8 +113,9 @@ def audit(path):
     out["duplicate_sentences"] = dupes[:5]
 
     out["hard"] = (sum(out["symbols"].values()) + out["emoji"]
-                   + sum(out["hedges"].values()))
-    out["soft"] = sum(out["ai_tells"].values()) + sum(out["meta"].values()) + len(dupes)
+                   + sum(out["hedges"].values()) + len(sing))
+    out["soft"] = (sum(out["ai_tells"].values()) + sum(out["meta"].values())
+                   + len(dupes) + sum(out["internal_refs"].values()))
     return out
 
 
@@ -94,16 +136,22 @@ def main():
     if args.json:
         print(json.dumps(rows, indent=1))
     else:
-        print(f"{'report':44s} {'hard':>4s} {'soft':>4s} {'hed':>3s} {'ai':>3s} {'meta':>4s} {'dup':>3s}")
+        print(f"{'report':44s} {'hard':>4s} {'soft':>4s} {'hed':>3s} {'ai':>3s} {'meta':>4s} {'dup':>3s} {'1st':>3s} {'int':>3s}")
         for r in rows:
             print(f"{r['report'][:44]:44s} {r['hard']:4d} {r['soft']:4d} "
                   f"{sum(r['hedges'].values()):3d} {sum(r['ai_tells'].values()):3d} "
-                  f"{sum(r['meta'].values()):4d} {len(r['duplicate_sentences']):3d}")
+                  f"{sum(r['meta'].values()):4d} {len(r['duplicate_sentences']):3d} "
+                  f"{r['voice'].get('first_person_singular',0):3d} {sum(r['internal_refs'].values()):3d}")
         bad = [r for r in rows if r["hard"]]
         if bad:
             print("\nhard violations:")
             for r in bad:
-                print(f"  {r['report']}: symbols={r['symbols']} hedges={r['hedges']} emoji={r['emoji']}")
+                print(f"  {r['report']}: symbols={r['symbols']} hedges={r['hedges']} emoji={r['emoji']} first_person_singular={r['voice'].get('first_person_singular',0)}")
+        if any(r["internal_refs"] for r in rows):
+            print("\ninternal references (warnings):")
+            for r in rows:
+                if r["internal_refs"]:
+                    print(f"  {r['report']}: {r['internal_refs']}")
     return 1 if any(r["hard"] for r in rows) else 0
 
 

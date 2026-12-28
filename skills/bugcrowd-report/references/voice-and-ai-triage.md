@@ -14,12 +14,22 @@ Engineer to engineer. The reader is busy, skeptical, and has seen the same templ
 | Active voice: "The endpoint returns the profile" | Passive: "The profile is returned" |
 | Concrete nouns: token, session, tenant, object id | Abstraction: issue, weakness, flaw |
 | Numbers and identifiers | Adjectives: significant, severe, major |
-| First person for executed work: "We ran" | "It was determined that" |
+| Researcher voice, first person plural for executed work: "We ran", "Our request returns" | "I ran", "my test", "It was determined that" |
 | State uncertainty explicitly | Hedge every sentence |
 | Vary sentence length | Uniform 25-word sentences |
 | One paragraph per idea | Walls of text |
 
 Avoid emoji, exclamation marks, rhetorical questions, "imagine", "in today's landscape", "it is worth noting", "let's dive in".
+
+## Language rules (hard)
+
+- **We/our only.** Use "we/our" for executed work. Never use "I/my/mine/me/myself".
+- **Active voice, direct wording.** Name the actor and the object.
+- **Neutral and confident.** No offensive framing, no defensive justification, no apology, no marketing language.
+- **No hedge words:** could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically.
+- **Humanized language.** Plain words, varied sentence length, concrete nouns and numbers. No AI tell phrases (see the banned vocabulary above).
+- **Most powerful sentence first.** The first sentence of the Summary and of the Impact section is the worst concrete consequence or what the attacker walks away with.
+- **Triager-facing single document.** Embed every exact request, response (status line, headers, body excerpt), control and number. Never reference internal files, internal state, other findings, task/campaign ids, internal tools or internal process words. No dependency on any external file, attachment or link.
 
 ---
 

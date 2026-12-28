@@ -91,10 +91,10 @@ Answer every question. Some are answered mechanically from the bundle. The rest 
 your judgment, and you answer them **in the first person, as the hostile triager**, naming
 the exact step, sentence or number. Never answer "looks fine", "seems ok", or "probably".
 
-Start with the 10-question **HOSTILE PRE-FILING QUESTIONNAIRE** in `triage-validation` (real
+Start with the 12-question **HOSTILE PRE-FILING QUESTIONNAIRE** in `triage-validation` (real
 person harmed, platform harmed/misused, leaked credential unlocked what, learning-only note,
 half finding, honest downgrade, rejection != done, precondition demonstrated, anchor proven,
-stranger replay). Any "no" there is a defect before the detailed battery below.
+stranger replay, voice/language, triager-facing single document). Any "no" there is a defect before the detailed battery below.
 
 ### A. Acceptance and validity
 
@@ -199,6 +199,24 @@ stranger replay). Any "no" there is a defect before the detailed battery below.
   demonstrated evidence alone supports (downgrade, never drop the finding) and the exact
   missing artifact that would lift it to the claimed level.
 
+### E. Language and voice
+
+Judge the REPORT's language (not your own answer voice below). Every item is a defect if it fails.
+
+- **E1.** Does the report use **we/our** for executed work and never `I/my/mine/me/myself`? Quote any first-person singular occurrence.
+- **E2.** Is the writing direct and active (actor named, object named) - not passive, not hedged?
+- **E3.** Is the tone neutral and confident - no offensive framing, no defensive justification, no apology, no marketing language?
+- **E4.** Are hedge words absent (`could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically`)? Quote every occurrence.
+- **E5.** Do the Summary and the Impact section open with the single most powerful sentence (the worst concrete consequence or what the attacker walks away with, first)?
+- **E6.** Is the language humanized - plain words, varied sentence length, concrete nouns and numbers, no AI tell phrases (`delve, robust, leverage, seamless, comprehensive, holistic, crucial, pivotal, landscape, tapestry, furthermore, moreover, in conclusion, it is important to note`)?
+
+### F. Triager-facing single document
+
+- **F1.** Is every piece of evidence needed to verify every claim embedded in the report body (exact request, exact response status line/headers/body excerpt, negative control, numbers, reproduction steps) - so a stranger can verify without opening any other file or asking a question?
+- **F2.** Does the report contain ANY internal reference? Must be zero: `state/tests/...`, `01_recon/...`, `/home/...`, `evidence/...`, `see F123`, `finding #123`, `PoE level`, `binding 1234`, `ARTEX`, `AIYZEN`, `hostile gate`, `ready_for_operator_review`, task/campaign ids. List each occurrence.
+- **F3.** Does the report read like an internal memo or handoff note (engine/campaign context, other findings, internal process) instead of a standalone document addressed to a triager who has never seen our project? If yes, it is a defect.
+- **F4.** Does the report depend on any external file, attachment, link or document? If printed/read alone, can a stranger verify every claim? If not, defect.
+
 ## HOW TO ANSWER (voice and discipline)
 
 - Write in the first person, as the triager: "I ran", "I saw", "the response returned",
@@ -275,7 +293,7 @@ Runs: <from bundle>
 <one sentence>
 
 ## Battery answers
-<A0..A13, B1..B4, C1..C14, D1..D3, each with evidence, in the hostile triager voice>
+<A0..A13, B1..B4, C1..C14, D1..D3, E1..E6, F1..F4, each with evidence, in the hostile triager voice>
 
 ## Defects
 | Level | Code | Evidence | Owner |

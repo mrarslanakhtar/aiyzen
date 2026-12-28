@@ -85,6 +85,8 @@ Do NOT use for:
 
 ## The 6-section format per finding
 
+VOICE AND LANGUAGE (hard): use **we/our** for executed work, never `I/my/mine/me/myself`; direct wording, active voice; neutral and confident (no offensive framing, no defensive justification, no apology, no marketing language); no hedge words (could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically); humanized language, no AI tell phrases. Start the Subject/Impact sections with the single most powerful sentence. The report is a triager-facing single document: embed every exact request, response, control and number; never reference internal files, internal state, other findings, task/campaign ids, internal tools or internal process words; no dependency on any external file, attachment or link.
+
 This is the canonical structure each finding follows:
 
 ```markdown

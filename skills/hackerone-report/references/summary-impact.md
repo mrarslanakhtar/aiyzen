@@ -32,7 +32,8 @@ Every pattern must still answer:
 
 Every pattern must also:
 
-- put the verdict in the first two sentences;
+- put the verdict in the first two sentences, and make the very first sentence the single most powerful sentence (worst concrete consequence or what the attacker walks away with);
+- use we/our for executed work, active voice, neutral and confident wording, no hedge words, no AI tell phrases;
 - include at least one number, count or concrete scope;
 - keep the consequence chain navigable with bullets, numbers, a table or subheadings;
 - avoid a paragraph longer than 6 sentences;

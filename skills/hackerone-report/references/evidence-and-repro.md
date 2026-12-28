@@ -74,7 +74,7 @@ Rules:
 - Prerequisites are listed with versions.
 - If the test lives in the package, the PoC still writes or copies it inline; it never says "see `poc/...`".
 
-The rest of the report may reference artifacts freely. The PoC may not.
+The whole report is a triager-facing single document: it embeds every request, response, status line, body excerpt, control and number, and never relies on another file, attachment or link. Internal references (state/tests/..., 01_recon/..., /home/..., evidence/..., F123, finding #123, PoE, binding, ARTEX, AIYZEN, hostile gate, ready_for_operator_review) must not appear.
 
 ---
 

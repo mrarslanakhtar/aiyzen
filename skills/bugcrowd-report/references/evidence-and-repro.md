@@ -72,7 +72,7 @@ Rules:
 - Prerequisites list toolchain, versions, accounts, network.
 - If the test lives in the package, the steps still write or copy it inline.
 
-The rest of the report may reference artifacts. The steps may not.
+The whole report is a triager-facing single document: it embeds every request, response, status line, body excerpt, control and number, and never relies on another file, attachment or link. Internal references (state/tests/..., 01_recon/..., /home/..., evidence/..., F123, finding #123, PoE, binding, ARTEX, AIYZEN, hostile gate, ready_for_operator_review) must not appear.
 
 ---
 

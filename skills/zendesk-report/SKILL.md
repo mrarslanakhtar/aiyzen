@@ -84,7 +84,7 @@ Summary and Impact are the two sections that decide the outcome. Both keep the s
 2. A technical paragraph: the missing control, where it fails, what executed, one or two numbers.
 3. A remainder that makes the chain navigable: bullets, numbers or a table from root cause to consequence.
 
-No emojis, no em dashes, no decorative symbols. Humanized wording. Verdict in the first two sentences. At least one number.
+No emojis, no em dashes, no decorative symbols. Humanized wording: use **we/our** for executed work (never `I/my/mine/me/myself`), active voice, neutral and confident, no hedge words (could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically), no AI tell phrases. FIRST SENTENCE of Summary and Impact = the single most powerful sentence. The report is a triager-facing single document: embed every exact request, response, control and number; never reference internal files, internal state, other findings, task/campaign ids or internal process words; no dependency on any external file, attachment or link. Verdict in the first two sentences. At least one number.
 
 ## REPORT STRUCTURE
 

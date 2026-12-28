@@ -24,7 +24,7 @@ Produce one Bugcrowd submission that classifies correctly, reads like an enginee
 3. **Two readers, two layers.** Write for the human triager and for the VRT classification layer without sounding like a template.
 4. **The VRT is chosen, not guessed.** Exact category first; closest parent only with an explanation.
 5. **Every claim is anchored.** Request, response, file, or labeled inference.
-6. **One root cause, one report.** Two fixes means two reports and a cross-reference.
+7. **One root cause, one report.** Two fixes means two reports and a cross-reference.
 
 ## DEMONSTRATE, DO NOT HEDGE
 
@@ -73,16 +73,17 @@ If the template file cannot be read, stop and report a missing input. Do not inv
 2. Title: root cause, target, impact, worst case, 300 characters or fewer.
 3. The first 200 words carry the verdict. The Summary starts with the consequence.
 4. Summary and Impact keep the order C-level, technical, remainder, with the pattern chosen from the table below.
-5. Humanized voice. No emojis, no em dashes, no arrows, no section signs, no decorative symbols.
-6. Every claim carries an evidence level and an artifact.
-7. Impact is actor-specific and numeric: who loses what, how much, how often, under which precondition.
-8. Reproduction runs from the package alone, with a negative control and expected output.
-9. State the VRT default and your P-level. If they differ, write the rationale.
-10. The duplicate and out-of-scope checks happen inside the engine, not in the report. Do not name a sibling or argue scope in the prose; it invites a rejection.
-11. Claim only what is proven. Keep "what is not claimed", latent or lab-only caveats and self-doubt out of the report body.
-12. Stop at ready for operator review. Filing belongs to the operator.
-13. **The description follows the canonical template.** `templates/bugcrowd-description.md` is the operator-authored shape; situational additions are allowed exactly as the template says, but the spine and the backbone are fixed.
-14. One bundle folder per finding: `10_reports/<NN>_<slug>_p<sev>/`, with the main report at `<slug>_p<sev>.md` and the pasted body at `bugcrowd_description_<slug>_p<sev>.md`. The slug is the vulnerability title, filler words removed, at most four words. Never name a file `report.md`, `submission.md`, `SUBMISSION.md` or `description.md`. Generate the names with `scripts/report_naming.py`, never by hand.
+5. Humanized voice and language (hard): use **we/our** for executed work, never `I/my/mine/me/myself`; direct wording, active voice; neutral and confident (no offensive framing, no defensive justification, no apology, no marketing language); **no hedge words** (could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically); no AI tell phrases. No emojis, no em dashes, no arrows, no section signs, no decorative symbols. **Start Summary and Impact with the single most powerful sentence.**
+6. Triager-facing single document: one self-contained document with everything embedded - no internal file/state/other-finding references, no dependency on any external file or attachment.
+7. Every claim carries an evidence level and an artifact.
+8. Impact is actor-specific and numeric: who loses what, how much, how often, under which precondition.
+9. Reproduction runs from the package alone, with a negative control and expected output.
+10. State the VRT default and your P-level. If they differ, write the rationale.
+11. The duplicate and out-of-scope checks happen inside the engine, not in the report. Do not name a sibling or argue scope in the prose; it invites a rejection.
+12. Claim only what is proven. Keep "what is not claimed", latent or lab-only caveats and self-doubt out of the report body.
+13. Stop at ready for operator review. Filing belongs to the operator.
+14. **The description follows the canonical template.** `templates/bugcrowd-description.md` is the operator-authored shape; situational additions are allowed exactly as the template says, but the spine and the backbone are fixed.
+15. One bundle folder per finding: `10_reports/<NN>_<slug>_p<sev>/`, with the main report at `<slug>_p<sev>.md` and the pasted body at `bugcrowd_description_<slug>_p<sev>.md`. The slug is the vulnerability title, filler words removed, at most four words. Never name a file `report.md`, `submission.md`, `SUBMISSION.md` or `description.md`. Generate the names with `scripts/report_naming.py`, never by hand.
 
 ## NO REJECTION EXCUSE (self-killers)
 
@@ -208,7 +209,9 @@ The Summary and Impact must answer five questions without another section:
 If the reader needs the reproduction section to answer question 3, the Impact section is not finished.
 
 ## VOICE
-Engineer to engineer, neutral throughout. Short sentences. Active voice. Concrete nouns and numbers. First person for executed work. One idea per paragraph. No rhetorical questions, no exclamation marks, no "imagine", no "in today's landscape".
+Engineer to engineer, neutral and confident throughout. Short sentences. Active voice (name the actor and the object). Concrete nouns and numbers. Use **we/our** for executed work, never `I/my/mine/me/myself`. No hedge words (could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically). No offensive framing, no defensive justification, no apology, no marketing language, no AI tell phrases. One idea per paragraph. **The first sentence of the Summary and of the Impact section is the single most powerful sentence**: the worst concrete consequence or what the attacker walks away with, first. No rhetorical questions, no exclamation marks, no "imagine", no "in today's landscape".
+
+The report is a triager-facing single document: embed every request, response, status line, body excerpt, control and number. Never reference internal files, internal state, other findings, task/campaign ids, internal tools or internal process words, and never depend on an external file, attachment or link.
 
 Build an anchor lexicon of four to eight finding-specific nouns and use them naturally.
 
@@ -270,7 +273,7 @@ Run three passes:
 | E | Claim has no artifact | label it inferred or remove it |
 | F | the report argues duplicates or OOS | move it to the engine ledger, keep the report clean |
 | G | Lint fails | fix the error; justify every warning |
-| H | the HOSTILE PRE-FILING QUESTIONNAIRE (`triage-validation`, 10 questions) is not answered with evidence | answer all 10 in the audit notes, fix every "no", then re-check before drafting |
+| H | the HOSTILE PRE-FILING QUESTIONNAIRE (`triage-validation`, 12 questions) is not answered with evidence | answer all 12 in the audit notes, fix every "no", then re-check before drafting |
 
 ## OUTPUT AND NAMING
 
@@ -343,10 +346,10 @@ The template shape, in order:
 3. The Target: high-level scope, then what the application does, what data it holds and the owner.
 4. How it works: the single line from one request to the final impact.
 5. Steps to Reproduce: Mechanism, Setup, then numbered steps with real commands, real output, a negative control and **What This Proves** in every step.
-6. Impact: paragraph 1 C-level, paragraph 2 technical, then What the attacker gets, What was exposed, What is missing, The worst case, Severity, Detection.
-7. Remediation: minimal, structural, secrets, regression test, detect and rotate.
-8. Courtesy closing, one or two human lines.
-9. Optional Bounty request only when the operator explicitly asks.
+7. Impact: paragraph 1 C-level, paragraph 2 technical, then What the attacker gets, What was exposed, What is missing, The worst case, Severity, Detection.
+8. Remediation: minimal, structural, secrets, regression test, detect and rotate.
+9. Courtesy closing, one or two human lines.
+10. Optional Bounty request only when the operator explicitly asks.
 
 Rules:
 

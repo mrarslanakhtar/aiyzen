@@ -11,6 +11,7 @@
 # Summary
 
 <!-- Pattern: Standard | Evidence-led | Path-led | Decision-led | Minimal. Keep the order: C-level paragraph, technical paragraph, remainder. -->
+<!-- FIRST SENTENCE = the single most powerful sentence: the worst concrete consequence or what the attacker walks away with, first. Voice: we/our only (never I/my/mine); active; neutral and confident; no hedge words; humanized; triager-facing single document with everything embedded. -->
 
 <C-level paragraph, 2 to 5 lines. Plain language: what is broken, who is affected, what they lose, and the worst case. No file names, no function names, no CWE.>
 
@@ -151,6 +152,7 @@ We observed:
 # Impact
 
 <!-- Pattern: Consequence stack | Scenario walkthrough | Quantified table | Chain delta | Compliance map. Keep the order: C-level paragraph, technical paragraph, remainder. -->
+<!-- FIRST SENTENCE = the single most powerful sentence: the worst concrete consequence, first. -->
 
 <C-level paragraph, 3 to 6 lines. Who loses what, how much, and the worst case, in plain language. No code names.>
 

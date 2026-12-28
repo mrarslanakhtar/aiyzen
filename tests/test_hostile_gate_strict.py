@@ -64,3 +64,31 @@ def test_critical_label_with_low_cvss_is_p3_note(tmp_path):
     assert rc == 0
     codes = {x["code"]: x["level"] for x in d["defects"]}
     assert codes.get("severity-label-above-cvss-band") == "P3"
+
+
+def test_first_person_singular_is_p2(tmp_path):
+    text = BASE.format(summary=SUMMARY, impact=IMPACT, score="7.5", vector=VEC).replace(
+        "The control is missing.", "I checked and my control is missing.")
+    rc, d = _run(tmp_path, text)
+    codes = {x["code"]: x["level"] for x in d["defects"]}
+    assert codes.get("voice-first-person-singular") == "P2"
+
+
+def test_we_our_is_clean_and_missing_we_is_note(tmp_path):
+    with_we = BASE.format(summary=SUMMARY, impact=IMPACT, score="7.5", vector=VEC).replace(
+        "The control is missing.", "We ran the request and the control is missing.")
+    rc, d = _run(tmp_path, with_we)
+    codes = {x["code"]: x["level"] for x in d["defects"]}
+    assert "voice-first-person-singular" not in codes
+    assert "voice-no-we" not in codes
+    rc2, d2 = _run(tmp_path, BASE.format(summary=SUMMARY, impact=IMPACT, score="7.5", vector=VEC))
+    codes2 = {x["code"]: x["level"] for x in d2["defects"]}
+    assert codes2.get("voice-no-we") == "P3"
+
+
+def test_internal_references_are_p2(tmp_path):
+    text = BASE.format(summary=SUMMARY, impact=IMPACT, score="7.5", vector=VEC) + (
+        "\nSee state/tests/run and F123, finding #123, PoE level, binding 1234, ARTEX.\n")
+    rc, d = _run(tmp_path, text)
+    codes = {x["code"]: x["level"] for x in d["defects"]}
+    assert codes.get("internal-reference") == "P2"

@@ -57,15 +57,24 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 0. **Package the strongest demonstrated finding.** Read `state/values.jsonl` and run `scripts/quality_gate.py`. If the strongest finding is a Medium and it is the ceiling, ship it alone; the value bar gates portfolio choice, not packaging. Send the set back only when no finding is demonstrated at all. The headline is the top row of `values.jsonl`, not the favourite.
 1. **One report per root cause.** Two fixes means two reports with a cross-reference.
 2. **Summary and Impact are written first and revised last.** Every other section supports them.
-3. **Neutral voice.** No aggressive framing, no defensive justification, no marketing language, no emojis, no em dashes, no decorative symbols.
+3. **Voice and language (hard).** Write in the researcher voice: **we/our** for executed work, never `I/my/mine/me/myself`. Direct wording, active voice (name the actor and the object). Neutral and confident: no aggressive framing, no defensive justification, no apology, no marketing language, no emojis, no em dashes, no decorative symbols. **No hedge words** (could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically). Humanized language: plain words, varied sentence length, concrete nouns and numbers, no AI tell phrases (delve, robust, leverage, seamless, comprehensive, holistic, crucial, pivotal, landscape, tapestry, furthermore, moreover, in conclusion, it is important to note). **Start the Summary (TLDR) and the Impact section with the single most powerful sentence**: the worst concrete consequence or what the attacker walks away with, first.
 4. **Base first, platform second.** Author the platform-agnostic base report. Platform submissions (`bugcrowd_report_template`, `hackerone_report_template`) are derived from the base afterward. Never let a platform cap or field list shrink the base.
 5. **Evidence before prose.** A claim without a request, response, or labeled inference does not enter the report.
 6. **No pre-submission inflation.** Severity follows demonstrated impact, not the reward band.
-7. **The package must reproduce from itself.** No author-machine paths, no missing files.
+7. **Triager-facing single document.** The deliverable is ONE self-contained document written for a triager who has never seen our project, chat or files - never an internal memo or handoff note. Embed everything needed to verify every claim: exact request, exact response (status line, headers, body excerpt), the negative control, the numbers and the reproduction steps. **Zero references to internal files, internal state, other findings, task or campaign ids, internal tools or internal process words**: must NOT appear `state/tests/...`, `01_recon/...`, `/home/...`, `evidence/...`, `see F123`, `finding #123`, `PoE level`, `binding 1234`, `ARTEX`, `AIYZEN`, `hostile gate`, `ready_for_operator_review`. **No dependency on any external file, attachment, link or document**: artifacts may exist in the package, but the report body must prove every claim on its own. If printed alone, a stranger can verify every claim without asking a question and without opening another file.
 8. **The operator files.** The director stops at ready for operator review.
 9. **No rejection excuse (self-killers).** The report carries no duplicate or scope pre-emption, no hedge, no "what is not claimed", no apology, no self-deprecation, no comparison to other findings, no dating metadata. The negative checks stay in the engine. A "not" that is not the proven impact is a self-killer.
 10. **One base, bounded derivations, one bundle name.** The base report is `10_reports/<NN>_<slug>_p<sev>/<slug>_p<sev>.md` and is the source of truth. The slug is the vulnerability title with filler words removed, at most four words. Platform files are derived from it: `bugcrowd_description_<slug>_p<sev>.md` and `hackerone_submission_<slug>_p<sev>.md`. Never name a file `report.md`, `submission.md`, `SUBMISSION.md` or `description.md`, and never let a derived file become the source of truth. Names come from `scripts/report_naming.py`.
 11. **Amplify Impact.** The Impact section states what the attacker can do, the missing control, who reaches it, the scale, what the first success unlocks, the worst case. The space where caveats used to sit is now strength. If a line does not make the finding bigger, cut it.
+
+### FINAL PRODUCT - DEFINITION OF DONE
+
+After every gate, the deliverable is ONE triager-facing document that is:
+1. **Duly vetted and fully verified**: every claim has an embedded request, response and control; no unlabeled inferred step.
+2. **Sandboxed and reproducible**: runs from a clean sandbox with no author context, twice, and the negative control holds.
+3. **Hostile gate / hostile reviews passed**: H1 accept = YES, H2 reproduce = YES, zero P0/P1 defects.
+4. **Truly human-written**: we/our, active voice, neutral and confident, no hedge words, no AI tell phrases, and Summary and Impact open with the single most powerful sentence.
+5. **Self-contained single document**: everything embedded, no dependency on any external file, document or attachment, no internal references, no internal-memo feel.
 
 ## DEPTH CONTRACT
 | Phase | Work | Exit condition |
@@ -384,6 +393,8 @@ The report is not delivered before the hostile gate passes.
 | L | The report steps cannot run alone | embed the commands, ids and expected output; a script is optional |
 | M | A clean or killed surface has no steering verdict | run `steering-gate`, record `CLOSURE CONFIRMED` with a reopen condition |
 | N | Report does not match the lead file | reconcile claim, evidence and verdicts before continuing |
+| O | Voice fails: first-person singular (`I/my/mine/me`), hedge words, passive or defensive framing, AI tell phrases, or Summary/Impact do not open with the most powerful sentence | rewrite the report per the VOICE AND LANGUAGE rule, then re-run `scripts/report_semantic_scan.py` |
+| P | Internal references or external dependency: `state/tests/...`, `01_recon/...`, `/home/...`, `evidence/...`, `F123`, `finding #123`, `PoE`, `binding`, `ARTEX`, `AIYZEN`, `hostile gate`, `ready_for_operator_review`, or any claim that needs another file to verify | rewrite as a triager-facing single document with everything embedded |
 
 ## OUTPUT AND BUNDLE LAYOUT
 

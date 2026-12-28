@@ -14,12 +14,22 @@ Engineer to engineer. The reader is smart, busy, and skeptical. They have seen f
 | Active voice: "The verifier accepts the bytes" | Passive: "The bytes are accepted by the verifier" |
 | Concrete nouns: certificate, batch, cookie, grant | Abstraction: issue, weakness, flaw, problem |
 | Numbers and identifiers | Adjectives: significant, severe, major, critical |
-| First person for executed work: "We ran" | "It was determined that" |
+| Researcher voice, first person plural for executed work: "We ran", "Our request returns" | "I ran", "my test", "It was determined that" |
 | State uncertainty explicitly | Hedge every sentence |
 | Vary sentence length | Uniform 25-word sentences |
 | One paragraph per idea | Walls of text |
 
 Avoid: emoji, exclamation marks, rhetorical questions, "imagine", "think of it as", "in today's landscape", "it is worth noting", "let's dive in".
+
+## Language rules (hard)
+
+- **We/our only.** Use "we/our" for executed work. Never use "I/my/mine/me/myself".
+- **Active voice, direct wording.** Name the actor and the object.
+- **Neutral and confident.** No offensive framing, no defensive justification, no apology, no marketing language.
+- **No hedge words:** could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically.
+- **Humanized language.** Plain words, varied sentence length, concrete nouns and numbers. No AI tell phrases (see the banned vocabulary above).
+- **Most powerful sentence first.** The first sentence of the Summary and of the Impact section is the worst concrete consequence or what the attacker walks away with.
+- **Triager-facing single document.** Embed every exact request, response (status line, headers, body excerpt), control and number. Never reference internal files, internal state, other findings, task/campaign ids, internal tools or internal process words. No dependency on any external file, attachment or link.
 
 ---
 

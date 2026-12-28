@@ -21,7 +21,7 @@
 <PARAGRAPH 1 — 4/5 lines. Addressed to REGULAR READERS who can understand the issue from this
 para alone. SIMPLE C-level PLAIN ENGLISH brief of the COMPLETE vulnerability or chain: what is
 broken, who is affected, what they lose, and the worst case. **LEAD WITH THE WIN** — open with
-what you proved + the payoff, NOT caveats. Assertive proof voice: "I proved / the store IS
+what you proved + the payoff, NOT caveats. Assertive proof voice: "We proved / the store IS
 anonymously readable" — never "might / could / appears to / seems". No file names, no function
 names. **Put the important sentences in bold/italic.** Minor adjustment per situation is OK, but
 by-and-large keep this shape.>
@@ -199,20 +199,22 @@ Do NOT grovel or undersell; courtesy with confidence.>
 ## VOICE — humanize + confident (apply to EVERY section)
 
 **CONFIDENT:**
-- Assertive proof voice: "I **proved** / **demonstrated** / **confirmed** / **executed** / **is**" — never "might / could / would / appears to / seems / arguably / possibly".
-- **Lead with the win:** open the Summary with what you proved + the payoff, not caveats.
+- Assertive proof voice: "We **proved** / **demonstrated** / **confirmed** / **executed** / **is**" — never "might / could / would / appears to / seems / arguably / possibly".
+- **Lead with the win:** open the Summary with the single most powerful sentence - what you proved + the payoff, not caveats. Same for the first sentence of Impact.
 - Every claim carries a **number or a control** (count, size, negative control). "anonymously readable" → "789/789 listed, direct GET returns the doc with no cookie, wrong-key control = 403".
 - Severity stated **without apology**: the P-level + the VRT category + the ONE reason, firm. Active voice, direct English grammar. No CVSS in a Bugcrowd copy.
-- The ask is firm + respectful: "I respectfully request a bounty of $X" — not "I would like to maybe ask".
+- The ask is firm + respectful: "We respectfully request a bounty of $X" — not "we would like to maybe ask".
 - Frame the negative control as confidence: "the control rules out coincidence."
 
 **HUMANIZE:**
-- First-person researcher voice — a person talking to the security team, not a form: "I tested this read-only", "happy to run more tests on request".
+- Researcher voice, first person plural — a person talking to the security team, not a form: "We tested this read-only", "happy to run more tests on request". Use **we/our** for executed work, never "I/my/mine/me/myself".
 - **Vary sentence rhythm** — mix short punchy sentences with longer ones. Uniform cadence reads robotic. ("The store was open. Anyone could read it.")
 - **Prose for narrative; bullets only for lists/counts/hops.** Bullets everywhere reads robotic.
 - Natural connectors ("so", "but", "and") for flow; contractions sparingly ("it's", "doesn't").
 - Courtesy that is genuine, not groveling — thank the team, offer help, but do not undersell.
 - Never use anything that looks AI-written. No emojis, no em-dashes (—), no decorative symbols.
+
+**language rules (hard):** neutral and confident (no offensive framing, no defensive justification, no apology, no marketing language); active voice, direct wording; no hedge words; humanized phrasing, no AI tell phrases. The report is a triager-facing single document: embed every exact request, response, status line, header, body excerpt, control and number; never reference internal files, internal state, other findings, task/campaign ids, internal tools or internal process words (`state/tests/...`, `01_recon/...`, `/home/...`, `evidence/...`, `F123`, `finding #123`, `PoE level`, `binding 1234`, `ARTEX`, `AIYZEN`, `hostile gate`, `ready_for_operator_review`); no dependency on any external file, attachment or link.
 
 **BANNED WORDS / PHRASES (AI-cliché + hedge):**
 - Hedge: `maybe, might, could, would, possibly, seems, should be able to, arguably, somewhat, generally, more or less, more than likely`.

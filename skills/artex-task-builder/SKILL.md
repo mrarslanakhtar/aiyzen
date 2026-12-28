@@ -491,6 +491,7 @@ Known platform facts (do not rediscover them):
 
 - `<ARTEX_ROOT>/data/tasks/<ID>/` with the project snapshot, `CONTEXT.md`, `GOALS.md`, `GOALS.json`, `CHECKPOINT.json`, `TRANSFER_MANIFEST.md`, `UNBLOCKED.md` (when relevant), `GOALS_ARTEX_FINAL.md` after goal rewrites.
 - One short report to the operator: task id, goals, scope rows, assets, coverage, checkpoint, blockers cleared.
+- FINAL PRODUCT after every gate: ONE triager-facing document that is duly vetted and fully verified, sandboxed reproducible, hostile gate/reviews passed, truly human-written (we/our, active, neutral and confident, no hedge words, no AI tells), and self-contained (everything embedded, no internal references, no external dependency, no internal-memo feel).
 
 ## ROUTING AND BOUNDARY
 
