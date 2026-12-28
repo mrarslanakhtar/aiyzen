@@ -86,6 +86,7 @@ If any check is unresolved, the finding is not PASS; it is a defect owned by `bu
 
 - `PASS`: all elements green.
 - `FAIL`: one or more defects.
+- Before any PASS, run the **HOSTILE PRE-FILING QUESTIONNAIRE** (10 questions) in `triage-validation`: a finding that cannot answer all 10 with evidence is not PASS.
 
 ### Defect format
 

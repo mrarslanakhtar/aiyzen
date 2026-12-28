@@ -1,7 +1,7 @@
 ---
 name: triage-validation
 part: verification
-description: Finding validation before writing any report — 7-Question Gate (all 7 questions), 4 pre-submission gates, always-rejected list, conditionally valid with chain table, CVSS 3.1 quick reference, severity decision guide, report title formula, 60-second pre-submit checklist. Use BEFORE writing any report. One wrong answer = kill the finding and move on. Saves N/A ratio.
+description: Finding validation before writing any report — 7-Question Gate (all 7 questions), Hostile Pre-Filing Questionnaire (10 strict triager questions), 4 pre-submission gates, always-rejected list, conditionally valid with chain table, CVSS 3.1 quick reference, severity decision guide, report title formula, 60-second pre-submit checklist. Use BEFORE writing any report. One wrong answer = kill the finding and move on. Saves N/A ratio.
 sources: community, operator_experience
 author: Sachin Sharma (upstream), Muhammad Arslan Akhtar (aiyzen overlay)
 license: CC-BY-4.0
@@ -180,6 +180,59 @@ Check the NEVER SUBMIT list below. If it's on this list without a chain → **KI
 
 ---
 
+## HOSTILE PRE-FILING QUESTIONNAIRE (ask before every submission)
+
+Before reporting anything, ask and answer these in writing. If the answer to all of them is
+no, do not report it — but never delete it: keep it in your notes as evidence for later.
+This questionnaire runs before the 4 pre-submission gates; it complements the 7-Question Gate
+above (which asks whether the finding is usable and in scope) by asking whether it is
+honest, demonstrated, and complete.
+
+1. **Can a real person be harmed?** Stealing their account, their session, their private
+   data, doing things as them, or deleting what is theirs. Only counts if you actually did
+   it and captured the proof — "an attacker could" is not proof.
+
+2. **Can the platform itself be harmed or misused?** Reading data that was never meant to
+   be public, reaching systems or files that should be internal, executing actions that
+   should require permission, or making it crash or stop serving (if the policy excludes
+   DoS, do not report it).
+
+3. **If it is a leaked credential:** was this credential meant to be shipped to every
+   visitor, or is it a private one that opens doors the public is not allowed through? A
+   credential is only reportable when it unlocks data or actions that a normal visitor
+   cannot touch — and you must show what it unlocked, not just that it exists.
+
+4. **If the only thing you can say is "this helps me learn about the target, or helps
+   another attack later"** — that is a note, not a report. It stays in your notes forever;
+   you do not lose it, you just do not submit it alone.
+
+5. **If a weakness only matters when combined with something else**, report it only after
+   you complete that combination. Until then it is half a finding — keep the half, finish
+   the chain, then report the whole.
+
+6. **When in doubt, do not drop it — downgrade it.** If the impact is real but small,
+   report it at the honest small level. Never inflate the severity. Whether a Medium/Low
+   may be filed is the program/operator contract: this operator's campaign files only
+   High/Critical, so Medium/Low stays as a documented lead — never deleted.
+
+7. **Rejection here never means the surface is finished.** A thing that fails the gate
+   today is often the opening move of the thing that passes tomorrow. Record the exact
+   request that killed it and keep hunting the same surface from the new angle.
+
+8. **Is every precondition demonstrated?** Name everything the attacker must already hold
+   before the first request (session, token, role, victim interaction, second account).
+   If any is assumed and not demonstrated, the finding is a chain link, not a standalone
+   report.
+
+9. **Is the anchor proven?** Quote the exact policy line/asset that makes this asset and
+   this impact class in-scope and payable; if it was reached through a non-anchor, name
+   the pivot to the anchor.
+
+10. **Can a stranger replay it?** Exact request, exact response, negative control, clean
+    session, no author context. If a triager cannot reproduce it from the report alone, it
+    is not ready.
+
+---
 ## THE LAYER-ORDERING TRAP — read before claiming any auth bypass
 
 **A validation error does NOT prove you passed authentication.**

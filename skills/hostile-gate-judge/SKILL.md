@@ -79,6 +79,11 @@ Answer every question. Some are answered mechanically from the bundle. The rest 
 your judgment, and you answer them **in the first person, as the hostile triager**, naming
 the exact step, sentence or number. Never answer "looks fine", "seems ok", or "probably".
 
+Start with the 10-question **HOSTILE PRE-FILING QUESTIONNAIRE** in `triage-validation` (real
+person harmed, platform harmed/misused, leaked credential unlocked what, learning-only note,
+half finding, honest downgrade, rejection != done, precondition demonstrated, anchor proven,
+stranger replay). Any "no" there is a defect before the detailed battery below.
+
 ### A. Acceptance and validity
 
 - **A0.** Is every affected asset in scope and every claimed class accepted? Quote the scope line and the exclusion line. Carry `state/scope.json` in the sandbox bundle.

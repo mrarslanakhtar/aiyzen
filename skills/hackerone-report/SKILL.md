@@ -217,6 +217,7 @@ Run three passes:
 | E | Severity assumes an unstated precondition | add the floor and the sensitivity table |
 | F | the report argues duplicates or scope | move that argument to the engine ledger, keep the report clean |
 | G | Lint fails | fix the error; justify every warning in the handoff |
+| H | the HOSTILE PRE-FILING QUESTIONNAIRE (`triage-validation`, 10 questions) is not answered with evidence | answer all 10 in the audit notes, fix every "no", then re-check before drafting |
 
 ## OUTPUT
 

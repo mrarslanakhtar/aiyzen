@@ -270,6 +270,7 @@ Run three passes:
 | E | Claim has no artifact | label it inferred or remove it |
 | F | the report argues duplicates or OOS | move it to the engine ledger, keep the report clean |
 | G | Lint fails | fix the error; justify every warning |
+| H | the HOSTILE PRE-FILING QUESTIONNAIRE (`triage-validation`, 10 questions) is not answered with evidence | answer all 10 in the audit notes, fix every "no", then re-check before drafting |
 
 ## OUTPUT AND NAMING
 
