@@ -25,11 +25,10 @@ with three controls" is right. "PoE 4" is internal bookkeeping and does not belo
 TWO SUMMARIES, TWO JOBS. The TLDR is the decision-maker brief. The Technical summary is the record. They must not share sentences, figures or mechanism detail. If you can delete the
 Executive summary and lose nothing the decision maker needs, it was a restatement: rewrite it.
 
-SIZE FLOOR. A full base report is at least 30,000 characters. Every section has a floor and the
-checker fails a report that misses either. Reach the floor with evidence, never with repetition:
-raw request and response excerpts, the full control matrix, the paths that were tested and rejected,
-per-phase remediation detail, and the artifact inventory. If a section reaches its floor by saying
-something twice, the second copy is the defect.
+LENGTH. There is no hard limit on section count, words or characters: the report is as long as
+its evidence needs. Length is never a gate; evidence is. Never pad with repetition: raw request and
+response excerpts, the full control matrix, the paths that were tested and rejected, per-phase
+remediation detail, and the artifact inventory are what add length.
 
 SEPARATORS. Every section is separated from the next by a line containing exactly three hyphens.
 The checker fails a report whose sections run together.
@@ -61,7 +60,7 @@ alone, a stranger can verify every claim.
 
 ## TLDR
 
-<!-- FLOOR 600 characters. TLDR for a decision maker. 3 to 4 lines.
+<!-- TLDR for a decision maker. 3 to 4 lines.
      FIRST SENTENCE MUST BE THE SINGLE MOST POWERFUL SENTENCE: the worst concrete consequence or
      what the attacker walks away with, first.
      Answer: what does the client lose, who can reach it, which control is missing, what to fix.
@@ -74,7 +73,7 @@ alone, a stranger can verify every claim.
 
 ## Technical summary
 
-<!-- FLOOR 2,200 characters. The technical record.
+<!-- OPTIONAL - include only when it adds something. The technical record.
      Paragraph 1, 2 to 4 lines: the issue in plain language, the missing control, the consequence.
      Paragraph 2: the exact request, the exact response, the numbers that prove it.
      Then 4 or 5 bullets: root cause, reach, proof, controls, and one more only if it adds.
@@ -94,7 +93,7 @@ alone, a stranger can verify every claim.
 
 ## Timeline
 
-<!-- FLOOR 800 characters. When it happened, as sequence and date.
+<!-- OPTIONAL - include only when it adds something. When it happened, as sequence and date.
      Include the setup, the reproduction, the control run and the confirmation.
      Do not replay the attack mechanics that Attack path owns.
      Put a date range in the intro; leave the per-row date cell out when it repeats. -->
@@ -108,7 +107,7 @@ alone, a stranger can verify every claim.
 
 ## Affected scope
 
-<!-- FLOOR 900 characters. The boundary of the finding.
+<!-- The boundary of the finding.
      Product, endpoint or channel, caller requirement, victim requirement, data class, repeatability.
      Extend the table with the affected object class, the identity class and the deployment scope.
      Do not paste a population paragraph that a sibling report also uses. -->
@@ -127,7 +126,7 @@ alone, a stranger can verify every claim.
 
 ## Attack path
 
-<!-- FLOOR 1,800 characters. The how, step by step.
+<!-- The how, step by step.
      Each step carries the exact request and the expected observation.
      Split any step over about four lines. Do not restate Timeline rows.
      Include the setup state the attacker must reach and the control that fails at each hop. -->
@@ -145,7 +144,7 @@ alone, a stranger can verify every claim.
 
 ## Root cause
 
-<!-- FLOOR 1,100 characters. Why the control fails, in present tense.
+<!-- Why the control fails, in present tense.
      Name the check that should exist, where it belongs, and why the current code skips it.
      A short numbered list when the defect is compound. No consequence here; Impact owns that. -->
 
@@ -155,7 +154,7 @@ alone, a stranger can verify every claim.
 
 ## Impact
 
-<!-- FLOOR 3,200 characters. THE STRONGEST SECTION IN THE REPORT.
+<!-- THE STRONGEST SECTION IN THE REPORT.
      FIRST SENTENCE MUST BE THE SINGLE MOST POWERFUL SENTENCE: the worst concrete consequence or
      what the attacker walks away with, first.
      Choose one Impact pattern and name it in audit/report_gate.tsv:
@@ -189,7 +188,7 @@ alone, a stranger can verify every claim.
 
 ## Business impact by exposure
 
-<!-- FLOOR 1,400 characters. Consequences per data class or audience that the Impact prose does not
+<!-- OPTIONAL - include only when it adds something. Consequences per data class or audience that the Impact prose does not
      state. Each row adds a consequence, not a number from the paragraph above.
      If nothing adds, keep the heading and say in one line why Impact stands alone. -->
 
@@ -201,7 +200,7 @@ alone, a stranger can verify every claim.
 
 ## Severity
 
-<!-- FLOOR 900 characters. The scoring line, a per-metric or per-dimension table, and, when the
+<!-- The scoring line, a per-metric or per-dimension table, and, when the
      business rating and the CVSS band differ, the one line that reconciles them.
      No justification paragraphs anywhere else in the report. -->
 
@@ -215,7 +214,7 @@ alone, a stranger can verify every claim.
 
 ## Requirements
 
-<!-- FLOOR 700 characters. What the attacker must hold, stated as fact, one bullet per prerequisite.
+<!-- What the attacker must hold, stated as fact, one bullet per prerequisite.
      Then the acquisition limit as a limit, never dressed as a mitigation.
      If a prerequisite was tested and closed, say what was tested and what it returned. -->
 
@@ -225,7 +224,7 @@ alone, a stranger can verify every claim.
 
 ## Evidence
 
-<!-- FLOOR 2,400 characters. The proof table plus the raw excerpts that back it.
+<!-- The proof table plus the raw excerpts that back it.
      Table: artifact, what it proves, hash or count.
      Then the shortest complete request and response pair for the decisive read, in code blocks.
      Then the artifact inventory: every file, its size and its hash prefix.
@@ -247,7 +246,7 @@ alone, a stranger can verify every claim.
 
 ## Controls
 
-<!-- FLOOR 1,600 characters. The counter-evidence matrix: what was sent, what was refused, what the
+<!-- OPTIONAL - include only when it adds something. The counter-evidence matrix: what was sent, what was refused, what the
      negative control proved. One row per control, with the exact status and body shape.
      Include the control that should have reproduced the effect and did not.
      Do not replay Timeline rows. -->
@@ -260,7 +259,7 @@ alone, a stranger can verify every claim.
 
 ## Detection and monitoring
 
-<!-- FLOOR 1,000 characters. What a defender alerts on, derived from this mechanism only.
+<!-- OPTIONAL - include only when it adds something. What a defender alerts on, derived from this mechanism only.
      Give the log source, the field pair, the condition and the expected false-positive shape.
      Name the query or measurement instead of inventing numbers. Not the remediation steps. -->
 
@@ -270,7 +269,7 @@ alone, a stranger can verify every claim.
 
 ## Remediation plan
 
-<!-- FLOOR 1,300 characters. The fix, phased, with owner and verification per phase.
+<!-- The fix, phased, with owner and verification per phase.
      This is the only remediation list in the report. No separate prose Remediation section.
      Each phase names the file, endpoint or middleware where the change lands. -->
 
@@ -283,7 +282,7 @@ alone, a stranger can verify every claim.
 
 ## Regression test specification
 
-<!-- FLOOR 900 characters. A distinct test, not the plan's verification column reworded.
+<!-- OPTIONAL - include only when it adds something. A distinct test, not the plan's verification column reworded.
      Setup, pre-fix action, post-fix expectation, legitimate-use control.
      If it adds no distinct test, keep the heading and state that the plan covers it in one line. -->
 
@@ -296,7 +295,7 @@ alone, a stranger can verify every claim.
 
 ## Indicators of compromise
 
-<!-- FLOOR 700 characters. Request or artifact patterns a defender can search.
+<!-- OPTIONAL - include only when it adds something. Request or artifact patterns a defender can search.
      Give the field, the expected value and the reason it is anomalous. Not the Detection section. -->
 
 - <concrete request or artifact pattern>
@@ -306,7 +305,7 @@ alone, a stranger can verify every claim.
 
 ## Cleanup statement
 
-<!-- FLOOR 500 characters. What test artifacts were created, on which owned assets, what was not
+<!-- OPTIONAL - include only when it adds something. What test artifacts were created, on which owned assets, what was not
      touched, and that no cookie, token or session value is stored in the bundle. -->
 
 <Cleanup statement.>
@@ -315,7 +314,7 @@ alone, a stranger can verify every claim.
 
 ## Methodology and constraints
 
-<!-- FLOOR 700 characters. Accounts, rate, live versus reconstructed, and the acquisition limit as
+<!-- OPTIONAL - include only when it adds something. Accounts, rate, live versus reconstructed, and the acquisition limit as
      a limit. Do not reprint the findings numbers that Summary and Evidence already carry. -->
 
 <Method and constraints.>
@@ -324,7 +323,7 @@ alone, a stranger can verify every claim.
 
 ## Glossary
 
-<!-- FLOOR 450 characters. Only terms this report actually uses. Never define PoE, the engagement
+<!-- OPTIONAL - include only when it adds something. Only terms this report actually uses. Never define PoE, the engagement
      score or other internal bookkeeping. -->
 
 | Term | Meaning |
@@ -335,7 +334,7 @@ alone, a stranger can verify every claim.
 
 ## Source
 
-<!-- FLOOR 250 characters. Provenance pointers only. -->
+<!-- OPTIONAL - include only when it adds something. Provenance pointers only. -->
 
 - Finding: <machine row path>
 - Verification: <status key>
@@ -344,15 +343,18 @@ alone, a stranger can verify every claim.
 - Gate: <path>
 
 <!--
-MANDATORY SECTION SET, in this order:
-TLDR, Technical summary, Timeline, Affected scope, Attack path, Root cause, Impact,
-Business impact by exposure, Severity, Requirements, Evidence, Controls,
-Detection and monitoring, Remediation plan, Regression test specification,
-Indicators of compromise, Cleanup statement, Methodology and constraints, Glossary, Source.
+CORE SPINE (mandatory, in this order):
+TLDR, Affected scope, Attack path, Root cause, Impact, Severity, Requirements, Evidence,
+Remediation plan.
 
-Every section is required and every section carries its floor. A full base report is at least
-30,000 characters. Add sections freely; never drop one. If a section genuinely does not apply,
-keep the heading, state why in one line, and keep the floor honest by saying what was not testable.
+OPTIONAL MODULES (include only when they add something the core sections do not state):
+Technical summary, Timeline, Controls, Business impact by exposure, Detection and monitoring,
+Regression test specification, Indicators of compromise, Cleanup statement, Methodology and
+constraints, Glossary, Source.
+
+There is no hard limit on section count, words or characters. Length is never a gate; evidence
+is. Custom sections are allowed in any order after the core spine. If an optional module adds
+nothing, omit it.
 
 THE REPETITION TEST. Read only the first line of every section in order. If two lines say the same
 thing, one section is redundant. The common failures: TLDR against Technical summary, Impact

@@ -1,8 +1,22 @@
 #!/usr/bin/env python3
-"""Enforce the report-director base template.
+"""Check the report-director base report: CORE SPINE + optional modules.
+
+Core spine (required):
+  tldr, affected scope, attack path, root cause, impact, severity, requirements,
+  evidence, remediation plan
+
+Optional modules (include only when they add something):
+  technical summary, timeline, controls, business impact by exposure,
+  detection and monitoring, regression test specification,
+  indicators of compromise, cleanup statement, methodology and constraints,
+  glossary, source
+
+There is no hard limit on section count, words or characters. Length floors are
+advisory warnings only; the hard gates are the core spine, the single scoring line
+and the CVSS recompute.
 
 Checks a base report for:
-  1. the twenty required sections, in the template order
+  1. every core spine section present, in the template order (optional/custom sections anywhere)
   2. exactly one scoring mode: a CVSS 3.1 line with a vector, or an engagement score line
   3. a CVSS score that recomputes from its vector
 
@@ -24,6 +38,19 @@ except ImportError:  # script run from another directory
     _sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
     from cvss31 import score as _cvss_score
 
+CORE = [
+    "tldr", "affected scope", "attack path", "root cause", "impact",
+    "severity", "requirements", "evidence", "remediation plan",
+]
+
+OPTIONAL = [
+    "technical summary", "timeline", "controls", "business impact by exposure",
+    "detection and monitoring", "regression test specification",
+    "indicators of compromise", "cleanup statement",
+    "methodology and constraints", "glossary", "source",
+]
+
+# full template order (core + optional), kept for reporting
 SECTIONS = [
     "tldr", "technical summary", "timeline", "affected scope", "attack path",
     "root cause", "impact", "business impact by exposure", "severity",
@@ -33,6 +60,7 @@ SECTIONS = [
     "methodology and constraints", "glossary", "source",
 ]
 
+# advisory lengths only (warnings, never errors)
 FLOORS = {
     "tldr": 600, "technical summary": 2200, "timeline": 800, "affected scope": 900,
     "attack path": 1800, "root cause": 1100, "impact": 3200,
@@ -43,7 +71,7 @@ FLOORS = {
     "methodology and constraints": 700, "glossary": 450, "source": 250,
 }
 BACKBONE = ("tldr", "technical summary", "impact")
-TOTAL_FLOOR = 30000
+TOTAL_FLOOR = 30000  # advisory only
 
 CVSS = re.compile(
     r"\*\*CVSS 3\.1:\*\*\s*(\d+\.\d)\s*base,\s*`"
@@ -61,6 +89,7 @@ W = {"AV": {"N": 0.85, "A": 0.62, "L": 0.55, "P": 0.2},
 
 def cvss(vector):
     return _cvss_score(vector)
+
 
 def sections(body):
     parts = re.split(r"^##\s+", body, flags=re.M)
@@ -102,9 +131,9 @@ def check(path):
     found = re.findall(r"^##\s+(.+?)\s*$", body, re.M)
     found_low = [f.lower() for f in found]
 
-    missing = [s for s in SECTIONS if s not in found_low]
-    ordered = [s for s in found_low if s in SECTIONS]
-    out_of_order = ordered != [s for s in SECTIONS if s in ordered]
+    missing = [s for s in CORE if s not in found_low]
+    ordered_core = [s for s in found_low if s in CORE]
+    out_of_order = ordered_core != [s for s in CORE if s in ordered_core]
     duplicates = sorted({s for s in found_low if found_low.count(s) > 1 and s in SECTIONS})
 
     cv = CVSS.search(body)
@@ -112,17 +141,16 @@ def check(path):
     errors, warnings = [], []
 
     if missing:
-        errors.append(f"missing sections: {', '.join(missing)}")
+        errors.append(f"missing core sections: {', '.join(missing)}")
 
     total = len(body)
     if total < TOTAL_FLOOR:
-        errors.append(f"report is {total} characters, floor is {TOTAL_FLOOR}")
-
+        warnings.append(f"report is {total} characters (advisory only; length is never a gate)")
     for name, floor in FLOORS.items():
         got = len(secs.get(name, ""))
         if name in secs and got < floor:
             tag = "BACKBONE " if name in BACKBONE else ""
-            errors.append(f"{tag}section '{name}' is {got} characters, floor is {floor}")
+            warnings.append(f"{tag}section '{name}' is {got} characters (advisory floor {floor})")
 
     heads = [m.start() for m in re.finditer(r"^##\s+", body, re.M)]
     joined = 0
@@ -133,7 +161,7 @@ def check(path):
     if joined:
         errors.append(f"{joined} section(s) run together without a --- separator")
     if out_of_order:
-        errors.append("sections out of template order")
+        errors.append("core sections out of template order")
     if duplicates:
         errors.append(f"duplicate sections: {', '.join(duplicates)}")
     if cv and sc:
@@ -167,7 +195,9 @@ def check(path):
     return {
         "report": str(path),
         "sections_found": len(found),
-        "sections_required": len(SECTIONS),
+        "sections_required": len(CORE),
+        "sections_found_core": len([s for s in found_low if s in CORE]),
+        "sections_found_optional": len([s for s in found_low if s in OPTIONAL]),
         "mode": "cvss" if cv else ("score" if sc else "none"),
         "summary_overlap": round(overlap(secs.get("tldr", ""), secs.get("technical summary", "")), 2),
         "repeated_figures": len(repeated_numbers(secs)),
@@ -187,7 +217,9 @@ def main():
         print(json.dumps(result, indent=1))
     else:
         print(f"{'PASS' if result['pass'] else 'FAIL'} {result['report']}")
-        print(f"  sections {result['sections_found']}/{result['sections_required']}, mode {result['mode']}")
+        print(f"  sections {result['sections_found']} found "
+              f"({result['sections_found_core']}/{result['sections_required']} core, "
+              f"{result['sections_found_optional']} optional), mode {result['mode']}")
         for e in result["errors"]:
             print(f"  error: {e}")
         for w in result.get("warnings", []):

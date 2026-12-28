@@ -81,8 +81,8 @@ After every gate, the deliverable is ONE triager-facing document that is:
 |---|---|---|
 | 1 Frame | Asset, weakness class, audience, what the base must prove | Claim and scope fixed |
 | 2 Claim | One-sentence claim, actor, precondition, worst case | One root cause |
-| 3 Backbone | Summary and Impact floor met (C-level, technical, remainder) | Floor gates pass |
-| 4 Mechanics | Root cause, reproduction, severity, fix, plus any added depth the finding needs | Floor sections present, extensions documented |
+| 3 Backbone | Summary and Impact shape met (C-level, technical, remainder) | Shape gates pass |
+| 4 Mechanics | Root cause, reproduction, severity, fix, plus any added depth the finding needs | Core spine present, extensions documented |
 | 5 Falsify | Defender, cold-reader, duplicate and OOS (internal), plus the live Bugcrowd submission list | Surviving objections recorded, no unfiled duplicate |
 | 6 Package | PoC, evidence, hashes, README | Clean-sandbox run |
 | 7 Lint | `scripts/report_pack.py lint` | No errors, warnings justified |
@@ -100,44 +100,48 @@ The director writes the platform-agnostic base first. Platform-specific shape is
 
 Load the platform template only when deriving that platform's submission. Do not let its cap or field list shorten the base. Do not summarize a standard back to the user; execute it.
 
-## MANDATORY BASE TEMPLATE
+## BASE TEMPLATE: CORE SPINE + OPTIONAL MODULES
 
-Every base report is authored from `templates/private-engagement-base.md`. This is the one template. It is used for a private engagement, for a red-team deliverable, and as the source for every platform submission. It is enforced, not suggested.
+Every base report is authored from `templates/private-engagement-base.md`. The template is a
+palette, not a straitjacket: the **core spine is mandatory**, **optional modules are included only
+when they add something** the core sections do not state. There is **no hard limit on section
+count, words or characters**: the report is as long as its evidence needs. Length is never a gate;
+evidence is.
+
+### Core spine (mandatory, in this order)
 
 | # | Section | What it must contain |
 |---|---|---|
-| 1 | TLDR, floor 600 | 3 to 4 lines, decision-maker brief: what is lost, who can reach it, which control fails, what to fix |
-| 2 | Summary | C-level paragraph, technical paragraph, then the root cause, reach, proof and control bullets |
-| 3 | Timeline | sequence, event, result; real dates only, never invented clock times |
-| 4 | Affected scope | product, endpoint or channel, caller requirement, victim requirement, data class, repeatability |
-| 5 | Attack path | numbered steps with the exact request, exact response and expected observation |
-| 6 | Root cause | the missing control, where it is enforced, why it fails, the properties that combine |
-| 7 | Impact, floor 3,200 | the strongest section: one named pattern (consequence stack, quantified table, scenario walkthrough or chain delta), C-level impact, mechanism, per-consequence detail with actor and scale, and the worst case |
-| 8 | Business impact by exposure, floor 1,400 | the data classes or audiences this finding actually touches, with actor, count and precondition |
-| 9 | Severity | the scoring line plus a per-metric or per-dimension table and the divergence reason when the business rating and the band differ |
-| 10 | Requirements | what the attacker must hold, stated as fact, never dressed as a mitigation |
-| 11 | Evidence | artifact table with hashes, byte counts and response codes |
-| 12 | Controls | the control matrix, including the negative control |
-| 13 | Detection and monitoring | what a defender alerts on, derived from this mechanism only |
-| 14 | Remediation plan | phased table with owner and verification per phase |
-| 15 | Regression test specification | a test that fails pre-fix and passes post-fix, plus the legitimate-use control |
-| 16 | Indicators of compromise | concrete request or artifact patterns |
-| 17 | Cleanup statement | artifacts created, assets used, no customer data, no tokens in the bundle |
-| 18 | Methodology and constraints | accounts, rate, live versus reconstructed, and the acquisition limit stated as a limit |
-| 19 | Glossary | only the terms this report uses |
-| 20 | Source | finding row, verification key, evidence index, report set, gate |
+| 1 | TLDR | the decision-maker brief: worst consequence first, who can reach it, which control fails, what to fix |
+| 2 | Affected scope | product, endpoint or channel, caller requirement, victim requirement, data class, repeatability |
+| 3 | Attack path | numbered steps with the exact request, exact response and expected observation; a reproduction one-liner first |
+| 4 | Root cause | the missing control, where it is enforced, why it fails, the properties that combine |
+| 5 | Impact | the strongest section: one named pattern, C-level impact, mechanism, per-consequence detail with actor and scale, worst case |
+| 6 | Severity | the scoring line, a per-metric or per-dimension table, and the unconditional floor when impact is conditional |
+| 7 | Requirements | what the attacker must hold, stated as fact, never dressed as a mitigation |
+| 8 | Evidence | exact captured request/response pairs, response codes, numbers, negative controls |
+| 9 | Remediation plan | the fix, phased, with owner and verification per phase |
 
-### Backbone floors
+### Optional modules (include only when they add something)
 
-Three sections decide whether the report is worth reading, and their floors are raised:
+| Section | What it adds |
+|---|---|
+| Technical summary | the technical record when the Attack path needs expansion; never repeats the TLDR |
+| Timeline | when it happened, as sequence and date |
+| Controls | the counter-evidence matrix, when it is not already inside Evidence |
+| Business impact by exposure | per-data-class or per-audience consequences the Impact prose does not state |
+| Detection and monitoring | what a defender alerts on, derived from this mechanism |
+| Regression test specification | a distinct test that fails pre-fix and passes post-fix |
+| Indicators of compromise | request or artifact patterns a defender can search |
+| Cleanup statement | artifacts created, assets used, no customer data, no tokens in the bundle |
+| Methodology and constraints | accounts, rate, live versus reconstructed, the acquisition limit |
+| Glossary | only the terms this report uses |
+| Source | public references only; never internal file paths, task ids or engine bookkeeping |
 
-| Section | Floor | Why |
-|---|---|---|
-| TLDR | 600 | the first two sentences must carry the verdict, the loss and the worst case |
-| Technical summary | 2,200 | the decisive request, the response, the numbers and the bullets that make the chain navigable |
-| Impact | 3,200 | the section the payer reads. One named pattern, per-consequence detail with actor and scale, and an explicit worst case |
-
-Every other section keeps its floor. A full base report is at least 30,000 characters. Reach the floors with evidence and consequence detail, never with repetition: an Impact paragraph that repeats the Technical summary is the defect, not the depth.
+Always write these fields inside the core sections: a reproduction one-liner at the top of Attack
+path; an evidence map (claim to exact capture); the assumptions and limits (assumed precondition,
+what was not demonstrated); a quote of the scope line; and the test dates. Custom sections are
+allowed in any order after the core spine. The director chooses the final structure.
 
 **The scoring switch.** The template carries two scoring lines. Use exactly one:
 
@@ -152,17 +156,22 @@ Never publish both lines, and never publish a vector next to a score that does n
 python3 scripts/base_template_check.py --report "$REPORT"
 ```
 
-The checker returns non-zero when a required section is missing, when both scoring lines appear, when neither appears, or when a CVSS score does not match its vector. A base report that fails the checker is not packaged.
+The checker fails only on hard defects: a missing core-spine section, core sections out of template
+order, sections running together without `---`, duplicate sections, both scoring modes, no scoring
+line, or a CVSS score that does not recompute from its vector. Section count, word count and
+character count are never errors; length advisories, repeated figures and template labels are
+warnings only.
 
 **Derivation.** The platform skills consume this base:
 
 | Target | Skill | What it does |
 |---|---|---|
-| HackerOne | `hackerone-report` | derives title, structured sections, CWE and CVSS from the base |
-| Bugcrowd | `bugcrowd-report` | derives the DESCRIPTION body within the 24,100 to 24,500 cap, plus VRT and P1 to P5 |
-| Client deliverable | the base itself | same file, header and confidentiality block adjusted |
+| HackerOne | `hackerone_report_template` (`hackerone-report`) | Submission title, structured sections, CWE/CVSS, HackerOne fields, derived from the base |
+| Bugcrowd | `bugcrowd_report_template` (`bugcrowd-report`) | DESCRIPTION body trimmed to the 24,100 to 24,500 cap, VRT category, P1 to P5, Bugcrowd fields |
+| Both platforms | Both, in sequence | One base, two derivations, identical root cause and evidence |
+| Internal or client deliverable | `redteam-report-template` or the base itself | Same base, adapted header and confidentiality block |
 
-A derivation never re-authors, contradicts, softens or inflates the base. If a derivation needs a fact the base lacks, fix the base first and re-derive. Never maintain two independent reports of the same finding.
+Load the platform template only when deriving that platform's submission. Do not let its cap or field list shorten the base. Do not summarize a standard back to the user; execute it.
 
 ## SECTION CONTRACT: ONE JOB PER SECTION, NO REPETITION
 
