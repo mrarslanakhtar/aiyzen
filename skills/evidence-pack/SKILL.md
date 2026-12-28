@@ -104,6 +104,7 @@ sha256sum -c SHA256SUMS.txt
 | E | Step references an external path | embed it in the package |
 | F | Clean-sandbox run fails | fix the package, not the report wording |
 | G | Missing hash | rebuild `SHA256SUMS.txt` |
+| H | Data-disclosure claim with no public-counterpart control | capture the vendor's own public page/API response for the same data and the differential |
 
 ## OUTPUT
 ```

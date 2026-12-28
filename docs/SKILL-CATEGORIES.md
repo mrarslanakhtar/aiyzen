@@ -183,7 +183,7 @@ Entry point: `escalation-on-landing`
 | [`kill-shot`](../skills/kill-shot/SKILL.md) | Pointer only. |
 | [`total-kill`](../skills/total-kill/SKILL.md) | The kill engine. |
 | [`triage-audit`](../skills/triage-audit/SKILL.md) | Final audit of the finding set before reporting: deduplicates, ranks, checks scope and policy, confirms evidence, sanity-checks severity, and decides the ready set. |
-| [`triage-validation`](../skills/triage-validation/SKILL.md) | Finding validation before writing any report — 7-Question Gate (all 7 questions), 4 pre-submission gates, always-rejected list, conditionally valid with chain table, CVSS 3.1 qu... |
+| [`triage-validation`](../skills/triage-validation/SKILL.md) | Finding validation before writing any report — 7-Question Gate (all 7 questions), Hostile Pre-Filing Questionnaire (10 strict triager questions), 4 pre-submission gates, always-... |
 | [`verification-gate`](../skills/verification-gate/SKILL.md) | Formal proof gate before a finding is reported. |
 | [`what-did-imiss`](../skills/what-did-imiss/SKILL.md) | Adversarial audit in three modes. |
 

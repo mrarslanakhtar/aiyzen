@@ -71,6 +71,11 @@ control, total data, or total money gets an unconditional yes, with the path sho
 | M | Every claim is accepted, nothing rejected | run the agreement audit and add a counter-hypothesis |
 | N | Only P2/P3 notes remain | PASS WITH NOTES |
 | O | Zero P0/P1 and notes resolved or justified | PASS |
+| P | Data-disclosure claim has no public-counterpart control (same data on the vendor's own public page/docs/API) | FAIL, route to `sandbox-triager-mock-run` / author: add the public counterpart URL + response and the differential |
+| Q | Leaked-credential claim does not show what the credential unlocked (or has no anonymous/bogus-credential control) | FAIL, route to `triage-validation` question 3 |
+| R | A precondition the attacker must already hold (session, token, role, victim interaction, second account) is assumed, not demonstrated | FAIL; cap the severity at the demonstrated floor and mark it a chain link, not a standalone report |
+| S | The report is not real/genuine: documented or intended behaviour, public-by-design value (public counterpart identical), public client credential, demo/preview fixture, or a claim the evidence does not support | FAIL, route to `triage-validation` HOSTILE PRE-FILING QUESTIONNAIRE and `verification-gate`; fix the claim, not the wording |
+| T | CVSS vector/score inconsistency or an inflated band | P3 note only (fix while editing; never the reason to reject a genuine finding) |
 
 ## SEVERITY
 

@@ -24,6 +24,15 @@ REQ_MARK = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD)\b|HTTP/[0-9]|
 HEDGE = re.compile(r"\b(can|could|may|might|possibly|potentially|seems?|appears?|likely|should)\b", re.I)
 PROOF = re.compile(r"\b(demonstrated|reproduced|read|downloaded|returned|confirmed|executed|observed|retrieved|accessed|enrolled|created|opened)\b", re.I)
 ABS_PATH = re.compile(r"(/home/[A-Za-z0-9._-]+/|/Users/[A-Za-z0-9._-]+/|[A-Za-z]:\\\\Users\\\\)")
+CVSS_VEC = re.compile(r"AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR]/S:[UC]/C:[NLH]/I:[NLH]/A:[NLH]")
+CVSS_SCORE = re.compile(r"CVSS[: ]*(?:3\.1)?[^0-9\n]{0,25}?(\d+(?:\.\d+)?)", re.I)
+CONTROL = re.compile(r"\bcontrol\b", re.I)
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import cvss31  # canonical CVSS 3.1 calculator
+except Exception:  # pragma: no cover
+    cvss31 = None
 
 
 def sha256(path):
@@ -96,6 +105,26 @@ def check_report(report, package, defects):
         defects.append({"level": "P1", "code": "no-demonstration", "message": "Impact has no demonstrated proof verb (read, downloaded, returned, confirmed)"})
     if impact and not re.search(r"\d", impact.group(1)) and not re.search(r"`[^`]+`|(evidence|attachments|screenshots|tickets)/", impact.group(1)):
         defects.append({"level": "P2", "code": "no-concrete-artifact", "message": "Impact has no number or artifact reference, so the demonstration is not visible"})
+
+    # negative control must be referenced (a finding is a request, a response and a control)
+    if not CONTROL.search(text):
+        defects.append({"level": "P1", "code": "no-control", "message": "report has no control / negative-control reference"})
+
+    # CVSS vector must recompute to the claimed score when a CVSS line is present
+    vec = CVSS_VEC.search(text)
+    sc = CVSS_SCORE.search(text)
+    if vec and sc and cvss31 is not None:
+        try:
+            claimed = float(sc.group(1))
+            computed = cvss31.score(vec.group(0))
+            if abs(claimed - computed) > 0.05:
+                defects.append({"level": "P3", "code": "cvss-mismatch",
+                                "message": f"claimed CVSS {claimed} != recomputed {computed} for {vec.group(0)} (note only)"})
+            elif claimed < 9.0 and re.search(r"(?i)\b(critical|p1)\b", text):
+                defects.append({"level": "P3", "code": "severity-label-above-cvss-band",
+                                "message": f"CVSS {claimed} ({cvss31.severity(computed)}) but report says Critical/P1"})
+        except Exception as exc:
+            defects.append({"level": "P2", "code": "cvss-parse-error", "message": f"could not recompute CVSS: {exc}"})
 
 
 def main():

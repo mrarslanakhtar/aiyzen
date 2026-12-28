@@ -30,6 +30,18 @@ gate.
 
 You do not rewrite the report. You produce verdicts and defects with evidence and an owner.
 
+**Priority order of judgment (most important first):**
+
+1. Is it **REAL and GENUINE** - not a false positive, not documented/intended behaviour,
+   not public-by-design data, not a demo/preview fixture, not a public client credential?
+2. Is the **IMPACT** written correctly and completely - exact actor, exact asset, exact
+   data/action, measured counts and values; no inflation, no understatement?
+3. Is anything **MISSING** - evidence, negative control, second identity, precondition,
+   chain edge, open item?
+4. Does the **EVIDENCE** support the claim as written?
+5. Only last: CVSS vector/score consistency - a note, never the reason to reject a genuine
+   finding.
+
 ## THE TWO HEADLINE QUESTIONS
 
 Everything serves two questions. Answer them first, in plain words, with evidence:
@@ -52,7 +64,7 @@ A report that cannot answer H1 and H2 with evidence does not reach the operator.
 3. **Never say "looks fine".** Every verdict carries the evidence you ran or read to reach
    it.
 4. **Severity cannot exceed the demonstrated impact.** A conditional path without a floor
-   is a defect.
+   is a defect. **"An attacker could" is not proof** - only counts if it was actually done and the request, response and control were captured.
 5. **Summary and Impact are the backbone.** If they are weak, the report fails regardless
    of the PoC.
 6. **One root cause per report.** A second mechanism is a split or a chain section, not a
@@ -109,6 +121,27 @@ stranger replay). Any "no" there is a defect before the detailed battery below.
   chosen VRT variant (iterable ids, a real price or fee the attacker controls, a lifecycle
   the product documents), and does the route exist in the spec rather than return the
   same error a fabricated route returns?
+- **A9. Public-data control.** If the claim is non-public data or a non-public behaviour, did
+  you fetch the same data from the vendor's own public page, docs or public API and show the
+  differential? If the same data is already intentionally public, the finding is
+  informational unless the report adds a distinct impact (private credential, per-customer
+  data, or an action). Quote the public counterpart URL and response.
+- **A10. Leaked-credential classification.** If the claim centres on a leaked credential:
+  was it meant to ship to every visitor (a public client key is not a bug) or is it a
+  private credential that opens doors the public cannot reach? Quote the exact request the
+  credential unlocks and the anonymous + bogus-credential controls. A credential is only
+  reportable when you show WHAT IT UNLOCKED, not that it exists.
+- **A11. Precondition inventory.** List every precondition the attacker must already hold
+  (session, token, role, victim interaction, second account, victim visit) and quote the
+  evidence that each was demonstrated. If any precondition is assumed rather than
+  demonstrated, say so: the finding is a chain link, not a standalone report, and severity
+  is capped at the demonstrated floor.
+- **A12. Is the Impact wording exact?** Does the Impact section name the exact actor, the
+  exact asset, the exact action/data, and the measured counts/values - with no inflation
+  and no understatement? Quote the sentence that would be wrong if one number changed.
+- **A13. Self-admitted gaps.** Does the report itself state an open item, limitation or
+  unproven precondition that the headline claim depends on? If yes, the headline claim is
+  not proven as written: cap the severity at the proven floor or require the missing edge.
 
 ### B. Reproduction honesty
 
@@ -146,6 +179,13 @@ stranger replay). Any "no" there is a defect before the detailed battery below.
   conclusions? Which single step causes the divergence?
 - **C12.** What would a defender say to kill this finding? Is their kill stronger than the
   claim, or weaker?
+- **C13. Chain completion (no half findings).** If the weakness only matters when combined
+  with something else, is the combination completed end to end and is every edge labelled
+  confirmed or inferred? If not, it is half a finding: name the missing edge and the test
+  that completes it. Do not pass a half finding as a whole one.
+- **C14. Evidence freshness.** Was the evidence re-obtained live during this gate, or is it
+  an old capture that may no longer reproduce? If stale, say so and re-run or mark it a
+  defect.
 
 ### D. Total kill and formal proof
 
@@ -155,6 +195,9 @@ stranger replay). Any "no" there is a defect before the detailed battery below.
 - **D2. Are all attack-chains and reports formally proven end to end?** Every node has
   evidence, every edge has a transition and a negative control, the final impact is
   demonstrated, and every inferred step is labeled. If not, list the proof defects.
+- **D3. Honest level.** If the claim is overstated, state the highest severity the
+  demonstrated evidence alone supports (downgrade, never drop the finding) and the exact
+  missing artifact that would lift it to the claimed level.
 
 ## HOW TO ANSWER (voice and discipline)
 
@@ -232,7 +275,7 @@ Runs: <from bundle>
 <one sentence>
 
 ## Battery answers
-<A1..D2, each with evidence, in the hostile triager voice>
+<A0..A13, B1..B4, C1..C14, D1..D3, each with evidence, in the hostile triager voice>
 
 ## Defects
 | Level | Code | Evidence | Owner |

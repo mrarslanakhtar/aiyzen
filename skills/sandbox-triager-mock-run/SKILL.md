@@ -52,6 +52,10 @@ credentials, no global state. Only the report file and its package exist.
 | S5 repeat | run the whole thing a second time from a fresh copy | two independent runs exist |
 | S6 control | run the negative control and compare it to the attack | control result recorded |
 | S7 bundle | emit evidence bundle plus mechanical verdicts | bundle is machine-readable |
+| S8 public counterpart | when the claim is non-public data or behaviour: fetch the same data from the vendor's own public page/docs/API and record whether it matches (public-counterpart control) | counterpart result recorded, or a `public-counterpart-missing` defect |
+| S9 precondition inventory | list every precondition the attacker must already hold (session, token, role, victim interaction, second account) and verify each was reproduced in the sandbox, not borrowed from the author | every precondition demonstrated or recorded as assumed (severity cap) |
+| S10 CVSS consistency (note only) | parse the report's CVSS vector + claimed score and recompute with `scripts/cvss31.py`; check the claimed band against the demonstrated impact | score matches or a `cvss-mismatch` note (never a reason to reject a genuine finding) |
+| S11 live freshness | re-obtain the headline evidence now (not the author's old capture) and record whether the target still behaves the same | fresh capture or a `stale-evidence` defect |
 
 ## SANDBOX PROTOCOL
 
@@ -108,6 +112,10 @@ not run, unless the operator explicitly allows mutation. Never touch production 
 | F | The two runs disagree | record non-determinism defect |
 | G | The negative control also succeeds | record trivial-claim defect |
 | H | A step could not run | mark `manual-step`, never silent-pass |
+| I | Data-disclosure claim but no public-counterpart request in the bundle | record `public-counterpart-missing` defect (P1) |
+| J | A precondition (session/token/role/victim interaction/second account) was assumed, not reproduced in the sandbox | record `precondition-not-demonstrated` defect (P1), cap severity at the demonstrated floor |
+| K | CVSS vector does not recompute to the claimed score (or claimed band exceeds demonstrated impact) | record `cvss-mismatch` note (P3 only; never blocks a genuine finding) |
+| L | Headline evidence is stale and cannot be re-obtained live | record `stale-evidence` defect (P1) |
 
 ## OUTPUT
 

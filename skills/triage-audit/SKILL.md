@@ -85,6 +85,7 @@ finding_id	duplicate_of	scope	policy	severity	evidence	decision	owner
 | C | incomplete evidence | send to `evidence-pack` |
 | D | severity not escalation-checked | send to `escalation-attempts` |
 | E | ready | hand to `report-director` |
+| F | The HOSTILE PRE-FILING QUESTIONNAIRE (`triage-validation`, 10 questions) is not answered for a candidate | hold; run it and resolve every "no" before locking the ready set |
 
 ## OUTPUT
 

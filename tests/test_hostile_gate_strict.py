@@ -1,0 +1,66 @@
+"""hostile_gate.py mechanical strict checks: CVSS recompute, control reference, suspect hedges."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "hostile_gate.py"
+
+BASE = """# Summary
+{summary}
+
+# Impact
+{impact}
+
+# Root cause
+The control is missing.
+
+# Reproduction
+GET /api/example HTTP/1.1
+Host: example.com
+
+# Severity
+CVSS 3.1: {score} base, `{vector}`
+"""
+SUMMARY = "A long enough summary " * 20
+IMPACT = ("An attacker read the returned records and the response carried the data. " * 12)
+VEC = "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"  # 7.5 High
+
+
+def _run(tmp_path, text):
+    (tmp_path / "pkg").mkdir(parents=True, exist_ok=True)
+    rep = tmp_path / "report.md"
+    rep.write_text(text)
+    r = subprocess.run([sys.executable, str(SCRIPT), "--report", str(rep), "--package", str(tmp_path / "pkg")],
+                        capture_output=True, text=True)
+    return r.returncode, json.loads(r.stdout)
+
+
+def test_cvss_matches(tmp_path):
+    rc, d = _run(tmp_path, BASE.format(summary=SUMMARY, impact=IMPACT, score="7.5", vector=VEC))
+    assert rc == 0, d
+    assert not [x for x in d["defects"] if x["code"] == "cvss-mismatch"]
+
+
+def test_cvss_mismatch_is_p3_note(tmp_path):
+    rc, d = _run(tmp_path, BASE.format(summary=SUMMARY, impact=IMPACT, score="9.0", vector=VEC))
+    assert rc == 0
+    codes = {x["code"]: x["level"] for x in d["defects"]}
+    assert codes.get("cvss-mismatch") == "P3"
+
+
+def test_no_control_reference_is_p1(tmp_path):
+    text = BASE.format(summary=SUMMARY, impact=IMPACT, score="7.5", vector=VEC).replace("The control is missing.",
+                                                                                    "Nothing else was checked.")
+    rc, d = _run(tmp_path, text)
+    codes = {x["code"]: x["level"] for x in d["defects"]}
+    assert codes.get("no-control") == "P1"
+
+
+def test_critical_label_with_low_cvss_is_p3_note(tmp_path):
+    text = BASE.format(summary=SUMMARY, impact=IMPACT, score="7.5", vector=VEC) + "\nThis is a Critical P1 issue.\n"
+    rc, d = _run(tmp_path, text)
+    assert rc == 0
+    codes = {x["code"]: x["level"] for x in d["defects"]}
+    assert codes.get("severity-label-above-cvss-band") == "P3"
