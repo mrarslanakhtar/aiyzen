@@ -1,15 +1,20 @@
 # <Finding title: the claim in one line>
 
-**Status:** Confirmed | Confirmed; partially reproducible | Confirmed; patched mid-engagement
-**Finding:** <REF>
-**Affected asset:** <host>, <exact endpoint or channel>
-**Class:** <broken access control | SSRF | XXE | session | injection | disclosure | business logic>
-**Severity:** Critical | High | Medium | Low, business risk on <the asset this actually touches>
-**CVSS 3.1:** <score> base, `<AV:N/AC:L/PR:<N|L|H>/UI:<N|R>/S:<U|C>/C:<H|L|N>/I:<H|L|N>/A:<H|L|N>`
-**Engagement score:** <0.0 to 10.0> on the 0 to 10 business scale, when the engagement uses a score instead of a vector
-**Verification:** <reproduced N times, controls held, and how, in plain words>
-**Report date:** <date>
-**Prepared for:** <client>, <engagement type>
+- **Finding:** <REF>
+- **Affected asset:** <host>, <exact endpoint or channel>
+- **Class:** <broken access control | SSRF | XXE | session | injection | disclosure | business logic>
+- **Severity:** Critical | High | Medium | Low, business risk on <the asset this actually touches>
+- **CVSS 3.1:** <score> base, `<AV:N/AC:L/PR:<N|L|H>/UI:<N|R>/S:<U|C>/C:<H|L|N>/I:<H|L|N>/A:<H|L|N>`
+- **Engagement score:** <0.0 to 10.0> on the 0 to 10 business scale, when the engagement uses a score instead of a vector
+- **Verification:** <reproduced N times, controls held, and how, in plain words>
+- **Report date:** <date>
+- **Prepared for:** <client>, <engagement type>
+
+<!--
+METADATA SHAPE. Every metadata field is a Markdown list item on its own line. Plain
+consecutive lines collapse into one paragraph when rendered, so the triager would see
+all fields run together. Do not put two fields on one line.
+-->
 
 <!--
 SCORING SWITCH. Use exactly one scoring line:

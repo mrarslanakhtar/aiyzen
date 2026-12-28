@@ -31,6 +31,14 @@ BASE_SECTIONS = [
     "methodology and constraints", "glossary", "source",
 ]
 
+# Metadata fields of a base report. Each one must be its own Markdown list item
+# so every renderer keeps one field per line instead of collapsing them into one
+# paragraph.
+BASE_META_FIELDS = (
+    "Finding", "Affected asset", "Class", "Severity",
+    "CVSS 3.1", "Engagement score", "Verification", "Report date", "Prepared for",
+)
+
 
 def detect_kind(text: str) -> str:
     """A base report carries the TLDR and Technical summary headings; a derived
@@ -249,6 +257,19 @@ class Linter:
                        or re.search(r"\*\*Severity:\*\*[^\n]*score\s+\d+(\.\d+)?\s*/\s*10", text))
             if not scoring:
                 self.error("metadata", "missing a scoring line: CVSS 3.1, Engagement score, or 'score N / 10' in Severity")
+            # One metadata field per line, as a Markdown list item: consecutive
+            # plain lines collapse into one paragraph when rendered.
+            for i, line in enumerate(self.r.lines, 1):
+                if re.match(r"^##\s+", line):
+                    break
+                if self.r.in_code[i - 1]:
+                    continue
+                found = [f for f in BASE_META_FIELDS
+                         if re.search(rf"\*\*{re.escape(f)}:\*\*", line)]
+                if len(found) > 1:
+                    self.error("metadata", f"line {i}: metadata fields share one line ({', '.join(found)}); put one field per line")
+                elif found and not re.match(r"^\s*[-*+]\s+\*\*", line):
+                    self.error("metadata", f"line {i}: **{found[0]}:** must be a Markdown list item on its own line")
             return
         target = re.search(r"\*\*Target:\*\*\s*([^\n]+)", text)
         vrt = re.search(r"\*\*VRT:\*\*\s*([^\n]+)", text)
