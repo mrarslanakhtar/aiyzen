@@ -19,6 +19,8 @@ Checks a base report for:
   1. every core spine section present, in the template order (optional/custom sections anywhere)
   2. exactly one scoring mode: a CVSS 3.1 line with a vector, or an engagement score line
   3. a CVSS score that recomputes from its vector
+  4. the metadata block: required fields, at most 6 bullets, each field a Markdown list
+     item on its own line (so every renderer keeps one field per line)
 
 Usage:
     python3 scripts/base_template_check.py --report <path> [--json]
@@ -45,7 +47,8 @@ CORE = [
 
 OPTIONAL = [
     "technical summary", "timeline", "controls", "business impact by exposure",
-    "detection and monitoring", "regression test specification",
+    "detection and monitoring", "bounty request and reward analysis",
+    "regression test specification",
     "indicators of compromise", "cleanup statement",
     "methodology and constraints", "glossary", "source",
 ]
@@ -55,10 +58,20 @@ SECTIONS = [
     "tldr", "technical summary", "timeline", "affected scope", "attack path",
     "root cause", "impact", "business impact by exposure", "severity",
     "requirements", "evidence", "controls", "detection and monitoring",
+    "bounty request and reward analysis",
     "remediation plan", "regression test specification",
     "indicators of compromise", "cleanup statement",
     "methodology and constraints", "glossary", "source",
 ]
+
+# Metadata block fields. Each must be a Markdown list item on its own line and the
+# block stays at 6 bullets or fewer (merge Class into Severity, Prepared for into
+# Report date).
+META_FIELDS = (
+    "Finding", "Affected asset", "Class", "Severity",
+    "CVSS 3.1", "Engagement score", "Verification", "Report date", "Prepared for",
+)
+META_REQUIRED = ("Finding", "Affected asset", "Severity")
 
 # advisory lengths only (warnings, never errors)
 FLOORS = {
@@ -124,6 +137,30 @@ def repeated_numbers(secs):
     return {tok: sorted(v) for tok, v in counts.items() if len(v) > 3}
 
 
+def check_metadata(body):
+    """Metadata block before the first H2: required fields, one list item per line, max 6 bullets."""
+    errors = []
+    meta_lines = 0
+    seen = set()
+    for i, line in enumerate(body.splitlines(), 1):
+        if re.match(r"^##\s+", line):
+            break
+        found = [f for f in META_FIELDS if re.search(rf"\*\*{re.escape(f)}:\*\*", line)]
+        if found:
+            meta_lines += 1
+            seen.update(found)
+        if len(found) > 1:
+            errors.append(f"line {i}: metadata fields share one line ({', '.join(found)}); put one field per line")
+        elif found and not re.match(r"^\s*[-*+]\s+\*\*", line):
+            errors.append(f"line {i}: **{found[0]}:** must be a Markdown list item on its own line")
+    for field in META_REQUIRED:
+        if field not in seen:
+            errors.append(f"missing metadata field **{field}:**")
+    if meta_lines > 6:
+        errors.append(f"metadata block has {meta_lines} field lines; keep to at most 6 bullets (merge Class into Severity and Prepared for into Report date)")
+    return errors
+
+
 def check(path):
     body = pathlib.Path(path).read_text()
     secs = sections(body)
@@ -140,6 +177,7 @@ def check(path):
     sc = SCORE.search(body) or SCORE_ALT.search(body)
     errors, warnings = [], []
 
+    errors.extend(check_metadata(body))
     if missing:
         errors.append(f"missing core sections: {', '.join(missing)}")
 

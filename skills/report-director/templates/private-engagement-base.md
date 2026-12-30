@@ -64,11 +64,13 @@ alone, a stranger can verify every claim.
 
 ## TLDR
 
-<!-- TLDR for a decision maker. 3 to 4 lines.
-     FIRST SENTENCE MUST BE THE SINGLE MOST POWERFUL SENTENCE: the worst concrete consequence or
-     what the attacker walks away with, first.
+<!-- TLDR for a decision maker. 3 to 5 lines.
+     FIRST SENTENCE MUST BE THE SINGLE MOST POWERFUL, ATTACKER-FAVOURABLE SENTENCE: the worst
+     concrete consequence or what the attacker walks away with, first.
      Answer: what does the client lose, who can reach it, which control is missing, what to fix.
-     Do not include endpoint paths, request syntax, hashes, byte counts or mechanism.
+     LANGUAGE: plain C-level English first (no jargon), then a short technical detail where it
+     helps. Mixed plain + technical language is expected across the report, always starting plain.
+     Do not include endpoint paths, request syntax, hashes, byte counts or mechanism in the TLDR.
      Do not reuse a sentence from Technical summary. Write this section last. -->
 
 <3 to 4 lines. What is lost, who can do it, which control fails, what to fix.>
@@ -78,9 +80,10 @@ alone, a stranger can verify every claim.
 ## Technical summary
 
 <!-- OPTIONAL - include only when it adds something. The technical record.
+     FIRST SENTENCE is the strongest attacker-favourable consequence in plain C-level language.
      Paragraph 1, 2 to 4 lines: the issue in plain language, the missing control, the consequence.
      Paragraph 2: the exact request, the exact response, the numbers that prove it.
-     Then 4 or 5 bullets: root cause, reach, proof, controls, and one more only if it adds.
+     Then at most 3 bullets: root cause, reach, and one more only if it adds.
      No "C-level." or "Technical." labels. No restatement of the TLDR. -->
 
 <Plain-language paragraph, 2 to 4 lines.>
@@ -89,8 +92,6 @@ alone, a stranger can verify every claim.
 
 - Root cause: <one line>
 - Reach: <who can do it, with what prerequisite>
-- Proof: <the strongest measured numbers>
-- Controls: <the control results that make the claim undeniable>
 - <One more bullet only if it strengthens the claim>
 
 ---
@@ -131,9 +132,22 @@ alone, a stranger can verify every claim.
 ## Attack path
 
 <!-- The how, step by step.
+     The first sub-heading is ALWAYS `### Attack mechanism in simple words`.
      Each step carries the exact request and the expected observation.
      Split any step over about four lines. Do not restate Timeline rows.
      Include the setup state the attacker must reach and the control that fails at each hop. -->
+
+### Attack mechanism in simple words
+
+<!-- REQUIRED sub-heading at the top of Attack path.
+     Two short paragraphs in mixed plain C-level + technical language, then at most 3 bullets:
+     - Paragraph 1: the attacker's bare requirement and 2 to 3 standard ways to acquire it. State
+       the real cookie / same-site / session preconditions honestly.
+     - Paragraph 2: the clearance chain in order: the attacker does X, that gate clears, then Y,
+       and so on until funds or data are taken. Say exactly which key or cookie did which hop and
+       whether the victim is prompted at any point.
+     - Bullets (max 3): the whole requirement, the clearance chain, and any second route.
+     Do not repeat the Technical summary tables or exact numbers; the numbered steps below carry them. -->
 
 1. <Step with the exact request or action.>
 2. <Step.>
@@ -268,6 +282,44 @@ alone, a stranger can verify every claim.
      Name the query or measurement instead of inventing numbers. Not the remediation steps. -->
 
 <Detection guidance with the field-level condition.>
+
+---
+
+## Bounty Request and Reward Analysis
+
+<!-- OPTIONAL - use when the program publishes a payout scale or reward bands. Include only when
+     it adds something.
+     WRITING GUIDE:
+     - Make ONE concrete request in USD. Do not give a range unless the operator explicitly asks
+       for one.
+     - Quote the program policy VERBATIM (character-for-character, exact spacing in a ```text
+       block) for the payout scale and the severity definition. Name the public policy URL.
+     - Explain the funds-theft / data-theft angle: map the demonstrated result to the policy's
+       Critical definition and pay band using the measured impact. Never condition disclosure on
+       payment; every detail and the proof of concept are already in the report.
+     - Shape: one request line, the verbatim quotes, then one 4 to 5 sentence justification
+       paragraph, then at most 2 bullets (requested amount, why this amount).
+     - If a program has no bounty scale, delete this section. -->
+
+We request a bounty of USD <amount> for this finding.
+
+The <program name> policy at <public policy URL> publishes this payout scale verbatim:
+
+```text
+<verbatim payout scale from the policy>
+```
+
+The policy defines <severity> severity verbatim:
+
+```text
+<verbatim severity definition from the policy>
+```
+
+<4 to 5 sentences: why this finding meets that severity definition, what was executed, what
+the attacker steals or reads, and why the requested amount fits the band.>
+
+- **Requested amount:** USD <amount>, inside the published <severity> range of USD <min> to USD <max>.
+- **Why this amount:** <one line tying the measured impact to the band.>
 
 ---
 

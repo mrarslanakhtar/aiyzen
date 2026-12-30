@@ -22,7 +22,14 @@ CORE_TEXT = {
 
 
 def build(sections, vector="AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N", score="7.5"):
-    out = ["# Title", "", f"**CVSS 3.1:** {score} base, `{vector}`", ""]
+    out = ["# Title", "",
+           "- **Finding:** Example finding",
+           "- **Affected asset:** `pro.example.com`",
+           "- **Severity:** High (broken access control)",
+           f"- **CVSS 3.1:** {score} base, `{vector}`",
+           "- **Verification:** Reproduced twice with controls.",
+           "- **Report date:** 2026-12-28; prepared for Example program",
+           ""]
     for name, body in sections.items():
         out += ["---", "", f"## {name}", "", body, ""]
     return "\n".join(out)

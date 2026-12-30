@@ -57,7 +57,7 @@ Write "done" and "demonstrated", not "can" and "could". But the word is not the 
 0. **Package the strongest demonstrated finding.** Read `state/values.jsonl` and run `scripts/quality_gate.py`. If the strongest finding is a Medium and it is the ceiling, ship it alone; the value bar gates portfolio choice, not packaging. Send the set back only when no finding is demonstrated at all. The headline is the top row of `values.jsonl`, not the favourite.
 1. **One report per root cause.** Two fixes means two reports with a cross-reference.
 2. **Summary and Impact are written first and revised last.** Every other section supports them.
-3. **Voice and language (hard).** Write in the researcher voice: **we/our** for executed work, never `I/my/mine/me/myself`. Direct wording, active voice (name the actor and the object). Neutral and confident: no aggressive framing, no defensive justification, no apology, no marketing language, no emojis, no em dashes, no decorative symbols. **No hedge words** (could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically). Humanized language: plain words, varied sentence length, concrete nouns and numbers, no AI tell phrases (delve, robust, leverage, seamless, comprehensive, holistic, crucial, pivotal, landscape, tapestry, furthermore, moreover, in conclusion, it is important to note). **Start the Summary (TLDR) and the Impact section with the single most powerful sentence**: the worst concrete consequence or what the attacker walks away with, first.
+3. **Voice and language (hard).** Write in the researcher voice: **we/our** for executed work, never `I/my/mine/me/myself`. Direct wording, active voice (name the actor and the object). Neutral and confident: no aggressive framing, no defensive justification, no apology, no marketing language, no emojis, no em dashes, no decorative symbols. **No hedge words** (could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically). Humanized language: plain words, varied sentence length, concrete nouns and numbers, no AI tell phrases (delve, robust, leverage, seamless, comprehensive, holistic, crucial, pivotal, landscape, tapestry, furthermore, moreover, in conclusion, it is important to note). **Start the TLDR, the Technical summary and the Impact section with the single most powerful, attacker-favourable sentence**: the worst concrete consequence or what the attacker walks away with, first. **Language mix:** open in plain C-level English, then carry the exact technical record; plain first, technical second.
 4. **Base first, platform second.** Author the platform-agnostic base report. Platform submissions (`bugcrowd_report_template`, `hackerone_report_template`) are derived from the base afterward. Never let a platform cap or field list shrink the base.
 5. **Evidence before prose.** A claim without a request, response, or labeled inference does not enter the report.
 6. **No pre-submission inflation.** Severity follows demonstrated impact, not the reward band.
@@ -114,7 +114,7 @@ evidence is.
 |---|---|---|
 | 1 | TLDR | the decision-maker brief: worst consequence first, who can reach it, which control fails, what to fix |
 | 2 | Affected scope | product, endpoint or channel, caller requirement, victim requirement, data class, repeatability |
-| 3 | Attack path | numbered steps with the exact request, exact response and expected observation; a reproduction one-liner first |
+| 3 | Attack path | opens with sub-heading `### Attack mechanism in simple words` (2 short mixed plain + technical paragraphs, then at most 3 bullets), then numbered steps with the exact request, exact response and expected observation; a reproduction one-liner first |
 | 4 | Root cause | the missing control, where it is enforced, why it fails, the properties that combine |
 | 5 | Impact | the strongest section: one named pattern, C-level impact, mechanism, per-consequence detail with actor and scale, worst case |
 | 6 | Severity | the scoring line, a per-metric or per-dimension table, and the unconditional floor when impact is conditional |
@@ -131,6 +131,7 @@ evidence is.
 | Controls | the counter-evidence matrix, when it is not already inside Evidence |
 | Business impact by exposure | per-data-class or per-audience consequences the Impact prose does not state |
 | Detection and monitoring | what a defender alerts on, derived from this mechanism |
+| Bounty Request and Reward Analysis | one USD request (no range unless the operator asks), verbatim policy payout scale and severity definition, funds-theft angle, at most 2 bullets |
 | Regression test specification | a distinct test that fails pre-fix and passes post-fix |
 | Indicators of compromise | request or artifact patterns a defender can search |
 | Cleanup statement | artifacts created, assets used, no customer data, no tokens in the bundle |
@@ -161,6 +162,18 @@ order, sections running together without `---`, duplicate sections, both scoring
 line, or a CVSS score that does not recompute from its vector. Section count, word count and
 character count are never errors; length advisories, repeated figures and template labels are
 warnings only.
+
+### Standardized writing and structure (hard)
+
+Every base report follows these rules, and `scripts/base_template_check.py` + `scripts/report_pack.py lint --platform bugcrowd` enforce the mechanical parts:
+
+- **Strong opening sentence.** TLDR, Technical summary and Impact each open with the single strongest attacker-favourable sentence: what the attacker gets or what the customer loses.
+- **Plain C-level first, then technical.** The first 2 to 3 lines of TLDR and Technical summary are plain English a non-technical executive understands. Exact endpoints, requests, responses and numbers follow.
+- **Attacker-favourable, neutral, confident, humanized.** State what the attacker gets and what the victim loses. Do not open with controls or defensive framing; controls live in the Controls and Evidence sections.
+- **Attack mechanism in simple words.** `## Attack path` starts with `### Attack mechanism in simple words`: two short paragraphs (bare requirement + 2 to 3 standard acquisition routes, then the clearance chain in order) and at most 3 bullets. No repetition of Technical summary numbers.
+- **Metadata block.** Six bullets or fewer, one Markdown list item per line: `Finding`, `Affected asset`, `Severity` (class merged in), `CVSS 3.1` or `Engagement score`, `Verification`, `Report date` (prepared-for merged into this line). `base_template_check.py` fails on plain non-list lines, two fields on one line, missing required fields, or more than 6 field lines.
+- **Bounty Request and Reward Analysis.** Include when the program publishes a payout scale: one concrete USD request (no range unless the operator asks), policy payout scale and severity definition quoted verbatim in `text` blocks from the exact policy PDF/text, a 4 to 5 sentence funds-theft justification, at most 2 bullets. Never condition disclosure on payment.
+- **No repetition.** Each section has one job. TLDR, Technical summary, Attack mechanism and Impact must not repeat sentences, tables or exact numbers from each other. Use `scripts/report_director_scripts/report_semantic_scan.py` and `scripts/base_template_check.py` before packaging.
 
 **Derivation.** The platform skills consume this base:
 
