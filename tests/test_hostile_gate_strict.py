@@ -92,3 +92,13 @@ def test_internal_references_are_p2(tmp_path):
     rc, d = _run(tmp_path, text)
     codes = {x["code"]: x["level"] for x in d["defects"]}
     assert codes.get("internal-reference") == "P2"
+
+
+def test_critical_in_fenced_policy_quote_is_not_a_severity_claim(tmp_path):
+    text = BASE.format(summary=SUMMARY, impact=IMPACT, score="8.1",
+                        vector="AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N")
+    text += "\n```text\nPayout Scale           Severity                                Range\n"
+    text += "                         Critical Severity                       $100,000-$1,500,000\n```\n"
+    rc, d = _run(tmp_path, text)
+    codes = {x["code"]: x["level"] for x in d["defects"]}
+    assert codes.get("severity-label-above-cvss-band") is None, d

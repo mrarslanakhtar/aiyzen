@@ -77,17 +77,19 @@ def prose_only(text):
 
 def audit(path):
     body = path.read_text()
-    low = body.lower()
+    # Verbatim policy/code quotes inside fenced code blocks are not our prose: ignore
+    # their wording for hedge, AI-tell and meta-phrase checks.
+    narrative_low = re.sub(r"```.*?```", " ", body, flags=re.S).lower()
     out = {"report": str(path), "symbols": {}, "emoji": 0, "hedges": {},
            "ai_tells": {}, "meta": {}, "duplicate_sentences": [],
            "sentences": 0, "avg_words": 0, "long_sentences": 0,
            "voice": {}, "internal_refs": {}}
     out["symbols"] = {k: body.count(v) for k, v in SYMBOLS.items() if body.count(v)}
     out["emoji"] = len(re.findall(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", body))
-    out["hedges"] = {w: len(re.findall(rf"\b{w}\b", low)) for w in HEDGES
-                     if re.search(rf"\b{w}\b", low)}
-    out["ai_tells"] = {p: low.count(p) for p in AI_TELLS if p in low}
-    out["meta"] = {p: low.count(p) for p in META if p in low}
+    out["hedges"] = {w: len(re.findall(rf"\b{w}\b", narrative_low)) for w in HEDGES
+                     if re.search(rf"\b{w}\b", narrative_low)}
+    out["ai_tells"] = {p: narrative_low.count(p) for p in AI_TELLS if p in narrative_low}
+    out["meta"] = {p: narrative_low.count(p) for p in META if p in narrative_low}
 
     prose = prose_only(body)
     sing = [m.group(0) for m in FIRST_SINGULAR.finditer(prose)]

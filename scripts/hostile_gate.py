@@ -170,7 +170,7 @@ def check_report(report, package, defects):
             if abs(claimed - computed) > 0.05:
                 defects.append({"level": "P3", "code": "cvss-mismatch",
                                 "message": f"claimed CVSS {claimed} != recomputed {computed} for {vec.group(0)} (note only)"})
-            elif claimed < 9.0 and re.search(r"(?i)\b(critical|p1)\b", text):
+            elif claimed < 9.0 and re.search(r"(?i)\b(critical|p1)\b", prose):
                 defects.append({"level": "P3", "code": "severity-label-above-cvss-band",
                                 "message": f"CVSS {claimed} ({cvss31.severity(computed)}) but report says Critical/P1"})
         except Exception as exc:

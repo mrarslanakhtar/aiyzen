@@ -32,3 +32,19 @@ def test_cvss_vector_not_flagged_as_first_person(tmp_path):
     r = scan.audit(p)
     assert r["voice"]["first_person_singular"] == 0
     assert r["voice"]["first_person_plural"] == 1
+
+
+def test_hedge_words_inside_fenced_code_are_ignored(tmp_path):
+    p = tmp_path / "r.md"
+    p.write_text("We ran the check.\n\n```text\nThey are generally more narrow in scope, though they may still grant access.\n```\n")
+    r = scan.audit(p)
+    assert r["hedges"] == {}
+    assert r["hard"] == 0
+
+
+def test_hedge_words_in_prose_are_flagged(tmp_path):
+    p = tmp_path / "r.md"
+    p.write_text("We ran the check and the token may grant access.\n")
+    r = scan.audit(p)
+    assert r["hedges"].get("may") == 1
+    assert r["hard"] == 1
