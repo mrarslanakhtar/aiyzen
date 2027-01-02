@@ -176,6 +176,25 @@ Every base report follows these rules, and `scripts/base_template_check.py` + `s
 - **No repetition.** Each section has one job. TLDR, Technical summary, Attack mechanism and Impact must not repeat sentences, tables or exact numbers from each other. Use `scripts/report_director_scripts/report_semantic_scan.py` and `scripts/base_template_check.py` before packaging.
 - **No AI-work signals (human work only).** The report must read as a human researcher's work. Do not open paragraphs with bold lead-ins (`**The embargo breach is measured.**`); use plain prose or `###` subheadings. Do not repeat `verbatim`; do not write meta disclaimers (`not a condition for disclosure`, `not a hypothetical exposure`, `included here`, `these pages`, `consistent with an intended ...`, `reproducible from the commands`). `report_semantic_scan.py` reports an `ai_work_signals` object as a hard violation, `hostile_gate.py` raises a P1 `ai-work-signal` defect, and both platform linters warn on the same patterns.
 
+### Humanization pass (deterministic scan -> manual rewrite -> cold read)
+
+Every outgoing base report runs this three-step pass before packaging. Full procedure in
+`references/humanization-pass.md`.
+
+1. **Deterministic scan (machine):** run `report_semantic_scan.py --json`, `base_template_check.py`,
+   `scripts/report_pack.py lint` for bugcrowd and hackerone, and `scripts/hostile_gate.py`. AI-work
+   signals are counted in the semantic scan `hard` count, so `hard` must be 0.
+2. **Manual rewrite (human):** fix every flagged line by hand. Never run an automated rewriter or
+   "humanizer" on the report: Kraken's policy makes automated / AI-generated reports ineligible and an
+   automated rewrite can change exact evidence, numbers or request/response bodies.
+3. **Cold read (fresh context):** give the report to a fresh-context reader (a fresh subagent, another
+   model, or `hostile-gate-judge`) with no chat history. They answer: understandable without chat, in
+   scope, adequately evidenced, overstated or understated, TLDR matches the findings, weakest sentence.
+   Fix the weakest sentence by hand and repeat.
+
+The `hostile-gate-judge` machine verdict (`accept_valid: true`, `reproduce: "yes"`) is the formal
+cold-read gate before `report-lifecycle promote`.
+
 **Derivation.** The platform skills consume this base:
 
 | Target | Skill | What it does |
