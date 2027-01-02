@@ -114,6 +114,29 @@ def naming_problems(bundle):
     return [f"forbidden name: {b}" for b in bad]
 
 
+def _project_script(name):
+    here = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.path.join(here, name),
+        os.path.join(os.path.dirname(os.path.dirname(here)), "skills", "report-director", "scripts", name),
+    ]
+    for c in candidates:
+        if os.path.isfile(c):
+            return c
+    return None
+
+
+def _run_json_script(name, args):
+    script = _project_script(name)
+    if not script:
+        return None
+    try:
+        r = subprocess.run([sys.executable, script] + args, capture_output=True, text=True, timeout=180)
+        return json.loads(r.stdout)
+    except Exception:
+        return None
+
+
 def gate_problems(bundle):
     """Every gate that must pass before ready_for_operator_review."""
     audit = os.path.join(bundle, "audit")
@@ -208,6 +231,33 @@ def gate_problems(bundle):
                 p.append(f"{f}: mechanical check reports no")
         except Exception as e:
             p.append(f"{f} unreadable: {e}")
+
+    # language gate: semantic scan (AI-work signals count as hard violations) and bundle scan
+    main, _ = main_report(bundle)
+    if main and os.path.isfile(main):
+        scan = _run_json_script("report_semantic_scan.py", ["--report", main, "--json"])
+        if isinstance(scan, list) and scan:
+            scan = scan[0]
+        if not isinstance(scan, dict):
+            p.append("semantic scan could not run on the main report")
+        else:
+            if int(scan.get("hard", 0) or 0) != 0:
+                p.append("semantic scan hard violations: " + json.dumps({
+                    "symbols": scan.get("symbols"),
+                    "hedges": scan.get("hedges"),
+                    "emoji": scan.get("emoji"),
+                    "first_person_singular": (scan.get("voice") or {}).get("first_person_singular"),
+                    "ai_work_signals": scan.get("ai_work_signals"),
+                }, sort_keys=True))
+            if scan.get("low_burstiness"):
+                p.append("semantic scan: low sentence-length variance; vary sentence length")
+        bscan = _run_json_script("report_bundle_scan.py", ["--bundle", bundle, "--json"])
+        if not isinstance(bscan, dict):
+            p.append("bundle scan could not run")
+        elif bscan.get("findings"):
+            p.append("bundle scan found internal words or unredacted secrets: " + "; ".join(
+                f"{x.get('file')}:{x.get('kind')}:{x.get('label')} x{x.get('count')}"
+                for x in bscan["findings"][:6]))
 
     # stale gate: the proof must be newer than the report it proves
     main, _ = main_report(bundle)

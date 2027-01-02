@@ -158,7 +158,7 @@ def check_report(report, package, defects):
                         "message": "report body never uses we/our for executed work"})
     hh = len(VOICE_HEDGES.findall(prose))
     if hh:
-        defects.append({"level": "P3", "code": "hedge-words",
+        defects.append({"level": "P1", "code": "hedge-words",
                         "message": f"{hh} hedge word(s) in report body"})
 
     # internal references: report must be a triager-facing single document, not an internal memo

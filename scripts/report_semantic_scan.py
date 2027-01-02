@@ -116,10 +116,15 @@ def audit(path):
 
     sents = sentences(body)
     out["sentences"] = len(sents)
+    out["sentence_length_stdev"] = 0.0
+    out["low_burstiness"] = False
     if sents:
         lens = [len(s.split()) for s in sents]
         out["avg_words"] = round(statistics.mean(lens), 1)
         out["long_sentences"] = sum(1 for n in lens if n > 45)
+        out["sentence_length_stdev"] = round(statistics.pstdev(lens), 1)
+        # style-level AI tell: 10+ sentences with almost identical length (flat "burstiness")
+        out["low_burstiness"] = len(lens) >= 10 and out["sentence_length_stdev"] < 3.0
 
     seen, dupes = set(), []
     for s in sents:
@@ -133,7 +138,8 @@ def audit(path):
                    + sum(out["hedges"].values()) + len(sing)
                    + sum(out["ai_work_signals"].values()))
     out["soft"] = (sum(out["ai_tells"].values()) + sum(out["meta"].values())
-                   + len(dupes) + sum(out["internal_refs"].values()))
+                   + len(dupes) + sum(out["internal_refs"].values())
+                   + (1 if out["low_burstiness"] else 0))
     return out
 
 
@@ -167,10 +173,15 @@ def main():
             for r in bad:
                 print(f"  {r['report']}: symbols={r['symbols']} hedges={r['hedges']} emoji={r['emoji']} first_person_singular={r['voice'].get('first_person_singular',0)}")
         if any(r["ai_work_signals"] for r in rows):
-            print("\nAI-work signals (warnings; rewrite in human researcher voice):")
+            print("\nAI-work signals (hard violations; rewrite in human researcher voice):")
             for r in rows:
                 if r["ai_work_signals"]:
                     print(f"  {r['report']}: {r['ai_work_signals']}")
+        if any(r.get("low_burstiness") for r in rows):
+            print("\nlow sentence-length variance (warnings; vary sentence length):")
+            for r in rows:
+                if r.get("low_burstiness"):
+                    print(f"  {r['report']}: sentence_length_stdev={r.get('sentence_length_stdev')}")
         if any(r["internal_refs"] for r in rows):
             print("\ninternal references (warnings):")
             for r in rows:

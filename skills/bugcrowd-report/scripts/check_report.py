@@ -632,7 +632,7 @@ class Linter:
             pass
         for label, pat in AI_WORK_SIGNALS.items():
             if re.search(pat, text):
-                self.warn("ai-work", f"AI-work signal ({label}); rewrite in plain human researcher voice")
+                self.error("ai-work", f"AI-work signal ({label}); rewrite in plain human researcher voice")
 
     # -- output ------------------------------------------------------------
 

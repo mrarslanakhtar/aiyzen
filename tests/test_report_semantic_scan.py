@@ -70,3 +70,25 @@ def test_clean_human_report_has_no_ai_work_signals(tmp_path):
     assert r["ai_work_signals"] == {}
     assert r["hard"] == 0
     assert r["soft"] == 0
+
+
+def test_low_burstiness_flagged(tmp_path):
+    p = tmp_path / "r.md"
+    lines = [f"We sent request number {i} to the host and it returned data." for i in range(1, 13)]
+    p.write_text(" ".join(lines))
+    r = scan.audit(p)
+    assert r["low_burstiness"] is True
+    assert r["sentence_length_stdev"] < 3.0
+
+
+def test_varied_sentence_length_not_low_burstiness(tmp_path):
+    p = tmp_path / "r.md"
+    text = ("We sent the request. The gateway returned HTTP 200 with a 1014-byte JSON body "
+            "containing an access_token. We stopped there. "
+            "Controls held on every unaccepted origin: anonymous requests returned HTTP 401 "
+            "No session, and Origin attacker.example returned HTTP 403 Forbidden with no ACAO "
+            "header in the response, while the public BRTI id returned a live value. "
+            "Done.")
+    p.write_text(text)
+    r = scan.audit(p)
+    assert r["low_burstiness"] is False
