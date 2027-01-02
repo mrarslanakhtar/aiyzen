@@ -50,6 +50,13 @@ crucial, pivotal, landscape, tapestry, furthermore, moreover, in conclusion, it 
 note). Start the TLDR and the Impact section with the single most powerful sentence: the worst
 concrete consequence or what the attacker walks away with, first.
 
+NO AI-WORK SIGNALS (hard). The report must read as a human researcher wrote it. Do not use bold
+lead-in openers for paragraphs (use plain prose or ### subheadings); do not repeat the word
+"verbatim"; do not write meta disclaimers ("not a condition for disclosure", "not a hypothetical
+exposure", "included here", "these pages", "consistent with an intended ...", "reproducible from
+the commands"). hostile_gate.py raises P2 ai-work-signal for these, report_semantic_scan.py
+reports ai_work_signals, and the platform linters warn.
+
 TRIAGER-FACING SINGLE DOCUMENT (hard). This is one self-contained document for a triager who has
 never seen our project, chat or files - never an internal memo. Embed every exact request, exact
 response (status line, headers, body excerpt), the negative control, the numbers and the

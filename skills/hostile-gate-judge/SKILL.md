@@ -209,6 +209,7 @@ Judge the REPORT's language (not your own answer voice below). Every item is a d
 - **E4.** Are hedge words absent (`could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically`)? Quote every occurrence.
 - **E5.** Do the Summary and the Impact section open with the single most powerful sentence (the worst concrete consequence or what the attacker walks away with, first)?
 - **E6.** Is the language humanized - plain words, varied sentence length, concrete nouns and numbers, no AI tell phrases (`delve, robust, leverage, seamless, comprehensive, holistic, crucial, pivotal, landscape, tapestry, furthermore, moreover, in conclusion, it is important to note`)?
+- **E7.** Are AI-work signals absent? No bold lead-in paragraph openers (`**The embargo breach is measured.**`), no repeated `verbatim`, no meta disclaimers (`not a condition for disclosure`, `not a hypothetical exposure`, `included here`, `these pages`), no `consistent with an intended ...` inference, no `reproducible from the commands` phrasing. Quote every occurrence.
 
 ### F. Triager-facing single document
 
@@ -293,7 +294,7 @@ Runs: <from bundle>
 <one sentence>
 
 ## Battery answers
-<A0..A13, B1..B4, C1..C14, D1..D3, E1..E6, F1..F4, each with evidence, in the hostile triager voice>
+<A0..A13, B1..B4, C1..C14, D1..D3, E1..E7, F1..F4, each with evidence, in the hostile triager voice>
 
 ## Defects
 | Level | Code | Evidence | Owner |

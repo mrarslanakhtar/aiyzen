@@ -174,6 +174,7 @@ Every base report follows these rules, and `scripts/base_template_check.py` + `s
 - **Metadata block.** Six bullets or fewer, one Markdown list item per line: `Finding`, `Affected asset`, `Severity` (class merged in), `CVSS 3.1` or `Engagement score`, `Verification`, `Report date` (prepared-for merged into this line). `base_template_check.py` fails on plain non-list lines, two fields on one line, missing required fields, or more than 6 field lines.
 - **Bounty Request and Reward Analysis.** Include when the program publishes a payout scale: one concrete USD request (no range unless the operator asks), policy payout scale and severity definition quoted verbatim in `text` blocks from the exact policy PDF/text, a 4 to 5 sentence funds-theft justification, at most 2 bullets. Never condition disclosure on payment.
 - **No repetition.** Each section has one job. TLDR, Technical summary, Attack mechanism and Impact must not repeat sentences, tables or exact numbers from each other. Use `scripts/report_director_scripts/report_semantic_scan.py` and `scripts/base_template_check.py` before packaging.
+- **No AI-work signals (human work only).** The report must read as a human researcher's work. Do not open paragraphs with bold lead-ins (`**The embargo breach is measured.**`); use plain prose or `###` subheadings. Do not repeat `verbatim`; do not write meta disclaimers (`not a condition for disclosure`, `not a hypothetical exposure`, `included here`, `these pages`, `consistent with an intended ...`, `reproducible from the commands`). `report_semantic_scan.py` reports an `ai_work_signals` object, `hostile_gate.py` raises a P2 `ai-work-signal` defect, and both platform linters warn on the same patterns.
 
 **Derivation.** The platform skills consume this base:
 
@@ -263,7 +264,7 @@ python3 "$SKILL_DIR/scripts/base_template_check.py" --report "$REPORT"
 
 From the AIYZEN repository root the same files are at `skills/report-director/scripts/`.
 
-The scan is the language gate: it returns non-zero on any em dash, en dash, arrow, ellipsis character, section sign, decorative symbol, emoji or hedge word, and reports AI-tell phrases, meta talk, duplicated sentences and sentences over 45 words. Run it first, then the template check.
+The scan is the language gate: it returns non-zero on any em dash, en dash, arrow, ellipsis character, section sign, decorative symbol, emoji or hedge word, and reports AI-tell phrases, meta talk, AI-work signals, duplicated sentences and sentences over 45 words. Run it first, then the template check.
 
 The template check fails when the TLDR and Technical summary share too many word sequences, when a heading repeats, when both scoring modes appear, or when a CVSS score does not recompute. It warns when one figure appears in more than three sections, when literal `C-level.` or `Technical.` labels are present, and when a section body is only a restatement.
 
@@ -415,7 +416,7 @@ The report is not delivered before the hostile gate passes.
 | L | The report steps cannot run alone | embed the commands, ids and expected output; a script is optional |
 | M | A clean or killed surface has no steering verdict | run `steering-gate`, record `CLOSURE CONFIRMED` with a reopen condition |
 | N | Report does not match the lead file | reconcile claim, evidence and verdicts before continuing |
-| O | Voice fails: first-person singular (`I/my/mine/me`), hedge words, passive or defensive framing, AI tell phrases, or Summary/Impact do not open with the most powerful sentence | rewrite the report per the VOICE AND LANGUAGE rule, then re-run `scripts/report_semantic_scan.py` |
+| O | Voice fails: first-person singular (`I/my/mine/me`), hedge words, passive or defensive framing, AI tell phrases, AI-work signals (bold lead-ins, repeated `verbatim`, meta disclaimers, hedged intent inference), or Summary/Impact do not open with the most powerful sentence | rewrite the report per the VOICE AND LANGUAGE rule, then re-run `scripts/report_semantic_scan.py` and `scripts/hostile_gate.py` |
 | P | Internal references or external dependency: `state/tests/...`, `01_recon/...`, `/home/...`, `evidence/...`, `F123`, `finding #123`, `PoE`, `binding`, `ARTEX`, `AIYZEN`, `hostile gate`, `ready_for_operator_review`, or any claim that needs another file to verify | rewrite as a triager-facing single document with everything embedded |
 
 ## OUTPUT AND BUNDLE LAYOUT

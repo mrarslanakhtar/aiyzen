@@ -30,6 +30,14 @@ CONTROL = re.compile(r"\bcontrol\b", re.I)
 FIRST_SINGULAR = re.compile(r"\b(I|I'm|I've|I'll|I'd|my|mine|me|myself)\b")
 FIRST_PLURAL = re.compile(r"\b(we|we're|we've|we'll|we'd|our|ours|us|ourselves)\b", re.I)
 VOICE_HEDGES = re.compile(r"\b(could|might|may|possibly|probably|seems|appears|arguably|presumably|likely|maybe|perhaps|potentially|somewhat|generally|typically)\b", re.I)
+AI_WORK_SIGNALS = {
+    "bold-lead opener": r"(?m)^\*\*(?:[^*\n]+\s+){2,}[^*\n]*\.\*\*\s+\S",
+    "verbatim label": r"(?i)\bverbatim\b",
+    "meta disclaimer": (r"(?i)\b(?:not a condition (?:for|of) disclosure|not a hypothetical exposure"
+                         r"|included here|these pages|shown in these pages)\b"),
+    "hedged intent inference": r"(?i)\bconsistent with an intended\b",
+    "reproducible-from-here": r"(?i)\breproducible from the commands\b",
+}
 INTERNAL_PATTERNS = {
     "state/tests/": r"state/tests/",
     "01_recon/": r"01_recon/",
@@ -159,6 +167,13 @@ def check_report(report, package, defects):
         defects.append({"level": "P2", "code": "internal-reference",
                         "message": "internal references present: "
                                    + ", ".join(f"{k}={v}" for k, v in sorted(ints.items()))})
+
+    # AI-work signals: wording that makes a report read like machine-generated work product
+    aws = {k: len(re.findall(p, text)) for k, p in AI_WORK_SIGNALS.items() if re.search(p, text)}
+    if aws:
+        defects.append({"level": "P2", "code": "ai-work-signal",
+                        "message": "AI-work signal wording present: "
+                                   + ", ".join(f"{k}={v}" for k, v in sorted(aws.items()))})
 
     # CVSS vector must recompute to the claimed score when a CVSS line is present
     vec = CVSS_VEC.search(text)

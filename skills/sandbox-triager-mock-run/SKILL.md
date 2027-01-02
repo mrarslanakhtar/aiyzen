@@ -56,7 +56,7 @@ credentials, no global state. Only the report file and its package exist.
 | S9 precondition inventory | list every precondition the attacker must already hold (session, token, role, victim interaction, second account) and verify each was reproduced in the sandbox, not borrowed from the author | every precondition demonstrated or recorded as assumed (severity cap) |
 | S10 CVSS consistency (note only) | parse the report's CVSS vector + claimed score and recompute with `scripts/cvss31.py`; check the claimed band against the demonstrated impact | score matches or a `cvss-mismatch` note (never a reason to reject a genuine finding) |
 | S11 live freshness | re-obtain the headline evidence now (not the author's old capture) and record whether the target still behaves the same | fresh capture or a `stale-evidence` defect |
-| S12 language and voice scan | run `scripts/report_semantic_scan.py --report <report>` and record hard hits, first-person singular (`I/my/mine/me`), first-person plural (`we/our`), hedges and AI tells | zero hard hits, zero first-person singular; otherwise a `voice-language` defect (P2) routed to `report-director` |
+| S12 language and voice scan | run `scripts/report_semantic_scan.py --report <report>` and record hard hits, first-person singular (`I/my/mine/me`), first-person plural (`we/our`), hedges, AI tells and AI-work signals | zero hard hits, zero first-person singular, zero AI-work signals; otherwise a `voice-language` defect (P2) routed to `report-director` |
 | S13 triager-facing single document check | grep the report for internal references (`state/tests/`, `01_recon/`, `/home/`, `evidence/`, `F123`, `finding #123`, `PoE`, `binding N`, `ARTEX`, `AIYZEN`, `hostile gate`, `ready_for_operator_review`, `task N`) and external dependencies | zero internal references and every claim verifiable from the report body; otherwise an `internal-reference` defect (P2) routed to `report-director` |
 
 ## SANDBOX PROTOCOL
@@ -118,7 +118,7 @@ not run, unless the operator explicitly allows mutation. Never touch production 
 | J | A precondition (session/token/role/victim interaction/second account) was assumed, not reproduced in the sandbox | record `precondition-not-demonstrated` defect (P1), cap severity at the demonstrated floor |
 | K | CVSS vector does not recompute to the claimed score (or claimed band exceeds demonstrated impact) | record `cvss-mismatch` note (P3 only; never blocks a genuine finding) |
 | L | Headline evidence is stale and cannot be re-obtained live | record `stale-evidence` defect (P1) |
-| M | Report uses first-person singular (`I/my/mine/me`) or fails the voice/language scan (hedges, AI tells) | record `voice-language` defect (P2), route to `report-director` |
+| M | Report uses first-person singular (`I/my/mine/me`) or fails the voice/language scan (hedges, AI tells, AI-work signals) | record `voice-language` defect (P2), route to `report-director` |
 | N | Report contains internal references or depends on an external file/attachment/link | record `internal-reference` defect (P2), route to `report-director` |
 
 ## OUTPUT

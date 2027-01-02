@@ -48,3 +48,25 @@ def test_hedge_words_in_prose_are_flagged(tmp_path):
     r = scan.audit(p)
     assert r["hedges"].get("may") == 1
     assert r["hard"] == 1
+
+
+def test_ai_work_signals_flagged(tmp_path):
+    p = tmp_path / "r.md"
+    p.write_text("**The embargo breach is measured.** The value arrived early.\n\n"
+                 "We sent the request and the output was verbatim.\n\n"
+                 "This is not a condition for disclosure: everything is included here.\n")
+    r = scan.audit(p)
+    assert r["ai_work_signals"].get("bold-lead opener") == 1
+    assert r["ai_work_signals"].get("verbatim label") == 1
+    assert r["ai_work_signals"].get("meta disclaimer") == 2
+    assert r["soft"] > 0
+
+
+def test_clean_human_report_has_no_ai_work_signals(tmp_path):
+    p = tmp_path / "r.md"
+    p.write_text("We sent the anonymous GET and read the published value. "
+                 "The endpoint returned HTTP 200.\n")
+    r = scan.audit(p)
+    assert r["ai_work_signals"] == {}
+    assert r["hard"] == 0
+    assert r["soft"] == 0

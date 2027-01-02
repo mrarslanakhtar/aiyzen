@@ -22,6 +22,15 @@ from pathlib import Path
 EXTERNAL_PREFIXES = ("evidence/", "logs/", "poc/", "screenshots/", "repro/", "reference/", "attachments/")
 KNOWN_FILES = ("README.md", "SHA256SUMS.txt")
 
+AI_WORK_SIGNALS = {
+    "bold-lead opener": r"(?m)^\*\*(?:[^*\n]+\s+){2,}[^*\n]*\.\*\*\s+\S",
+    "verbatim label": r"(?i)\bverbatim\b",
+    "meta disclaimer": (r"(?i)\b(?:not a condition (?:for|of) disclosure|not a hypothetical exposure"
+                         r"|included here|these pages|shown in these pages)\b"),
+    "hedged intent inference": r"(?i)\bconsistent with an intended\b",
+    "reproducible-from-here": r"(?i)\breproducible from the commands\b",
+}
+
 BASE_SECTIONS = [
     "tldr", "technical summary", "timeline", "affected scope", "attack path",
     "root cause", "impact", "business impact by exposure", "severity",
@@ -621,6 +630,9 @@ class Linter:
             self.warn("semantics", "lifecycle claim without a fresh-object test; confirm on a freshly created object, not a seeded demo fixture")
         if re.search(r"vary:\s*origin|access-control-allow-origin", low) and "vary" not in low:
             pass
+        for label, pat in AI_WORK_SIGNALS.items():
+            if re.search(pat, text):
+                self.warn("ai-work", f"AI-work signal ({label}); rewrite in plain human researcher voice")
 
     # -- output ------------------------------------------------------------
 

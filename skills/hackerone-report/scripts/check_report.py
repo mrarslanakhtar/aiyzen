@@ -101,6 +101,15 @@ BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 # Helpers
 # ---------------------------------------------------------------------------
 
+AI_WORK_SIGNALS = {
+    "bold-lead opener": r"(?m)^\*\*(?:[^*\n]+\s+){2,}[^*\n]*\.\*\*\s+\S",
+    "verbatim label": r"(?i)\bverbatim\b",
+    "meta disclaimer": (r"(?i)\b(?:not a condition (?:for|of) disclosure|not a hypothetical exposure"
+                         r"|included here|these pages|shown in these pages)\b"),
+    "hedged intent inference": r"(?i)\bconsistent with an intended\b",
+    "reproducible-from-here": r"(?i)\breproducible from the commands\b",
+}
+
 class Report:
     def __init__(self, text: str, path: Path):
         self.text = text
@@ -454,6 +463,12 @@ class Linter:
                 if char in line:
                     self.warn("style", f"line {i+1}: {name}; use plain punctuation")
 
+    def check_ai_work_signals(self) -> None:
+        text = getattr(self.r, "text", "")
+        for label, pat in AI_WORK_SIGNALS.items():
+            if re.search(pat, text):
+                self.warn("ai-work", f"AI-work signal ({label}); rewrite in plain human researcher voice")
+
     def check_caps(self) -> None:
         paragraph: list[str] = []
         def flush():
@@ -561,6 +576,7 @@ class Linter:
         self.check_summary()
         self.check_impact_language()
         self.check_symbols()
+        self.check_ai_work_signals()
         self.check_caps()
         self.check_cvss()
 
