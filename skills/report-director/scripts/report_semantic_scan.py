@@ -7,7 +7,7 @@ Checks the directives that can be detected mechanically:
   AI-tell phrases
   meta talk ("this report", "this section")
   AI-work signals (bold-lead openers, repeated "verbatim", meta disclaimers,
-  hedged intent inference, reproducible-from-here phrasing)
+  hedged intent inference, reproducible-from-here phrasing) - HARD violation
   duplicated sentences
   sentence-length outliers
   voice: first-person singular (I/my/mine/me) versus plural (we/our/us)
@@ -18,9 +18,9 @@ Usage:
     python3 scripts/report_semantic_scan.py --report <path>
     python3 scripts/report_semantic_scan.py --root <reports dir> [--json]
 
-Exit code 0 when no hard violation (symbols, hedges, emoji, first-person singular) exists,
-1 otherwise. Long sentences, meta talk, AI tells, internal references and duplicate
-sentences are reported as warnings.
+Exit code 0 when no hard violation (symbols, hedges, emoji, first-person singular,
+AI-work signals) exists, 1 otherwise. Long sentences, meta talk, AI tells, internal
+references and duplicate sentences are reported as warnings.
 """
 import argparse
 import json
@@ -130,9 +130,9 @@ def audit(path):
     out["duplicate_sentences"] = dupes[:5]
 
     out["hard"] = (sum(out["symbols"].values()) + out["emoji"]
-                   + sum(out["hedges"].values()) + len(sing))
+                   + sum(out["hedges"].values()) + len(sing)
+                   + sum(out["ai_work_signals"].values()))
     out["soft"] = (sum(out["ai_tells"].values()) + sum(out["meta"].values())
-                   + sum(out["ai_work_signals"].values())
                    + len(dupes) + sum(out["internal_refs"].values()))
     return out
 

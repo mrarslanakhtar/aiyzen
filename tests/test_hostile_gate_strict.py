@@ -104,12 +104,13 @@ def test_critical_in_fenced_policy_quote_is_not_a_severity_claim(tmp_path):
     assert codes.get("severity-label-above-cvss-band") is None, d
 
 
-def test_ai_work_signal_wording_is_p2(tmp_path):
+def test_ai_work_signal_wording_is_p1(tmp_path):
     text = BASE.format(summary=SUMMARY, impact=IMPACT, score="7.5", vector=VEC)
     text += "\n**The embargo breach is measured.** We read the value early.\n"
     rc, d = _run(tmp_path, text)
     codes = {x["code"]: x["level"] for x in d["defects"]}
-    assert codes.get("ai-work-signal") == "P2", d
+    assert codes.get("ai-work-signal") == "P1", d
+    assert d["status"] == "fail", d
 
 
 def test_clean_report_has_no_ai_work_signal(tmp_path):

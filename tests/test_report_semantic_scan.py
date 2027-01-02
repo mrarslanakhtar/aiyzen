@@ -50,7 +50,7 @@ def test_hedge_words_in_prose_are_flagged(tmp_path):
     assert r["hard"] == 1
 
 
-def test_ai_work_signals_flagged(tmp_path):
+def test_ai_work_signals_flagged_as_hard(tmp_path):
     p = tmp_path / "r.md"
     p.write_text("**The embargo breach is measured.** The value arrived early.\n\n"
                  "We sent the request and the output was verbatim.\n\n"
@@ -59,7 +59,7 @@ def test_ai_work_signals_flagged(tmp_path):
     assert r["ai_work_signals"].get("bold-lead opener") == 1
     assert r["ai_work_signals"].get("verbatim label") == 1
     assert r["ai_work_signals"].get("meta disclaimer") == 2
-    assert r["soft"] > 0
+    assert r["hard"] >= 4
 
 
 def test_clean_human_report_has_no_ai_work_signals(tmp_path):

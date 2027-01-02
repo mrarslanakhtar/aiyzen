@@ -171,7 +171,7 @@ def check_report(report, package, defects):
     # AI-work signals: wording that makes a report read like machine-generated work product
     aws = {k: len(re.findall(p, text)) for k, p in AI_WORK_SIGNALS.items() if re.search(p, text)}
     if aws:
-        defects.append({"level": "P2", "code": "ai-work-signal",
+        defects.append({"level": "P1", "code": "ai-work-signal",
                         "message": "AI-work signal wording present: "
                                    + ", ".join(f"{k}={v}" for k, v in sorted(aws.items()))})
 
