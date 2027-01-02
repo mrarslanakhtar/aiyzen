@@ -137,3 +137,28 @@ def test_lifecycle_gate_problems_clean_bundle(tmp_path):
     root, b = _lifecycle_bundle(tmp_path, CLEAN)
     probs = [x for x in lifecycle.gate_problems(str(b)) if "semantic scan" in x or "bundle scan" in x]
     assert probs == []
+
+
+def test_bundle_scan_allows_lab_marker_literal(tmp_path):
+    b = tmp_path / "10_reports" / "03-x_p2"
+    (b / "evidence").mkdir(parents=True)
+    (b / "x_p2.md").write_text("# Title\n\nWe read the value.\n")
+    (b / "evidence/marker.txt").write_text("ARTEX-UPDATER-PROOF executed 2026-12-30T23:06:52Z\n")
+    script = ROOT / "scripts" / "report_bundle_scan.py"
+    r = subprocess.run([sys.executable, str(script), "--bundle", str(b), "--json"],
+                        capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout
+    assert json.loads(r.stdout)["status"] == "pass"
+
+
+def test_bundle_scan_still_flags_other_artex(tmp_path):
+    b = tmp_path / "10_reports" / "03-x_p2"
+    (b / "evidence").mkdir(parents=True)
+    (b / "x_p2.md").write_text("# Title\n\nWe read the value.\n")
+    (b / "evidence/leak.txt").write_text("ARTEX task 9 internal report\n")
+    script = ROOT / "scripts" / "report_bundle_scan.py"
+    r = subprocess.run([sys.executable, str(script), "--bundle", str(b), "--json"],
+                        capture_output=True, text=True)
+    assert r.returncode == 1
+    d = json.loads(r.stdout)
+    assert any(x["label"] == "ARTEX" for x in d["findings"])

@@ -38,6 +38,8 @@ SECRET_PATTERNS = {
 }
 SKIP_EXT = {".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".zip", ".gz", ".tgz",
             ".tar", ".bz2", ".xz", ".deb", ".dll", ".so", ".bin", ".exe", ".woff", ".woff2"}
+# The lab's own uppercase execution marker is part of the shipped proof, not an internal reference.
+LAB_MARKER_ALLOW = "ARTEX-UPDATER-PROOF"
 MAX_BYTES = 20_000_000
 
 
@@ -51,6 +53,7 @@ def scan_text(path, scope):
         text = open(path, encoding="utf-8", errors="ignore").read()
     except OSError:
         return []
+    text = text.replace(LAB_MARKER_ALLOW, "LAB-MARKER")
     rows = []
     for kind, table in (("internal", INTERNAL_PATTERNS), ("secret", SECRET_PATTERNS)):
         for label, pat in table.items():
