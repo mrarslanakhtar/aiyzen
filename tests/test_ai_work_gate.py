@@ -41,6 +41,25 @@ def test_bugcrowd_linter_errors_on_ai_work(tmp_path):
     assert any(e.startswith("ai-work:") for e in linter.errors), linter.errors
 
 
+HARNESS_TEXT = ("# Title\n\nWe ran the local proof. The appendix is a reproducible local harness "
+                 "and every command carries its expected observation.\n")
+
+
+def test_platform_linters_error_on_harness_and_expected_observation(tmp_path):
+    p = tmp_path / "r.md"
+    p.write_text(HARNESS_TEXT)
+    for mod in (bugcrowd, hackerone):
+        report = mod.Report(HARNESS_TEXT, p)
+        linter = mod.Linter(report, tmp_path, "full", False, True, kind="base")
+        if hasattr(linter, "check_ai_work_signals"):
+            linter.check_ai_work_signals()
+        else:
+            linter.check_semantic_hints()
+        ai = [e for e in linter.errors if e.startswith("ai-work:")]
+        assert any("harness label" in e for e in ai), ai
+        assert any("expected observation" in e for e in ai), ai
+
+
 def test_bugcrowd_linter_clean_report(tmp_path):
     p = tmp_path / "r.md"
     p.write_text(CLEAN)

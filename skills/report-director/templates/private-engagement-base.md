@@ -54,7 +54,8 @@ NO AI-WORK SIGNALS (hard). The report must read as a human researcher wrote it. 
 lead-in openers for paragraphs (use plain prose or ### subheadings); do not repeat the word
 "verbatim"; do not write meta disclaimers ("not a condition for disclosure", "not a hypothetical
 exposure", "included here", "these pages", "consistent with an intended ...", "reproducible from
-the commands"). hostile_gate.py raises P1 ai-work-signal for these, report_semantic_scan.py
+the commands"); do not write "harness" (as in "reproducible local harness", "harness files",
+"embedded harness") or "expected observation". hostile_gate.py raises P1 ai-work-signal for these, report_semantic_scan.py
 reports ai_work_signals as a hard violation, and the platform linters warn.
 
 TRIAGER-FACING SINGLE DOCUMENT (hard). This is one self-contained document for a triager who has

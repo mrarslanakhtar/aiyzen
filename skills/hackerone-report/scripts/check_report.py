@@ -108,6 +108,8 @@ AI_WORK_SIGNALS = {
                          r"|included here|these pages|shown in these pages)\b"),
     "hedged intent inference": r"(?i)\bconsistent with an intended\b",
     "reproducible-from-here": r"(?i)\breproducible from the commands\b",
+    "harness label": r"(?i)\bharness\b",
+    "expected observation": r"(?i)\bexpected observations?\b",
 }
 
 class Report:

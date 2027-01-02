@@ -62,6 +62,16 @@ def test_ai_work_signals_flagged_as_hard(tmp_path):
     assert r["hard"] >= 4
 
 
+def test_harness_and_expected_observation_are_ai_work_signals(tmp_path):
+    p = tmp_path / "r.md"
+    p.write_text('See the local reproduction in "Appendix: reproducible local harness". '
+                 "The report embeds all harness files; every command carries its expected observation.\n")
+    r = scan.audit(p)
+    assert r["ai_work_signals"].get("harness label", 0) >= 1
+    assert r["ai_work_signals"].get("expected observation", 0) >= 1
+    assert r["hard"] >= 2
+
+
 def test_clean_human_report_has_no_ai_work_signals(tmp_path):
     p = tmp_path / "r.md"
     p.write_text("We sent the anonymous GET and read the published value. "

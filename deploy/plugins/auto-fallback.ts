@@ -13,19 +13,10 @@ const GENERAL: Ref[] = [
   { providerID: "opencode", id: "muse-ember-1.1-free" },
   { providerID: "opencode", id: "nemotron-3.5-lightning-free" },
   { providerID: "opencode", id: "nemotron-3.5-super-vl-free" },
-  { providerID: "opencode", id: "subq-savant-1.4-free" },
-  { providerID: "opencode-go", id: "subq-savant-1.4-free" },
-  { providerID: "crowllm", id: "nemotron-3-ultra-550b-a55b:free" },
-  { providerID: "crowllm", id: "nemotron-3.5-lightning-30b-a3b:free" },
 ]
 
 const UNCENSORED: Ref[] = [
   { providerID: "refuseless", id: "qwen4-35b-abliterated" },
-  { providerID: "crowllm", id: "nemotron-3-ultra-550b-a55b-uncensored:free" },
-  { providerID: "crowllm", id: "k2-horizon-375b-a23b-uncensored:free" },
-  { providerID: "crowllm", id: "gemma-4-31b-uncensored:free" },
-  { providerID: "crowllm", id: "particle-1-uncensored:free" },
-  { providerID: "crowllm", id: "nemotron-3.5-lightning-30b-a3b-uncensored:free" },
   { providerID: "refuseless", id: "deepseek-v4.1-flash-abliterated-fast" },
   { providerID: "refuseless", id: "deepseek-v4.1-flash-abliterated" },
   { providerID: "refuseless", id: "glm-5.3-abliterated" },

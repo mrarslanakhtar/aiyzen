@@ -20,7 +20,8 @@ Hard failures (semantic scan `hard` > 0, base template errors, hostile gate P0/P
 The semantic scan now counts **AI-work signals** in `hard`:
 bold-lead openers, repeated `verbatim`, meta disclaimers (`not a condition for disclosure`,
 `not a hypothetical exposure`, `included here`, `these pages`), hedged intent inference
-(`consistent with an intended`), and `reproducible from the commands`.
+(`consistent with an intended`), `reproducible from the commands`, `harness` (for example
+`reproducible local harness`, `harness files`, `embedded harness`) and `expected observation`.
 
 ## Step 2 - Manual rewrite (human)
 

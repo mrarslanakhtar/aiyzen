@@ -209,7 +209,7 @@ Judge the REPORT's language (not your own answer voice below). Every item is a d
 - **E4.** Are hedge words absent (`could, might, may, possibly, probably, seems, appears, arguably, presumably, likely, maybe, perhaps, potentially, somewhat, generally, typically`)? Quote every occurrence.
 - **E5.** Do the Summary and the Impact section open with the single most powerful sentence (the worst concrete consequence or what the attacker walks away with, first)?
 - **E6.** Is the language humanized - plain words, varied sentence length, concrete nouns and numbers, no AI tell phrases (`delve, robust, leverage, seamless, comprehensive, holistic, crucial, pivotal, landscape, tapestry, furthermore, moreover, in conclusion, it is important to note`)?
-- **E7.** Are AI-work signals absent? No bold lead-in paragraph openers (`**The embargo breach is measured.**`), no repeated `verbatim`, no meta disclaimers (`not a condition for disclosure`, `not a hypothetical exposure`, `included here`, `these pages`), no `consistent with an intended ...` inference, no `reproducible from the commands` phrasing. Quote every occurrence.
+- **E7.** Are AI-work signals absent? No bold lead-in paragraph openers (`**The embargo breach is measured.**`), no repeated `verbatim`, no meta disclaimers (`not a condition for disclosure`, `not a hypothetical exposure`, `included here`, `these pages`), no `consistent with an intended ...` inference, no `reproducible from the commands` phrasing, no `harness` labels (`reproducible local harness`, `harness files`, `embedded harness`) and no `expected observation` phrasing. Quote every occurrence.
 
 ### F. Triager-facing single document
 
